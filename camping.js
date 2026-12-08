@@ -7,7 +7,7 @@ pathStrip([[-3.9,62],[-18,62.4],[-30,63],[-37.5,64.5]],2.8,gravelM);pathStrip([[
 occ(-40,59.5,-3.9,65.5);occ(-36,46,-27,63);
 lampPost(-12,60.3);lampPost(-24,65);lampPost(-33,57);
 {const g=G(S,[-6.5,0,59.4]);FM(CYL(.09,.11,2.6,10),WOOD(0x6b4a34),g,[0,1.3,0],null,.006);colCirc(-6.5,59.4,.16);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
- arrowPlank(g,'Clairière',2.2,dirTo(-1,0),'#d8743a');arrowPlank(g,'Verger',1.8,dirTo(-1,-.4),'#5aa04a')}
+ arrowPlank(g,'Tir à l’arc',2.2,dirTo(-1,0),'#2f7a4a');arrowPlank(g,'Verger',1.8,dirTo(-1,-.4),'#5aa04a')}
 /* ---------- camping clearing ---------- */
 {const C_=CAMP,g=G(S);const gr=new THREE.Mesh(new THREE.CircleGeometry(10,48).rotateX(-PI/2),tm(0xe6d6b0,'sand'));wuv(gr.geometry,.3);gr.position.set(C_.x,.015,C_.z);gr.receiveShadow=true;g.add(gr);
  const sign=G(g,[C_.x+8.6,0,C_.z-3.2],[0,-PI/2+.4,0]);[-1,1].forEach(s=>FM(CYL(.08,.1,2.2,8),WOOD(0x6b4a34),sign,[s*1.1,1.1,0],null,.004));const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.7),fsignMat('Coin des Écureuils',{bg:'#5a3a24',fg:'#ffe6a0',br:'#d8a050',w:1024,h:300}));sm.position.set(0,1.85,.08);sign.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.08;sign.add(sb);
@@ -61,11 +61,10 @@ VILLAGE.anim.push(t=>{const fm=CAMP.fire;if(!fm)return;const near=Math.abs(pl.po
  CAMP.hives=[[O.x-11,O.z+7],[O.x-9.4,O.z+7.6]];CAMP.O=O;occ(x0-1,z0-1,x1+1,z1+1)}
 VILLAGE.anim.push(t=>{if(Math.abs(pl.position.x-CAMP.O.x)>40||Math.abs(pl.position.z-CAMP.O.z)>40)return;CAMP.hives.forEach(([x,z])=>{if(Math.random()<.25){const a=Math.random()*TAU;PN.emit(x+Math.cos(a)*.5,.9+Math.random()*.6,z+Math.sin(a)*.5,Math.cos(a+1.5)*.8,rnd(-.2,.3),Math.sin(a+1.5)*.8,{c:0xffd23a,s:.05,life:1.6,sw:2})}})});
 /* L12 : l'ancienne clairière (panneau « le camping a déménagé ») et l'allée qui relie le coin des Écureuils à la boucle du Grand camping des Pins */
-{const ox=-46,oz=66,g=G(S);const gr=new THREE.Mesh(new THREE.CircleGeometry(7,40).rotateX(-PI/2),tm(0xe6d6b0,'sand'));wuv(gr.geometry,.3);gr.position.set(ox,.015,oz);gr.receiveShadow=true;g.add(gr);
- [[-2.4,0,PI/2],[2.4,0,PI/2],[0,2.6,0]].forEach(([x,z,r])=>{FM(CYL(.28,.3,2,12),tm(0x8a6a4a,'bark'),g,[ox+x,.28,oz+z],[0,r,PI/2],.006);colBox(ox+x,oz+z,r?.32:1,r?1:.32)});
- const sg=G(g,[ox+5,0,oz-1.5],[0,-PI/2+.4,0]);[-1,1].forEach(k=>FM(CYL(.08,.1,2.4,8),WOOD(0x6b4a34),sg,[k*1.3,1.2,0],null,.004));
+{const g=G(S);/* le panneau « le camping a déménagé » est au bord du pas de tir à l'arc (arc.js) */
+ const sg=G(g,[-35,0,61.2],[0,PI,0]);[-1,1].forEach(k=>FM(CYL(.08,.1,2.4,8),WOOD(0x6b4a34),sg,[k*1.3,1.2,0],null,.004));
  const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.1),new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=700;c.height=280;const x=c.getContext('2d');x.fillStyle='#5a3a24';x.fillRect(0,0,700,280);x.strokeStyle='#ffe6a0';x.lineWidth=10;x.strokeRect(8,8,684,264);x.fillStyle='#ffe6a0';x.textAlign='center';x.textBaseline='middle';[['800 54px','Le camping a déménagé !',62],['800 44px','→ Grand camping des Pins',140],['700 36px','(train : Halte des Pins)',214]].forEach(([f,t,y])=>{x.font=f+' "M PLUS Rounded 1c", system-ui, sans-serif';x.fillText(t,350,y)});const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})(),side:THREE.DoubleSide}));sm.position.y=1.85;sg.add(sm);
- sg.updateMatrixWorld(true);[-1,1].forEach(k=>{const v=sg.localToWorld(new V3(k*1.3,0,0));colCirc(v.x,v.z,.12)});occ(ox-8,oz-8,ox+8,oz+8);
+ sg.updateMatrixWorld(true);[-1,1].forEach(k=>{const v=sg.localToWorld(new V3(k*1.3,0,0));colCirc(v.x,v.z,.12)});
  pathStrip([[-82,164],[-90,163],[-97.5,161.5]],2.4,gravelM);occ(-98,160,-81,166)}
 /* ---------- interactions ---------- */
 FARMPOSE.fhammock=(p,t)=>{FARMPOSE.flie(p,t);body.rotation.x=-1.25;body.position.set(0,.18,-.1);legs.forEach((l,i)=>{l.h.rotation.set(-.55,0,(i?1:-1)*.08);l.k.rotation.x=.55});arms.forEach(a=>{a.sh.rotation.set(-.2,0,a.s*-.35);a.e.rotation.set(-.6,0,0)});hg.rotation.set(-.25,0,0);return 'blink'};
@@ -87,7 +86,7 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st)return [];cons
 const ZONES=()=>{const x=pl.position.x,z=pl.position.z;if(Math.hypot(x,z)<14)return 'Place de la vieille ville';if(Math.hypot(x-FAIRC.x,z-FAIRC.z)<22||(typeof inBigFair==='function'&&inBigFair(x,z)))return 'Fête foraine';
   if(x<-133&&x>-200&&z>-134&&z<124)return 'Quartier des Bâtisseurs';if(typeof ZOO!=='undefined'&&x>ZOO.x0-2&&x<ZOO.x1+2&&z>ZOO.z0-.5){const S_=ZOO.shop;if(x>S_.x0&&x<S_.x1&&z<S_.z1)return 'Boutique du Village des compagnons';const e=ZOO.enc.find(e=>x>e.x0-.5&&x<e.x1+.5&&z>e.z0-.5&&z<e.z1+.5);return e&&e.walk!=null?e.name:'Village des compagnons'}if(typeof BEACH!=='undefined'&&x>133&&z>BEACH.z0-6&&z<BEACH.z1+6)return Math.abs(z-BEACH.pier.z)<8&&x>BEACH.shore(z)-6?'Port du Grand Lac':'Plage du Grand Lac';if(typeof GC!=='undefined'&&Math.hypot(x-GC.x,z-GC.z)<34)return 'Grand camping des Pins';if(typeof MKT!=='undefined'&&x>6&&x<46&&z<-88&&z>-128)return 'Marché';if(typeof GAL!=='undefined'&&z<-133){if(Math.abs(x)<30&&z<-140&&z>-155)return 'Place des Galeries';if(Math.abs(z-GAL.tilZ)<12)return 'Rue des Tilleuls';return 'Quartier des Galeries'}
   if(x>40&&x<114&&z<-26&&z>-114)return LAKE.k(x,z)<1.4?'Lac du parc':'Parc du Lac';if(x>52&&x<64&&z<-3&&z>-40)return 'Allée du kiosque';if(Math.abs(z+62)<4&&x>12&&x<45)return 'Avenue du Lac';if(Math.abs(z+62)<4&&x<-12&&x>-67)return 'Rue des Artisans';
-  if(x<-66&&x>-114&&z<-40&&z>-112)return x>-80&&Math.abs(z+64)<14?'Gare':'Pré aux moutons';if(x<-64&&Math.abs(z)<26)return 'Piscine';if(x>64&&z>-24&&z<34)return 'Écuries';
+  if(x<-66&&x>-133&&z<-40&&z>-116)return x>-80&&Math.abs(z+64)<14?'Gare':'Pré aux moutons';if(x<-64&&Math.abs(z)<26)return 'Piscine';if(x>64&&z>-24&&z<34)return 'Écuries';
   if(Math.abs(x)<20&&z>60&&z<100)return 'Accrobranche';if(Math.hypot(x-CAMP.x,z-CAMP.z)<12)return 'Grand camping des Pins · coin des Écureuils';if(Math.hypot(x-CAMP.O.x,z-CAMP.O.z)<14)return 'Verger';
   if(Math.abs(x)<20&&z<-60)return 'Palais';if(x<-38&&x>-56&&z<-14&&z>-48)return 'Passage des Boutiques';if(Math.abs(z)<15&&Math.abs(x)<66)return x>0?'Rue du Marché':'Rue de l’Ouest';if(Math.abs(x)<15&&Math.abs(z)<64)return z>0?'Rue du Nord':'Rue du Sud';return 'Bois du village'};
 {let zt=0;VILLAGE.anim.push(t=>{if(t-zt<.5||AREA!=='out')return;zt=t;const n=ZONES(),e=$('sub');if(e.textContent!==n)e.textContent=n})}

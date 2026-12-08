@@ -36,15 +36,15 @@
 - [ ] J27 Verger : si on vide tous les fruits d'un coup sans en laisser aux autres → perte de points.
 - [x] J28 Compagnons : ajouter les papillons (v61, = L6). À faire valider par l'utilisatrice.
 
-## Liste L (9 déc.) — nouvelles demandes (L1, L2, L5, L6, L9 à L12 faits le 9 déc., v61 : à faire valider ; restent L3, L4, L7, L8)
+## Liste L (9 déc.) — nouvelles demandes (L1, L2, L5, L6, L9 à L12 faits le 9 déc. en v61 ; L3, L4, L7, L8 faits en v67 : tout est à faire valider)
 - [x] L1 Plan : mieux indiquer où le joueur a laissé son cheval.
 - [x] L2 Fête foraine : regrouper « fête foraine » et « allée des jeux » en UNE seule fête foraine (même musique partout).
-- [ ] L3 Autos tamponneuses : on peut vraiment conduire ; piste au moins 5 fois plus grande ; chocs et rebonds comme en vrai ; vibrations du téléphone à chaque choc ; un jeu de français pour jouer.
-- [ ] L4 Stand de tir à l'arc : on tire vraiment à l'arc sur les réponses du jeu de français.
+- [x] L3 Autos tamponneuses : on peut vraiment conduire ; piste au moins 5 fois plus grande ; chocs et rebonds comme en vrai ; vibrations du téléphone à chaque choc ; un jeu de français pour jouer.
+- [x] L4 Stand de tir à l'arc : on tire vraiment à l'arc sur les réponses du jeu de français.
 - [x] L5 La gare près du pré aux moutons est posée sur les rails : la déplacer.
 - [x] L6 Compagnons : ajouter les papillons (= J28).
-- [ ] L7 Pré aux moutons et aux vaches 3 fois plus grand, avec le jeu du saute-mouton dedans, et une étable plus grande.
-- [ ] L8 Tout ce qu'on mange ou boit a un effet (marcher plus vite, sauter plus haut, voler, péter…) ; l'effet est toujours écrit sous le produit, partout où il est vendu.
+- [x] L7 Pré aux moutons et aux vaches 3 fois plus grand, avec le jeu du saute-mouton dedans, et une étable plus grande.
+- [x] L8 Tout ce qu'on mange ou boit a un effet (marcher plus vite, sauter plus haut, voler, péter…) ; l'effet est toujours écrit sous le produit, partout où il est vendu.
 - [x] L9 Poubelles dans le centre commercial Les Galeries.
 - [x] L10 Un exercice de français pour pouvoir plonger (qui rapporte des points).
 - [x] L11 Vérifier que TOUS les exercices de français rapportent des points (et corriger ceux qui n'en donnent pas).

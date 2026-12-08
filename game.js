@@ -248,8 +248,8 @@ function loopIn(now){
   if(FAIRCAM)FAIRCAM(dt,t);
   else if(aiming){const head=new V3(pl.position.x,pl.position.y+1.48,pl.position.z),rv=new V3(-Math.cos(yaw),0,Math.sin(yaw)),f=new V3(Math.sin(yaw)*Math.cos(aimP),Math.sin(aimP),Math.cos(yaw)*Math.cos(aimP));
     if(BOOTH.on)C.position.copy(head).addScaledVector(rv,C.aspect<.8?.6:.32).addScaledVector(f,C.aspect<.8?-3.3:-2.3).add(new V3(0,C.aspect<.8?.45:.3,0));else C.position.copy(head).addScaledVector(rv,C.aspect<.8?.42:.62).addScaledVector(f,C.aspect<.8?-1.9:-1.7).add(new V3(0,.16+kick*.01,0));C.lookAt(C.position.clone().add(f));updateScore()}
-  else{const ty=pl.position.y*(ACCRO.on||inRoom||RIDE.on?1:.6)+(sitting?.7:RIDE.on?1.5:1.15);camT.lerp(new V3(pl.position.x,ty,pl.position.z),Math.min(1,dt*(act&&ACRO.has(act.id)?6:14)));
-    C.position.set(camT.x+Math.sin(cy)*Math.cos(cp)*cd,camT.y+Math.sin(cp)*cd,camT.z+Math.cos(cy)*Math.cos(cp)*cd);if(C.position.y<.2)C.position.y=.2;C.lookAt(camT)}
+  else{const ty=pl.position.y*(ACCRO.on||inRoom||RIDE.on?1:.6)+(sitting?.7:RIDE.on?1.5:1.15)*(pl.scale.x>1.02||pl.scale.x<.98?pl.scale.x:1);camT.lerp(new V3(pl.position.x,ty,pl.position.z),Math.min(1,dt*(act&&ACRO.has(act.id)?6:14)));
+    {const cdk=cd*(pl.scale.x>1.02?pl.scale.x:1);C.position.set(camT.x+Math.sin(cy)*Math.cos(cp)*cdk,camT.y+Math.sin(cp)*cdk,camT.z+Math.cos(cy)*Math.cos(cp)*cdk)}if(C.position.y<.2)C.position.y=.2;C.lookAt(camT)}
   {const tf=FAIRCAM&&FAIRCAM.fov?FAIRCAM.fov():aiming?(BOOTH.on?(C.aspect<.8?60:40):34):baseFov;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*8);C.updateProjectionMatrix()}}
   C.updateMatrixWorld();sky.position.copy(C.position);
   U.uL.value.copy(CL).applyAxisAngle(new V3(0,1,0),cy*.6).transformDirection(C.matrixWorldInverse);

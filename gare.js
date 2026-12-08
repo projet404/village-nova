@@ -162,19 +162,23 @@ function trainEnd(){if(TR.wait<=0){TR.exitNext=true;toast('Tu descendras au proc
 FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='train')return;const c=TR.cars[TR.cars.length-1].g;c.updateMatrixWorld(true);const v=c.localToWorld(new V3(0,1.04,-.72));pl.position.copy(v);const d=new V3();c.getWorldDirection(d);yaw=Math.atan2(d.x,d.z);vy=0;
   if(!drag)cy+=Math.atan2(Math.sin(yaw+PI*.62-cy),Math.cos(yaw+PI*.62-cy))*dt*.6;if(!act||act.id!=='ftrain')act={id:'ftrain',t:0,dur:1e9,lock:true}});
 /* ---------- the meadow inside the loop: pen, barn, hay, scarecrow ---------- */
-const PEN={x0:-104,x1:-85,z0:-98,z1:-58};const ETB={cd:0};const PENG={open:false,a:0};
+/* L7 : pré 3 fois plus grand (avant : x -104→-85, z -98→-58), étable plus grande, saute-mouton dedans */const PEN={x0:-128,x1:-85,z0:-112,z1:-52};occ(PEN.x0-1,PEN.z0-1,PEN.x1+1,PEN.z1+1);const ETB={cd:0};const PENG={open:false,a:0};
 {const g=G(S);const fp=PLAIN(0xfff6ea);const seg=(x0,z0,x1,z1)=>{const L_=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L_/1.6));for(let i=0;i<=n;i++)inst('pnp',rbox(.12,1,.12,.03,1),WOOD(0x8a6a4a),g,[lerp(x0,x1,i/n),.5,lerp(z0,z1,i/n)]);
    [.38,.78].forEach(y=>inst('pnr',new THREE.BoxGeometry(1,.08,.06),WOOD(0x9a7a5a),g,[(x0+x1)/2,y,(z0+z1)/2],[0,-Math.atan2(z1-z0,x1-x0),0],[L_,1,1]));colBox((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)/2+.06,Math.abs(z1-z0)/2+.06)};
  const P=PEN,gz=-76;seg(P.x0,P.z0,P.x1,P.z0);seg(P.x0,P.z1,P.x1,P.z1);seg(P.x0,P.z0,P.x0,P.z1);seg(P.x1,P.z0,P.x1,gz-1.2);seg(P.x1,gz+1.2,P.x1,P.z1);
  [-1,1].forEach(s=>{inst('pgp',rbox(.2,1.3,.2,.04,1),WOOD(0x6b4a34),g,[P.x1,.65,gz+s*1.2])});const gt=G(g,[P.x1,0,gz+1.2],[0,0,0]);PENG.gt=gt;GR.dyn.add(gt);{const d=W(.05,.07,2.5,WOOD(0x8a6a4a),gt,.02,.6,-1.15,0,false);d.rotation.x=.42;W(.07,1,.09,WOOD(0x9a7a5a),gt,0,.5,-.05,0,false);}PENG.gz=gz;colBox(P.x1,gz,.1,1.2);PENG.col=COL[COL.length-1];for(let i=0;i<3;i++)W(.06,.08,2.3,WOOD(0x9a7a5a),gt,0,.3+i*.3,-1.15,0,false);W(.06,.9,.08,WOOD(0x9a7a5a),gt,0,.5,-2.2,0,false);
  /* barn */
- const b=G(S,[-99,0,-63],[0,PI/2,0]);b.updateMatrixWorld(true);const w=6,d=5,H=3;const wm_=tm(0xc8443a,'siding');/* étable ouverte : on peut entrer */W(w,H,.2,wm_,b,0,H/2,-d/2+.1,0,true,.9);[-1,1].forEach(k=>W(.2,H,d,wm_,b,k*(w/2-.1),H/2,0,0,true,.9));[-1,1].forEach(k=>W(1.9,H,.2,wm_,b,k*2.05,H/2,d/2-.1,0,true,.9));W(2.2,H-2.5,.2,wm_,b,0,2.5+(H-2.5)/2,d/2-.1,0,true,.9);
+ const b=G(S,[-112,0,-60],[0,PI/2,0]);b.updateMatrixWorld(true);const w=10,d=7,H=3.8,dw=2.4,pw=(w-dw)/2,px_=dw/2+pw/2;const wm_=tm(0xc8443a,'siding');/* étable ouverte : on peut entrer */W(w,H,.2,wm_,b,0,H/2,-d/2+.1,0,true,.9);[-1,1].forEach(k=>W(.2,H,d,wm_,b,k*(w/2-.1),H/2,0,0,true,.9));[-1,1].forEach(k=>W(pw,H,.2,wm_,b,k*px_,H/2,d/2-.1,0,true,.9));W(dw,H-2.6,.2,wm_,b,0,2.6+(H-2.6)/2,d/2-.1,0,true,.9);
+ /* stalles : cloisons basses, paille, bottes de foin à l'intérieur */[.9,-2.8].forEach(x=>{W(.12,1.1,3.2,WOOD(0x8a6a4a),b,x,.55,-d/2+1.7,0,true,.9)});[[3,-2.6],[3.9,-2.6],[3.45,-2.6,1]].forEach(([x,z,u])=>FM(CYL(.45,.45,.85,14),tm(0xf0d070,'fabric'),b,[x,u?1.25:.45,z],[0,0,PI/2],.006));
+
  {const fl=new THREE.Mesh(new THREE.PlaneGeometry(w-.4,d-.4).rotateX(-PI/2),tm(0xe8c870,'fabric'));fl.position.y=.03;b.add(fl);ETB.b=b}
  const sh=new THREE.Shape();sh.moveTo(-d/2-.3,0);sh.lineTo(-d/2+.5,1.1);sh.lineTo(0,1.9);sh.lineTo(d/2-.5,1.1);sh.lineTo(d/2+.3,0);sh.closePath();const rg=new THREE.ExtrudeGeometry(sh,{depth:w+.4,bevelEnabled:false});rg.translate(0,0,-(w+.4)/2);rg.rotateY(PI/2);wuv(rg,1.2);
  const rm=new THREE.Mesh(rg,tm(0x5a4a4a,'shingle'));rm.position.y=H;rm.castShadow=true;b.add(rm);rm.add(new THREE.LineSegments(new THREE.EdgesGeometry(rg),edgeM));
- BX(2.4,.12,.07,0xffffff,b,0,2.4,d/2+.09,0,false);win(b,0,3.7,d/2+.06,0,{trim:0xffffff});
- /* colliders: back, sides, the two front pieces either side of the doorway */[[0,-d/2+.1,w/2,.12],[-(w/2-.1),0,.12,d/2],[w/2-.1,0,.12,d/2],[-2.05,d/2-.1,.95,.12],[2.05,d/2-.1,.95,.12]].forEach(([lx,lz,hx,hz])=>{const v=b.localToWorld(new V3(lx,0,lz));colBox(v.x,v.z,hx,hz,PI/2)});
- for(let i=0;i<5;i++){const x=-95.5+(i%3)*1.1,z=-67.5-(i>2?0:0),y=.5+(i>2?.95:0);FM(CYL(.5,.5,.95,14),tm(0xf0d070,'fabric'),S,[x,y,z-(i>2?.4:0)],[0,0,PI/2],.006)}colBox(-94.4,-67.6,1.7,.6);
+ BX(dw+.2,.12,.07,0xffffff,b,0,2.6,d/2+.09,0,false);win(b,0,H+.7,d/2+.06,0,{trim:0xffffff});[-1,1].forEach(k=>win(b,k*(w/2+.06),2,0,k*PI/2,{trim:0xffffff}));
+ {const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.5),new THREE.MeshBasicMaterial({map:signTex('Étable','#fff6ea','#8a2a2a',400,100)}));sg.position.set(0,H-.5,d/2+.1);b.add(sg)}
+ /* colliders: back, sides, the two front pieces either side of the doorway */[[0,-d/2+.1,w/2,.12],[-(w/2-.1),0,.12,d/2],[w/2-.1,0,.12,d/2],[-px_,d/2-.1,pw/2,.12],[px_,d/2-.1,pw/2,.12],[.9,-d/2+1.7,.08,1.6],[-2.8,-d/2+1.7,.08,1.6],[3.45,-2.6,.95,.5]].forEach(([lx,lz,hx,hz])=>{const v=b.localToWorld(new V3(lx,0,lz));colBox(v.x,v.z,hx,hz,PI/2)});
+ for(let i=0;i<5;i++){const x=-106.5+(i%3)*1.1,z=-68,y=.5+(i>2?.95:0);FM(CYL(.5,.5,.95,14),tm(0xf0d070,'fabric'),S,[x,y,z-(i>2?.4:0)],[0,0,PI/2],.006)}colBox(-105.4,-68.1,1.7,.6);
+ /* quelques arbres pour l'ombre */[[-124,-60],[-120,-80],[-96,-106],[-126,-96]].forEach(([x,z])=>treeAt(x,z,1,0));
  /* scarecrow + trough */
  const sc=G(S,[-90,0,-90]);FM(CYL(.04,.04,1.8,6),WOOD(0x8a5a3a),sc,[0,.9,0],null,0);FM(rbox(1.2,.06,.06,.02,1),WOOD(0x8a5a3a),sc,[0,1.4,0],null,0);FM(SPH(.2,10,8),FAB(0xf0d070),sc,[0,1.9,0],null,.004);FM(new THREE.ConeGeometry(.38,.32,10),FAB(0xc8935a),sc,[0,2.12,0],null,.004);FM(rbox(.6,.6,.25,.08),FAB(0x3a8ae0),sc,[0,1.35,0],null,.004);colCirc(-90,-90,.2);
  const tr=G(S,[-92,0,-74]);FM(rbox(2,.4,.6,.06,1),WOOD(0x8a5a3a),tr,[0,.3,0],null,.004);FM(rbox(1.8,.04,.45,.02,1),LIT(0x7fd0f0),tr,[0,.48,0],null,0);colBox(-92,-74,1,.3)}
@@ -197,7 +201,7 @@ function deerMesh(stag){const g=G(null),m=PLAIN(0xb07a4a),lt=PLAIN(0xf4e6d0),dk=
     if(stag){const a=G(h,[s*.08,.16,-.02],[0,0,-s*.35]);FM(CYL(.02,.025,.5,5),PLAIN(0xe8d8b8),a,[0,.25,0],null,0);FM(CYL(.015,.02,.25,5),PLAIN(0xe8d8b8),a,[s*.08,.35,.06],[.3,0,-s*.6],0);FM(CYL(.015,.02,.22,5),PLAIN(0xe8d8b8),a,[-s*.02,.42,-.06],[-.4,0,s*.3],0)}});
   g.userData={head:h};return g}
 function addAnimal(g,kind,cx,cz,r,o={}){const hd=g.userData.head;mergeStatic(g,new Set([hd]));mergeStatic(hd,new Set());S.add(g);GR.dyn.add(g);const A_={g,kind,cx,cz,r,tx:cx,tz:cz,st:'graze',tm:Math.random()*4,sp:o.sp||.5,hop:!!o.hop,box:o.box,ph:Math.random()*9};g.position.set(cx+(Math.random()-.5)*r,0,cz+(Math.random()-.5)*r);g.rotation.y=Math.random()*TAU;GR.animals.push(A_);return A_}
-{const P=PEN,box=[P.x0+1.2,P.z0+1.2,P.x1-1.2,-69.5];for(let i=0;i<7;i++)addAnimal(sheepMesh(),'sheep',-94.5,-80+(i%3)*3,9,{sp:.45,box});for(let i=0;i<3;i++)addAnimal(cowMesh(),'cow',-95,-70-i*5,8,{sp:.4,box});
+{const P=PEN,box=[P.x0+1.2,P.z0+1.2,P.x1-1.2,-67];for(let i=0;i<14;i++)addAnimal(sheepMesh(),'sheep',-112+(i%4)*7,-100+Math.floor(i/4)*8,12,{sp:.45,box});for(let i=0;i<5;i++)addAnimal(cowMesh(),'cow',-118+i*6,-74-(i%2)*6,10,{sp:.4,box});
  [[-70,-90],[-60,-80],[-84,-105],[-40,-90],[-110,-50]].forEach(([x,z],i)=>addAnimal(bunnyMesh([0xd8c8b0,0xfffaf2,0x9a7a5a][i%3]),'bunny',x,z,5,{sp:1.2,hop:true}));
  [[-45,48,1],[-70,72,0],[-92,42,0],[-60,95,1]].forEach(([x,z,s])=>addAnimal(deerMesh(!!s),'deer',x,z,7,{sp:.7}));
  [[-30,40],[-85,58],[-50,110]].forEach(([x,z],i)=>addAnimal(bunnyMesh([0xd8c8b0,0x9a7a5a,0xfffaf2][i]),'bunny',x,z,5,{sp:1.2,hop:true}))}
@@ -223,7 +227,7 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st)return [];cons
     if(A_.kind==='sheep')out.push({label:'Caresser le mouton',prio:5,fn:()=>{face();act={id:'fpet',t:0,dur:2.2,lock:true};const v=A_.g.position;PN.burst(v.x,1.2,v.z,6,.8,{c:0xff6a9a,s:.12,life:1.2,h:2,g:-.5});if(typeof sfx==='function')try{sfx('pop')}catch(e){}
       if(!(MEAD.cd['p'+id]>now)){MEAD.cd['p'+id]=now+30;addPts(1);popText('+1',new V3(v.x,1.4,v.z))}toast('Bêêê ! Le mouton est tout content.')}});
     if(A_.kind==='cow')out.push({label:'Caresser la vache',prio:5,fn:()=>{face();act={id:'fpet',t:0,dur:2.2,lock:true};const v=A_.g.position;PN.burst(v.x,1.5,v.z,6,.8,{c:0xff6a9a,s:.12,life:1.2,h:2,g:-.5});if(!(MEAD.cd['c'+id]>now)){MEAD.cd['c'+id]=now+30;addPts(1);popText('+1',new V3(v.x,1.7,v.z))}toast('Meuh ! Pour la traire, va voir Marguerite dans l’étable.')}})}
-  if(Math.hypot(x+94.4,z+67.6)<2.6)out.push({label:'Donner du foin',prio:4,fn:()=>{act={id:'lancer',t:0,dur:ONE.lancer,fired:1};MEAD.hay=now+15;GR.animals.forEach(A_=>{if(A_.kind==='sheep'||A_.kind==='cow'){A_.st='walk';A_.tx=-93.5+rnd(-1.5,1.5);A_.tz=-70.5+rnd(-1,1)}});
+  if(Math.hypot(x+105.4,z+68.1)<2.6)out.push({label:'Donner du foin',prio:4,fn:()=>{act={id:'lancer',t:0,dur:ONE.lancer,fired:1};MEAD.hay=now+15;GR.animals.forEach(A_=>{if(A_.kind==='sheep'||A_.kind==='cow'){A_.st='walk';A_.tx=-104.5+rnd(-2.5,2.5);A_.tz=-71+rnd(-1,1)}});
     if(!(MEAD.cd.hay>now)){MEAD.cd.hay=now+60;addPts(2)}toast('Miam ! Tout le troupeau accourt.')}});
   return out});
 /* ---------- Saute-mouton : jump over a row of sheep, answering 5e questions ---------- */
@@ -240,7 +244,7 @@ const QSAUTE=[
  ['« Il fit » est le verbe…','faire',['finir','fixer']],['La préposition dans « Il va à Paris » :','à',['va','Paris']],
  ['Quel mot est mal écrit ?','biensur',['bien sûr','toujours']],['« Doux comme un agneau » est une…','comparaison',['métaphore','personnification']],
  ['Le féminin de « un loup » :','une louve',['une loupe','une loute']],['« Nous allâmes » : verbe aller au…','passé simple',['passé composé','imparfait']]];
-const SAUTE={g:G(S,[-82,0,-97]),i:0,jump:0,sheep:[],q:null,opts:null};
+const SAUTE={g:G(S,[-121,0,-109]),i:0,jump:0,sheep:[],q:null,opts:null};
 {const g=SAUTE.g;for(let i=0;i<5;i++){const sh=sheepMesh();sh.position.set(0,0,3+i*3.2);sh.rotation.y=PI;g.add(sh);SAUTE.sheep.push(sh)}
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:signTex('Saute-mouton','#2f7a6a','#fff6ea',512,128),side:THREE.DoubleSide}));sg.position.set(1.4,1.6,-.6);sg.rotation.y=PI;g.add(sg);
  FM(CYL(.05,.05,1.6,6),WOOD(0x8a5a3a),g,[.3,.8,-.6],null,0);FM(CYL(.05,.05,1.6,6),WOOD(0x8a5a3a),g,[2.5,.8,-.6],null,0);
@@ -322,16 +326,16 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(PENG.t||t),0,.05);PENG.t=t;PENG.a=lerp(P
 FARMPOSE.fmilk=(p,t)=>{pel.position.y=.42;legs.forEach((l,i)=>{l.h.rotation.set(-1.5,0,(i?1:-1)*.35);l.k.rotation.x=1.9});const a=Math.sin(t*9);
   arms.forEach((A,i)=>{A.sh.rotation.set(-1.05+(i?a:-a)*.18,0,A.s*-.1);A.e.rotation.set(-.35,0,0)});sp.rotation.x=.35;hg.rotation.x=.2;return 'happy'};
 addEventListener('load',()=>{const b=ETB.b;if(!b)return;b.updateMatrixWorld(true);
-  const cow=cowMesh();b.add(cow);cow.position.set(-.9,0,-.7);cow.rotation.y=PI;ETB.cow=cow;
-  {const v=b.localToWorld(new V3(-.9,0,-.7));colBox(v.x,v.z,.85,.42,0)}
-  const nm=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.32),new THREE.MeshBasicMaterial({map:signTex('Marguerite','#fff6ea','#8a2a2a',384,90)}));nm.position.set(-.9,2.1,-2.29);b.add(nm);
-  /* manger: trough at the back */FM(rbox(2,.4,.5,.05,1),WOOD(0x8a5a3a),b,[-.9,.25,-2.0],null,.004);FM(new THREE.BoxGeometry(1.8,.08,.35),tm(0xf0d070,'fabric'),b,[-.9,.46,-2.0],null,0);
-  const st=G(b,[-.15,0,-.55]);FM(CYL(.2,.2,.06,14),WOOD(0xa8733a),st,[0,.4,0],null,.003);[0,1,2].forEach(k=>{const a=k/3*TAU;FM(CYL(.025,.03,.4,6),WOOD(0x8a5a3a),st,[Math.cos(a)*.13,.2,Math.sin(a)*.13],[Math.sin(a)*.15,0,-Math.cos(a)*.15],0)});ETB.stool=st;
-  const hook=G(b,[2.2,0,-2.2]);FM(CYL(.02,.02,.2,6),SHINY(0x8a8a9a),hook,[0,1.5,0],[PI/2,0,0],0);const bk=G(hook,[0,1.15,.08]);FM(CYL(.17,.13,.32,16,1,true),SHINY(0xc8ccd8),bk,[0,0,0],null,.003);FM(TOR(.15,.012,PI,12),SHINY(0x8a8a9a),bk,[0,.16,0],[0,PI/2,0],0);ETB.hookB=bk;bk.visible=!SV.bucket;
-  const pail=G(b,[-.4,0,-.25]);FM(CYL(.17,.13,.32,16),SHINY(0xc8ccd8),pail,[0,.16,0],null,.003);const milk=FM(CYL(.155,.155,.02,16),PLAIN(0xffffff),pail,[0,.05,0],null,0);ETB.pail=pail;ETB.milk=milk;pail.visible=false});
-CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||!ETB.b)return [];const lx=ETB.b.worldToLocal(pl.position.clone());if(Math.abs(lx.x)>3.2||Math.abs(lx.z)>2.8)return [];const out=[],now=performance.now()/1000;
-  if(!SV.bucket&&Math.hypot(lx.x-2.2,lx.z+2.2)<1.6)out.push({label:'Acheter un seau (40 pts)',prio:8,fn:()=>{if(SV.pts<40&&!CHEATON()){toast('Il faut 40 points pour le seau');return}addPts(-40);SV.bucket=1;save();ETB.hookB.visible=false;toast('Tu as un seau ! Assieds-toi sur le tabouret pour traire Marguerite.')}});
-  if(Math.hypot(lx.x+.15,lx.z+.55)<1.4)out.push({label:ETB.cd>now?'Marguerite se repose…':'Traire Marguerite',prio:8,fn:()=>{if(!SV.bucket){toast('Il te faut un seau : il est accroché au fond de l’étable (40 pts).');return}if(ETB.cd>now){toast('Marguerite se repose : reviens dans '+Math.ceil(ETB.cd-now)+' s');return}
+  const cow=cowMesh();b.add(cow);cow.position.set(-.9,0,-1.7);cow.rotation.y=PI;ETB.cow=cow;
+  {const v=b.localToWorld(new V3(-.9,0,-1.7));colBox(v.x,v.z,.85,.42,0)}
+  const nm=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.32),new THREE.MeshBasicMaterial({map:signTex('Marguerite','#fff6ea','#8a2a2a',384,90)}));nm.position.set(-.9,2.1,-3.29);b.add(nm);
+  /* manger: trough at the back */FM(rbox(2,.4,.5,.05,1),WOOD(0x8a5a3a),b,[-.9,.25,-3.0],null,.004);FM(new THREE.BoxGeometry(1.8,.08,.35),tm(0xf0d070,'fabric'),b,[-.9,.46,-3.0],null,0);
+  const st=G(b,[-.15,0,-1.55]);FM(CYL(.2,.2,.06,14),WOOD(0xa8733a),st,[0,.4,0],null,.003);[0,1,2].forEach(k=>{const a=k/3*TAU;FM(CYL(.025,.03,.4,6),WOOD(0x8a5a3a),st,[Math.cos(a)*.13,.2,Math.sin(a)*.13],[Math.sin(a)*.15,0,-Math.cos(a)*.15],0)});ETB.stool=st;
+  const hook=G(b,[2.2,0,-3.2]);FM(CYL(.02,.02,.2,6),SHINY(0x8a8a9a),hook,[0,1.5,0],[PI/2,0,0],0);const bk=G(hook,[0,1.15,.08]);FM(CYL(.17,.13,.32,16,1,true),SHINY(0xc8ccd8),bk,[0,0,0],null,.003);FM(TOR(.15,.012,PI,12),SHINY(0x8a8a9a),bk,[0,.16,0],[0,PI/2,0],0);ETB.hookB=bk;bk.visible=!SV.bucket;
+  const pail=G(b,[-.4,0,-1.25]);FM(CYL(.17,.13,.32,16),SHINY(0xc8ccd8),pail,[0,.16,0],null,.003);const milk=FM(CYL(.155,.155,.02,16),PLAIN(0xffffff),pail,[0,.05,0],null,0);ETB.pail=pail;ETB.milk=milk;pail.visible=false});
+CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||!ETB.b)return [];const lx=ETB.b.worldToLocal(pl.position.clone());if(Math.abs(lx.x)>5.2||Math.abs(lx.z)>3.8)return [];const out=[],now=performance.now()/1000;
+  if(!SV.bucket&&Math.hypot(lx.x-2.2,lx.z+3.2)<1.6)out.push({label:'Acheter un seau (40 pts)',prio:8,fn:()=>{if(SV.pts<40&&!CHEATON()){toast('Il faut 40 points pour le seau');return}addPts(-40);SV.bucket=1;save();ETB.hookB.visible=false;toast('Tu as un seau ! Assieds-toi sur le tabouret pour traire Marguerite.')}});
+  if(Math.hypot(lx.x+.15,lx.z+1.55)<1.4)out.push({label:ETB.cd>now?'Marguerite se repose…':'Traire Marguerite',prio:8,fn:()=>{if(!SV.bucket){toast('Il te faut un seau : il est accroché au fond de l’étable (40 pts).');return}if(ETB.cd>now){toast('Marguerite se repose : reviens dans '+Math.ceil(ETB.cd-now)+' s');return}
     if(typeof SV.bagCap!=='undefined'&&bagCount()>=SV.bagCap){toast('Ton sac est plein : fais de la place pour le seau de lait !');return}
     const v=ETB.stool.getWorldPosition(new V3());pl.position.set(v.x,0,v.z);const c=ETB.cow.getWorldPosition(new V3());yaw=Math.atan2(c.x-v.x,c.z-v.z)+.3;ETB.pail.visible=true;ETB.milk.position.y=.05;
     act={id:'fmilk',t:0,dur:4.5,lock:true,done:()=>{ETB.pail.visible=false;ETB.cd=performance.now()/1000+120;bagAdd('Seau de lait');addPts(4);popText('+4',pl.position.clone().add(new V3(0,1.4,0)));toast('Un seau de lait tout frais dans ton sac ! Bois-le, donne-le ou vends-le à la fromagerie.')}};toast('Pschitt… pschitt… La traite commence !')}});

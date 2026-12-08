@@ -4,11 +4,11 @@ const SNK={held:null,bins:[],litter:[],aim:null,last:0};
 const SNACKS={
  glace:{n:'Glace',p:15,bites:4,verb:'Manger',fx:'saut',empty:'cornet'},
  churros:{n:'Churros',p:12,bites:3,verb:'Manger',fx:'vitesse',empty:'sachet'},
- barbe:{n:'Barbe à papa',p:12,bites:4,verb:'Manger',fx:'etoiles',empty:'baton'},
+ barbe:{n:'Barbe à papa',p:12,bites:4,verb:'Manger',fx:'vol',empty:'baton'},
  cafe:{n:'Café',p:10,bites:3,verb:'Boire',fx:'vitesse',empty:'gobelet'},
- the:{n:'Thé',p:10,bites:3,verb:'Boire',fx:'saut',empty:'gobelet'},
- choco:{n:'Chocolat chaud',p:14,bites:3,verb:'Boire',fx:'etoiles',empty:'gobelet'},
- soda:{n:'Canette de limonade',p:8,bites:3,verb:'Boire',fx:'vitesse',empty:'canette'},
+ the:{n:'Thé',p:10,bites:3,verb:'Boire',fx:'mini',empty:'gobelet'},
+ choco:{n:'Chocolat chaud',p:14,bites:3,verb:'Boire',fx:'geant',empty:'gobelet'},
+ soda:{n:'Canette de limonade',p:8,bites:3,verb:'Boire',fx:'pet',empty:'canette'},
  jus:{n:'Canette de jus de pomme',p:8,bites:3,verb:'Boire',fx:'saut',empty:'canette'}};
 /* ---------- meshes held in the right hand ---------- */
 function snackMesh(k,empty){const g=G(null);
@@ -30,11 +30,11 @@ const emptyKind=k=>SNACKS[k]?SNACKS[k].empty:k;
  document.head.appendChild(st);const m=document.createElement('div');m.id='snkMenu';m.hidden=true;m.innerHTML='<div class="in"><h3 id="snkT"></h3><div class="l" id="snkL"></div><button class="x" id="snkX">Fermer</button></div>';$('stage').appendChild(m);
  const gg=document.createElement('div');gg.id='bGauge';gg.hidden=true;gg.innerHTML='<i id="bgZone"></i><b id="bgCur"></b>';$('stage').appendChild(gg)}
 $('snkX').addEventListener('click',()=>$('snkMenu').hidden=true);$('snkMenu').addEventListener('click',e=>{if(e.target.id==='snkMenu')$('snkMenu').hidden=true});addEventListener('keydown',e=>{if(e.code==='Escape')$('snkMenu').hidden=true});
-function snackMenu(title,keys){$('snkT').textContent=title;$('snkL').innerHTML=keys.map(k=>`<button data-k="${k}">${esc(SNACKS[k].n)}<span>${CHEAT()?'Gratuit':SNACKS[k].p+' pts'}</span></button>`).join('');$('snkMenu').hidden=false}
+function snackMenu(title,keys){$('snkT').textContent=title;$('snkL').innerHTML=keys.map(k=>`<button data-k="${k}"><b class="nm">${esc(SNACKS[k].n)}${typeof fxTag==='function'?fxTag(SNACKS[k].fx):''}</b><span>${CHEAT()?'Gratuit':SNACKS[k].p+' pts'}</span></button>`).join('');$('snkMenu').hidden=false}
 $('snkL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,S_=SNACKS[k];if(!CHEAT()){if(SV.pts<S_.p){toast('Pas assez de points');return}addPts(-S_.p)}$('snkMenu').hidden=true;holdSnack(k);toast(S_.n+' ! Touche « '+S_.verb+' » quand tu veux.')});
 function snackUI(){const H=SNK.held;$('snkActs').hidden=!H;if(!H)return;$('snkUse').hidden=H.empty;if(!H.empty)$('snkUse').textContent=SNACKS[H.k].verb+(H.left>1?' ('+H.left+')':'');}
 $('snkUse').addEventListener('click',()=>{const H=SNK.held;if(!H||H.empty)return;const S_=SNACKS[H.k];act={id:S_.verb==='Boire'?'drink':'eat',t:0,dur:ONE[S_.verb==='Boire'?'drink':'eat']||1.3,fired:1};H.left--;
-  if(typeof EFF!=='undefined'&&S_.fx){EFF[S_.fx]=Math.max(EFF[S_.fx]||0,performance.now()/1000)+12}
+  if(typeof EFF!=='undefined'&&S_.fx){EFF[S_.fx]=Math.max(EFF[S_.fx]||0,performance.now()/1000)+12;if(typeof fxTxt==='function'&&H.left===S_.bites-1)toast(S_.n+' : '+fxTxt(S_.fx)+' !')}
   if(H.left<=0){const k=H.k;setTimeout(()=>{holdSnack(emptyKind(k),true);toast('Fini ! Jette le '+({gobelet:'gobelet',canette:'canette',cornet:'cornet',sachet:'sachet',baton:'bâton'}[emptyKind(k)])+' dans une poubelle (ou vise-la !)')},900)}else snackUI()});
 $('snkThrow').addEventListener('click',()=>{if(SNK.aim)return;const H=SNK.held;if(!H)return;const b=nearBin(1.8);
   if(b){dropHeld();addPts(3);popText('+3',b.p.clone().add(new V3(0,1.2,0)));toast('Merci ! La ville reste propre.');return}

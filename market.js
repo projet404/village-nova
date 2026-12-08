@@ -38,7 +38,7 @@ function stallGoods(st){const L=[];if(st.kind==='fruits')['pommes','poires','abr
   if(st.kind==='fleurs')L.push(['Bouquet de fleurs',20]);if(st.kind==='miel')L.push(['Pot de miel',18],['Confiture',15]);
   if(st.kind==='mall'){['pommes','poires','abricots'].forEach(n=>L.push([n,12]));if(typeof CROPS!=='undefined')CROPS.slice(0,8).forEach(c=>L.push([c[0],Math.round(c[6]*2)]));L.push(['Fromage',45],['Pot de miel',28],['Bouquet de fleurs',30])}return L}
 function openStall(st){const L=stallGoods(st);$('snkT').textContent=st.title+(st.kind==='mall'?' · plus cher, mais tout au même endroit':'');
-  $('snkL').innerHTML=(L.length?L.map(([n,p])=>`<button data-buy="${esc(n)}" data-p="${p}">Acheter : ${esc(n)}<span>${p} pts</span></button>`).join(''):'')+`<button data-sellhere="1">Vendre ce que j’ai dans mon sac<span>›</span></button>`;$('snkMenu').hidden=false}
+  $('snkL').innerHTML=(L.length?L.map(([n,p])=>`<button data-buy="${esc(n)}" data-p="${p}"><b class="nm">Acheter : ${esc(n)}${(()=>{const v=typeof BAGV==='function'?BAGV(n):null;return v&&!v.noeat&&typeof fxTag==='function'?fxTag(v.fx):''})()}</b><span>${p} pts</span></button>`).join(''):'')+`<button data-sellhere="1">Vendre ce que j’ai dans mon sac<span>›</span></button>`;$('snkMenu').hidden=false}
 addEventListener('load',()=>$('snkL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.buy){e.stopImmediatePropagation();const n=b.dataset.buy,p=+b.dataset.p;if(SV.pts<p){toast('Pas assez de points');return}if(bagCount()>=SV.bagCap){toast('Ton sac est plein !');return}addPts(-p);bagAdd(n);toast(n+' dans ton sac (−'+p+' pts)')}
   else if(b.dataset.sellhere){e.stopImmediatePropagation();$('snkMenu').hidden=true;$('bagBox').hidden=false;renderBag()}},true));

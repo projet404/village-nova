@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Grand champ de foire (nuit 5) : la fête foraine et l'Allée des jeux réunies dans une seule grande fête,
    une seule clôture, un sol commun, une allée centrale, autos tamponneuses, course de chevaux de bois, nouveaux kiosques ===== */
-const BIGF={poly:[[30.0,25.8],[35.3,20.5],[50,20.5],[61.8,32.3],[61.8,72],[63,73.2],[63,103.5],[20.8,103.5],[20.8,95.5],[20.8,88.5],[20.8,35.3],[25.8,30.0]],gaps:[[11,0],[8,9]],cars:[],race:null};
+const BIGF={poly:[[30.0,25.8],[35.3,20.5],[50,20.5],[61.8,32.3],[61.8,72],[63,73.2],[63,103.5],[44.5,103.5],[38.5,103.5],[20.8,103.5],[20.8,95.5],[20.8,88.5],[20.8,35.3],[25.8,30.0]],gaps:[[13,0],[10,11],[7,8]],cars:[],race:null};
 occ(20,18,64,64);
 {const g=G(S);
  /* common sandy ground under everything */
@@ -43,35 +43,74 @@ BIGF.kiosks=[];
    g.updateMatrixWorld(true);colBox(x,z,1.05,1.25,r);const f=g.localToWorld(new V3(0,0,1.9));BIGF.kiosks.push({p:f,t,list})})}
 CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];const x=pl.position.x,z=pl.position.z,out=[];BIGF.kiosks.forEach(k=>{if(Math.hypot(k.p.x-x,k.p.z-z)<2.6)out.push({label:'Acheter · '+k.t,prio:5,fn:()=>snackMenu(k.t,k.list)})});return out});
 
-/* ---------- autos tamponneuses ---------- */
-{const C0={x:29.5,z:73,w:13,d:9};BIGF.rink=C0;const g=G(S,[C0.x,0,C0.z]);
- const fl=new THREE.Mesh(new THREE.BoxGeometry(C0.w,.16,C0.d),tm(0x5a6a8a,'tiles'));fl.position.y=.08;fl.receiveShadow=true;g.add(fl);
- /* rubber barrier */[[0,C0.d/2,C0.w,.3],[0,-C0.d/2,C0.w,.3],[C0.w/2,0,.3,C0.d],[-C0.w/2,0,.3,C0.d]].forEach(([x,z,a,b],i)=>{const m=FM(rbox(a,.45,b,.08,1),PLAIN(i%2?0xffd23a:0xe2384a),g,[x,.38,z],null,.004)});
- /* roof on posts, with a grid of bulbs */[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>FM(CYL(.12,.14,4.2,10),tmap(stripeT('#ffd23a','#3a3046',8),[1,3]),g,[sx*(C0.w/2-.1),2.1,sz*(C0.d/2-.1)],null,.004));
- {const rf=new THREE.Mesh(new THREE.BoxGeometry(C0.w+.8,.3,C0.d+.8),new THREE.MeshToonMaterial({map:awningTex('#3a8ae0'),gradientMap:grad}));rf.position.y=4.3;g.add(rf);FM(new THREE.BoxGeometry(C0.w+.9,.5,C0.d+.9),PLAIN(0xfff6ea),g,[0,4.05,0],null,.004);
-  const grid=new THREE.Mesh(new THREE.PlaneGeometry(C0.w,C0.d),new THREE.MeshBasicMaterial({color:0x2a2a40,side:THREE.DoubleSide}));grid.rotation.x=PI/2;grid.position.y=3.78;g.add(grid);
-  const pts=[];for(let i=0;i<10;i++){pts.push([-C0.w/2+.4+i*(C0.w-.8)/9,3.75,C0.d/2+.25]);pts.push([-C0.w/2+.4+i*(C0.w-.8)/9,3.75,-C0.d/2-.25])}ibulbs(g,pts);
-  [-1,1].forEach(s=>{const sg=new THREE.Mesh(new THREE.PlaneGeometry(6,.9),fsignMat('AUTOS TAMPONNEUSES',{w:1100,h:170,bg:'#e2384a'}));sg.position.set(0,4.05,s*(C0.d/2+.47));if(s<0)sg.rotation.y=PI;g.add(sg)})}
- colBox(C0.x,C0.z,C0.w/2+.15,C0.d/2+.15);
- const cols=[0xe2384a,0x3a8ae0,0x2fbf8a,0xffd23a,0x9a5cff,0xff7ab0];
- for(let i=0;i<6;i++){const c=G(g,[rnd(-4,4),.16,rnd(-2.5,2.5)]);const col=cols[i];
-   FM(rbox(1.3,.32,.9,.14,2),SHINY(col),c,[0,.28,0],null,.006);FM(new THREE.TorusGeometry(.6,.09,8,24),PLAIN(0x2a2733),c,[0,.18,0],[PI/2,0,0],.004);c.children[c.children.length-1].scale.set(1.18,.82,1);
-   FM(rbox(.42,.5,.7,.1,2),SHINY(col),c,[-.42,.55,0],null,.005);FM(rbox(.6,.08,.62,.04,1),PLAIN(0x2a2733),c,[.05,.46,0],null,.003);FM(CYL(.03,.03,.3,6),PLAIN(0x2a2733),c,[.38,.55,0],[0,0,.5],0);FM(new THREE.TorusGeometry(.1,.02,6,16),PLAIN(0x2a2733),c,[.44,.68,0],[0,PI/2,.5],0);
-   FM(CYL(.025,.025,3.1,6),SHINY(0xc0c8d8),c,[-.55,2.1,0],null,0);const sp=new THREE.Mesh(SPH(.08,8,6),LIT(0xfff2a0));sp.position.set(-.55,3.62,0);c.add(sp);
-   GR.dyn.add(c);BIGF.cars.push({g:c,vx:rnd(-1.6,1.6),vz:rnd(-1.6,1.6),spark:sp})}
- const run=dt=>{const on=!!BIGF.ride;const hw=C0.w/2-.85,hd=C0.d/2-.65;BIGF.cars.forEach((c,i)=>{const p=c.g.position;const sp=on?2.6:.9;const v=Math.hypot(c.vx,c.vz)||1;c.vx*=sp/v;c.vz*=sp/v;
-     if(on&&i===0){c.vx+=(Math.random()-.5)*dt*6;c.vz+=(Math.random()-.5)*dt*6}
-     p.x+=c.vx*dt;p.z+=c.vz*dt;let hit=false;if(p.x>hw){p.x=hw;c.vx=-Math.abs(c.vx);hit=true}if(p.x<-hw){p.x=-hw;c.vx=Math.abs(c.vx);hit=true}if(p.z>hd){p.z=hd;c.vz=-Math.abs(c.vz);hit=true}if(p.z<-hd){p.z=-hd;c.vz=Math.abs(c.vz);hit=true}
-     for(let j=i+1;j<BIGF.cars.length;j++){const o=BIGF.cars[j],q=o.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);if(d<1.25&&d>1e-3){const nx=dx/d,nz=dz/d,push=(1.25-d)/2;p.x-=nx*push;p.z-=nz*push;q.x+=nx*push;q.z+=nz*push;
-       const t1=c.vx,t2=c.vz;c.vx=o.vx;c.vz=o.vz;o.vx=t1;o.vz=t2;hit=true;if(on&&(i===0)&&typeof SFX!=='undefined'&&SFX.play)try{SFX.play('land')}catch(_){}
-       const w=g.localToWorld(p.clone().add(q).multiplyScalar(.5));PA.burst(w.x,.7,w.z,8,1.5,{c:0xffd23a,s:.05,life:.35,h:1})}}
-     const ty=Math.atan2(-c.vz,c.vx);let d=ty-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.y+=d*Math.min(1,dt*(hit?12:4));c.spark.visible=Math.random()<(on?.7:.25)})};
- VILLAGE.anim.push(t=>{const dt=clamp(t-(BIGF.t||t),0,.05);BIGF.t=t;run(dt);if(BIGF.ride&&t-BIGF.ride.t0>BIGF.ride.dur){BIGF.ride=null;if(FRIDE.on==='siege'&&SEAT.kind==='fseat'&&BIGF.seated){BIGF.seated=false;seatEnd();toast('Fin du tour ! Reviens quand tu veux.')}}})}
-CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];const R_=BIGF.rink,x=pl.position.x,z=pl.position.z;if(Math.abs(x-R_.x)>R_.w/2+2.2||Math.abs(z-R_.z)>R_.d/2+2.2)return [];
-  return [{label:'Autos tamponneuses (10 pts)',prio:7,fn:()=>{if(!CHEATON()&&SV.pts<10){toast('Il faut 10 points');return}addPts(-10);const c=BIGF.cars[0];BIGF.ride={t0:performance.now()/1000,dur:30};BIGF.seated=true;
-    seatBegin('fseat',()=>{c.g.updateMatrixWorld(true);return c.g.localToWorld(new V3(.05,.42,0))},()=>{const q=new THREE.Quaternion();c.g.getWorldQuaternion(q);const d=new V3(1,0,0).applyQuaternion(q);return Math.atan2(d.x,d.z)},{x:R_.x,y:0,z:R_.z+R_.d/2+1.4},'Descendre',{cd:6,cp:.22});
-    toast('Attache ta ceinture… c’est parti pour 30 secondes !')}}]});
-addEventListener('load',()=>{const _se=seatEnd;seatEnd=function(){BIGF.ride=null;BIGF.seated=false;_se()}});
+/* ---------- autos tamponneuses (L3) : grande piste (33 × 18 m, 5 fois l'ancienne) au nord de la fête, sortie par la porte nord.
+   On conduit vraiment (joystick / flèches) ; chocs et rebonds (vitesses échangées le long du choc, rebond sur les bords), vibration du téléphone à chaque choc.
+   Jeu de français : 4 autos portent un mot ; tamponne celle de la bonne réponse ! ---------- */
+const RK={x:41.5,z:115.5,w:33,d:18};BIGF.rink=Object.assign(RK,{ent:{x:41.5,z:104.6}});BIGF.drv={on:false,cars:[],me:null,hitT:0,shake:0};
+occ(20,104,64,125.5);
+function bumperCar(g,col){const c=G(g);
+  FM(rbox(1.3,.32,.9,.14,2),SHINY(col),c,[0,.28,0],null,.006);const b=FM(new THREE.TorusGeometry(.6,.09,8,24),PLAIN(0x2a2733),c,[0,.18,0],[PI/2,0,0],.004);b.scale.set(1.18,.82,1);
+  FM(rbox(.42,.5,.7,.1,2),SHINY(col),c,[-.42,.55,0],null,.005);FM(rbox(.6,.08,.62,.04,1),PLAIN(0x2a2733),c,[.05,.46,0],null,.003);FM(CYL(.03,.03,.3,6),PLAIN(0x2a2733),c,[.38,.55,0],[0,0,.5],0);FM(new THREE.TorusGeometry(.1,.02,6,16),PLAIN(0x2a2733),c,[.44,.68,0],[0,PI/2,.5],0);
+  FM(CYL(.025,.025,3.1,6),SHINY(0xc0c8d8),c,[-.55,2.1,0],null,0);const sp=new THREE.Mesh(SPH(.08,8,6),LIT(0xfff2a0));sp.position.set(-.55,3.62,0);c.add(sp);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.62),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide}));fl.position.set(-.55,3.15,0);fl.visible=false;c.add(fl);return {c,sp,fl}}
+{const g=G(S,[RK.x,0,RK.z]);BIGF.rinkG=g;const D=BIGF.drv;
+ const fl=new THREE.Mesh(new THREE.BoxGeometry(RK.w,.16,RK.d),tm(0x5a6a8a,'tiles'));fl.position.y=.08;fl.receiveShadow=true;g.add(fl);
+ /* barrière en caoutchouc */[[0,RK.d/2,RK.w,.3],[0,-RK.d/2,RK.w,.3],[RK.w/2,0,.3,RK.d],[-RK.w/2,0,.3,RK.d]].forEach(([x,z,a,b],i)=>FM(rbox(a,.45,b,.08,1),PLAIN(i%2?0xffd23a:0xe2384a),g,[x,.38,z],null,.004));
+ /* grand toit sur poteaux, guirlandes */for(let i=0;i<=4;i++)[-1,1].forEach(sz=>FM(CYL(.14,.16,4.6,10),tmap(stripeT('#ffd23a','#3a3046',8),[1,3]),g,[-RK.w/2+.1+i*(RK.w-.2)/4,2.3,sz*(RK.d/2-.1)],null,.004));
+ {const rf=new THREE.Mesh(new THREE.BoxGeometry(RK.w+1,.3,RK.d+1),new THREE.MeshToonMaterial({map:awningTex('#3a8ae0'),gradientMap:grad}));rf.position.y=4.7;g.add(rf);FM(new THREE.BoxGeometry(RK.w+1.1,.5,RK.d+1.1),PLAIN(0xfff6ea),g,[0,4.45,0],null,.004);
+  const grid=new THREE.Mesh(new THREE.PlaneGeometry(RK.w,RK.d),new THREE.MeshBasicMaterial({color:0x2a2a40,side:THREE.DoubleSide}));grid.rotation.x=PI/2;grid.position.y=4.18;g.add(grid);
+  const pts=[];for(let i=0;i<24;i++){pts.push([-RK.w/2+.4+i*(RK.w-.8)/23,4.15,RK.d/2+.3]);pts.push([-RK.w/2+.4+i*(RK.w-.8)/23,4.15,-RK.d/2-.3])}ibulbs(g,pts);
+  [-1,1].forEach(s=>{const sg=new THREE.Mesh(new THREE.PlaneGeometry(9,1.2),fsignMat('AUTOS TAMPONNEUSES',{w:1100,h:150,bg:'#e2384a'}));sg.position.set(0,4.45,s*(RK.d/2+.57));if(s<0)sg.rotation.y=PI;g.add(sg)})}
+ colBox(RK.x,RK.z,RK.w/2+.15,RK.d/2+.15);
+ /* porte nord de la fête, face à la piste */{const a=G(S,[41.5,0,103.5]);[-3,3].forEach(x=>{FM(CYL(.2,.22,4.6,12),tmap(stripeT('#e2384a','#fff6ea',8),[1,3]),a,[x,2.3,0],null,.004);FM(SPH(.3,12,10),SHINY(0xffc83a),a,[x,4.75,0],null,0);colCirc(41.5+x,103.5,.24)});
+   const sm=new THREE.Mesh(new THREE.PlaneGeometry(5.6,.9),fsignMat('AUTOS TAMPONNEUSES →',{w:1100,h:170,bg:'#e2384a'}));sm.position.set(0,4.1,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb);
+   const pg=new THREE.PlaneGeometry(5,2.2);pg.rotateX(-PI/2);const pm=new THREE.Mesh(pg,tm(0xfff0d8,'cobble'));pm.position.set(0,.03,1.1);a.add(pm)}
+ const cols=[0xe2384a,0x3a8ae0,0x2fbf8a,0xffd23a,0x9a5cff,0xff7ab0,0xff8a2a,0x5ad8ff,0x8ad85a,0xffffff,0x3a3046];
+ for(let i=0;i<11;i++){const {c,sp,fl}=bumperCar(g,cols[i]);c.position.set(rnd(-13,13),.16,rnd(-6,6));c.rotation.y=rnd(0,TAU);GR.dyn.add(c);
+   BIGF.cars.push({g:c,spark:sp,flag:fl,vx:0,vz:0,h:c.rotation.y,ai:true,tg:null,word:null,spd:rnd(1.8,2.8)})}
+ VILLAGE.ground.push((x,z)=>D.on&&Math.abs(x-RK.x)<RK.w/2&&Math.abs(z-RK.z)<RK.d/2?.58:0);
+ const R_=.72,hw=RK.w/2-.85,hd=RK.d/2-.75,E_=.85;
+ const hitFx=(p,imp,mine)=>{const w=g.localToWorld(p.clone());PA.burst(w.x,.7,w.z,Math.round(6+imp*6),1.5+imp,{c:0xffd23a,s:.05,life:.35,h:1});
+   if(mine&&performance.now()-D.hitT>90){D.hitT=performance.now();D.shake=Math.min(.35,.08+imp*.06);try{if(navigator.vibrate)navigator.vibrate(Math.round(Math.min(220,30+imp*45)))}catch(_){}try{SFX.play(imp>2?'land':'pop')}catch(_){}}};
+ const run=dt=>{const on=D.on,cars=BIGF.cars;
+   for(const c of cars){const p=c.g.position;let thr=0,steer=0;
+     if(!c.ai){thr=clamp(jy+((keys.ArrowUp||keys.KeyW)?1:0)-((keys.ArrowDown||keys.KeyS)?1:0),-1,1);steer=clamp(jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0),-1,1)}
+     else{if(!c.tg||Math.hypot(c.tg.x-p.x,c.tg.z-p.z)<1.5||Math.random()<dt*.15){const me=D.me;c.tg=on&&me&&!c.word&&Math.random()<.35?{x:me.g.position.x,z:me.g.position.z}:{x:rnd(-hw,hw),z:rnd(-hd,hd)}}
+       const want=Math.atan2(-(c.tg.z-p.z),c.tg.x-p.x);let dh=want-c.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));steer=-clamp(dh*2,-1,1);const fs=c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h);thr=fs<(on?(c.word?1.9:c.spd):1.2)?.7:0}
+     const fx=Math.cos(c.h),fz=-Math.sin(c.h);let fwd=c.vx*fx+c.vz*fz,lat=-c.vx*fz+c.vz*fx;
+     fwd+=thr*(c.ai?4:7)*dt;fwd*=Math.exp(-.9*dt);lat*=Math.exp(-3.5*dt);const mx=c.ai?3.2:5.6;fwd=clamp(fwd,-mx*.6,mx);
+     c.h-=steer*(c.ai?1.8:2.6)*dt*(Math.abs(fwd)>.3?Math.sign(fwd):1);c.vx=fwd*fx-lat*fz;c.vz=fwd*fz+lat*fx;
+     p.x+=c.vx*dt;p.z+=c.vz*dt;
+     /* bords : rebond */let imp=0;if(p.x>hw){p.x=hw;if(c.vx>0){imp=c.vx;c.vx=-c.vx*E_}}if(p.x<-hw){p.x=-hw;if(c.vx<0){imp=-c.vx;c.vx=-c.vx*E_}}if(p.z>hd){p.z=hd;if(c.vz>0){imp=c.vz;c.vz=-c.vz*E_}}if(p.z<-hd){p.z=-hd;if(c.vz<0){imp=-c.vz;c.vz=-c.vz*E_}}
+     if(imp>.6){c.h+=rnd(-.25,.25)*imp*.3;hitFx(p.clone().setY(.5),imp,!c.ai)}}
+   /* chocs entre autos : on échange les vitesses le long de la ligne du choc (masses égales) */
+   for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j],p=a.g.position,q=b.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);if(d>=2*R_||d<1e-4)continue;
+     const nx=dx/d,nz=dz/d,push=(2*R_-d)/2;p.x-=nx*push;p.z-=nz*push;q.x+=nx*push;q.z+=nz*push;const vA=a.vx*nx+a.vz*nz,vB=b.vx*nx+b.vz*nz,vr=vB-vA;if(vr>=0)continue;const J=-(1+E_)*vr/2;
+     a.vx-=J*nx;a.vz-=J*nz;b.vx+=J*nx;b.vz+=J*nz;a.h+=rnd(-.3,.3)*J*.25;b.h+=rnd(-.3,.3)*J*.25;const mine=!a.ai||!b.ai;if(J>.3)hitFx(p.clone().add(q).multiplyScalar(.5).setY(.5),J,mine);
+     const myv=!a.ai?vA:(!b.ai?-vB:0);/* c'est moi qui tamponne (j'allais vers l'autre) */
+     if(on&&mine&&J>.5&&myv>.8&&FGM.st===DRVST&&FGM.phase==='play'){const o=a.ai?a:b;if(o.word){const ok=o.word===DRVST.q[1];const w=g.localToWorld(o.g.position.clone().setY(2.6));fairAnswer(ok,w,DRVST.q[1])}}}
+   for(const c of cars){c.g.rotation.y=c.h;c.spark.visible=Math.random()<(on?.7:.25)}};
+ VILLAGE.anim.push(t=>{const dt=clamp(t-(BIGF.t||t),0,.05);BIGF.t=t;if(!dt)return;if(!D.on&&Math.abs(pl.position.x-RK.x)>70)return;run(dt)})}
+FARMPOSE.fdrive=(p,t)=>{FARMPOSE.fseat(p,t);arms.forEach(a=>{a.sh.rotation.set(-1.05,0,a.s*-.12);a.e.rotation.set(-.45,0,0)});return 'happy'};
+const DRVQ=(typeof QB!=='undefined'?QB:[]).concat(typeof QARC!=='undefined'?QARC:[]);
+const DRVST={name:'Autos tamponneuses (conduire)',g:BIGF.rinkG,spot:[0,0,-RK.d/2-1.4],yaw:()=>{const c=BIGF.drv.me;return c?Math.atan2(Math.cos(c.h),-Math.sin(c.h)):PI},joy:true,unit:'Question',bank:DRVQ.map((q,i)=>i),n:8,win:'As du volant et des mots !',
+  cam:[[0,4,-14],[0,0,0]],camP:[[0,5,-15],[0,0,0]],fovL:55,fovP:70,hint:'Conduis avec le joystick (ou les flèches) et tamponne l’auto qui porte la bonne réponse !',
+  start(){const D=BIGF.drv,me=BIGF.cars[0];D.on=true;D.me=me;me.ai=false;me.g.position.set(0,.16,-RK.d/2+1.5);me.vx=me.vz=0;me.h=-PI/2;standPose('fdrive');$('joy').hidden=false},
+  stop(){const D=BIGF.drv;D.on=false;if(D.me)D.me.ai=true;D.me=null;this.spot=[0,0,-RK.d/2-1.4];BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});pl.position.y=0;
+    const e=RK.ent;setTimeout(()=>{if(!FGM.st){pl.position.set(e.x,0,e.z+.8);yaw=PI}},0)},
+  ask(qi){const q=DRVQ[qi];this.q=q;const opts=fshuffle([q[1],...q[2]]).slice(0,4);const ai=fshuffle(BIGF.cars.filter(c=>c.ai));BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});
+    opts.forEach((w,i)=>{const c=ai[i];c.word=w;if(c.flag.material.map)c.flag.material.map.dispose();c.flag.material.map=tagTex(w);c.flag.material.needsUpdate=true;c.flag.visible=true});
+    fairQ(q[0].replace('___','……'),'Autos tamponneuses · tamponne la bonne réponse');fairOpts(opts,false)},
+  tick(dt,t){const D=BIGF.drv,c=D.me;if(!c)return;const p=c.g.position;this.spot=[p.x,0,p.z];pl.position.y=.42;
+    BIGF.cars.forEach(k=>{if(k.word)k.flag.lookAt(C.position)});
+    const fx=Math.cos(c.h),fz=-Math.sin(c.h),sh=D.shake;D.shake=Math.max(0,D.shake-dt*1.2);const sx=sh?rnd(-sh,sh):0,sy=sh?rnd(-sh,sh):0;
+    this.cam[0]=[p.x-fx*5.5+sx,3.2+sy,p.z-fz*5.5];this.cam[1]=[p.x+fx*3,.9,p.z+fz*3];this.camP[0]=[p.x-fx*6.5+sx,4+sy,p.z-fz*6.5];this.camP[1]=this.cam[1]}};
+STANDS.push(DRVST);
+/* ancien emplacement de la petite piste, dans la fête : bancs, fleurs et un panneau vers la nouvelle piste */
+{const g=G(S,[29.5,0,73]);[[-3,0,PI/2],[3,0,-PI/2]].forEach(([x,z,r])=>{const b=G(g,[x,0,z],[0,r,0]);bench(b);colBox(29.5+x,73+z,.35,.95)});
+ [[0,-2.5],[0,2.5]].forEach(([x,z])=>{FM(CYL(.9,1,.5,16),tm(0xd8d0c4,'stone'),g,[x,.25,z],null,.004);for(let k=0;k<8;k++)FM(SPH(.18,8,6),PLAIN([0xff6a9a,0xffd23a,0xfff6ea,0x9a5cff][k%4]),g,[x+Math.cos(k)*.55,.6,z+Math.sin(k)*.55],null,0);colCirc(29.5+x,73+z,1)});
+ const p=G(g,[0,0,0]);FM(CYL(.07,.08,2.6,8),WOOD(0x6b4a34),p,[0,1.3,0],null,.003);colCirc(29.5,73,.12);
+ const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.6),fsignMat('Autos tamponneuses : porte nord ↑',{w:900,h:200,bg:'#e2384a'}));sm.position.set(0,2.2,0);sm.rotation.y=PI/2;p.add(sm);const sb=sm.clone();sb.rotation.y=-PI/2;p.add(sb)}
 
 /* ---------- course de chevaux de bois (questions de français) ---------- */
 const QCOURSE=[['Le cheval ___ (galoper) dans le pré — présent','galope',['galopes','galopent']],['Les chevaux ___ (sauter) la haie — passé composé','ont sauté',['on sauté','ont sauter']],

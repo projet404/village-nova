@@ -119,8 +119,8 @@ setInterval(()=>{if(shopKind==='potager'&&!$('shop3').hidden)renderGarden()},200
 {const b=document.createElement('button');b.dataset.m='potager';b.textContent='Mon potager';$('moves').appendChild(b)}
 {const _sa=startAct;startAct=function(id){if(id==='potager'){openGarden();return}return _sa(id)}}
 /* ---- foods ---- */
-const FOODS=[['Crêpe au sucre',25,'vitesse',90],['Croissant',20,'saut',90],['Glace trois boules',35,'x2',120],['Bubble tea',30,'pousse',150],['Part de pizza',30,'vitesse',120],['Onigiri',20,'pousse',90],
- ['Macarons',40,'x2',150],['Smoothie fraise',25,'saut',120],['Gaufre',30,'etoiles',90],['Barbe à papa',35,'x2',90]];
+const FOODS=[['Crêpe au sucre',25,'vitesse',90],['Croissant',20,'saut',90],['Glace trois boules',35,'x2',120],['Bubble tea',30,'pousse',150],['Part de pizza',30,'pet',120],['Onigiri',20,'pousse',90],
+ ['Macarons',40,'x2',150],['Smoothie fraise',25,'vol',120],['Gaufre',30,'geant',90],['Barbe à papa',35,'x2',90]];
 const EFFN={vitesse:'Course rapide',saut:'Super saut',x2:'Points ×2',pousse:'Potager ×2',etoiles:'Paillettes'};
 function foodModel(i){const g=new THREE.Group();switch(i){
   case 0:{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.22,0);s.quadraticCurveTo(.2,.18,0,.22);s.closePath();const m=FM(new THREE.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelSize:.01,bevelThickness:.01}),PLAIN(0xe8b870),g,[-.08,0,-.02],null,.004);for(let k=0;k<6;k++)FM(SPH(.008,4,3),PLAIN(0xffffff),g,[rnd(-.05,.08),rnd(.02,.14),.03],null,0);break}
@@ -151,11 +151,11 @@ function renderShop(){const seeds=shopKind==='graines';$('shopT').textContent=pi
   const L_=seeds?CROPS:FOODS,inv=seeds?SV.seeds:SV.food;let h='<div class="grid">';
   if(pickBed&&seeds&&shopSel==null){const k=CROPS.findIndex((c,i)=>inv[i]>0);shopSel=k>=0?k:null}
   L_.forEach((c,i)=>{const n=CHEAT()?'∞':(inv[i]||0);if(shopTab==='bag'&&!pickBed&&!CHEAT()&&!(inv[i]>0))return;const key=(seeds?'C:':'K:')+i;want(key);const src=THUMB[key]?` src="${THUMB[key]}" class="ok"`:'';
-    const own=CHEAT()||inv[i]>0,tag=pickBed?(own?'×'+n:c[1]+' pts'):shopTab==='bag'?'×'+n:(CHEAT()?'Gratuit':c[1]+' pts');h+=`<button class="card${pickBed&&!own?' locked':''}" data-i="${i}" aria-pressed="${shopSel===i}"><span class="ph"><img data-k="${key}" alt=""${src}></span><span class="nm">${esc(c[0])}</span><span class="tag${(pickBed?own:shopTab==='bag')?' on':''}">${tag}</span></button>`});
+    const own=CHEAT()||inv[i]>0,tag=pickBed?(own?'×'+n:c[1]+' pts'):shopTab==='bag'?'×'+n:(CHEAT()?'Gratuit':c[1]+' pts');h+=`<button class="card${pickBed&&!own?' locked':''}" data-i="${i}" aria-pressed="${shopSel===i}"><span class="ph"><img data-k="${key}" alt=""${src}></span><span class="nm">${esc(c[0])}</span>${!seeds&&typeof fxTag==='function'?fxTag(c[2]):''}<span class="tag${(pickBed?own:shopTab==='bag')?' on':''}">${tag}</span></button>`});
   h+='</div>';if(pickBed)h=(CHEAT()||CROPS.some((c,i)=>inv[i]>0)?'<p class="note" style="margin:0 0 10px">Touche une graine puis « Semer ». Celles marquées en points s’achètent et se sèment d’un coup.</p>':'<p class="note" style="margin:0 0 10px">Tu n’as pas encore de graines : choisis-en une ici, elle sera achetée et semée tout de suite (ou va à la boutique Graines &amp; Potager, rue du Marché).</p>')+h;
   else if(shopTab==='bag'&&h==='<div class="grid"></div>')h=`<p class="note">${seeds?'Tu n’as pas encore de graines. Achète-en à la boutique Graines & Potager, rue du Marché.':'Ton sac est vide. Achète à manger à la Crêperie.'}</p>`;
   if(seeds&&shopTab==='buy')h+='<p class="note">Les cultures poussent en temps réel (de 3 min à 4 h), même jeu fermé. Plus une culture rapporte, plus elle est longue et demande de l’attention. Bêche, sème, arrose, désherbe et récolte au jardin partagé.</p>';
-  if(!seeds&&shopTab==='buy')h+='<p class="note">Chaque plat donne un bonus pendant un moment : course rapide, super saut, points ×2, potager ×2 ou paillettes.</p>';
+  if(!seeds&&shopTab==='buy')h+='<p class="note">Chaque plat a un effet pendant un moment (écrit sous le plat) : courir plus vite, sauter plus haut, voler, devenir géant ou tout petit, points ×2, potager ×2, paillettes… ou péter !</p>';
   $('tabBody3').innerHTML=h;const b=$('buyBar3');if(shopSel==null){b.hidden=true;return}b.hidden=false;const c=L_[shopSel],n=CHEAT()?'∞':(inv[shopSel]||0);
   const info=seeds?`${c[7]} · pousse en ${fmtDur(c[2])} · rapporte ${c[6]} pts`:`${EFFN[c[2]]} · ${c[3]} s`;
   b.innerHTML=`<span class="bt"><b>${esc(c[0])}</b><span>${info} · ${n} en stock</span></span>`+(CHEAT()||(pickBed&&!(inv[shopSel]>0))?'':`<button class="alt" data-buy3="1"${SV.pts>=c[1]?'':' disabled'}>Acheter ${c[1]} pts</button>`)+
