@@ -48,8 +48,10 @@ CTXP.push(()=>{if(!inRoom||aiming||FRIDE.on||place)return [];const R=inRoom.room
 .plan .dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-top:10px}
 .plan .dest button{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:12px;min-height:42px;padding:4px 8px;cursor:pointer;background:#f3f1f8;color:var(--ink);display:flex;align-items:center;gap:6px;text-align:left}
 .plan .dest button i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}.plan .dest button:hover{background:#e7e3f3}
-.plan p{margin:8px 0 0;color:var(--soft);font-size:13px}`;document.head.appendChild(css);
- const box=document.createElement('div');box.className='plan';box.id='planBox';box.hidden=true;box.innerHTML='<div><header><h2>Plan du village<small style="display:block;font:600 13px system-ui,sans-serif;opacity:.75;margin-top:2px">Clique sur la carte pour te téléporter (coût 5 points)</small></h2><button class="x" id="planX">Fermer</button></header><canvas id="planCv" width="900" height="900" aria-label="Plan du village"></canvas><div class="dest" id="planDest"></div><p>Touche un lieu pour t’y téléporter · 5 pts</p></div>';stage.appendChild(box);
+.plan p{margin:8px 0 0;color:var(--soft);font-size:13px}
+.plan .pwrap{position:relative}.plan .pzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.plan .pzoom button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(31,26,43,.3);font:900 24px system-ui,sans-serif;color:#2f7a6a;cursor:pointer;line-height:1}.plan .pzoom button:active{transform:scale(.92)}`;document.head.appendChild(css);
+ const box=document.createElement('div');box.className='plan';box.id='planBox';box.hidden=true;box.innerHTML='<div><header><h2>Plan du village<small style="display:block;font:600 13px system-ui,sans-serif;opacity:.75;margin-top:2px">Clique sur la carte pour te téléporter (coût 5 points)</small></h2><button class="x" id="planX">Fermer</button></header><div class="pwrap"><canvas id="planCv" width="900" height="900" aria-label="Plan du village"></canvas><div class="pzoom"><button id="planZin" aria-label="Zoomer">+</button><button id="planZout" aria-label="Dézoomer">−</button><button id="planMe" aria-label="Où suis-je ?">◎</button></div></div><div class="dest" id="planDest"></div><p>Touche un lieu pour t’y téléporter · 5 pts · Zoome avec + et −, la molette ou deux doigts ; glisse pour te déplacer ; ◎ = où suis-je ?</p></div>';stage.appendChild(box);
  const b=document.createElement('button');b.dataset.m='plan';b.textContent='Plan du village';$('moves').prepend(b);
  $('planX').addEventListener('click',()=>box.hidden=true);box.addEventListener('click',e=>{if(e.target===box)box.hidden=true})}
 const DEST=()=>{const L_=[['Place',0,5,'#e2384a'],['Fête foraine',fairW(0,23).x,fairW(0,23).z,'#ff7ab0'],['Jardin partagé',38.5,2.6,'#5aa04a'],['Écuries',73,62,'#8a5a3a'],['Carrière CSO',62,AR.z,'#c8935a'],['Piscine',-66,0,'#3a8ae0'],
@@ -59,7 +61,11 @@ const DEST=()=>{const L_=[['Place',0,5,'#e2384a'],['Fête foraine',fairW(0,23).x
   VILLAGE.houses.forEach(h=>{if(ownsHouse(h.type)&&!CHEAT())L_.push(['Chez '+CHN()+' · '+h.name,h.door.x,h.door.z,'#ffd23a'])});return L_};
 function planGo(x,z){if(FRIDE.on||FGM.st||RIDE.on||ACCRO.on||SWIM.game||CSO.on){toast('Termine d’abord ce que tu fais');return}if(!CHEATON()&&SV.pts<5){toast('Il faut 5 points pour te téléporter');return}addPts(-5);if(aiming)setAim(false);if(inRoom)exitHouse();
   pl.position.set(x,0,z);vy=0;camT.set(x,1.15,z);if(pet){pet.root.position.set(x+.8,0,z+.6)}$('planBox').hidden=true;PA.burst(x,1,z,40,2,{c:()=>hueC(Math.random()),s:.08,life:.9,h:1});toast('Te voilà arrivée ! (−5 pts)')}
-function drawPlan(){const c=$('planCv'),x=c.getContext('2d'),N=c.width,k=N/410,X=v=>(205-v)*k,Y=v=>(205-v)*k;x.clearRect(0,0,N,N);
+/* J11 : vue du plan (zoom + déplacement) ; le fond est dessiné une fois, le marqueur « Tu es ici » est animé par-dessus */
+const PV={z:1,cx:0,cz:0,base:null,raf:0};
+function planClamp(){PV.z=clamp(PV.z,1,8);const h=205/PV.z;PV.cx=clamp(PV.cx,-205+h,205-h);PV.cz=clamp(PV.cz,-205+h,205-h)}
+function drawPlan(){const cv=$('planCv'),N=cv.width;if(!PV.base){PV.base=document.createElement('canvas');PV.base.width=PV.base.height=N}planClamp();
+  const c=PV.base,x=c.getContext('2d'),kk=N/410*PV.z;let k=kk;const X=v=>N/2+(PV.cx-v)*kk,Y=v=>N/2+(PV.cz-v)*kk;x.clearRect(0,0,N,N);
   x.fillStyle='#cfe8b0';x.fillRect(0,0,N,N);
   /* trees */
   const tr=INS.trunk;if(tr){const p=new V3();x.fillStyle='#9ccc80';tr.m.forEach(m=>{p.setFromMatrixPosition(m);x.beginPath();x.arc(X(p.x),Y(p.z),1.8*k,0,7);x.fill()})}
@@ -90,17 +96,38 @@ function drawPlan(){const c=$('planCv'),x=c.getContext('2d'),N=c.width,k=N/410,X
   /* houses for sale / owned */
   VILLAGE.houses.forEach(h=>{const own=ownsHouse(h.type);x.fillStyle=own?'#ffd23a':'#ffffff';x.strokeStyle='#1f1a2b';x.lineWidth=.5*k;x.beginPath();x.arc(X(h.door.x),Y(h.door.z),1.3*k,0,7);x.fill();x.stroke()});
   /* destinations */
-  const disp=c.getBoundingClientRect().width||600,small=disp<420,fs=Math.max(4.6*k,10.5*N/disp);x.font=`800 ${Math.round(fs)}px ${FFONT}`;x.textAlign='center';x.textBaseline='bottom';const MAJOR=/^(Place|Fête|Parc|Gare|Palais|Piscine|Écuries|Accro)/;
+  const k0=N/410;k=k0*Math.min(PV.z,2.2);
+  const disp=cv.getBoundingClientRect().width||600,small=disp<420,fs=Math.max(4.6*k,10.5*N/disp);x.font=`800 ${Math.round(fs)}px ${FFONT}`;x.textAlign='center';x.textBaseline='bottom';const MAJOR=/^(Place|Fête|Parc|Gare|Palais|Piscine|Écuries|Accro)/;
   DEST().forEach(([n,dx,dz,col])=>{if(n.startsWith('Chez'))return;if(small&&!MAJOR.test(n)){x.fillStyle=col;x.beginPath();x.arc(X(dx),Y(dz),2*k,0,7);x.fill();return}x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=.8*k;x.beginPath();x.arc(X(dx),Y(dz),2*k,0,7);x.fill();x.stroke();
     x.lineWidth=1.6*k;x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=fs*.35;x.strokeText(n,X(dx),Y(dz)-2.6*k);x.fillStyle='#1f1a2b';x.fillText(n,X(dx),Y(dz)-2.6*k)});
   /* chevaux laissés quelque part */
   if(typeof HORSES!=='undefined')HORSES.forEach(h=>{if(!h.stay||RIDE.h===h)return;const p=h.root.position;x.fillStyle='#8a5a3a';x.strokeStyle='#fff';x.lineWidth=.8*k;x.beginPath();x.arc(X(p.x),Y(p.z),2.4*k,0,7);x.fill();x.stroke();x.font=`800 ${Math.round(4.2*k)}px ${FFONT}`;x.textBaseline='bottom';x.lineWidth=1.4*k;x.strokeText('🐴 '+h.name,X(p.x),Y(p.z)-2.8*k);x.fillStyle='#5a3a1a';x.fillText('🐴 '+h.name,X(p.x),Y(p.z)-2.8*k)});
-  /* Nova */
-  const px=X(pl.position.x),pz=Y(pl.position.z);x.save();x.translate(px,pz);x.rotate(-yaw);x.fillStyle='#ff3a6a';x.strokeStyle='#fff';x.lineWidth=1*k;x.beginPath();x.moveTo(0,-4.2*k);x.lineTo(3*k,3*k);x.lineTo(0,1.6*k);x.lineTo(-3*k,3*k);x.closePath();x.fill();x.stroke();x.restore()}
-function openPlan(){if(inRoom){toast('Sors d’abord de la maison pour voir le plan');return}const box=$('planBox');box.hidden=false;drawPlan();
+  planFrame()}
+function planFrame(){const cv=$('planCv');if(!cv||!PV.base)return;const x=cv.getContext('2d'),N=cv.width,kk=N/410*PV.z,k=N/410*Math.min(PV.z,2.2);x.clearRect(0,0,N,N);x.drawImage(PV.base,0,0);
+  /* Nova : gros marqueur avec halo qui pulse et « Tu es ici » */
+  const px=N/2+(PV.cx-pl.position.x)*kk,pz=N/2+(PV.cz-pl.position.z)*kk,t=performance.now()/1000,u=(t*1.2)%1;
+  x.strokeStyle=`rgba(255,58,106,${1-u})`;x.lineWidth=2.2*k;x.beginPath();x.arc(px,pz,(4+12*u)*k,0,7);x.stroke();
+  x.fillStyle='rgba(255,58,106,.22)';x.beginPath();x.arc(px,pz,7*k,0,7);x.fill();
+  x.save();x.translate(px,pz);x.rotate(-yaw);x.fillStyle='#ff3a6a';x.strokeStyle='#fff';x.lineWidth=1.4*k;x.beginPath();x.moveTo(0,-6.5*k);x.lineTo(4.6*k,4.6*k);x.lineTo(0,2.4*k);x.lineTo(-4.6*k,4.6*k);x.closePath();x.fill();x.stroke();x.restore();
+  const fs=Math.round(Math.max(5*N/410*Math.min(PV.z,1.6),12*N/(cv.getBoundingClientRect().width||600)));x.font=`900 ${fs}px ${FFONT}`;x.textAlign='center';x.textBaseline='top';const ty=pz+7*k;
+  const tw=x.measureText('Tu es ici').width;x.fillStyle='#ff3a6a';x.beginPath();x.roundRect?x.roundRect(px-tw/2-6,ty-2,tw+12,fs+6,fs/2):x.rect(px-tw/2-6,ty-2,tw+12,fs+6);x.fill();x.fillStyle='#fff';x.fillText('Tu es ici',px,ty+1);
+  /* hors du cadre : flèche au bord qui montre où tu es */
+  if(px<0||px>N||pz<0||pz>N){const ex=clamp(px,24,N-24),ez=clamp(pz,24,N-24),a=Math.atan2(pz-ez,px-ex);x.save();x.translate(ex,ez);x.rotate(a);x.fillStyle='#ff3a6a';x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(16,0);x.lineTo(-10,-12);x.lineTo(-10,12);x.closePath();x.fill();x.stroke();x.restore()}}
+function planLoop(){if($('planBox').hidden){PV.raf=0;return}planFrame();PV.raf=requestAnimationFrame(planLoop)}
+function planZoom(f,px,pz){/* garde le point (px,pz) du canvas sous le doigt */const cv=$('planCv'),N=cv.width;if(px==null){px=N/2;pz=N/2}const k0=N/410*PV.z,wx=PV.cx-(px-N/2)/k0,wz=PV.cz-(pz-N/2)/k0;PV.z*=f;planClamp();const k1=N/410*PV.z;PV.cx=wx+(px-N/2)/k1;PV.cz=wz+(pz-N/2)/k1;drawPlan()}
+function planMe(){PV.z=Math.max(PV.z,3);PV.cx=pl.position.x;PV.cz=pl.position.z;drawPlan()}
+function openPlan(){if(inRoom){toast('Sors d’abord de la maison pour voir le plan');return}const box=$('planBox');box.hidden=false;drawPlan();if(!PV.raf)PV.raf=requestAnimationFrame(planLoop);
   $('planDest').innerHTML=DEST().map(([n,x,z,c],i)=>`<button data-i="${i}" style="--c:${c}"><i></i>${esc(n)}</button>`).join('')}
 $('planDest').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=DEST()[+b.dataset.i];if(d)planGo(d[1],d[2])});
-$('planCv').addEventListener('click',e=>{const c=$('planCv'),r=c.getBoundingClientRect(),wx=205-(e.clientX-r.left)/r.width*410,wz=205-(e.clientY-r.top)/r.height*410;let best=null,bd=9;DEST().forEach(d=>{const q=Math.hypot(d[1]-wx,d[2]-wz);if(q<bd){bd=q;best=d}});if(best)planGo(best[1],best[2])});
+{const cv=$('planCv'),P=new Map();let moved=0,pinch=0;const loc=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height,cv.width/r.width]};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,loc(e));if(P.size===1)moved=0;if(P.size===2){const [a,b]=[...P.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+ cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n=loc(e);P.set(e.pointerId,n);
+   if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch>0&&d>0){planZoom(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2)}pinch=d;moved=99;return}
+   const dx=n[0]-o[0],dz=n[1]-o[1];moved+=Math.hypot(dx,dz)/n[2];if(moved>8&&PV.z>1){const k=cv.width/410*PV.z;PV.cx+=dx/k;PV.cz+=dz/k;drawPlan()}});
+ const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();const [px,pz]=loc(e);planZoom(e.deltaY<0?1.25:.8,px,pz)},{passive:false});
+ cv.addEventListener('click',e=>{if(moved>8)return;const [px,pz]=loc(e),k=cv.width/410*PV.z,wx=PV.cx-(px-cv.width/2)/k,wz=PV.cz-(pz-cv.height/2)/k;let best=null,bd=9/Math.sqrt(PV.z);DEST().forEach(d=>{const q=Math.hypot(d[1]-wx,d[2]-wz);if(q<bd){bd=q;best=d}});if(best)planGo(best[1],best[2])});
+ $('planZin').addEventListener('click',e=>{e.stopPropagation();planZoom(1.6)});$('planZout').addEventListener('click',e=>{e.stopPropagation();planZoom(1/1.6)});$('planMe').addEventListener('click',e=>{e.stopPropagation();planMe()})}
 {const _sa=startAct;startAct=function(id){if(id==='plan'){openPlan();return}return _sa(id)}}
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat){const b=$('planBox');if(b.hidden)openPlan();else b.hidden=true}});
 /* ---------- jouer avec le compagnon : balle, caresse, tour, câlin, friandise ---------- */

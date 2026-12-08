@@ -48,8 +48,8 @@ const BARN={x0:76,x1:110,z0:56,z1:68,zc:62,roof:[]};
  for(let i=0;i<=10;i++){const x=B.x0+i*3.4;[[B.z0,B.zc-2],[B.zc+2,B.z1]].forEach(([a,b])=>{if(i>0&&i<10){W(.14,1.8,b-a,wd,g,x,.9,(a+b)/2,0,false);colBox(x,(a+b)/2,.08,(b-a)/2)}W(.16,2.3,.16,wd2,g,x,1.15,a<B.zc?b:a,0,false)})}
  for(let i=0;i<10;i++)[-1,1].forEach(s=>{const x=B.x0+1.7+i*3.4,zf=B.zc+s*2;W(3.2,.1,.1,wd2,g,x,1.25,zf,0,false);W(3.2,.1,.1,wd2,g,x,.65,zf,0,false);
    const zm=B.zc+s*5.4;FM(rbox(1.2,.35,.5,.05,1),wd2,g,[x,.9,zm],null,.004);FM(new THREE.BoxGeometry(1,.06,.35),tm(0xf0d070,'fabric'),g,[x,1.07,zm],null,0)});
- for(let i=0;i<4;i++)FM(CYL(.5,.5,.95,14),tm(0xf0d070,'fabric'),S,[B.x1-2.2-(i%2)*1.05,.5+(i>1?.95:0),B.zc-.9-(i>1?-.5:0)*0],[PI/2,0,0],.006);colBox(B.x1-2.7,B.zc-.9,1,.5);
- FM(rbox(2,.5,.6,.06,1),wd2,S,[B.x0+2.4,.25,B.zc+1.4],null,.006);FM(new THREE.BoxGeometry(1.8,.02,.45),LIT(0x7fd0f0),S,[B.x0+2.4,.48,B.zc+1.4],null,0);colBox(B.x0+2.4,B.zc+1.4,1,.32);
+ for(let i=0;i<4;i++)FM(CYL(.5,.5,.95,14),tm(0xf0d070,'fabric'),S,[B.x1+.85+(i%2)*1.05,.5+(i>1?.95:0),B.zc-3.4],[PI/2,0,0],.006);colBox(B.x1+1.35,B.zc-3.4,1.05,.5);/* J3 : foin et abreuvoir dehors, contre les murs du bout : l'allée reste libre pour les chevaux */
+ FM(rbox(.6,.5,2,.06,1),wd2,S,[B.x0-.6,.25,B.zc+3.4],null,.006);FM(new THREE.BoxGeometry(.45,.02,1.8),LIT(0x7fd0f0),S,[B.x0-.6,.48,B.zc+3.4],null,0);colBox(B.x0-.6,B.zc+3.4,.32,1);
  BARN.plates=[];VILLAGE.anim.push(()=>{const ins=pl.position.x>B.x0&&pl.position.x<B.x1&&pl.position.z>B.z0&&pl.position.z<B.z1;const o=ins?.18:1;B.roof.forEach(m=>{m.material.opacity+=(o-m.material.opacity)*.15;m.visible=m.material.opacity>.05})})}
 const HDEF=[['Caramel',0xb8642a,0x5a2a1a,0xfff6ea],['Réglisse',0x2a2230,0x1a1418,0x2a2230],['Nuage',0xd8dde6,0xf4f6fa,0xffffff],['Miel',0xe8c070,0xfff6ea,0xfff6ea],['Cannelle',0xa0522d,0x4a2010,0xa0522d],
  ['Tempête',0x6a6a78,0x2a2a30,0xffffff],['Éclair',0xf4f0e8,0xd8c8a8,0xf4f0e8],['Praline',0xc8865a,0xfff0e0,0xfff6ea],['Galopin',0x7a4a2a,0x2a1a10,0x2a1a10],['Noisette',0x9a6a3a,0x5a3a1a,0xfff6ea],
@@ -76,7 +76,7 @@ const OBS=[[76,-5,PI/2,'vertical'],[106,-5,PI/2,'oxer'],[117,16,0,'mur'],[106,37
   if(type==='mur'){const br=tm(0xc8643a,'brick');for(let i=0;i<3;i++){const m=FM(rbox(1.9,.62,.42,.03,1),br,g,[-2+i*2,.31,0],null,.004);FM(rbox(1.95,.08,.48,.02,1),PLAIN(0xf4ecd8),g,[-2+i*2,.66,0],null,0)}}
   if(type==='riviere'){const w=new THREE.Mesh(new THREE.BoxGeometry(6.4,.04,1.6),new THREE.MeshToonMaterial({color:0x4aa8e0,gradientMap:grad,emissive:0x0a3050}));w.position.set(0,.02,-1.1);g.add(w);FM(rbox(6.6,.1,.1,.03,1),PLAIN(0xffffff),g,[0,.05,-1.95],null,0);FM(rbox(6.6,.1,.1,.03,1),PLAIN(0xffffff),g,[0,.05,-.25],null,0)}
   if(type==='fleurs')for(let i=0;i<3;i++){const b=G(g,[-2+i*2,0,0]);FM(rbox(1.7,.3,.4,.04,1),WOOD(0x8a5a3a),b,[0,.15,0],null,.004);for(let j=0;j<9;j++){FM(SPH(.07,8,6),PLAIN([0xff6ab0,0xffd23a,0xffffff,0xe2384a][j%4]),b,[-.75+j*.19,.36+(j%2)*.05,(j%3-1)*.1],null,0);FM(SPH(.08,6,4),PLAIN(0x4a9a3a),b,[-.7+j*.19,.3,(j%2-.5)*.18],null,0)}}
-  for(let i=0;i<3;i++){const cx=-2+i*2,poles=G(g);[-.95,.95].forEach(o=>FM(CYL(.05,.05,1.25,8),PLAIN(0xffffff),g,[cx+o,.62,0],null,0));
+  for(let i=0;i<3;i++){const cx=2-i*2,poles=G(g);/* J5 : A à gauche du cavalier (il arrive par -z local), comme dans le bandeau */[-.95,.95].forEach(o=>FM(CYL(.05,.05,1.25,8),PLAIN(0xffffff),g,[cx+o,.62,0],null,0));
     const ys=type==='mur'?[.95]:type==='riviere'?[.55]:type==='oxer'?[.6,1.0]:[.55,.95];
     const zs=type==='oxer'?[-.4,.4]:[0];zs.forEach(zz=>ys.forEach((y,yi)=>{const yy=type==='oxer'?(zz<0?y-.08:y):y;const p=FM(CYL(.045,.045,1.85,10),PLAIN(SEC[i]),poles,[cx,yy,zz],[0,0,PI/2],.004);for(let j=0;j<3;j++)FM(CYL(.047,.047,.2,10),PLAIN(0xffffff),poles,[cx-.6+j*.6,yy,zz],[0,0,PI/2],0)}));
     if(type==='oxer')[-.95,.95].forEach(o=>FM(CYL(.05,.05,1.25,8),PLAIN(0xffffff),g,[cx+o,.62,-.4],null,0)),[-.95,.95].forEach(o=>FM(CYL(.05,.05,1.25,8),PLAIN(0xffffff),g,[cx+o,.62,.4],null,0));
@@ -105,7 +105,7 @@ function csoHud(){$('ghT').textContent=`Obstacle ${Math.min(CSO.i+1,OBS.length)}
 function csoEnd(){CSO.on=false;OBS.forEach(o=>{o.flag.visible=false;o.sec.forEach((s,i)=>{s.sp.material.map=signTex(SECN[i],SECC[i],'#fff',256,96);s.sp.scale.set(1.9,.62,1)})});$('gameHud').hidden=true;
   gameEnd(CSO.hearts<=0?'Trop de barres tombées !':CSO.i>=OBS.length?'Sans faute ou presque !':'Parcours interrompu',`${CSO.i} obstacle(s) · +${CSO.earned} pts`,csoStart)}
 function csoTick(dt,t,hp){if(!CSO.on)return;const o=OBS[CSO.i];if(!o)return;const sx=Math.sin(o.ry),sz=Math.cos(o.ry),dx=hp.x-o.x,dz=hp.z-o.z,lz=dx*sx+dz*sz,lx=dx*sz-dz*sx;
-  if(o.prevL<0&&lz>=0&&Math.abs(lx)<3.3){const sec=clamp(Math.floor((lx+3)/2),0,2),ans=CSO.map[sec],ok=ans===CSO.q[1];
+  if(o.prevL<0&&lz>=0&&Math.abs(lx)<3.3){const sec=clamp(Math.floor((3-lx)/2),0,2),ans=CSO.map[sec],ok=ans===CSO.q[1];
     if(ok){CSO.streak++;const pts=40+Math.min(4,CSO.streak-1)*10;CSO.earned+=pts;addPts(pts);popText('+'+pts,new V3(hp.x,2.4,hp.z));PA.burst(hp.x,1.8,hp.z,40,2.2,{c:()=>hueC(Math.random()),s:.08,life:1,h:1});toast('Bonne réponse !')}
     else{CSO.hearts--;CSO.streak=0;const s=o.sec[sec];s.poles.rotation.x=.9;s.poles.position.y=-.4;toast(`Barre tombée ! La bonne réponse était « ${CSO.q[1]} »`)}
     CSO.i++;setTimeout(()=>{if(CSO.on)csoNext()},600);csoHud()}o.prevL=lz}
@@ -151,7 +151,7 @@ function rideTick(dt,t,ix,iy,mag,running){const h=RIDE.h;let tgt=mag>.08?(runnin
   csoTick(dt,t,p);if(RIDE.spd>5&&RIDE.y===0&&Math.random()<.5)PN.emit(p.x+rnd(-.3,.3),.05,p.z+rnd(-.3,.3),rnd(-.3,.3),.5,rnd(-.3,.3),{c:0xd8c8a0,s:.12,life:.6,gr:1})}
 function ridePose(t){const h=RIDE.h,air=RIDE.y>.01;legs.forEach((l,i)=>{l.h.rotation.set(air?-1.45:-1.2,0,(i?1:-1)*.42);l.k.rotation.x=air?1.7:1.25});pel.rotation.x=0;sp.rotation.x=.12+(RIDE.spd>5?.25:0)+(air?.42:0);if(air)hg.rotation.x=-.3;
   arms.forEach(a=>{a.sh.rotation.set(air?-1.15:-.75,0,-a.s*.12);a.e.rotation.set(air?-.25:-.6,0,0)});body.position.y=.8+(air?.06:RIDE.spd>2.6?Math.abs(Math.sin(h.ph+(RIDE.spd>5.5?1.2:0)))*.05:0);return RIDE.spd>5||RIDE.y>.01?'happy':'normal'}
-const _sv=new V3();function stableTick(dt,t){if(Math.abs(pl.position.x-AR.x)<40&&Math.abs(pl.position.z-AR.z)<40)OBS.forEach(o=>o.sec.forEach(q=>{q.sp.getWorldPosition(_sv);q.sp.visible=_sv.distanceTo(C.position)>4.2}));HORSES.forEach(h=>{if(RIDE.h===h||h.call)return;if(h.stay){h.spd=lerp(h.spd,0,dt*3);h.root.position.y=0;horseAnim(h,dt,t);return}const p=h.root.position,d=Math.hypot(p.x-h.home.x,p.z-h.home.z);if(d>.3&&!CSO.on){const ty=Math.atan2(h.home.x-p.x,h.home.z-p.z);let dd=ty-h.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));h.yaw+=clamp(dd,-2*dt,2*dt);h.spd=lerp(h.spd,Math.min(1.8,d),dt*2);p.x+=Math.sin(h.yaw)*h.spd*dt;p.z+=Math.cos(h.yaw)*h.spd*dt}
+const _sv=new V3();function stableTick(dt,t){if(Math.abs(pl.position.x-AR.x)<40&&Math.abs(pl.position.z-AR.z)<40)OBS.forEach(o=>o.sec.forEach(q=>{q.sp.getWorldPosition(_sv);q.sp.visible=_sv.distanceTo(C.position)>4.2}));HORSES.forEach(h=>{if(RIDE.h===h)return;if(h.call){horseAnim(h,dt,t);return}if(h.stay){h.spd=lerp(h.spd,0,dt*3);h.root.position.y=0;horseAnim(h,dt,t);return}const p=h.root.position,d=Math.hypot(p.x-h.home.x,p.z-h.home.z);if(d>.3&&!CSO.on){const ty=Math.atan2(h.home.x-p.x,h.home.z-p.z);let dd=ty-h.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));h.yaw+=clamp(dd,-2*dt,2*dt);h.spd=lerp(h.spd,Math.min(1.8,d),dt*2);p.x+=Math.sin(h.yaw)*h.spd*dt;p.z+=Math.cos(h.yaw)*h.spd*dt}
   else{h.spd=lerp(h.spd,0,dt*3);let dd=(h.restYaw??PI)-h.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));h.yaw+=clamp(dd,-dt,dt)}p.y=0;h.root.rotation.y=h.yaw;horseAnim(h,dt,t)})}
 CTXP.push(()=>{if(AREA!=='out'||aiming||ACCRO.on)return [];const out=[];
   if(RIDE.on){if(RIDE.spd<1.5)out.push({label:'Descendre',fn:dismountMenu,prio:4});const g=Math.hypot(pl.position.x-64,pl.position.z-AR.z)<6||(Math.abs(pl.position.x-AR.x)<AR.w/2&&Math.abs(pl.position.z-AR.z)<AR.d/2);if(g&&!CSO.on)out.push({label:'Parcours CSO',fn:csoStart,prio:8});if(CSO.on)out.push({label:'Arrêter le parcours',fn:()=>{CSO.on=false;$('gameHud').hidden=true;csoEnd()},prio:1});return out}
@@ -159,21 +159,56 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||ACCRO.on)return [];const out=[];
   if(Math.hypot(pl.position.x-64,pl.position.z-AR.z)<4)out.push({label:'Parcours CSO',fn:()=>toast('Prends d’abord un cheval aux écuries (juste à côté)'),prio:2});return out});
 /* ---------- chevaux solides, pas dans la piscine, pas à travers les habitants ; siffler son cheval ---------- */
 {const last=new V3(),pushOut=(p,cx,cz,yw,hl,r)=>{/* capsule along the horse body */const fx=Math.sin(yw),fz=Math.cos(yw),dx=p.x-cx,dz=p.z-cz,a=clamp(dx*fx+dz*fz,-hl,hl),qx=cx+fx*a,qz=cz+fz*a,ex=p.x-qx,ez=p.z-qz,d=Math.hypot(ex,ez);if(d<r&&d>1e-5){p.x=qx+ex/d*r;p.z=qz+ez/d*r;return true}return false};
- VILLAGE.anim.push(()=>{
+ VILLAGE.anim.push(t=>{
   if(RIDE.on&&RIDE.h){const p=RIDE.h.root.position;
     if(typeof inPool==='function'&&inPool(p.x,p.z)){p.x=last.x;p.z=last.z;RIDE.spd*=-.2;if(!(RIDE.pw>performance.now())){RIDE.pw=performance.now()+3000;toast('Les chevaux ne vont pas dans la piscine !')}}
     if(typeof NPCS!=='undefined')NPCS.forEach(o=>{const q=o.g.position,dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d<1.15&&d>1e-5){p.x=q.x+dx/d*1.15;p.z=q.z+dz/d*1.15;RIDE.spd*=.6}});
     last.copy(p)}
   else if(AREA==='out')HORSES.forEach(h=>{const q=h.root.position;if(Math.abs(q.x-pl.position.x)>3||Math.abs(q.z-pl.position.z)>3)return;if(pl.position.y>1.3)return;pushOut(pl.position,q.x,q.z,h.yaw,.62,.62)});
   /* a whistled horse trots to you */
-  HORSES.forEach(h=>{if(!h.call||RIDE.h===h)return;const p=h.root.position,dx=pl.position.x-p.x,dz=pl.position.z-p.z,d=Math.hypot(dx,dz);if(d<2.4||AREA!=='out'){h.call=false;h.stay=true;return}
-    const dt=1/60,ty=Math.atan2(dx,dz);let dd=ty-h.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));h.yaw+=clamp(dd,-3*dt,3*dt);h.spd=lerp(h.spd||0,Math.min(5,d),dt*2);p.x+=Math.sin(h.yaw)*h.spd*dt;p.z+=Math.cos(h.yaw)*h.spd*dt;collide(p,.7,'out');h.root.rotation.y=h.yaw})})}
+  /* J3 : le cheval sifflé sort de l'écurie par l'allée et les grandes portes, puis vient au trot / galop (animé dans stableTick) */
+  const B=BARN,tg=new V3(),A0=AR.x-AR.w/2,A1=AR.x+AR.w/2,Z0=AR.z-AR.d/2,Z1=AR.z+AR.d/2;
+  /* enclos avec leurs portes : o = point dehors, i = point dedans */
+  const ENC=[{n:'barn',in:q=>q.x>B.x0-.3&&q.x<B.x1+.3&&q.z>B.z0&&q.z<B.z1,doors:[{o:[B.x0-3,B.zc],i:[B.x0+2.2,B.zc]},{o:[B.x1+3,B.zc],i:[B.x1-2.2,B.zc]}]},
+    {n:'arena',in:q=>q.x>A0-.2&&q.x<A1+.2&&q.z>Z0-.2&&q.z<Z1+.2,doors:[{o:[A0-3,AR.z],i:[A0+3.5,AR.z]}]}];
+  const encOf=q=>ENC.find(e=>e.in(q))||null,dd2=(a,b,c,d)=>Math.hypot(a-c,b-d);
+  /* contourner les coins de l'écurie et de la carrière plutôt que de foncer dans le mur */
+  const RECTS=[[B.x0-1.3,B.x1+1.3,B.z0-1.3,B.z1+1.3],[A0-1.3,A1+1.3,Z0-1.3,Z1+1.3]];
+  const inR=(r,x,z)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3];
+  const hit=(r,ax,az,bx,bz)=>{const e=.06,x0=r[0]+e,x1=r[1]-e,z0=r[2]+e,z1=r[3]-e;let t0=0,t1=1;const dx=bx-ax,dz=bz-az;
+    for(const [pp,qq] of [[-dx,ax-x0],[dx,x1-ax],[-dz,az-z0],[dz,z1-az]]){if(Math.abs(pp)<1e-9){if(qq<0)return false}else{const u=qq/pp;if(pp<0){if(u>t1)return false;if(u>t0)t0=u}else{if(u<t0)return false;if(u<t1)t1=u}}}return t0<t1};
+  const corner=(ax,az,bx,bz)=>{for(const r of RECTS){if(inR(r,ax,az)||inR(r,bx,bz)||!hit(r,ax,az,bx,bz))continue;const C_=[[r[0],r[2]],[r[0],r[3]],[r[1],r[2]],[r[1],r[3]]];let best=null,bd=1e9;
+      for(const c of C_){if(hit(r,ax,az,c[0],c[1]))continue;const L=dd2(ax,az,...c)+dd2(...c,bx,bz);if(L<bd){bd=L;best=c}}
+      if(best)return [best[0]+(best[0]<(r[0]+r[1])/2?-.4:.4),best[1]+(best[1]<(r[2]+r[3])/2?-.4:.4)]}return null};
+  const plan=(h,p)=>{const eh=encOf(p),ep=encOf(pl.position),W_=[];let cx=p.x,cz=p.z;
+    const via=(e,out,tx,tz)=>{const dr=e.doors.slice().sort((a,b)=>(dd2(cx,cz,...(out?a.i:a.o))+dd2(...(out?a.o:a.i),tx,tz))-(dd2(cx,cz,...(out?b.i:b.o))+dd2(...(out?b.o:b.i),tx,tz)))[0];
+      if(out){W_.push(dr.i,dr.o);[cx,cz]=dr.o}else{W_.push(dr.o,dr.i);[cx,cz]=dr.i}};
+    if(eh&&eh===ep){if(eh.n==='barn'&&Math.abs(p.z-B.zc)>1.3&&Math.abs(pl.position.x-p.x)>1.6)W_.push([p.x,B.zc])}
+    else{if(eh){if(eh.n==='barn'&&Math.abs(p.z-B.zc)>1.3)W_.push([p.x,B.zc]);const e2=ep?ep.doors[0].o:[pl.position.x,pl.position.z];via(eh,true,e2[0],e2[1])}if(ep)via(ep,false,pl.position.x,pl.position.z)}
+    h.wp=W_;h.wk=(eh?eh.n:'-')+'/'+(ep?ep.n:'-')};
+  const dt=clamp(t-(B.ct||t),0,.05);B.ct=t;
+  HORSES.forEach(h=>{if(!h.call||RIDE.h===h)return;const p=h.root.position,d=Math.hypot(pl.position.x-p.x,pl.position.z-p.z);if(d<2.4||AREA!=='out'||(h.stuckTot>2.5&&d<6)){h.call=false;h.stay=true;h.spd=0;h.stuck=0;h.stuckTot=0;h.dodgeT=0;h.wp=null;return}
+    /* bloqué depuis trop longtemps (clôture, enclos…) : il réapparaît discrètement à quelques mètres derrière toi et finit au trot */
+    if(h.stuckTot>5){const v=new V3(),ca=Math.atan2(C.position.x-pl.position.x,C.position.z-pl.position.z);let ok=false;
+      for(let k=0;k<16&&!ok;k++){const a=ca+(k%2?1:-1)*Math.floor((k+1)/2)*.4,r=7;v.set(pl.position.x+Math.sin(a)*r,0,pl.position.z+Math.cos(a)*r);const w=v.clone();collide(w,.8,'out');if(w.distanceTo(v)<.02&&!encOf(v)&&!(typeof inPool==='function'&&inPool(v.x,v.z)))ok=true}
+      if(ok){p.copy(v);h.yaw=Math.atan2(pl.position.x-v.x,pl.position.z-v.z);h.spd=2}h.stuckTot=0;h.wp=null;h.dodgeT=0}
+    const eh=encOf(p),ep=encOf(pl.position),key=(eh?eh.n:'-')+'/'+(ep?ep.n:'-');if(!h.wp||h.wk!==key)plan(h,p);
+    while(h.wp.length&&dd2(p.x,p.z,...h.wp[0])<1.1)h.wp.shift();
+    if(h.wp.length)tg.set(h.wp[0][0],0,h.wp[0][1]);else tg.set(pl.position.x,0,pl.position.z);{const c=corner(p.x,p.z,tg.x,tg.z);if(c){h.wp.unshift(c);tg.set(c[0],0,c[1])}}
+    /* aucun progrès vers le prochain point depuis 6 s (il longe une clôture…) : même secours */{const dT=dd2(p.x,p.z,tg.x,tg.z),tk=h.wp.length?h.wp[0].join(','):'joueur';if(h.tk!==tk){h.tk=tk;h.bestD=dT;h.noProg=0}if(dT<h.bestD-1){h.bestD=dT;h.noProg=0}else if((h.noProg=(h.noProg||0)+dt)>6){h.stuckTot=6;h.noProg=0;h.tk=null}}
+    const slow=(eh&&eh.n==='barn')||(h.wp.length&&dd2(p.x,p.z,tg.x,tg.z)<4);
+    let ty=Math.atan2(tg.x-p.x,tg.z-p.z);if(h.dodgeT>0){h.dodgeT-=dt;ty+=h.dodge*1.25}let dd=ty-h.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));const turn=slow?3.2:2.4;h.yaw+=clamp(dd,-turn*dt,turn*dt);
+    const want=(slow?2.2:Math.min(7,Math.max(3,d*.8)))*(Math.abs(dd)>1.2?.35:1);h.spd=lerp(h.spd||0,want,Math.min(1,dt*2));
+    const ox=p.x,oz=p.z;p.x+=Math.sin(h.yaw)*h.spd*dt;p.z+=Math.cos(h.yaw)*h.spd*dt;collide(p,.7,'out');
+    /* coincé contre un obstacle : pas de côté vers le côté libre pendant un moment */const mv=Math.hypot(p.x-ox,p.z-oz);if(mv<h.spd*dt*.3&&h.spd>.5){h.stuck=(h.stuck||0)+dt;h.stuckTot=(h.stuckTot||0)+dt}else h.stuck=0;
+    if(h.stuck>.35&&!(h.dodgeT>0)){const a0=Math.atan2(tg.x-p.x,tg.z-p.z);const fr=k=>{const a=a0+k*1.25;return !VILLAGE.free||VILLAGE.free(p.x+Math.sin(a)*1.8,p.z+Math.cos(a)*1.8,.6)};h.dodge=fr(1)&&!fr(-1)?1:fr(-1)&&!fr(1)?-1:-(h.dodge||-1);h.dodgeT=1.1;h.stuck=0}
+    h.root.rotation.y=h.yaw;h.root.position.y=0})})}
 {const b=document.createElement('button');b.dataset.m='siffler';b.textContent='Siffler mon cheval';$('moves').appendChild(b);
  const _sa=startAct;startAct=function(id){if(id!=='siffler')return _sa(id);if(RIDE.on){toast('Tu es déjà à cheval !');return}if(inRoom){toast('Sors d’abord de la maison');return}
    const mine=HORSES.filter(h=>SV.horses.includes(h.name)),pick=(mine.length?mine:HORSES.filter(h=>h.stay)).sort((a,b)=>a.root.position.distanceTo(pl.position)-b.root.position.distanceTo(pl.position))[0];
    if(!pick){toast('Achète ton propre cheval aux écuries (ou laisse un cheval du club quelque part) pour pouvoir le siffler !');return}
    if(!ownHorse(pick)&&Math.hypot(pick.root.position.x-AR.x,pick.root.position.z-AR.z)>60){toast(pick.name+' est un cheval du club : il ne quitte pas les écuries.');return}
-   act={id:'salut',t:0,dur:1.2,fired:1};try{SFX.play('whistle')}catch(_){}pick.stay=false;pick.call=true;toast('Fiouuu ! '+pick.name+' arrive au trot.')}}
+   act={id:'salut',t:0,dur:1.2,fired:1};try{SFX.play('whistle')}catch(_){}pick.stay=false;pick.call=true;pick.wp=null;pick.stuckTot=0;pick.dodgeT=0;pick.tk=null;pick.noProg=0;toast('Fiouuu ! '+pick.name+' arrive au trot.')}}
 /* lancer un objet porté depuis le cheval */
 {const _rp=ridePose;ridePose=function(t){const r=_rp(t);if(act&&act.id==='lancer'&&RIDE.h){const p=act.t/act.dur;ARM_R.sh.rotation.set(-1-1.8*Math.min(1,p/.4),0,-.2);ARM_R.e.rotation.set(-.5,0,0);
   if(p>=.42&&!act.fired){act.fired=1;if(carried)throwProp(new V3(Math.sin(RIDE.h.yaw),0,Math.cos(RIDE.h.yaw)),1.3)}}else if(carried){ARM_L.sh.rotation.set(-1.1,0,.2);ARM_L.e.rotation.set(-.4,0,0)}return r}}

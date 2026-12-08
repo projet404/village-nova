@@ -33,11 +33,22 @@ function buildSlide(x,z,H,pts,col,name,lv){const g=G(S,[x,0,z]);const steel=SHIN
   const n=Math.ceil(H/.35);[-.32,.32].forEach(dx=>FM(CYL(.04,.04,H+1,6),steel,g,[dx,(H+1)/2,-.78],null,0));for(let i=1;i<=n;i++)FM(rbox(.62,.05,.07,.02,1),steel,g,[0,i*H/n,-.78],null,0);
   if(H>5){for(let k=1;k*3<H;k++){FM(rbox(1.5,.06,.06,.02,1),PLAIN(col),g,[0,k*3,.66],null,0);FM(rbox(1.5,.06,.06,.02,1),PLAIN(col),g,[0,k*3,-.66],null,0)}}
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.38),new THREE.MeshBasicMaterial({map:signTex(name,'#2a6ad8','#fff',512,128),side:THREE.DoubleSide}));sg.position.set(0,H+1.25,0);sg.rotation.y=PI;g.add(sg);
-  const cv=new THREE.CatmullRomCurve3(pts.map(p=>new V3(p[0],p[1],p[2])));const tg=new THREE.TubeGeometry(cv,Math.round(cv.getLength()*6),.48,14,false);
-  /* keep the upper half of the tube: an open half-pipe */
-  const pos=tg.attributes.position,nr=tg.attributes.normal;const keep=[];const ix=tg.index.array;for(let i=0;i<ix.length;i+=3){let ok=true;for(let k=0;k<3;k++){if(nr.getY(ix[i+k])>.25)ok=false}if(ok)keep.push(ix[i],ix[i+1],ix[i+2])}tg.setIndex(keep);
+  const cv=new THREE.CatmullRomCurve3(pts.map(p=>new V3(p[0],p[1],p[2])));
+  /* J7 : glissière en U construite avec un repère qui garde toujours le « haut » vers le ciel (plus de torsion ni de trous dans les virages) */
+  const RS=.5,NS=Math.max(24,Math.round(cv.getLength()*8)),NA=14,A0=1.95,vtx=[],idx=[],up=new V3(0,1,0);
+  for(let i=0;i<=NS;i++){const u=i/NS,p=cv.getPointAt(u),t=cv.getTangentAt(u);const nUp=up.clone().addScaledVector(t,-t.y).normalize(),sd=new V3().crossVectors(t,nUp).normalize();
+    for(let j=0;j<=NA;j++){const a=-A0+2*A0*j/NA;vtx.push(p.x+RS*(sd.x*Math.sin(a)-nUp.x*Math.cos(a)),p.y+RS*(sd.y*Math.sin(a)-nUp.y*Math.cos(a)),p.z+RS*(sd.z*Math.sin(a)-nUp.z*Math.cos(a)))}}
+  for(let i=0;i<NS;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+NA+1;idx.push(a,b,a+1,a+1,b,b+1)}
+  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(vtx,3));tg.setIndex(idx);tg.computeVertexNormals();
   FM(tg,new THREE.MeshToonMaterial({color:col,gradientMap:grad,side:THREE.DoubleSide}),g,null,null,0);
-  for(let i=1;i<10;i++){const u=i/10,p=cv.getPointAt(u);if(p.y>1.2){FM(CYL(.06,.06,p.y-.45,6),steel,g,[p.x,(p.y-.45)/2,p.z],null,0)}}
+  /* rebords arrondis le long des deux bords */
+  [-A0,A0].forEach(a=>{const L=[];for(let i=0;i<=NS;i+=2){const u=Math.min(1,i/NS),p=cv.getPointAt(u),t=cv.getTangentAt(u);const nUp=up.clone().addScaledVector(t,-t.y).normalize(),sd=new V3().crossVectors(t,nUp).normalize();L.push(p.clone().addScaledVector(sd,RS*Math.sin(a)).addScaledVector(nUp,-RS*Math.cos(a)))}
+    FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),L.length*2,.045,6,false),PLAIN(0xffffff),g,null,null,0)});
+  /* poteaux : seulement là où rien de la glissière ne passe en dessous (sinon on les voyait traverser) */
+  const smp=[];for(let i=0;i<=200;i++)smp.push(cv.getPointAt(i/200));const sup=[];
+  for(let i=1;i<=Math.floor(cv.getLength()/1.4);i++){const u=i*1.4/cv.getLength();if(u>.97)break;const p=cv.getPointAt(u);if(p.y<1.1||Math.hypot(p.x,p.z)<1.2)continue;
+    if(smp.some(q=>q.y<p.y-.4&&Math.hypot(q.x-p.x,q.z-p.z)<RS+.25))continue;if(sup.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<.9))continue;sup.push(p);
+    const top=p.y-RS+.02;FM(CYL(.07,.07,top,8),steel,g,[p.x,top/2,p.z],null,.003);FM(CYL(.16,.18,.06,10),steel,g,[p.x,.03,p.z],null,0)}
   colBox(x,z-.1,.8,.95);const rec={g,x,z,H,cv,name,lv,len:cv.getLength()};SLIDES.push(rec);return rec}
 buildSlide(-98,-11.2,2.2,[[0,2.3,.6],[0,2.0,1.6],[0,1.1,3.0],[0,.12,4.7]],0xffd84a,'Petit toboggan',0);
 buildSlide(-85,-12.6,4.2,[[0,4.3,.6],[1.6,3.9,1.5],[1.4,3.0,3.2],[-.6,2.2,3.4],[-1.4,1.3,2.2],[-.4,.6,4.2],[0,.12,6.6]],0xff6a9a,'Toboggan moyen',1);
@@ -72,8 +83,8 @@ FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='dive')return;DIVE.t+=dt;vy=0;const g=DIVE
   else if(DIVE.ph==='bounce'){const c=Math.max(0,Math.sin(DIVE.t*9));pl.position.set(tip-.15,1.85+c*.35,0);DIVE.board.rotation.z=-c*.06;if(DIVE.t>=2*PI/9*2){DIVE.ph='air';DIVE.t=0;DIVE.board.rotation.z=0}}
   else if(DIVE.ph==='air'){const T_=1.05,u=Math.min(1,DIVE.t/T_);const x=tip-.15+u*3.4,y=1.85+4.2*DIVE.t-6.5*DIVE.t*DIVE.t;pl.position.set(x,y,0);DIVE.rot=lerp(0,PI*.92,sm(u));
     if(y<=PL0.y+.2){DIVE.ph='under';DIVE.t=0;PN.burst(x+.3,PL0.y+.2,0,60,3.2,{c:0xffffff,s:.12,life:1,g:6});PA.burst(x,PL0.y+.3,0,18,1.6,{c:0xbfeaff,s:.1,life:.6,h:4});addPts(5);popText('+5',new V3(x,1.6,0));toast('Splash ! Superbe plongeon : +5 pts')}}
-  else if(DIVE.ph==='under'){pl.position.x+=dt*1.6;pl.position.y=lerp(pl.position.y,-1.3,Math.min(1,dt*5));DIVE.rot=lerp(DIVE.rot,PI/2,dt*4);if(DIVE.t>.7)diveEnd()}});
-function diveEnd(){FRIDE.on=null;FAIRLOCK=false;act=null;DIVE.rot=0;$('acts').hidden=false;$('joy').hidden=false;cd=3.3;cp=.25;ctxKey='';uiKey='';if(pet)pet.root.visible=true;pl.position.x=Math.max(pl.position.x,PL0.x0+.8);pl.position.y=-1}
+  else if(DIVE.ph==='under'){/* J6 : on s'enfonce dans l'eau, on glisse un peu puis on remonte doucement */pl.position.x+=dt*Math.max(.3,1.8-DIVE.t*1.4);pl.position.y=DIVE.t<.45?Math.max(-1.55,pl.position.y-dt*5.5):lerp(pl.position.y,-1.05,Math.min(1,dt*2.5));DIVE.rot=lerp(DIVE.rot,PI/2,dt*3);if(Math.random()<.4)PN.emit(pl.position.x+rnd(-.2,.2),pl.position.y+.4,rnd(-.2,.2),0,1,0,{c:0xe8f8ff,s:.05,life:.8,g:-1.5});if(DIVE.t>1.1)diveEnd()}});
+function diveEnd(){FRIDE.on=null;FAIRLOCK=false;act=null;DIVE.rot=0;$('acts').hidden=false;$('joy').hidden=false;cd=3.3;cp=.25;ctxKey='';uiKey='';if(pet)pet.root.visible=true;pl.position.x=Math.max(pl.position.x,PL0.x0+.8);swimLvl=pl.position.y;vy=0}
 /* ---------- contexts: slides, diving board, loungers ---------- */
 CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st||SWIM.on)return [];const x=pl.position.x,z=pl.position.z,out=[];
   for(const r of SLIDES)if(Math.hypot(x-r.x,z-(r.z-1.2))<1.6)out.push({label:'Monter · '+r.name,fn:()=>slideBegin(r),prio:7});

@@ -29,7 +29,7 @@ FPETS.forEach(f=>{PETS.push({n:f.n,k:'farm',size:1,p:f.p,fx:f.fx||0});FORMS.push
     if(P_.model&&P_.model.userData.head)P_.model.userData.head.rotation.x=mv?0:.35+Math.sin(t*2)*.1};
   return P}}
 /* special-form decoration: golden crown + sparkle for the adult "forme spéciale" */
-function farmDeco(P,fp,h,len){const g=G(P.sk,[0,h+.04,len*.28]);const gold=SHINY(0xffc83a);
+function farmDeco(P,fp,h,len){/* J9 : pour le cheval de parade, la couronne est posée sur le haut du crâne, entre les oreilles, et suit la tête */const g=P.horse&&P.horse.hd?G(P.horse.hd,[0,.135,-.035],[-.95,0,0]):G(P.sk,[0,h+.04,len*.28]);if(P.horse)g.scale.setScalar(.78);const gold=SHINY(0xffc83a);
   if(fp.n==='Vache'){FM(TOR(.12,.025,TAU,18),PLAIN(0xd23b4b),P.sk,[0,h*.62,len*.42],[PI/2.3,0,0],0);FM(CYL(.06,.075,.1,10),gold,P.sk,[0,h*.5,len*.5],null,.002);return}
   if(fp.n==='Mouton'){P.model.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0xfffaf2){o.material=o.material.clone();o.material.color.setHex(fp.tint2)}})}
   FM(CYL(.09,.11,.08,10,1,true),gold,g,[0,.04,0],null,.002);for(let k=0;k<5;k++){const a=k/5*TAU;FM(new THREE.ConeGeometry(.025,.07,6),gold,g,[Math.cos(a)*.1,.1,Math.sin(a)*.1],null,0)}

@@ -114,7 +114,7 @@ VILLAGE.ground.push((x,z)=>x<-74.9&&x>-77.5&&z>-79&&z<-53?.36:0);
    VILLAGE.ground.push((x,z)=>{const l=g.worldToLocal(new V3(x,0,z));return Math.abs(l.x)<1.3&&Math.abs(l.z)<8?.36:0})});
  /* paths from the town to each halt */
  pathStrip([[-30,65.6],[-30,96],[-30,123.6]],2.4,gravelM);occ(-33,64,-27,124);
- pathStrip([[66,-19],[90,-19.5],[110,-19],[123.6,-18]],2.4,gravelM);occ(64,-23,124,-15);/* allée vers les écuries (au nord de la grande carrière) */pathStrip([[63.6,-2],[64.2,14],[64.2,34],[66,50.5],[71,58],[75.5,62]],2.2,gravelM);
+ pathStrip([[66,-19],[90,-19.5],[110,-19],[123.6,-18]],2.4,gravelM);occ(64,-23,124,-15);/* allée vers les écuries (au nord de la grande carrière) */pathStrip([[63.6,-2],[64.2,14],[64.2,34],[64.4,46],[65.6,51.5],[71,58],[75.5,62]],2.2,gravelM);
  {const [lx,lz]=LAKE.pt(-PI*.62,1.28);pathStrip([[lx,lz],[61.5,-112],[60,-123.6]],2.4,gravelM);occ(54,-124,66,lz)}
 }
 /* ---------- the little train ---------- */

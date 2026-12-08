@@ -9,22 +9,10 @@
 
 ## Reste du plan des nuits (sessions 2 à 4 de la nuit 5 non faites, faute de crédit)
 - [ ] Refonte de la ville (suite de I6) : plus de maisons et de boutiques dans le centre, améliorer tous les anciens bâtiments (façades, toits, portes, enseignes). Déjà faits (voir HISTORIQUE.md, « Fait (nuit 5) ») : Quartier des Galeries + centre commercial où l'on entre, plage et port, une seule grande fête foraine, terrains de toutes tailles.
-- [ ] Amélioration générale : performances téléphone, finitions, chemins mal placés (voir J13).
+- [ ] Amélioration générale : performances téléphone, finitions.
 
 ## Liste J (8 déc., 18 h 39) — bugs
-- [ ] J1 Chemins du grand camping : beiges et verts, la texture « bouge » quand on marche (superposition de chemins / z-fighting) → corriger.
-- [ ] J2 Logos du sac : cèpe et trompette de la mort affichent le logo de l'amanite. Vérifier PARTOUT : le logo de l'amanite uniquement pour l'amanite (IMPORTANT).
-- [ ] J3 Siffler son cheval : il reste bloqué en essayant de sortir de l'écurie (contourner les murs, sortir par les portes) ; dehors il vient en « glissant » sans bouger les jambes → vrai trot/galop animé.
-- [ ] J4 Chaises volantes : on tourne assis dans le vide autour du manège et les chaises ne bougent pas → s'asseoir vraiment sur une chaise qui tourne et s'envole.
-- [ ] J5 CSO : les couleurs des réponses (bandeau du haut) et celles des obstacles sont inversées → les faire correspondre.
-- [ ] J6 Plongeon : les personnages rebondissent sur l'eau → ils doivent entrer dans l'eau.
-- [ ] J7 Toboggans : virages mal raccordés, on voit les tubes de support à travers la glissière.
-- [ ] J8 Barque : bien tenir les rames (mains sur les poignées) à l'arrêt et en ramant ; le mouvement des rames est inversé.
-- [ ] J9 Cheval de parade (compagnon poney, forme 3) : couronne mal placée sur la tête.
-- [ ] J10 Animalerie : difficile d'adopter le bon animal (ça saute des cases même tout près). Remplacer les cages par des PARCS : parc animalier à visiter, environnement adapté à chaque espèce, animaux en groupe par espèce.
-- [ ] J11 Plan : pouvoir zoomer ; mieux voir où on est (marqueur plus visible).
-- [ ] J12 Hennissements affreux → vrais hennissements (sons libres de droits CC0, ou synthèse bien plus réaliste).
-- [ ] J13 Chemins : bien vérifier partout, plusieurs sont mal positionnés.
+- [x] J1 à J13 corrigés le 8 déc. (v52, détail dans HISTORIQUE.md).
 
 ## Liste J — nouveautés
 - [ ] J14 Lumières de la maison : en sortant avec une lumière allumée → popup « Ton père est électricien ? » + perte de points ; éteindre rapporte des points ; allumer/éteindre 5 fois d'affilée grille l'ampoule (contre les points faciles) ; ampoules à acheter en boutique.

@@ -10,10 +10,12 @@ function streetX(x0,x1,z,o={}){const a=Math.min(x0,x1),b=Math.max(x0,x1),len=b-a
   occ(a,z-SW_-1.2,b,z+SW_+1.2);
   if(o.lamps!==false)for(let d=5;d<len-2;d+=12)[-1,1].forEach(s=>{const x=a+d+(s>0?6:0);if(x<b-1&&!(o.skip&&o.skip(x,s)))lampPost(x,z+s*(SW_+.75))})}
 /* path strip along a polyline (gravel or cobble) */
-function pathStrip(pts,w,mat,y=.016,par=S){const pos=[],idx=[];const P_=pts.map(p=>new V3(p[0],0,p[1]));const cv=new THREE.CatmullRomCurve3(P_);const n=Math.max(8,Math.round(cv.getLength()/.8));
+/* J1/J13 : chaque chemin est dessiné nettement au-dessus de la pelouse et des autres chemins qu'il croise (plus de texture qui « bouge ») */
+const PATHM=new Map(),PATHS=[];let PATHN=0;function pathMat(mat,k){let L=PATHM.get(mat);if(!L)PATHM.set(mat,L=[]);if(!L[k]){const m=mat.clone();m.polygonOffset=true;m.polygonOffsetFactor=-2-k;m.polygonOffsetUnits=-8-k*4;L[k]=m}return L[k]}
+function pathStrip(pts,w,mat,y=.016,par=S){const slot=PATHN++%4;y=Math.max(y,.022)+slot*.004;mat=pathMat(mat,slot);const pos=[],idx=[];const P_=pts.map(p=>new V3(p[0],0,p[1]));const cv=new THREE.CatmullRomCurve3(P_);const n=Math.max(8,Math.round(cv.getLength()/.8));
   for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),tg=cv.getTangentAt(i/n),nx=-tg.z,nz=tg.x;pos.push(p.x+nx*w/2,y,p.z+nz*w/2,p.x-nx*w/2,y,p.z-nz*w/2);if(i<n){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wuv(g,.45);const m=new THREE.Mesh(g,mat);m.receiveShadow=true;par.add(m);
-  [-1,1].forEach(s=>{const e=[];for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),tg=cv.getTangentAt(i/n);e.push(new V3(p.x-tg.z*s*w/2,.03,p.z+tg.x*s*w/2))}par.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e),n,.06,4),vm(0xd2cabe)))});return cv}
+  [-1,1].forEach(s=>{const e=[];for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),tg=cv.getTangentAt(i/n);e.push(new V3(p.x-tg.z*s*w/2,.03,p.z+tg.x*s*w/2))}par.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e),n,.06,4),vm(0xd2cabe)))});PATHS.push({cv,w,pts});return cv}
 const gravelM=tm(0xf0e2c2,'sand'),cobM=tm(0xf2e6cc,'cobble');
 /* ---------- the palace boulevard: avenue du Lac (east) ---------- */
 streetX(13,44,-62);
@@ -102,7 +104,8 @@ function rowBoat(c){const g=G(null);const hull=lathe([[0,-.32],[.38,-.3],[.62,-.
   const rim=new THREE.TorusGeometry(.74,.05,6,28);rim.rotateX(PI/2);rim.scale(1,1,2.3);FM(rim,WOOD(0xf4efe6),g,[0,.16,0],null,.003);
   FM(new THREE.CircleGeometry(.66,20).rotateX(-PI/2).scale(1,1,2.25),WOOD(0xb5814f),g,[0,-.16,0],null,0);
   [-.55,.35,1.05].forEach(z=>FM(rbox(1.25-Math.abs(z)*.32,.06,.3,.02,1),WOOD(0xa8733a),g,[0,.02,z],null,.003));
-  const oars=[-1,1].map(s=>{const o=G(g,[s*.72,.18,.2]);const sh=FM(CYL(.025,.025,1.95,6),WOOD(0xd8b080),o,[s*.58,0,0],[0,0,PI/2],.002);FM(CYL(.035,.035,.18,8),WOOD(0x8a5a3a),o,[s*-.32,0,0],[0,0,PI/2],0);FM(rbox(.45,.02,.16,.01,1),WOOD(0xd8b080),o,[s*1.55,0,0],null,.002);return o});
+  [-1,1].forEach(s=>{FM(CYL(.025,.03,.16,6),WOOD(0x6b4a34),g,[s*.73,.24,-.25],null,0);FM(TOR(.03,.008,TAU,10),SHINY(0xd8dde6),g,[s*.73,.31,-.25],null,0)});/* tolets */
+  const oars=[-1,1].map(s=>{const o=G(g,[s*.72,.30,-.25]);const sh=FM(CYL(.025,.025,2.05,6),WOOD(0xd8b080),o,[s*.53,0,0],[0,0,PI/2],.002);FM(CYL(.035,.035,.18,8),WOOD(0x8a5a3a),o,[s*-.42,0,0],[0,0,PI/2],0);FM(rbox(.45,.02,.16,.01,1),WOOD(0xd8b080),o,[s*1.55,0,0],null,.002);return o});
   g.userData.oars=oars;mergeStatic(g,new Set(oars));return g}
 const BOATS=[];{[[DOCK.x1-1.6,1],[DOCK.x1-4.4,1],[DOCK.x1-3,-1]].forEach(([x,s],i)=>{const b=rowBoat([0xffffff,0xe2384a,0x3a8ae0][i]);b.position.set(x,.1,DOCK.z+s*(DOCK.w/2+.9));b.rotation.y=PI/2+(i-1)*.08;S.add(b);BOATS.push({g:b,home:b.position.clone(),hy:b.rotation.y,ph:i*1.7})})}
 /* ---------- lake blocking + ground heights ---------- */
@@ -114,12 +117,12 @@ VILLAGE.block.push((p,r)=>{if(Math.abs(p.x-LAKE.x)>LAKE.rx*1.3+2||Math.abs(p.z-L
 VILLAGE.ground.push((x,z)=>{if(Math.abs(x-LAKE.x)>LAKE.rx*1.3||Math.abs(z-LAKE.z)>LAKE.rz*1.3)return 0;
   if(onBridge(x,z,.2)){onStair=onStair||0;return bridgeH(z)+.12}if(onDock(x,z))return DOCK.y+.04;const di=Math.hypot(x-ISL.x,z-ISL.z);if(di<ISL.r)return di<ISL.r-.35?.31:lerp(.31,.05,(di-ISL.r+.35)/.35);return 0});
 /* ---------- park paths: loop around the lake, kiosque alley, gate from the avenue ---------- */
-{const N=160,k1=1.22,k2=1.34,pos=[],idx=[];for(let i=0;i<=N;i++){const a=i/N*TAU,[x1,z1]=LAKE.pt(a,k1),[x2,z2]=LAKE.pt(a,k2);pos.push(x1,.016,z1,x2,.016,z2);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wuv(g,.45);const m=new THREE.Mesh(g,gravelM);m.receiveShadow=true;S.add(m);
+{const N=160,k1=1.22,k2=1.34,pos=[],idx=[];for(let i=0;i<=N;i++){const a=i/N*TAU,[x1,z1]=LAKE.pt(a,k1),[x2,z2]=LAKE.pt(a,k2);pos.push(x1,.02,z1,x2,.02,z2);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wuv(g,.45);const m=new THREE.Mesh(g,pathMat(gravelM,0));/* J13 : la promenade du lac passe au-dessus de la pelouse */m.receiveShadow=true;S.add(m);
  [k1,k2].forEach(k=>{const e=[];for(let i=0;i<N;i++){const [x,z]=LAKE.pt(i/N*TAU,k);e.push(new V3(x,.03,z))}S.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e,true),N,.06,4,true),vm(0xd2cabe)))})}
 PK.kio={x:60,z:-41};
 {const [lx,lz]=LAKE.pt(PI*.62,1.28);pathStrip([[58,-3.8],[58,-20],[59.2,-30],[60,-34.5]],3,gravelM);pathStrip([[PK.kio.x,-48],[58,-52],[lx,lz]],3,gravelM);
- const [gx,gz]=LAKE.pt(PI*1.02,1.28);pathStrip([[44,-62],[46,-62.5],[gx,gz]],3.2,gravelM);
+ const [gx,gz]=LAKE.pt(PI*1.02,1.28);pathStrip([[43,-62],[41.8,-64.8],[39,-70],[gx,gz]],3.2,gravelM);/* J13 : évite le lampadaire et le panneau */
  const [dx,dz]=LAKE.pt(Math.atan2((DOCK.z-LAKE.z)/LAKE.rz,(DOCK.x0-LAKE.x)/LAKE.rx),1.25);pathStrip([[dx,dz],[(dx+DOCK.x0)/2,DOCK.z],[DOCK.x0+.6,DOCK.z]],2.2,gravelM,.018);
  const [bx,bz]=LAKE.pt(Math.atan2((BRG.z0-LAKE.z)/LAKE.rz,(BRG.x-LAKE.x)/LAKE.rx),1.25);pathStrip([[bx,bz],[BRG.x,(bz+BRG.z0)/2],[BRG.x,BRG.z0-.2]],2.2,gravelM,.018);{const [cx,cz]=LAKE.pt(Math.atan2((BRG2.z0-LAKE.z)/LAKE.rz,(BRG2.x-LAKE.x)/LAKE.rx),1.25);pathStrip([[cx,cz],[BRG2.x,(cz+BRG2.z0)/2],[BRG2.x,BRG2.z0+.2]],2.2,gravelM,.018)}
  const [px,pz]=LAKE.pt(.45,1.28);pathStrip([[px,pz],[99,-52],[97,-44]],2.6,gravelM);
@@ -167,7 +170,7 @@ function willow(x,z,sc=1){const g=G(S,[x,0,z]);FM(wuv(new THREE.CylinderGeometry
   colCirc(x,z,.45*sc);return g}
 [[.15,1.13],[.75,1.12],[2.25,1.14],[2.75,1.13],[3.75,1.12],[4.55,1.13],[5.4,1.13],[5.95,1.12]].forEach(([a,k],i)=>{const [x,z]=LAKE.pt(a,k);willow(x,z,.9+(i%3)*.12)});
 {const N=26;for(let i=0;i<N;i++){const a=i/N*TAU+.05;const [x,z]=LAKE.pt(a,1.39);lampPost(x,z)}
- [.45,1.15,1.95,2.5,3.45,4.1,4.9,5.6].forEach(a=>{const [x,z]=LAKE.pt(a,1.16),[x2,z2]=LAKE.pt(a,1.0);if(onDock(x,z,2)||onBridge(x,z,2))return;const ry=Math.atan2(x-x2,z-z2)+PI;const g=G(S,[x,0,z],[0,ry,0]);bench(g);colBox(x,z,.95,.35,ry)})}
+ /* J13 : bancs décalés pour ne plus être posés au bout des chemins qui arrivent à la promenade */[.7,1.15,2.2,2.55,3.45,3.85,5.15,5.6].forEach(a=>{const [x,z]=LAKE.pt(a,1.16),[x2,z2]=LAKE.pt(a,1.0);if(onDock(x,z,2)||onBridge(x,z,2))return;const ry=Math.atan2(x-x2,z-z2)+PI;const g=G(S,[x,0,z],[0,ry,0]);bench(g);colBox(x,z,.95,.35,ry)})}
 function flowerBed(x,z,rx,rz,seed=1){const g=G(S,[x,0,z]);const e=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.2,28),tm(0x7a5a3a,'sand'));e.scale.set(rx,1,rz);e.position.y=.08;e.receiveShadow=true;g.add(e);
   const b=new THREE.Mesh(new THREE.TorusGeometry(1,.06,4,32),tm(0xd8d0c4,'stone'));b.rotation.x=PI/2;b.scale.set(rx,rz,1);b.position.y=.16;g.add(b);
   let sd=seed*97;const r_=()=>(sd=sd*16807%2147483647)/2147483647;const n=Math.round(rx*rz*9);for(let i=0;i<n;i++){const a=r_()*TAU,r=Math.sqrt(r_())*.86,c=FLC[(i+seed)%6];inst('fl'+c,G_fl,PLAIN(c),g,[Math.cos(a)*r*rx,.32+r_()*.12,Math.sin(a)*r*rz],null,[1.7,1.7,1.7]);inst('lf',G_leaf,PLAIN(0x5aa45a),g,[Math.cos(a+.3)*r*rx,.24,Math.sin(a+.3)*r*rz],null,[1.4,.8,1.4])}
@@ -223,8 +226,20 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(PK.t0||t),0,.05);PK.t0=t;const v=new V3(
 {const g=G(S,[LAKE.x-4,0,LAKE.z-3]);FM(CYL(.6,.7,.3,18),tm(0xf4efe6,'stone'),g,[0,-.05,0],null,.005);FM(CYL(.15,.2,.4,10),SHINY(0xd8dde6),g,[0,.15,0],null,.003)}
 /* ---------- boat ride ---------- */
 const BOAT={b:null,yaw:0,spd:0,ph:0};
-FARMPOSE.frow=(p,t)=>{body.position.y=.01;legs.forEach((l,i)=>{l.h.rotation.set(-1.4,0,(i?1:-1)*.15);l.k.rotation.x=1.0});const k=Math.sin(BOAT.ph),pull=BOAT.spd>.15?1:0;
-  /* hands follow the oar handles: reach forward at the catch, pull to the chest at the finish */const ext=pull?(k+1)/2:.5;arms.forEach(a=>{a.sh.rotation.set(-.75-.5*ext,0,a.s*.6);a.e.rotation.set(-1.25+1.0*ext,0,0)});sp.rotation.x=pull?(ext-.5)*.3:0;return BOAT.spd>1.8?'happy':'normal'};
+/* J8 : rames qui poussent vraiment le bateau (pale dans l'eau pendant la poussée, levée au retour) et mains posées sur les poignées */
+function oarAng(ph,spd){const m=clamp(spd/.6,0,1);return {th:m*-.35*Math.cos(ph),ps:lerp(-.25,-.26-.09*Math.sin(ph),m)}}
+const _ik={T:new V3(),S:new V3(),d:new V3(),u:new V3(),X:new V3(),Y:new V3(),Z:new V3(),n:new V3(),m:new THREE.Matrix4(),q:new THREE.Quaternion()};
+function armIK(a,Tw,pole){const K=_ik,sh=a.sh,par=sh.parent;par.updateWorldMatrix(true,false);K.T.copy(Tw);par.worldToLocal(K.T);K.d.copy(K.T).sub(sh.position);
+  const A=.26,B=.245,L=clamp(K.d.length(),.06,A+B-.002);K.d.normalize();const al=Math.acos(clamp((A*A+L*L-B*B)/(2*A*L),-1,1)),be=Math.acos(clamp((A*A+B*B-L*L)/(2*A*B),-1,1));
+  K.n.crossVectors(K.d,pole).normalize();if(K.n.lengthSq()<1e-6)K.n.set(1,0,0);K.u.copy(K.d).applyAxisAngle(K.n,al);
+  K.Y.copy(K.u).negate();K.Z.copy(K.d).addScaledVector(K.u,-K.d.dot(K.u)).normalize();K.X.crossVectors(K.Y,K.Z).normalize();K.m.makeBasis(K.X,K.Y,K.Z);sh.quaternion.setFromRotationMatrix(K.m);
+  a.e.rotation.set(-(PI-be),0,0);if(a.hd)a.hd.rotation.set(0,0,0)}
+FARMPOSE.frow=(p,t)=>{body.position.y=.01;legs.forEach((l,i)=>{l.h.rotation.set(-1.4,0,(i?1:-1)*.15);l.k.rotation.x=1.0});const b=BOAT.b;if(!b)return 'normal';
+  const o=oarAng(BOAT.ph,BOAT.spd);sp.rotation.x=.12+.2*Math.sin(o.th)/.343;
+  const cY=Math.cos(yaw),sY=Math.sin(yaw);arms.forEach(a=>{const s=a.s;/* poignée de la rame de ce côté (même calcul que l'animation des rames) */
+    const th=s*o.th,ps=s*o.ps,x=s*-.42;const h=new V3(.72*s+x*Math.cos(ps)*Math.cos(th),.30+x*Math.sin(ps),-.25-x*Math.cos(ps)*Math.sin(th));/* repère de la barque -> repère du rameur (assis en (0,.06,-.55), même direction) -> monde */h.y-=.06;h.z+=.55;h.set(pl.position.x+h.x*cY+h.z*sY,pl.position.y+h.y,pl.position.z-h.x*sY+h.z*cY);
+    armIK(a,h,new V3(s,-1.2,-.6).normalize())});
+  return BOAT.spd>1.8?'happy':'normal'};
 function boatBegin(){if(FRIDE.on||FGM.st)return;const b=BOATS.find(q=>!q.busy)||BOATS[0];closeSheet();if(typeof closeSheet2==='function')closeSheet2();if(aiming)setAim(false);if(carried)throwProp(new V3(0,0,0),.1);
   FRIDE.on='barque';BOAT.b=b;b.busy=true;BOAT.yaw=b.g.rotation.y;BOAT.spd=0;FAIRLOCK=true;ctxKey='';uiKey='';useHold=null;act={id:'frow',t:0,dur:1e9,lock:true};
   $('acts').hidden=true;$('fairActs').hidden=false;$('fMain').hidden=true;$('fAlt').hidden=true;$('fQuit').textContent='Accoster';if(pet)pet.root.visible=false;cd=5.4;cp=.32;cy=BOAT.yaw+PI;toast('Pousse le joystick pour ramer. « Accoster » pour revenir au ponton.')}
@@ -240,7 +255,7 @@ FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='barque')return;const b=BOAT.b,g=b.g;let i
   BOAT.spd=lerp(BOAT.spd,mag>.08?2.6*mag:0,Math.min(1,dt*2));BOAT.ph+=dt*BOAT.spd*2.2;
   const nx=g.position.x+Math.sin(BOAT.yaw)*BOAT.spd*dt,nz=g.position.z+Math.cos(BOAT.yaw)*BOAT.spd*dt;if(boatFree(nx,nz)&&!boatHit(nx,nz,BOAT.yaw)){g.position.x=nx;g.position.z=nz}else BOAT.spd*=.3;
   g.position.y=.08+Math.sin(t*1.6)*.02;g.rotation.set(Math.sin(t*1.3)*.02,BOAT.yaw,Math.sin(t*1.1)*.03);
-  const ok=Math.sin(BOAT.ph);g.userData.oars.forEach((o,i)=>{const s=i?1:-1;o.rotation.set(0,s*ok*.5*(BOAT.spd>.15?1:.1),s*(-.25+(BOAT.spd>.15?Math.cos(BOAT.ph)*.18:0)))});
+  const oa=oarAng(BOAT.ph,BOAT.spd);g.userData.oars.forEach((o,i)=>{const s=i?1:-1;o.rotation.set(0,s*oa.th,s*oa.ps)});
   if(BOAT.spd>.5&&Math.random()<.5)PN.emit(g.position.x-Math.sin(BOAT.yaw)*1.6+rnd(-.3,.3),-.06,g.position.z-Math.cos(BOAT.yaw)*1.6+rnd(-.3,.3),0,.1,0,{c:0xffffff,s:.12,life:.9,gr:1.5});
   g.updateMatrixWorld(true);const v=g.localToWorld(new V3(0,.06,-.55));pl.position.set(v.x,v.y,v.z);yaw=BOAT.yaw;vy=0;if(!act||act.id!=='frow')act={id:'frow',t:0,dur:1e9,lock:true}});
 CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st)return [];const x=pl.position.x,z=pl.position.z;const out=[];

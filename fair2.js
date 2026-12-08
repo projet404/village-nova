@@ -4,7 +4,7 @@ const AJ={z:92,x0:24,x1:62,stands:[],ride:null};
 occ(20,64,64,120);
 {const g=G(S),Z=AJ.z;
  const pr=new THREE.Mesh(new THREE.PlaneGeometry(AJ.x1-AJ.x0,9).rotateX(-PI/2),tm(0xf4dcb0,'sand'));wuv(pr.geometry,.4);pr.position.set((AJ.x0+AJ.x1)/2,.018,Z);pr.receiveShadow=true;g.add(pr);
- pathStrip([[2.5,63],[8,74],[16,86],[AJ.x0,Z]],3,gravelM);
+ pathStrip([[2.5,63],[3,70],[4.4,78.6],[12,87.6],[AJ.x0,Z]],3,gravelM);/* J13 : ne passe plus à travers les arbres */
  /* entrance arch */{const a=G(g,[AJ.x0+.6,0,Z],[0,PI/2,0]);[-3,3].forEach(x=>{FM(CYL(.18,.2,4.2,12),tmap(stripeT('#e2384a','#fff6ea',8),[1,3]),a,[x,2.1,0],null,.004);colCirc(AJ.x0+.6,Z+x,.22)});
    const sm=new THREE.Mesh(new THREE.PlaneGeometry(6.4,.9),fsignMat('ALLÉE DES JEUX',{w:1024,h:150,bg:'#e2384a'}));sm.position.set(0,4.4,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb)}
  /* bunting along the promenade */for(const s of [-1,1]){const pts=[];for(let i=0;i<=12;i++){const x=AJ.x0+2+i*(AJ.x1-AJ.x0-4)/12;pts.push(new V3(x,3.6-Math.sin(i/12*PI)*.6+(i%2?.15:0),Z+s*4.6))}
@@ -25,7 +25,7 @@ occ(20,64,64,120);
    for(let k=0;k<8;k++){const a=k/8*TAU,arm=G(top,[0,-.05,0],[0,a,0]);const ch=G(arm,[3.1,0,0]);[-.18,.18].forEach(z=>FM(CYL(.012,.012,3.2,4),SHINY(0xc0c8d8),ch,[0,-1.6,z],null,0));const seat=G(ch,[0,-3.25,0]);FM(rbox(.5,.08,.5,.03,1),PLAIN([0x3a8ae0,0xe2384a,0x2fbf8a,0xffd23a][k%4]),seat,[0,0,0],null,.003);FM(rbox(.5,.45,.06,.03,1),PLAIN([0x3a8ae0,0xe2384a,0x2fbf8a,0xffd23a][k%4]),seat,[-.22,.24,0],[0,PI/2,0],.003);R_.chairs.push({arm,ch,seat})}
    colCirc(R_.x,R_.z,1.9);R_.top=top;AJ.ride=R_;
    const sg=new THREE.Mesh(new THREE.PlaneGeometry(3,.5),fsignMat('Chaises volantes · 10 pts',{w:900,h:150,bg:'#e2384a'}));sg.position.set(0,1.3,2.2);sg.rotation.y=-PI/2;r.add(sg);
-   VILLAGE.anim.push(t=>{const dt=clamp(t-(R_.t||t),0,.05);R_.t=t;const sp=R_.on?1.4:.25;R_.a+=dt*sp;top.rotation.y=R_.a;R_.chairs.forEach(c=>{c.ch.rotation.z=-(R_.on?.55:.1)})})}
+   /* J4 : le manège accélère, monte et les chaises s'envolent vers l'extérieur */VILLAGE.anim.push(t=>{const dt=clamp(t-(R_.t||t),0,.05);R_.t=t;R_.k=lerp(R_.k||0,R_.on?1:0,Math.min(1,dt*.6));const k=R_.k;R_.a+=dt*(.25+1.25*k);top.rotation.y=R_.a;top.position.y=6.1+1.3*k;R_.chairs.forEach((c,i)=>{c.ch.rotation.z=.08+.62*k+Math.sin(t*1.7+i)*.03*k})})}
 }
 const QCAN=[['Nous ___ (chanter) — présent','chantons',['chantez','chante']],['Ils ___ (finir) — présent','finissent',['finisent','finit']],['Tu ___ (aller) — futur','iras',['ira','allera']],['Je ___ (être) — imparfait','étais',['était','été']],
  ['Vous ___ (faire) — présent','faites',['faisez','fait']],['Elle ___ (avoir) — passé simple','eut',['avait','eût']],['On ___ (pouvoir) — présent','peut',['peux','peuvent']],['Nous ___ (manger) — imparfait','mangions',['mangeons','mangeions']]];

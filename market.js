@@ -4,7 +4,7 @@ const MKT={x:22,z:-99,stalls:[],mall:{x:36,z:-118}};
 occ(5,-126,49,-84);occ(-104,134,-4,196);/* grand camping (camping2.js) */
 {const g=G(S);
  /* square */const sq=new THREE.Mesh(new THREE.PlaneGeometry(24,18).rotateX(-PI/2),tm(0xf2e6cc,'cobble'));wuv(sq.geometry,.4);sq.position.set(MKT.x,.02,MKT.z);sq.receiveShadow=true;g.add(sq);
- pathStrip([[4.5,-66],[7.5,-80],[10.5,-90],[MKT.x-12,MKT.z]],2.6,gravelM);
+ pathStrip([[15.5,-63.6],[15.8,-77],[12.4,-89],[MKT.x-12,MKT.z]],2.6,gravelM)/* J13 : longe le jardin du palais au lieu de couper sa haie et sa cour */;
  /* a stall: counter, striped awning, produce crates, sign */
  const stall=(x,z,ry,title,col,goods,kind)=>{const s=G(g,[x,0,z],[0,ry,0]);W(2.6,.9,.8,WOOD(0xa8733a),s,0,.45,0,0,true);W(2.8,.06,1,WOOD(0x8a5a3a),s,0,.93,0,0,false);
    [-1.25,1.25].forEach(px=>W(.1,2.4,.1,WOOD(0x6b4a34),s,px,1.2,-.45,0,false));const aw=new THREE.Mesh(new THREE.BoxGeometry(3,.12,1.6),new THREE.MeshToonMaterial({map:awningTex(col),gradientMap:grad}));aw.position.set(0,2.4,.1);aw.rotation.x=.22;s.add(aw);

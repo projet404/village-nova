@@ -8,8 +8,11 @@ const SFX=(()=>{
    master=ctx.createGain();master.gain.value=muted?0:1;
    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master.connect(comp);comp.connect(ctx.destination);
    musG=ctx.createGain();musG.gain.value=.32;musG.connect(master);sfxG=ctx.createGain();sfxG.gain.value=.7;sfxG.connect(master);ambG=ctx.createGain();ambG.gain.value=.5;ambG.connect(master);
-   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+   loadSamples();noiseBuf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const now=()=>ctx.currentTime;
+ /* J12 : vrais enregistrements (domaine public, Wikimedia Commons « Wiehern.ogg ») ; la synthèse reste en secours */
+ const SMP={};function loadSamples(){[['neigh','sons/hennissement.mp3']].forEach(([k,u])=>{fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>ctx.decodeAudioData(b,ok,ko))).then(buf=>{SMP[k]=buf}).catch(()=>{})})}
+ function sample(k,t,v=1,rate=1){const b=SMP[k];if(!b)return false;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(sfxG);s.start(t);return true}
  /* --- building blocks --- */
  function tone(f,t,dur,o={}){const os=ctx.createOscillator(),g=ctx.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+(o.glide||dur));
    if(o.det)os.detune.value=o.det;const a=o.a||.005,v=o.v||.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
@@ -25,7 +28,25 @@ const SFX=(()=>{
   splash(t){noise(t,.6,{ft:'lowpass',f:3500,fto:400,v:.35});for(let i=0;i<5;i++)tone(600+Math.random()*900,t+.05+i*.05,.08,{v:.05,to:300})},
   stroke(t){noise(t,.25,{ft:'lowpass',f:1800,fto:500,v:.14})},
   hoof(t,v=1){const r=.85+Math.random()*.3;tone(85*r,t,.1,{v:.2*v,to:50});noise(t,.04,{f:1600*r,q:2,v:.08*v})},
-  neigh(t){/* hennissement : glissando descendant vibré */const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),l=ctx.createOscillator(),lg=ctx.createGain();o.type='sawtooth';f.type='bandpass';f.frequency.value=1300;f.Q.value=2;l.frequency.value=17;lg.gain.value=38;l.connect(lg);lg.connect(o.frequency);o.frequency.setValueAtTime(820,t);o.frequency.linearRampToValueAtTime(1050,t+.18);o.frequency.exponentialRampToValueAtTime(380,t+1.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.06);g.gain.setValueAtTime(.14,t+.8);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(f);f.connect(g);g.connect(sfxG);o.start(t);l.start(t);o.stop(t+1.25);l.stop(t+1.25);noise(t+1.05,.35,{f:700,q:.6,v:.12,ft:'lowpass',fto:300})},
+  neigh(t){if(sample('neigh',t,.9,.94+Math.random()*.12))return;/* secours : hennissement de synthèse */S.neighSynth(t)},
+  neighSynth(t){/* J12 : hennissement réaliste (synthèse) : deux voix qui chantent en même temps (comme un vrai cheval), formants de la gorge,
+     montée aiguë puis long « hi-hi-hi-hi » qui tremble en descendant, souffle et petit ébrouement à la fin */
+   const r=.9+Math.random()*.2,D=1.75,end=t+D,os=[];const osc=(type,pts,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(pts[0][1]*r,t);pts.slice(1).forEach(([d,f])=>o.frequency.exponentialRampToValueAtTime(f*r,t+d));g.gain.value=v;o.connect(g);os.push(o);return [o,g]};
+   /* voix 1 (basse) et voix 2 (haute, non harmonique) */
+   const [o1,g1]=osc('sawtooth',[[0,560],[.16,940],[.42,1080],[.8,820],[1.3,520],[D,330]],.5),[o2,g2]=osc('triangle',[[0,1350],[.2,2250],[.45,2420],[.9,1700],[1.4,1050],[D,760]],.16);
+   /* rugosité : petit tremblement rapide de la hauteur + vibrato qui s'accélère */
+   const jit=ctx.createOscillator(),jg=ctx.createGain();jit.type='triangle';jit.frequency.value=27;jg.gain.value=22*r;jit.connect(jg);jg.connect(o1.frequency);jg.connect(o2.frequency);os.push(jit);
+   const vib=ctx.createOscillator(),vg=ctx.createGain();vib.frequency.setValueAtTime(6,t);vib.frequency.linearRampToValueAtTime(12,end);vg.gain.setValueAtTime(10,t);vg.gain.linearRampToValueAtTime(70,t+.9);vib.connect(vg);vg.connect(o1.frequency);os.push(vib);
+   const mix=ctx.createGain();g1.connect(mix);g2.connect(mix);
+   /* formants (la gorge et les naseaux du cheval) */
+   const out=ctx.createGain();out.gain.value=1;[[620,3.5,1],[1500,4.5,.85],[2650,5,.5],[3600,6,.18]].forEach(([fr,q,gn])=>{const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=fr;b.Q.value=q;const g=ctx.createGain();g.gain.value=gn*2.2;mix.connect(b);b.connect(g);g.connect(out)});
+   /* « hi-hi-hi-hi » : tremolo de plus en plus profond et rapide dans la 2e moitié */
+   const trem=ctx.createGain();trem.gain.value=.75;const tl=ctx.createOscillator(),td=ctx.createGain();tl.frequency.setValueAtTime(7,t);tl.frequency.linearRampToValueAtTime(11.5,end);td.gain.setValueAtTime(0,t);td.gain.setValueAtTime(0,t+.5);td.gain.linearRampToValueAtTime(.7,t+1.05);tl.connect(td);td.connect(trem.gain);os.push(tl);
+   const env=ctx.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(.22,t+.05);env.gain.setValueAtTime(.22,t+.55);env.gain.linearRampToValueAtTime(.16,t+1.3);env.gain.exponentialRampToValueAtTime(.001,end);
+   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(5200,t);lp.frequency.exponentialRampToValueAtTime(2200,end);
+   out.connect(trem);trem.connect(lp);lp.connect(env);env.connect(sfxG);os.forEach(o=>{o.start(t);o.stop(end+.05)});
+   /* souffle mêlé à la voix, puis ébrouement des naseaux */
+   noise(t+.02,.95,{f:2100,q:.6,v:.035,a:.25});noise(t+.9,.75,{f:1300,q:.7,v:.05,a:.3});noise(end-.12,.42,{ft:'lowpass',f:900,fto:260,v:.16});tone(105*r,end-.1,.3,{type:'sawtooth',v:.05,lp:420,to:80})},
   whistle(t){tone(1400,t,.18,{type:'sine',v:.12,to:2300,glide:.16});tone(2300,t+.22,.4,{type:'sine',v:.12,to:1500,glide:.38})},
   toot(t){/* tchou tchou : deux coups de sifflet à vapeur */[0,.45].forEach(d=>{[523,659,784].forEach(f=>tone(f,t+d,.38,{type:'sawtooth',v:.035,lp:1800,a:.03}));noise(t+d,.38,{f:2400,q:.8,v:.05})})},
   snort(t){noise(t,.32,{f:600,q:.8,v:.18,ft:'bandpass',fto:250});noise(t+.05,.2,{f:1800,q:1,v:.05})},

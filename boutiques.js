@@ -3,7 +3,7 @@
    où chaque article est exposé (cadres sur les murs et sur des gondoles, toucher un cadre = essayer/voir) + menu de la boutique ===== */
 {const st=document.createElement('style');st.textContent='#objBtn,#wardBtn{display:none!important}';document.head.appendChild(st)}
 /* ---------- bigger shops: scale the old furnishing to the new room size ---------- */
-const SHOPSZ={mode:[11,9,16,12],animalerie:[11,9,27,22],coiffeur:[10,8,14,10.5]};
+const SHOPSZ={mode:[11,9,16,12],animalerie:[11,9,34,28],coiffeur:[10,8,14,10.5]};
 Object.entries(SHOPSZ).forEach(([k,[,,w,d]])=>{const P=PLANS['shop_'+k];P.w=w;P.d=d;P.noWin=[0,1,2]});
 PLANS.shop_deco={w:18,d:13,fl:1,fc:0xd8c4a8,wc:[0xf4f0e6],parts:[],noWin:[0,1,2]};
 {const _sh=shopHouse;shopHouse=function(s){if(s.kind==='deco')return SHOPH.deco||(SHOPH.deco={id:63,type:'shop_deco',name:'Maison & Déco',door:s.door,doorRot:s.doorRot,price:0,shop:'deco'});return _sh(s)}}
