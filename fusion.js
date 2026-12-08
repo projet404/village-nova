@@ -7,7 +7,7 @@ const FUSAB={'Chat':{j:1.9,t:'saute très haut'},'Chien':{s:1.6,t:'court vite'},
 EFFN.fusion='Fusion';
 {const mv=$('moves');const b=document.createElement('button');b.dataset.f='1';b.textContent='Fusion (compagnon)';mv.appendChild(b);
  b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');fuseStart()})}
-function fuseStart(){if(!pet){toast('Il te faut un compagnon pour fusionner (Garde-robe ou animalerie)');return}if(FUS.on){toast('Déjà en fusion !');return}if(FRIDE.on||RIDE.on||FGM.st){toast('Termine d’abord ce que tu fais');return}
+function fuseStart(){if(!pet){toast('Il te faut un compagnon pour fusionner (adopte-en un au Village des compagnons)');return}if(FUS.on){toast('Déjà en fusion !');return}if(FRIDE.on||RIDE.on||FGM.st){toast('Termine d’abord ce que tu fais');return}
   const name=PETS[pet.idx].n,ab=FUSAB[name]||{s:1.4,j:1.4,t:'devient plus fort'};if(!CHEAT()){if(SV.pts<FUSP){toast('La fusion coûte '+FUSP+' pts');return}addPts(-FUSP)}
   FUS.on=true;FUS.ab=ab;FUS.name=name;FUS.until=performance.now()/1000+90;EFF.fusion=FUS.until;const v=pet.root.position.clone();
   for(let i=0;i<40;i++){const a=Math.random()*TAU;PA.emit(v.x,v.y+.4,v.z,Math.cos(a)*2,rnd(1,3),Math.sin(a)*2,{c:hueC(Math.random()),s:.1,life:1,h:1,dr:1.5})}

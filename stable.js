@@ -225,3 +225,5 @@ VILLAGE.anim.push(t=>{HORSES.forEach(h=>{if(!h.uni)return;h.uni.forEach(o=>{if(o
 CTXP.push(()=>{if(AREA!=='out'||RIDE.on||FRIDE.on)return [];const h=HORSES.find(q=>Math.hypot(pl.position.x-q.root.position.x,pl.position.z-q.root.position.z)<2.2);if(!h||!ownHorse(h))return [];
   return [h.uni?{label:`${h.name} redevient un cheval`,prio:2,fn:()=>{SV.unic[h.name]=0;save();setUnicorn(h,false);toast(h.name+' est de nouveau un cheval.')}}
     :{label:`Faire évoluer ${h.name} en licorne (${UNIP} pts)`,prio:2,fn:()=>{if(!CHEATON()&&SV.pts<UNIP){toast('Il faut '+UNIP+' points');return}addPts(-UNIP);SV.unic[h.name]=1;save();setUnicorn(h,true);const p=h.root.position;PA.burst(p.x,1.6,p.z,80,2.5,{c:()=>hueC(Math.random()),s:.1,life:1.3,h:1});toast(h.name+' est devenu une licorne ! Elle saute plus haut et laisse des paillettes.')}}]});
+/* performances : les chevaux très loin du joueur ne sont pas dessinés */
+VILLAGE.anim.push(()=>{if(AREA!=='out')return;const px=pl.position.x,pz=pl.position.z;for(const h of HORSES){const p=h.root.position;h.root.visible=Math.abs(p.x-px)<75&&Math.abs(p.z-pz)<75}});

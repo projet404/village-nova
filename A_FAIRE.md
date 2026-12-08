@@ -9,13 +9,16 @@
 
 ## Reste du plan des nuits (sessions 2 à 4 de la nuit 5 non faites, faute de crédit)
 - [ ] Refonte de la ville (suite de I6) : plus de maisons et de boutiques dans le centre, améliorer tous les anciens bâtiments (façades, toits, portes, enseignes). Déjà faits (voir HISTORIQUE.md, « Fait (nuit 5) ») : Quartier des Galeries + centre commercial où l'on entre, plage et port, une seule grande fête foraine, terrains de toutes tailles.
-- [ ] Amélioration générale : performances téléphone, finitions.
+- [ ] Amélioration générale : performances téléphone, finitions. (Mesuré le 8 déc. : quand on regarde la ville depuis le nord, environ 4 600 dessins ; il faudrait cacher les objets lointains.)
 
 ## Liste J (8 déc., 18 h 39) — bugs
 - [x] J1 à J13 corrigés le 8 déc. (v52, détail dans HISTORIQUE.md).
 
 ## Liste K (8 déc.) — demandes faites le 8 déc. (v53)
 - [x] Vrai parc animalier en plein air (zoo au nord), plage sur tout le côté est, naviguer avec les voiliers, nager dans la mer, sauter les obstacles à cheval (= J16). À faire valider par l'utilisatrice.
+
+- [x] Animalerie fermée : tous les compagnons au Parc animalier (Village des compagnons), animaux du zoo plus beaux et tous adoptables (v54). À faire valider par l'utilisatrice.
+- [x] Un seul « Village des compagnons » (entrée/sortie par la boutique, enclos arrondis avec relief), animaux refaits, évolutions élémentaires (v55). À faire valider par l'utilisatrice.
 
 ## Liste J — nouveautés
 - [ ] J14 Lumières de la maison : en sortant avec une lumière allumée → popup « Ton père est électricien ? » + perte de points ; éteindre rapporte des points ; allumer/éteindre 5 fois d'affilée grille l'ampoule (contre les points faciles) ; ampoules à acheter en boutique.
@@ -39,4 +42,3 @@
 - [ ] J29 Donner ou échanger tout avec les autres joueurs (donner rapporte des points), après le multijoueur.
 
 ## Petites choses
-- [ ] Compagnons « classiques » peu animés (à revoir avec J10).
