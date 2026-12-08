@@ -1,0 +1,65 @@
+'use strict';
+/* ===== fusion avec le compagnon (payante) : le personnage prend les aptitudes de son animal pendant 90 s ===== */
+const FUS={on:false,until:0,ab:null,wings:null};const FUSP=120;
+const FUSAB={'Chat':{j:1.9,t:'saute très haut'},'Chien':{s:1.6,t:'court vite'},'Renard':{s:1.8,t:'file comme le vent'},'Lapin':{j:2.3,t:'bondit comme un lapin'},'Panda':{s:1.25,j:1.4,t:'devient costaud et agile'},
+ 'Hibou':{fly:1,t:'vole en silence',c:0xc8a070},'Dragon':{fly:1,fire:1,t:'vole et crache des étincelles',c:0xff6a2a},'Licorne':{fly:1,rainbow:1,s:1.3,t:'vole sur un arc-en-ciel',c:0xff9ad8},'Phénix':{fly:1,fire:1,t:'vole dans les flammes',c:0xff8a2a},
+ 'Kitsune céleste':{s:1.6,j:1.6,t:'devient rapide et magique'},'Shiba':{s:1.7,t:'court vite'},'Husky':{s:1.9,t:'court comme un traîneau'},'Carlin':{j:1.5,s:1.2,t:'rebondit partout'},'Grenouille':{j:2.5,t:'fait des bonds géants'},'Faon':{s:1.7,j:1.5,t:'court et saute avec grâce'},'Dragonnet volant':{fly:1,fire:1,t:'vole et crache des étincelles',c:0xff6a2a}};
+EFFN.fusion='Fusion';
+{const mv=$('moves');const b=document.createElement('button');b.dataset.f='1';b.textContent='Fusion (compagnon)';mv.appendChild(b);
+ b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');fuseStart()})}
+function fuseStart(){if(!pet){toast('Il te faut un compagnon pour fusionner (Garde-robe ou animalerie)');return}if(FUS.on){toast('Déjà en fusion !');return}if(FRIDE.on||RIDE.on||FGM.st){toast('Termine d’abord ce que tu fais');return}
+  const name=PETS[pet.idx].n,ab=FUSAB[name]||{s:1.4,j:1.4,t:'devient plus fort'};if(!CHEAT()){if(SV.pts<FUSP){toast('La fusion coûte '+FUSP+' pts');return}addPts(-FUSP)}
+  FUS.on=true;FUS.ab=ab;FUS.name=name;FUS.until=performance.now()/1000+90;EFF.fusion=FUS.until;const v=pet.root.position.clone();
+  for(let i=0;i<40;i++){const a=Math.random()*TAU;PA.emit(v.x,v.y+.4,v.z,Math.cos(a)*2,rnd(1,3),Math.sin(a)*2,{c:hueC(Math.random()),s:.1,life:1,h:1,dr:1.5})}
+  pet.root.visible=false;act={id:'salut',t:0,dur:1.2,fired:1};
+  if(ab.fly){const g=G(sp,[0,.32,-.14]);FUS.wings=g;const m=new THREE.MeshBasicMaterial({color:ab.c||0xffffff,transparent:true,opacity:.75,side:THREE.DoubleSide});
+    [-1,1].forEach(s=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(s*.5,.35,s*.75,.1);sh.quadraticCurveTo(s*.55,-.05,s*.6,-.3);sh.quadraticCurveTo(s*.3,-.15,0,0);const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),m);w.userData.s=s;g.add(w)})}
+  toast(`Fusion avec ${name} ! Pendant 90 s, Nova ${ab.t}.${ab.fly?' Touche « Saut » en l’air pour battre des ailes.':''}`)}
+function fuseEnd(){FUS.on=false;if(FUS.wings){FUS.wings.parent.remove(FUS.wings);FUS.wings=null}if(pet){pet.root.visible=true;pet.root.position.set(pl.position.x+.8,0,pl.position.z)}toast('Fin de la fusion : ton compagnon reprend sa forme.')}
+{const _e=effTick;effTick=function(t){_e(t);if(!FUS.on)return;const ab=FUS.ab;SPEEDMUL*=ab.s||1;JUMPMUL*=ab.j||1;if(performance.now()/1000>FUS.until)fuseEnd()}}
+{const _j=doJump;doJump=function(){if(FUS.on&&FUS.ab.fly&&!FAIRLOCK&&!RIDE.on&&!SWIM.on&&pl.position.y>groundNow+.05){vy=Math.max(vy,4.2);FUS.flap=1;return}_j()}}
+VILLAGE.anim.push(t=>{if(!FUS.on)return;const ab=FUS.ab,v=pl.position;const air=v.y>groundNow+.05;
+  if(ab.fly&&air&&vy<0)vy+=8.5*.05*(vy<-2?1.4:1);/* gentle glide */
+  if(FUS.wings){FUS.flap=Math.max(0,(FUS.flap||0)-.05);const f=air?Math.sin(t*(FUS.flap>0?22:9))*.6:Math.sin(t*2)*.15;FUS.wings.children.forEach(w=>{w.rotation.y=w.userData.s*(.3+f)})}
+  if(Math.random()<.5)PA.emit(v.x+rnd(-.4,.4),v.y+rnd(.2,1.7),v.z+rnd(-.4,.4),0,.3,0,{c:ab.rainbow?hueC(t*.5+Math.random()*.2):ab.c||hueC(Math.random()),s:.06,life:.8,h:1});
+  if(ab.fire&&air&&Math.random()<.6)PA.emit(v.x,v.y+.6,v.z,rnd(-.3,.3),-.5,rnd(-.3,.3),{c:Math.random()<.5?0xff5a1a:0xffd23a,s:.09,life:.5,gr:-.5})});
+/* ===== vraie transformation manga mi-humain mi-animal : oreilles, queue(s), cornes, plumes… aux couleurs du compagnon ; et « Défusionner » ===== */
+const FUSLOOK={'Chat':['cat','cat'],'Chien':['dog','curl'],'Renard':['fox','fox'],'Lapin':['bunny','pom'],'Panda':['round','stub'],'Hibou':['tuft','feather'],'Dragon':['horns','dragon'],'Licorne':['horn','mane'],'Phénix':['crest','flame'],
+ 'Kitsune céleste':['fox','fox3'],'Shiba':['dog','curl'],'Husky':['fox','fox'],'Carlin':['dog','curl'],'Grenouille':['frog',''],'Faon':['deer','pom'],'Dragonnet volant':['horns','dragon'],
+ 'Mouton':['sheep','pom'],'Vache':['cow','tuft'],'Poney':['horse','mane'],'Canard':['crest','feather'],'Cygne':['crest','feather']};
+const FUSCOL={'Shiba':[0xe8a35c,0xfff6ea],'Husky':[0x8a96b0,0xffffff],'Carlin':[0xd8b890,0x3a2a2a],'Grenouille':[0x6ac04a,0xe8f8b0],'Faon':[0xc8864a,0xfff6ea],'Dragonnet volant':[0xe2502a,0xffd23a],
+ 'Mouton':[0xfffaf2,0x2a2733],'Vache':[0xfffaf2,0x2a2733],'Poney':[0xd8a070,0xfff6ea],'Canard':[0x2f8a5a,0xffffff],'Cygne':[0xfffdf6,0xff8a2a],'Lapin':[0xfbf7f4,0xffb7c9]};
+function fuseLook(name){const lk=FUSLOOK[name]||['cat','cat'],D=PETS.find(p=>p.n===name)||{},cc=FUSCOL[name]||[D.fur||0xc8a070,D.belly||0xffffff];const furM=T(cc[0],{tint:0x8a7ab8,bias:.15}),inM=T(cc[1],{tint:0xd8a8b8,bias:.2});
+  const parts=[],add=o=>{parts.push(o);return o};const H=AN.head,HP=AN.hips;
+  const ear=(s,len,w,tiltZ,tiltX,inner,m=furM,y=-.035,z=-.01)=>{const e=add(G(H,[s*.072,y,z],[tiltX,0,s*tiltZ]));const c=M(new THREE.ConeGeometry(w,len,10),m,e,[0,len/2,0],null,.003);c.scale.z=.45;if(inner){const i=M(new THREE.ConeGeometry(w*.6,len*.75,8),inM,e,[0,len*.42,.012],null,0);i.scale.z=.3}return e};
+  const e0=lk[0];
+  if(e0==='cat')[-1,1].forEach(s=>ear(s,.09,.045,-.35,-.1,1));
+  else if(e0==='fox')[-1,1].forEach(s=>ear(s,.13,.05,-.32,-.12,1));
+  else if(e0==='dog')[-1,1].forEach(s=>{const e=ear(s,.11,.045,-1.9,0,0);e.position.y=-.05});
+  else if(e0==='bunny')[-1,1].forEach(s=>{const e=ear(s,.2,.04,-.18,-.15,1);e.position.x=s*.045});
+  else if(e0==='round'){[-1,1].forEach(s=>{const e=add(G(H,[s*.07,-.03,-.02]));M(SPH(.04,12,10),T(0x2a2733),e,null,null,.003).scale.z=.5})}
+  else if(e0==='deer'){[-1,1].forEach(s=>{const e=ear(s,.08,.035,-1.1,0,1);const a=add(G(H,[s*.035,-.005,-.02],[0,0,s*-.3]));M(CYL(.008,.012,.12,6),T(0xe8d8b8),a,[0,.06,0],null,.002);M(CYL(.006,.009,.06,6),T(0xe8d8b8),a,[s*.025,.09,0],[0,0,s*-.7],.002)})}
+  else if(e0==='horns'){[-1,1].forEach(s=>{const a=add(G(H,[s*.05,-.01,-.03],[-.5,0,s*-.35]));M(new THREE.ConeGeometry(.018,.11,8),T(0xfff2d0),a,[0,.055,0],null,.002)})}
+  else if(e0==='horn'){const a=add(G(H,[0,-.03,.07],[.35,0,0]));M(new THREE.ConeGeometry(.018,.14,10),T(0xffd8f0,{c2:0xc8b8ff}),a,[0,.07,0],null,.002);[-1,1].forEach(s=>ear(s,.07,.03,-.5,0,1))}
+  else if(e0==='tuft'||e0==='crest'){for(let k=0;k<3;k++){const a=add(G(H,[(k-1)*.025,-.005,-.02+k*.01],[-.3,0,(k-1)*.35]));M(new THREE.ConeGeometry(.015,.09,6),furM,a,[0,.045,0],null,.002)}}
+  else if(e0==='sheep'){[-1,1].forEach(s=>{const e=ear(s,.07,.03,-1.6,0,1);const c=add(G(H,[s*.085,-.06,-.01],[0,0,s*.3]));M(new THREE.TorusGeometry(.03,.012,8,14,PI*1.5),T(0xe8d8b8),c,null,[0,PI/2,0],.002)})}
+  else if(e0==='cow'){[-1,1].forEach(s=>{ear(s,.06,.03,-1.5,0,1);const a=add(G(H,[s*.06,-.01,-.02],[0,0,s*-.9]));M(new THREE.ConeGeometry(.012,.06,8),T(0xfff2d0),a,[0,.03,0],null,.002)})}
+  else if(e0==='horse')[-1,1].forEach(s=>ear(s,.08,.03,-.25,-.1,1));
+  else if(e0==='frog'){[-1,1].forEach(s=>{const e=add(G(H,[s*.05,.005,.04]));M(SPH(.028,12,10),furM,e,null,null,.002);M(SPH(.012,8,6),T(0x1a1424),e,[0,.01,.02],null,0)})}
+  /* tails */
+  const tail=(pts,r0,m)=>{const g=add(G(HP,[0,-.02,-.11]));M(lock(pts,r0,1,new V3(0,5,0),18,9,.6),m,g,null,null,.003);g.userData.tail=1;return g};
+  const t0=lk[1];
+  if(t0==='cat')tail([[0,0,0],[0,.05,-.18],[0,.25,-.3],[0,.4,-.22]],.025,furM);
+  else if(t0==='fox'||t0==='fox3'){const n=t0==='fox3'?3:1;for(let k=0;k<n;k++){const a=(k-(n-1)/2)*.45;const g=tail([[0,0,0],[Math.sin(a)*.15,.08,-.2],[Math.sin(a)*.3,.3,-.32],[Math.sin(a)*.32,.48,-.2]],.09,furM);M(SPH(.05,12,10),inM,g,[Math.sin(a)*.32,.46,-.22],null,.003)}}
+  else if(t0==='curl'){const g=tail([[0,0,0],[0,.1,-.12],[0,.2,-.08],[0,.18,.0]],.04,furM)}
+  else if(t0==='pom'){const g=add(G(HP,[0,-.02,-.13]));M(SPH(.05,12,10),t0==='pom'?inM:furM,g,null,null,.003)}
+  else if(t0==='stub'){const g=add(G(HP,[0,-.02,-.12]));M(SPH(.035,12,10),T(0x2a2733),g,null,null,.003)}
+  else if(t0==='dragon'){const g=tail([[0,0,0],[0,-.1,-.25],[0,-.2,-.5],[0,-.15,-.7]],.06,furM);M(new THREE.ConeGeometry(.04,.08,4),inM,g,[0,-.15,-.72],[-PI/2,0,0],.002)}
+  else if(t0==='mane'){for(let k=0;k<5;k++)tail([[0,0,0],[(k-2)*.02,-.08,-.12],[(k-2)*.04,-.35,-.16],[(k-2)*.05,-.55,-.1]],.03,inM)}
+  else if(t0==='feather'||t0==='flame'){for(let k=0;k<5;k++){const g=add(G(HP,[(k-2)*.03,-.02,-.11],[-.9,0,(k-2)*.3]));M(new THREE.ConeGeometry(.025,.22,6),k%2?inM:furM,g,[0,.11,0],null,.002).scale.z=.3}}
+  else if(t0==='tuft'){const g=tail([[0,0,0],[0,-.15,-.12],[0,-.35,-.14]],.012,furM);M(SPH(.035,10,8),T(0x2a2733),g,[0,-.37,-.14],null,0)}
+  return parts}
+{const _fs=fuseStart;fuseStart=function(){if(FUS.on){fuseEnd();return}_fs();if(FUS.on){try{FUS.parts=fuseLook(FUS.name)}catch(e){FUS.parts=[]}const p=pl.position;PA.burst(p.x,p.y+1.2,p.z,60,2.4,{c:()=>hueC(Math.random()),s:.09,life:1.1,h:1});updFuseBtn()}}}
+{const _fe=fuseEnd;fuseEnd=function(){(FUS.parts||[]).forEach(o=>o.parent&&o.parent.remove(o));FUS.parts=[];_fe();updFuseBtn()}}
+function updFuseBtn(){const b=document.querySelector('#moves [data-f]');if(b)b.textContent=FUS.on?'Défusionner':'Fusion (compagnon)'}
+VILLAGE.anim.push(t=>{if(!FUS.on||!FUS.parts)return;FUS.parts.forEach((g,i)=>{if(g.userData.tail){g.rotation.y=Math.sin(t*3+i)*.25*(1+Math.min(1,spd*.3));g.rotation.x=Math.sin(t*2.2+i)*.08}})});
