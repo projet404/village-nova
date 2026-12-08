@@ -14,10 +14,12 @@
 ## Liste J (8 déc., 18 h 39) — bugs
 - [x] J1 à J13 corrigés le 8 déc. (v52, détail dans HISTORIQUE.md).
 
+## Liste K (8 déc.) — demandes faites le 8 déc. (v53)
+- [x] Vrai parc animalier en plein air (zoo au nord), plage sur tout le côté est, naviguer avec les voiliers, nager dans la mer, sauter les obstacles à cheval (= J16). À faire valider par l'utilisatrice.
+
 ## Liste J — nouveautés
 - [ ] J14 Lumières de la maison : en sortant avec une lumière allumée → popup « Ton père est électricien ? » + perte de points ; éteindre rapporte des points ; allumer/éteindre 5 fois d'affilée grille l'ampoule (contre les points faciles) ; ampoules à acheter en boutique.
 - [ ] J15 Licorne « classique » (blanche, crinière arc-en-ciel…) avec ailes ; on peut VOLER en licorne ; jeu de français dans le ciel : anneaux à traverser pour gagner des points.
-- [ ] J16 À cheval : sauter par-dessus objets, bancs, clôtures, etc.
 - [ ] J17 Ranger vêtements, coiffures, accessoires, etc. dans le sac.
 - [ ] J18 Voler avec jetpack, ailes, animal volant, etc.
 - [ ] J19 Ponts du lac plus hauts : on doit pouvoir passer dessous en barque.

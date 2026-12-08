@@ -2,12 +2,13 @@
 /* ===== Plage du Grand Lac + petit port (nuit 5, refonte : « port/plage » et lac plus grand) — à l'est, de l'autre côté des rails des écuries.
    Grand lac jusqu'à l'horizon, plage de sable, cabines, parasols et serviettes (s'allonger), château de sable (questions),
    ponton du port praticable, voiliers qui tanguent, phare, pêche aux mots au bout du ponton, kiosque à glaces, poste de secours. ===== */
-const BEACH={x0:136,z0:-112,z1:112,boats:[],gulls:[],pier:{z:58,x0:0,x1:0,w:2.6},castle:null};
+const BEACH={x0:136,z0:-198,z1:198,/* plage sur tout le côté est de la carte */boats:[],gulls:[],pier:{z:58,x0:0,x1:0,w:2.6},castle:null};
 BEACH.shore=z=>161+3.2*Math.sin(z/19)+2*Math.sin(z/7.3+1);
-occ(132,-118,200,118);
-{const g=G(S),N=90;
+occ(132,-204,204,204);
+{const g=G(S),N=160;
  /* sand: from x0 to a little beyond the shore (under the water) */
- {const pos=[],idx=[];for(let i=0;i<=N;i++){const z=lerp(BEACH.z0,BEACH.z1,i/N),s=BEACH.shore(z);pos.push(BEACH.x0,.014,z, s+14,.014,z)}for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}
+ {const pos=[],idx=[],XS=[[0,.014],[4.6,.014],[11,-1.4],[24,-2.6],[150,-3]];/* x relatif au rivage, y : le fond descend pour pouvoir nager */const n=XS.length+1;
+  for(let i=0;i<=N;i++){const z=lerp(BEACH.z0,BEACH.z1,i/N),s=BEACH.shore(z);pos.push(BEACH.x0,.014,z);XS.forEach(([dx,y])=>pos.push(s+dx,y,z))}for(let i=0;i<N;i++)for(let k=0;k<n-1;k++){const a=i*n+k,b=a+n;idx.push(a,b,a+1,a+1,b,b+1)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sg.setIndex(idx);sg.computeVertexNormals();wuv(sg,.35);const m=new THREE.Mesh(sg,tm(0xf6e2b4,'sand'));m.receiveShadow=true;g.add(m)}
  /* water: shore -> horizon ; aD 0 at the shore, 1 far out */
  {const K=[0,1.5,4,9,18,35,70,140],pos=[],ad=[],idx=[];for(let i=0;i<=N;i++){const z=lerp(BEACH.z0-60,BEACH.z1+60,i/N),s=BEACH.shore(clamp(z,BEACH.z0,BEACH.z1))+(Math.abs(z)>BEACH.z1?Math.pow((Math.abs(z)-BEACH.z1)/60,2)*40:0);
@@ -21,7 +22,7 @@ occ(132,-118,200,118);
     float fo=smoothstep(.05,.0,vD-.012-.012*sin(vP.y*1.3+uTime*1.6)-.01*sin(vP.y*3.1-uTime*2.3));col=mix(col,vec3(1.),fo*.95);gl_FragColor=vec4(col*uAmb,mix(.75,.97,smoothstep(0.,.5,vD))*(1.-fo*.1));}`});
   const w=new THREE.Mesh(wg,wm);w.renderOrder=3;S.add(w);BEACH.water=w}
  /* the shore blocks walking further than knee-deep water */
- VILLAGE.block.push((p,r)=>{if(p.x<150||p.z<BEACH.z0-2||p.z>BEACH.z1+2)return;const P=BEACH.pier;if(Math.abs(p.z-P.z)<P.w/2-.2&&p.x<P.x1)return;const lim=BEACH.shore(p.z)+4.5;if(p.x>lim)p.x=lim});
+ VILLAGE.block.push((p,r)=>{if(p.x<150||p.z<BEACH.z0-2||p.z>BEACH.z1+2)return;const P=BEACH.pier;if(Math.abs(p.z-P.z)<P.w/2-.2&&p.x<P.x1)return;const lim=RIDE.on||(typeof SAIL!=='undefined'&&SAIL.on)?BEACH.shore(p.z)+4.5:199;if(p.x>lim)p.x=lim});
  /* access: level crossing over the eastern rails, south of the station of the stables */
  pathStrip([[118,-30],[128,-30],[138,-30]],3.2,cobM);for(let k=-3;k<=3;k++){const pl_=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,3.4),WOOD(0x8a6a4a));pl_.position.set(127.6+k*.6,.05,-30);g.add(pl_)}
  /* entrance sign */{const a=G(g,[137,0,-30],[0,PI/2,0]);[-2.2,2.2].forEach(x=>{FM(CYL(.14,.16,3.6,10),WOOD(0x8a6a4a),a,[x,1.8,0],null,.004);colCirc(137,-30+x,.16)});
