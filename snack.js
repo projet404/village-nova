@@ -41,8 +41,9 @@ $('snkThrow').addEventListener('click',()=>{if(SNK.aim)return;const H=SNK.held;i
   if(!H.empty){dropHeld();toast('Tu as jeté ton '+SNACKS[H.k].n.toLowerCase()+'…');return}
   const p=pl.position.clone().add(new V3(Math.sin(yaw)*.6,0,Math.cos(yaw)*.6));dropHeld();addLitter(emptyKind(H.k),p.x,p.z);addPts(-3);popText('−3',p.clone().add(new V3(0,1,0)));toast('Oups ! Un déchet par terre… ramasse-le !')});
 /* ---------- bins all over town ---------- */
-function binMesh(x,z){const g=G(S,[x,0,z]);FM(CYL(.28,.24,.8,14,true),PLAIN(0x2f7a5a),g,[0,.4,0],null,.004);FM(CYL(.24,.24,.04,14),PLAIN(0x1f3a2e),g,[0,.06,0],null,0);FM(TOR(.28,.035,TAU,16),PLAIN(0x3a9a6a),g,[0,.8,0],[PI/2,0,0],0);
-  const sg=new THREE.Mesh(new THREE.CircleGeometry(.1,16),new THREE.MeshBasicMaterial({map:signTex('♻','#2f7a5a','#fff',128,128)}));sg.position.set(0,.45,.255);g.add(sg);colCirc(x,z,.3);SNK.bins.push({g,p:new V3(x,0,z)});return g}
+function binLook(g){FM(CYL(.28,.24,.8,14,true),PLAIN(0x2f7a5a),g,[0,.4,0],null,.004);FM(CYL(.24,.24,.04,14),PLAIN(0x1f3a2e),g,[0,.06,0],null,0);FM(TOR(.28,.035,TAU,16),PLAIN(0x3a9a6a),g,[0,.8,0],[PI/2,0,0],0);
+  const sg=new THREE.Mesh(new THREE.CircleGeometry(.1,16),new THREE.MeshBasicMaterial({map:signTex('♻','#2f7a5a','#fff',128,128)}));sg.position.set(0,.45,.255);g.add(sg);return g}
+function binMesh(x,z){const g=binLook(G(S,[x,0,z]));colCirc(x,z,.3);SNK.bins.push({g,p:new V3(x,0,z)});return g}
 const spotFree=(x,z,r)=>{for(const o of COL){if(o.area!=='out')continue;if(o.t==='c'){if(Math.hypot(o.x-x,o.z-z)<o.r+r)return false}else{const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;if(Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r)return false}}return true};
 /* bins on the sidewalks (aligned with the street lamps, never on the road), plus a few at the plaza rim, fair, pool, stations… */
 {const C_=[];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([ux,uz])=>[18,34,50].forEach((d,i)=>{const s=i%2?1:-1,o=SW_+.78;for(const a of [0,.9,-.9,1.8,-1.8,2.7]){const x=ux*(d+a)+uz*s*o,z=uz*(d+a)-ux*s*o;if(spotFree(x,z,.32)){binMesh(x,z);break}}}));

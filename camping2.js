@@ -49,5 +49,5 @@ CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||typeof askQ!=='function')return [];con
   if(Math.hypot(x-GC.fire.x,z-GC.fire.z)<5)out.push({label:'Veillée : écouter une devinette',prio:6,fn:()=>{const q=QDEV[Math.floor(Math.random()*QDEV.length)];askQ(q,'Devinette de la veillée · +3 pts',()=>{addPts(3);toast('Bien trouvé : '+q[1]+' !')})}});
   return out});
 /* pines all around the camping (« des Pins ») */
-{let sd=5;const r_=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<44;i++){const a=i/44*TAU+r_()*.08,k=1.05+r_()*.25,x=GC.x+Math.cos(a)*36*k,z=GC.z+Math.sin(a)*21*k;if(Math.abs(x+30)<4&&z<GC.z)continue;if(z>196||z<133)continue;treeAt(x,z,.9+r_()*.5,r_()<.75?0:1)}
+{let sd=5;const r_=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<44;i++){const a=i/44*TAU+r_()*.08,k=1.05+r_()*.25,x=GC.x+Math.cos(a)*36*k,z=GC.z+Math.sin(a)*21*k;if(Math.abs(x+30)<4&&z<GC.z)continue;if(z>196||z<133)continue;/* L12 : laisse libre l'allée vers le coin des Écureuils */if(x<-78&&Math.abs(z-163)<5)continue;treeAt(x,z,.9+r_()*.5,r_()<.75?0:1)}
  [[-4,-4],[8,4],[-16,3],[-26,-6],[6,-4]].forEach(([dx,dz])=>treeAt(GC.x+dx,GC.z+dz,1+r_()*.3,0))}

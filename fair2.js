@@ -6,7 +6,7 @@ occ(20,64,64,120);
  const pr=new THREE.Mesh(new THREE.PlaneGeometry(AJ.x1-AJ.x0,9).rotateX(-PI/2),tm(0xf4dcb0,'sand'));wuv(pr.geometry,.4);pr.position.set((AJ.x0+AJ.x1)/2,.018,Z);pr.receiveShadow=true;g.add(pr);
  pathStrip([[2.5,63],[3,70],[4.4,78.6],[12,87.6],[AJ.x0,Z]],3,gravelM);/* J13 : ne passe plus à travers les arbres */
  /* entrance arch */{const a=G(g,[AJ.x0+.6,0,Z],[0,PI/2,0]);[-3,3].forEach(x=>{FM(CYL(.18,.2,4.2,12),tmap(stripeT('#e2384a','#fff6ea',8),[1,3]),a,[x,2.1,0],null,.004);colCirc(AJ.x0+.6,Z+x,.22)});
-   const sm=new THREE.Mesh(new THREE.PlaneGeometry(6.4,.9),fsignMat('ALLÉE DES JEUX',{w:1024,h:150,bg:'#e2384a'}));sm.position.set(0,4.4,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb)}
+   const sm=new THREE.Mesh(new THREE.PlaneGeometry(6.4,.9),fsignMat('FÊTE FORAINE · JEUX',{w:1024,h:150,bg:'#e2384a'}));sm.position.set(0,4.4,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb)}
  /* bunting along the promenade */for(const s of [-1,1]){const pts=[];for(let i=0;i<=12;i++){const x=AJ.x0+2+i*(AJ.x1-AJ.x0-4)/12;pts.push(new V3(x,3.6-Math.sin(i/12*PI)*.6+(i%2?.15:0),Z+s*4.6))}
    for(let i=0;i<pts.length-1;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.22,.4,3),PLAIN([0xe2384a,0xffd23a,0x3a8ae0,0x2fbf8a,0xff7ab0][i%5]));m.position.copy(pts[i]).lerp(pts[i+1],.5);m.position.y-=.25;m.rotation.x=PI;g.add(m)}
    FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.012,4),PLAIN(0x3a3046),g,null,null,0);[AJ.x0+2,AJ.x1-2].forEach(x=>{FM(CYL(.07,.09,3.8,8),PLAIN(0xfff6ea),g,[x,1.9,Z+s*4.6],null,.003);colCirc(x,Z+s*4.6,.1)})}

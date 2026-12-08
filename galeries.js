@@ -91,6 +91,8 @@ function furnishMall(R){const L0=R.L[0],B=R.base,col=(x,z,hx,hz)=>colBox(B.x+x,B
     sp.push({x:x+Math.sin(r)*.9,z:z+Math.cos(r)*.9,r:1,label:'S’asseoir sur le banc',fn:()=>seatBegin('fseat',()=>R.g.localToWorld(new V3(x,.47,z)),()=>r,{x:B.x+x+Math.sin(r)*.9,y:0,z:B.z+z+Math.cos(r)*.9},null,{cp:.3,cd:3.6})})});
   /* big plants */[[-8,-4],[8,-4],[-8,6],[8,6],[-3,9.5],[3,9.5]].forEach(([x,z])=>{const g=G(L0,[x,0,z]);FM(CYL(.5,.4,.8,14),PLAIN(0xfff6ea),g,[0,.4,0],null,.004);FM(CYL(.08,.12,1.6,8),tm(0x8a6a4a,'bark'),g,[0,1.4,0],null,.003);
     FM(new THREE.IcosahedronGeometry(.9,1),PLAIN(0x5aa45a),g,[0,2.5,0],null,.005);FM(new THREE.IcosahedronGeometry(.6,1),PLAIN(0x7ac06a),g,[.4,2.9,.2],null,.004);col(x,z,.5,.5)});
+  /* L9 : poubelles du centre commercial (on peut y jeter gobelets et canettes, +3 pts) */if(typeof SNK!=='undefined'){SNK.bins=SNK.bins.filter(b=>!b.mall);L0.updateWorldMatrix(true,false);
+    [[-6.9,-4],[6.9,-4],[-6.9,6],[6.9,6],[-1.6,-3.6]].forEach(([x,z])=>{const g=binLook(G(L0,[x,0,z]));col(x,z,.3,.3);SNK.bins.push({g,p:L0.localToWorld(new V3(x,0,z)),mall:1})})}
   /* storefronts: partitions + fascia boards + coloured floors */
   const part=(x,z,w,d)=>{FM(rbox(w,3.4,d,.04,1),PLAIN(0xffffff),L0,[x,1.7,z],null,.004);col(x,z,w/2,d/2)};
   const fascia=(x,z,w,ry,txt,bg)=>{const g=G(L0,[x,3.85,z],[0,ry,0]);FM(rbox(w,.8,.2,.04,1),PLAIN(0xffffff),g,null,null,.004);const m=new THREE.Mesh(new THREE.PlaneGeometry(w-.3,.62),fsignMat(txt,{w:1200,h:Math.round(1200*.62/(w-.3)),bg}));m.position.z=.11;g.add(m)};

@@ -13,6 +13,7 @@ Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude
 - Incrémenter `?v=N` sur toutes les balises `<script>` d'index.html quand un .js change (cache des téléphones).
 - **Toujours** tenir à jour, à chaque série de changements : `A_FAIRE.md` (cocher / retirer / ajouter), une ligne datée dans `HISTORIQUE.md`, et ce fichier `CLAUDE.md` (nouveaux fichiers .js, repères sur la carte, règles).
 - **Chaque exercice ou jeu de français doit rapporter des points** (`addPts`), y compris tous ceux qu'on ajoutera.
+- Pendant les tests dans le navigateur, le cache garde les anciens .js : incrémenter `?v=N` pour voir les changements.
 - Fichiers à ne pas modifier : `music/danse.mp3` (chanson de l'utilisatrice), `models/*.txt` (modèles 3D CC0 en base64, décodés par `glbLoadB64`).
 
 ## Tests (si besoin)
@@ -22,7 +23,7 @@ Script : blocs JS évalués dans la page, séparés par `@@wait ms`, `@@shot nom
 ## Architecture (ordre de chargement)
 - **core** moteur, shader toon `T/TC/M`, particules `PA/PN`, `FAIRC` · **tex** textures procédurales, `rbox`, `FM`, `W`, `BX`, `WOOD/PLAIN/SHINY/LIT`, `tm`
 - **nova** personnage, tenues `OUT`, coiffures `HAIRS`, visage `face()` · **items** accessoires `ACC`, objets à porter/lancer · **chars** 6 personnages `CHARS`
-- **pets** compagnons `PETS`, `FORMS` (3 formes), `buildPetModel` · **gltf + assets** chargeur GLB, compagnons importés · **farmpets** mouton, vache, lapin, canard, cygne, poney · **zpets** animaux du zoo `ZB` (corps lisses `zSweep`), `zAnimate`, compagnons `ZPETS`, évolutions élémentaires `ZELEM` (forme 3)
+- **pets** compagnons `PETS`, `FORMS` (3 formes), `buildPetModel` · **gltf + assets** chargeur GLB, compagnons importés · **farmpets** mouton, vache, lapin, canard, cygne, poney · **zpets** animaux du zoo `ZB` (corps lisses `zSweep`), `zAnimate`, compagnons `ZPETS`, évolutions élémentaires `ZELEM` (forme 3) · **papillon** papillons compagnons `PAPS` (PETS 35-37, `PAP0`, forme 1 = chenille)
 - **booth** stand Tir aux mots · **village** collisions `COL/collide/colBox/colCirc`, `occ()` (réserve le terrain avant la forêt), `inst/buildInst`, `house()`, `win()`, rues, maisons, `VILLAGE.anim` (fonctions appelées chaque image), `BOUND=200`
 - **game** boucle, poses `FARMPOSE`, actions contextuelles `CTXP.push(()=>[{label,fn,prio}])`, saut `doJump`, danse · **shop** points `addPts`, triche (`CHEATON`, code 314159 = points illimités seulement), `SV`
 - **furn** meubles `FURN` · **trouvailles** drapeaux rigolos · **housing** intérieurs `PLANS`, étages, placement, achat · **lots** Quartier des Bâtisseurs (18 terrains + constructeur) · **farm** potager, `CROPS`, effets `EFF`
@@ -34,4 +35,4 @@ Script : blocs JS évalués dans la page, séparés par `@@wait ms`, `@@shot nom
 - **npc / npc2** habitants, missions, sac `SV.bag`, `bagAdd`, `BAGV` ; habitants style Nova · **bag2** onglets du sac, malles · **fusion** fusion avec le compagnon · **campfeu** feu de camp · **boutiques** cadres d'articles dans les boutiques · **audio** sons, musiques, ambiances jour/nuit, soleil/lune, plein écran · **nuit5** fusions de maillages (performances), miroirs du coiffeur · **mer** nager dans la mer, naviguer en voilier, sauts à cheval par-dessus les obstacles
 
 ## Repères sur la carte (x vers l'ouest = négatif, z vers le nord = positif)
-Place centrale (0,0). Fête foraine x 21→63, z 20→104. Écurie x 76→110, z 56→68 ; carrière x 66→122, z -16→48. Parc du lac centre (74,-74). Marché (22,-99). Piscine x -112→-68. Gare (-67,-62). Pré aux moutons x -104→-85, z -98→-58. Quartier des Bâtisseurs rue x=-165. Grand camping (-52,164). Village des compagnons x 0→130, z 131,5→198 (boutique d'entrée x 60→72, au bout de l'allée x=66 qui part de l'écurie). Galeries au sud des rails (z ≈ -139 / -182). Plage à l'est des rails. Circuit du train ≈ carré à ±128.
+Place centrale (0,0). Fête foraine x 21→63, z 20→104. Écurie x 76→110, z 56→68 ; carrière x 66→122, z -16→48. Parc du lac centre (74,-74). Marché (22,-99). Piscine x -112→-68. Gare (-67,-62). Pré aux moutons x -104→-85, z -98→-58. Quartier des Bâtisseurs rue x=-165. Grand camping des Pins (-52,164), avec le coin des Écureuils (`CAMP`, -108,160) à l'ouest ; ancienne clairière (-46,66) vide. Village des compagnons x 0→130, z 131,5→198 (boutique d'entrée x 60→72, au bout de l'allée x=66 qui part de l'écurie). Galeries au sud des rails (z ≈ -139 / -182). Plage à l'est des rails. Circuit du train ≈ carré à ±128.

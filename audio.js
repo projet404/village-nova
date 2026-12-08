@@ -118,7 +118,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
 {let tPrev=0,neighT=6,lastRide=false,lastPh=0,lastVy=0,wasAir=false,wasSwim=false,strokeT=0,hoofPh=0,birdT=3,duckT=8,pianoT=0,lastAct=null;
  const tick=(tm)=>{requestAnimationFrame(tick);const c=SFX.ctx;const dt=clamp(((tm||0)-tPrev)/1000,0,.1);tPrev=tm||0;if(!c||SFX.muted)return;
    /* music choice */
-   {const d=act&&act.id==='danse';const ok=d&&DMUS.want(true);if(!d)DMUS.want(false);SFX.setSong(d?(ok?null:SFX.DAN):(AREA==='out'&&!inRoom&&Math.hypot(pl.position.x-FAIRC.x,pl.position.z-FAIRC.z)<23)?SFX.FAI:SFX.VIL)}
+   {const d=act&&act.id==='danse';const ok=d&&DMUS.want(true);if(!d)DMUS.want(false);SFX.setSong(d?(ok?null:SFX.DAN):(AREA==='out'&&!inRoom&&(typeof inBigFair==='function'?inBigFair(pl.position.x,pl.position.z):Math.hypot(pl.position.x-FAIRC.x,pl.position.z-FAIRC.z)<23))?SFX.FAI:SFX.VIL)}
    const grounded=pl.position.y<=groundNow+.02;
    if(!RIDE.on&&!SWIM.on&&grounded&&spd>.4&&!ACCRO.on){const k=Math.floor(phase/PI);if(k!==lastPh){lastPh=k;SFX.play('step',inRoom?'wood':(typeof ZONES==='function'&&/Parc|Bois|Verger|Camping|Pré/.test($('sub').textContent))?'grass':'stone')}}else lastPh=Math.floor(phase/PI);
    if(vy>2.5&&lastVy<=.5&&!SWIM.on)SFX.play(act&&ACRO.has(act.id)?'whoosh':'jump');

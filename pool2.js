@@ -82,12 +82,15 @@ FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='dive')return;DIVE.t+=dt;vy=0;const g=DIVE
   if(DIVE.ph==='walk'){const x=lerp(-106.2+.2,tip-.15,Math.min(1,DIVE.t/1.4));pl.position.set(x,1.85,0);if(DIVE.t>=1.4){DIVE.ph='bounce';DIVE.t=0}}
   else if(DIVE.ph==='bounce'){const c=Math.max(0,Math.sin(DIVE.t*9));pl.position.set(tip-.15,1.85+c*.35,0);DIVE.board.rotation.z=-c*.06;if(DIVE.t>=2*PI/9*2){DIVE.ph='air';DIVE.t=0;DIVE.board.rotation.z=0}}
   else if(DIVE.ph==='air'){const T_=1.05,u=Math.min(1,DIVE.t/T_);const x=tip-.15+u*3.4,y=1.85+4.2*DIVE.t-6.5*DIVE.t*DIVE.t;pl.position.set(x,y,0);DIVE.rot=lerp(0,PI*.92,sm(u));
-    if(y<=PL0.y+.2){DIVE.ph='under';DIVE.t=0;PN.burst(x+.3,PL0.y+.2,0,60,3.2,{c:0xffffff,s:.12,life:1,g:6});PA.burst(x,PL0.y+.3,0,18,1.6,{c:0xbfeaff,s:.1,life:.6,h:4});addPts(5);popText('+5',new V3(x,1.6,0));toast('Splash ! Superbe plongeon : +5 pts')}}
+    if(y<=PL0.y+.2){DIVE.ph='under';DIVE.t=0;PN.burst(x+.3,PL0.y+.2,0,60,3.2,{c:0xffffff,s:.12,life:1,g:6});PA.burst(x,PL0.y+.3,0,18,1.6,{c:0xbfeaff,s:.1,life:.6,h:4});addPts(8);popText('+8',new V3(x,1.6,0));toast('Splash ! Superbe plongeon : +8 pts')}}
   else if(DIVE.ph==='under'){/* J6 : on s'enfonce dans l'eau, on glisse un peu puis on remonte doucement */pl.position.x+=dt*Math.max(.3,1.8-DIVE.t*1.4);pl.position.y=DIVE.t<.45?Math.max(-1.55,pl.position.y-dt*5.5):lerp(pl.position.y,-1.05,Math.min(1,dt*2.5));DIVE.rot=lerp(DIVE.rot,PI/2,dt*3);if(Math.random()<.4)PN.emit(pl.position.x+rnd(-.2,.2),pl.position.y+.4,rnd(-.2,.2),0,1,0,{c:0xe8f8ff,s:.05,life:.8,g:-1.5});if(DIVE.t>1.1)diveEnd()}});
+/* L10 : pour avoir le droit de plonger, il faut répondre à une question de français */
+function diveAsk(){const bank=QLAD[1].concat(QLAD[2]);const q=bank[Math.floor(Math.random()*bank.length)];
+  askQ(q,'Plongeoir · bonne réponse = plongeon + 8 pts',()=>{toast('Bonne réponse ! À toi de plonger !');diveBegin()},()=>toast('Pas de plongeon cette fois… Réessaie !'))}
 function diveEnd(){FRIDE.on=null;FAIRLOCK=false;act=null;DIVE.rot=0;$('acts').hidden=false;$('joy').hidden=false;cd=3.3;cp=.25;ctxKey='';uiKey='';if(pet)pet.root.visible=true;pl.position.x=Math.max(pl.position.x,PL0.x0+.8);swimLvl=pl.position.y;vy=0}
 /* ---------- contexts: slides, diving board, loungers ---------- */
 CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st||SWIM.on)return [];const x=pl.position.x,z=pl.position.z,out=[];
   for(const r of SLIDES)if(Math.hypot(x-r.x,z-(r.z-1.2))<1.6)out.push({label:'Monter · '+r.name,fn:()=>slideBegin(r),prio:7});
-  if(Math.hypot(x+107.2,z)<2.2||(Math.abs(x+106.2)<.8&&Math.abs(z)<1&&pl.position.y>1.2))out.push({label:'Plonger !',fn:diveBegin,prio:7});
+  if(Math.hypot(x+107.2,z)<2.2||(Math.abs(x+106.2)<.8&&Math.abs(z)<1&&pl.position.y>1.2))out.push({label:'Plonger ! (question)',fn:diveAsk,prio:7});
   for(const l of POOLL){const v=l.position;if(Math.hypot(x-v.x,z-v.z)<1.5){out.push({label:'S’allonger sur le transat',prio:6,fn:()=>seatBegin('flie',()=>l.localToWorld(new V3(0,.5,.3)),()=>0,{x:v.x+.8,y:0,z:v.z},null,{cy:-PI*.25,cp:.55,cd:4.2})});break}}
   return out});

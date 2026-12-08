@@ -97,7 +97,7 @@ for(let x=9;x<126;x+=13){lampPost(x,154.2);lampPost(x+6,159);lampPost(x+3,176.4)
    mounds : [u,v,height,size] (u,v from -1 to 1 inside the shape) ; walk : door to visit inside (x along the front) */
 const E=[
  {k:'ferme',name:'La Mini-ferme',fact:'Entre ! Les moutons, les vaches et les poneys vivent ici.',r:[2,30,133,153],front:'n',ground:0x8ac860,tex:'grass',col:'#c8843a',sp:[16,17,18,19,20,21],mounds:[[-.95,-.7,.6,2],[.95,.75,.5,2]],walk:16},
- {k:'copains',name:'Jardin des copains',fact:'Le chat dort environ 15 heures par jour.',r:[33,56,133,153],front:'n',ground:0x96d07a,tex:'grass',col:'#e86a9a',sp:[0,1,3,10,11,12],mounds:[[-.4,-.4,.8,2.6],[.5,.1,.6,2.2]]},
+ {k:'copains',name:'Jardin des copains & papillons',fact:'La chenille devient chrysalide, puis papillon : c’est la métamorphose.',r:[33,56,133,153],front:'n',ground:0x96d07a,tex:'grass',col:'#e86a9a',sp:[0,1,3,10,11,12].concat(typeof PAP0!=='undefined'?[PAP0,PAP0+1,PAP0+2]:[]),mounds:[[-.4,-.4,.8,2.6],[.5,.1,.6,2.2]]},
  {k:'bois',name:'Bois enchanté',fact:'Le hibou peut tourner la tête de 270 degrés !',r:[76,99,133,153],front:'n',ground:0x5f8a3e,tex:'grass',col:'#3a6a3a',sp:[2,5,9,13,14,4],mounds:[[-.3,-.5,1.3,3],[.5,-.2,.9,2.5],[.1,.5,.6,2]]},
  {k:'manchots',name:'Banquise des manchots',fact:'Ils ne volent pas, mais nagent très vite.',r:[102,128,133,153],front:'n',ground:0xeef6fb,col:'#2a6ad8',sp:['Manchot'],mounds:[[-.45,-.4,1.6,3.2],[.4,-.5,1.1,2.6]]},
  {k:'flamants',name:'Lagune des flamants',fact:'Ils sont roses grâce aux crevettes qu’ils mangent !',r:[2,20,160,175],front:'s',ground:0xe8dcb0,tex:'sand',col:'#e86a9a',sp:['Flamant rose'],mounds:[[-.6,.5,.6,2]]},

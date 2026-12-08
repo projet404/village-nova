@@ -79,8 +79,8 @@ const TR={cx:-94.6,cz:-77,rx:16,rz:33,len:0,s:0,v:0,wait:0,stopS:0,cars:[],ride:
  /* platform */
  const pf=W(2.6,.36,26,tm(0xe8e2d6,'stone'),S,-76.2,.18,-66,0,true,.6);BX(.2,.04,26,0xffd23a,S,-77.4,.37,-66,0,false);
  const cn=G(S,[-76,0,-66]);for(let i=0;i<5;i++){const z=-8+i*4;FM(CYL(.08,.1,3,10),PLAIN(0x2f5a4a),cn,[0,1.85,z],null,.004);FM(new THREE.TorusGeometry(.4,.04,6,12,PI/2),PLAIN(0x2f5a4a),cn,[-.4,3.3,z],[0,0,0],0);colCirc(-76,-66+z,.12)}
- const rf=W(3.2,.12,18,tm(0x2f7a6a,'shingle'),cn,-.2,3.4,0,0,true,1.5);rf.rotation.z=-.12;FM(rbox(3.2,.25,18,.04,1),PLAIN(0xfff6ea),cn,[-.2,3.22,0],[0,0,-.12],0);
- for(let i=0;i<18;i++){const v=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.04,10,1,false,0,PI),PLAIN(0xfff6ea));v.rotation.set(0,PI/2,PI/2);v.position.set(-1.78,3.25,-8.75+i*1.03);cn.add(v)}
+ /* L5 : l'auvent ne dépasse plus au-dessus des rails */const rf=W(3.2,.12,18,tm(0x2f7a6a,'shingle'),cn,.75,3.4,0,0,true,1.5);rf.rotation.z=-.12;FM(rbox(3.2,.25,18,.04,1),PLAIN(0xfff6ea),cn,[.75,3.22,0],[0,0,-.12],0);
+ for(let i=0;i<18;i++){const v=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.04,10,1,false,0,PI),PLAIN(0xfff6ea));v.rotation.set(0,PI/2,PI/2);v.position.set(-.83,3.25,-8.75+i*1.03);cn.add(v)}
  [-6,2,6].forEach(z=>{const b=G(cn,[.8,.36,z],[0,-PI/2,0]);bench(b);colBox(-75.2,-66+z,.35,.95)});
  const cart=G(cn,[.6,.36,-2]);FM(rbox(.9,.08,.6,.02,1),PLAIN(0x8a5a3a),cart,[0,.4,0],null,.003);FM(rbox(.5,.35,.4,.05,1),PLAIN(0xb83a4a),cart,[-.1,.62,0],null,.003);FM(rbox(.4,.3,.3,.05,1),PLAIN(0x3a8ae0),cart,[.2,.95,0],[0,.3,0],.003);[-1,1].forEach(s=>FM(CYL(.12,.12,.05,10),PLAIN(0x2a2733),cart,[s*.3,.12,.3],[PI/2,0,0],0));
  const ps=G(S,[-76.5,0,-52.5]);FM(CYL(.05,.05,2.2,6),PLAIN(0x2a2733),ps,[0,1.1,0],null,0);const pn=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.45),new THREE.MeshBasicMaterial({map:signTex('Quai 1','#2f5a4a','#fff')}));pn.position.set(0,2.1,0);pn.rotation.y=PI/2;ps.add(pn);colCirc(-76.5,-52.5,.1);

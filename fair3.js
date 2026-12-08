@@ -95,7 +95,7 @@ const QCOURSE=[['Le cheval ___ (galoper) dans le pré — présent','galope',['g
  VILLAGE.anim.push(t=>{const dt=clamp(t-(B.t||t),0,.05);B.t=t;B.horses.forEach(h=>{const tx=lerp(x0,x1,clamp(B.pos[h.k],0,1));const p=h.g.position;const mv=Math.abs(tx-p.x)>.01;p.x+=(tx-p.x)*Math.min(1,dt*2.5);
    const c=h.g.children[0];if(c)c.position.y=(c.userData.y0??(c.userData.y0=c.position.y))+(mv?Math.abs(Math.sin(t*12+h.ph))*.06:0)})})}
 function raceAsk(){const B=BIGF.race;if(!B.on)return;B.round++;const q=QCOURSE[(B.qi++)%QCOURSE.length];
-  askQ(q,'Course de chevaux · ton cheval rouge · question '+B.round,()=>{B.pos[0]+=rnd(.2,.28);raceStep(true)},()=>{B.pos[0]+=.04;raceStep(false)})}
+  askQ(q,'Course de chevaux · +3 pts · question '+B.round,()=>{B.pos[0]+=rnd(.2,.28);addPts(3);popText('+3',B.spot.clone().setY(1.8));raceStep(true)},()=>{B.pos[0]+=.04;raceStep(false)})}
 function raceStep(good){const B=BIGF.race;for(let k=1;k<4;k++)B.pos[k]+=rnd(.06,.19);if(good)popText('Hue !',B.spot.clone().setY(2));
   const best=Math.max(...B.pos);if(best>=1){const w=B.pos.indexOf(best);B.on=false;setTimeout(()=>{if(w===0){addPts(40);popText('+40',B.spot.clone().setY(2.2));PA.burst(B.spot.x,2.4,B.spot.z,80,3,{c:()=>hueC(Math.random()),s:.12,life:1.4,h:2});
       toast('Ton cheval rouge gagne la course ! +40 pts');if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('win')}catch(_){}}else{addPts(5);toast('Le cheval '+['rouge','bleu','jaune','vert'][w]+' gagne… +5 pts pour ta participation. Rejoue !')}
