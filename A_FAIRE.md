@@ -102,7 +102,7 @@
 - [x] Q5 Plan : écrire « Maison de … » si la maison appartient à quelqu'un.
 
 ## Liste R (9 déc.) — R2, R3, R4 faits en v106 (avec J25 et O9) : **tout validé par l'utilisatrice le 9 déc.** (reste R1 à décider)
-- [x] R1 Changer l'adresse « https://adriankell4-bit.github.io/nova/ » : compte GitHub renommé « projet404 » et projet renommé « village-nova » (9 déc.) → **https://projet404.github.io/village-nova/**. Domaine projet404.github.io à autoriser dans Firebase (Authentication → Paramètres → Domaines autorisés). Les parties sans compte de l'ancienne adresse sont perdues (les comptes en ligne sont gardés).
+- [x] R1 Changer l'adresse « https://adriankell4-bit.github.io/nova/ » : compte GitHub renommé « projet404 » et projet renommé « village-nova » (9 déc.) → **https://projet404.github.io/village-nova/**. Domaine projet404.github.io autorisé dans Firebase (fait le 9 déc.). Les parties sans compte de l'ancienne adresse sont perdues (les comptes en ligne sont gardés).
 - [x] R2 Option pour couper la musique du jeu et/ou les effets sonores.
 - [x] R3 Tir à l'arc : les réponses sont inversées entre les bulles de couleur du haut et les panneaux des réponses (trompeur) ; vérifier que ça n'arrive pas ailleurs dans le jeu. Vérifié : seul le tir à l'arc était inversé ; le chamboule-tout avait des boîtes de couleurs différentes des bulles (corrigé).
 - [x] R4 Quand on quitte le jeu et qu'on revient, on réapparaît sur la place : revenir là où on était, avec le sac comme il était, la taille, etc.
