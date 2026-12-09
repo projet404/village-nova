@@ -128,7 +128,8 @@ function furnishMall(R){const L0=R.L[0],B=R.base,col=(x,z,hx,hz)=>colBox(B.x+x,B
     const c=G(L0,[x,0,z]);FM(rbox(1.7,1.02,.7,.06,1),WOOD(0xc8935a),c,[0,.51,0],null,.005);FM(rbox(1.8,.06,.8,.02,1),PLAIN(0xfff6ea),c,[0,1.05,0],null,0);
     FM(rbox(.42,.26,.34,.04,1),PLAIN(0x3a3448),c,[.45,1.21,-.05],null,.003);FM(rbox(.34,.16,.04,.02,1),PLAIN(0x9fe8c8),c,[.45,1.42,-.2],[-.3,0,0],0);
     const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.36),fsignMat('Caisse',{w:600,h:144,bg}));m.position.set(0,.7,.36);c.add(m);col(x,z,.9,.4);
-    sp.push({x,z:z+1.15,r:1.3,label:'Comptoir · tout le magasin '+n,fn})});
+    sp.push({x,z:z+1.15,r:1.3,label:'Comptoir · tout le magasin '+n,fn});
+    /* J14 : ampoules à la caisse de Déco & Maison */if(n==='Déco & Maison')sp.push({x:x+1.4,z:z+1.15,r:1,label:'Acheter une ampoule 💡 · 15 pts',fn:()=>{if(typeof lumBuy==='function')lumBuy()}})});
   /* menus at the store fronts */sp.push({x:-13.3,z:-6.2,r:2.4,label:'Mode : toutes les tenues',fn:()=>openSheet('tenues')},{x:-9,z:-6.2,r:1.6,label:'Accessoires',fn:()=>openSheet('acc')},
     {x:0,z:-6.2,r:2.6,label:'Le Coffre à jouets (catalogue)',fn:()=>openSheet2('Jeux')},{x:13.3,z:-6.2,r:2.6,label:'Déco & Maison (catalogue)',fn:()=>openSheet2()})}
 /* frames (depend on the current character): outfits, toys, deco */

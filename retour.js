@@ -10,7 +10,7 @@ function retSnap(){if(!RET.done)return false;const o={};
   if(retNormal()){const P=RIDE.on&&RIDE.h?RIDE.h.root.position:pl.position;
     if(inRoom&&inRoom.h&&inRoom.h.door){const h=inRoom.h;o.m=[+h.door.x.toFixed(2),+h.door.z.toFixed(2)];o.x=+(h.door.x+Math.sin(h.doorRot)*1.5).toFixed(2);o.z=+(h.door.z+Math.cos(h.doorRot)*1.5).toFixed(2);o.y=0;o.a=+h.doorRot.toFixed(2)}
     else{o.x=+P.x.toFixed(2);o.z=+P.z.toFixed(2);o.y=+Math.max(0,pl.position.y).toFixed(2);o.a=+yaw.toFixed(2);if(RIDE.on)o.y=0}
-    if(RIDE.on&&RIDE.h)o.r=RIDE.h.name}
+    if(RIDE.on&&RIDE.h)o.r=RIDE.h.id}
   else if(SV.ou){o.x=SV.ou.x;o.z=SV.ou.z;o.y=SV.ou.y;o.a=SV.ou.a;if(SV.ou.m)o.m=SV.ou.m;if(SV.ou.r)o.r=SV.ou.r}
   else return false;
   /* effets en cours (EFF = heure de fin ; -1 = jusqu'au bouton « Taille normale ») */
@@ -29,5 +29,5 @@ function retRestore(){RET.done=true;const o=SV.ou;if(!o||!isFinite(o.x)||!isFini
     if(o.e&&typeof EFF!=='undefined'){const now=performance.now()/1000;for(const k in o.e)EFF[k]=o.e[k]<0?1e10:now+o.e[k]}
     if(o.h&&typeof holdSnack==='function'&&typeof SNACKS!=='undefined'&&SNACKS[o.h[0]]){holdSnack(o.h[0],!!o.h[1]);if(SNK.held&&o.h[2])SNK.held.left=o.h[2]}
     if(o.m){const h=VILLAGE.houses.find(h=>h.door&&Math.hypot(h.door.x-o.m[0],h.door.z-o.m[1])<.6);if(h&&typeof enterHouse==='function'){enterHouse(h);return}}
-    if(o.r&&typeof HORSES!=='undefined'){const h=HORSES.find(h=>h.name===o.r);if(h){h.root.position.set(x,0,z);h.yaw=yaw;mount(h);return}}
+    if(o.r&&typeof HORSES!=='undefined'){const h=HORSES.find(h=>h.id===o.r);if(h){h.root.position.set(x,0,z);h.yaw=yaw;mount(h);return}}
     toast('Te revoilà là où tu t’étais arrêtée !')}catch(e){console.warn('retour',e)}}

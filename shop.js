@@ -90,7 +90,7 @@ function renderBody(){let h='';
   else if(tab==='acc'){SLOTS.forEach(s=>{h+=`<h3>${SLOTN[s]}</h3><div class="grid">`+ACC.map((a,i)=>a.s===s&&forChar(a)?card('a',i,a.n,ACCP[i],!!(EQ[s]&&EQ[s].i===i),0,'a:'+i):'').join('')+'</div>'});
     h+='<div class="petbar"><button class="alt" data-clear="1">Tout retirer</button></div>'}
   else if(tab==='pet'){const cur=pet?pet.idx:-1;
-    if(pet){const i=pet.idx,nx=pet.st===2?`Revenir à ${FORMS[i][0]}`:`Évoluer en ${FORMS[i][pet.st+1]}`;h+=`<div class="petbar"><span class="stage-l">${esc(pet.form)} · ${STAGES[pet.st]}</span><button data-evo="1">${nx}</button><button class="alt" data-trick="1">Faire un tour</button></div>`;
+    if(pet){const i=pet.idx,nx=pet.st===2?`Revenir à ${FORMS[i][0]}`:`Évoluer en ${FORMS[i][pet.st+1]}`;h+=`<div class="petbar"><span class="stage-l">${SV.pnm[i]?esc(SV.pnm[i])+' · ':''}${esc(pet.form)} · ${STAGES[pet.st]}</span><button class="alt" data-pnm="1">Donner un nom</button><button data-evo="1">${nx}</button><button class="alt" data-trick="1">Faire un tour</button></div>`;
       h+=`<div class="evo">${[0,1,2].map(k=>{const key='p:'+i+':'+k;want(key);return `<div class="ev${k===pet.st?' on':''}"><span class="ph"><img data-k="${key}" alt=""${THUMB[key]?` src="${THUMB[key]}" class="ok"`:''}></span><span>${esc(FORMS[i][k])}</span></div>`}).join('<span class="arr">›</span>')}</div>`}
     h+='<h3>Compagnons</h3><div class="grid">'+PETS.map((p,i)=>card('p',i,p.n,PETP[i],i===cur,p.k==='glb'?p.fx:i>=5&&i!==5,'p:'+i+':0')).join('')+'</div><div class="petbar"><button class="alt" data-nopet="1">Aucun compagnon</button></div>'}
   else{h+='<h3>Couleur des yeux</h3><div class="grid">'+EYEC.map((e,i)=>card('e',i,e[1],EYEP[i],eye===e[0],0,'e:'+i)).join('')+'</div>'}
@@ -110,6 +110,7 @@ function renderBuy(){const b=$('buyBar');if(!pending){b.hidden=true;return}const
 function cancelPreview(){if(!pending)return;pending=null;applyLO()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cancelPreview();tab=b.dataset.t;renderTabs();renderBody()});
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pnm){if(pet)petRename(pet.idx);return}
   if(d.cn){charRename(d.cn==='def'?'':($('cnIn')||{}).value||'');return}
   if(d.char!=null){switchChar(+d.char)}
   else if(d.kind){const k=d.kind,i=+d.i,key=k==='e'?EYEC[i][0]:i,own=priceOf(k,i)===0||owns(k,key);
@@ -139,6 +140,17 @@ setTimeout(()=>{OUT.forEach((o,i)=>want('o:'+i))},1500);
 /* ---- secret code ---- */
 function charRename(v){v=String(v).replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,16);charNames();const n0=CH.n0||CH.n;if(!v||v===n0)delete SV.cn[CH.id];else SV.cn[CH.id]=v;save();
   charNames();const h1=document.querySelector('.name h1');if(h1)h1.textContent=CH.n;document.title=CH.n+' sur la place';if(typeof refreshSigns==='function')refreshSigns();renderBody();toast('Ton personnage s’appelle maintenant '+CH.n+' !')}
+/* J22 : petite fenêtre pour donner un nom (cheval, compagnon) ; def = nom d'origine */
+function cleanName(v){return String(v||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,16)}
+function askName(titre,texte,val,def,cb){let B=$('nameBox');if(!B){B=document.createElement('div');B.className='bend';B.id='nameBox';B.hidden=true;
+    B.innerHTML='<div style="border-top-color:#9a5cff"><h2 id="nmT"></h2><p id="nmP"></p><input id="nmIn" maxlength="16" autocomplete="off" aria-label="Nom"><div class="row"><button id="nmOk" style="background:#9a5cff">Valider</button><button class="alt" id="nmDef"></button><button class="alt" id="nmNo">Annuler</button></div></div>';
+    document.body.appendChild(B);const fin=v=>{B.hidden=true;const f=B._cb;B._cb=null;if(f&&v!=null)f(v)};
+    $('nmOk').onclick=()=>fin(cleanName($('nmIn').value));$('nmDef').onclick=()=>fin('');$('nmNo').onclick=()=>fin(null);
+    $('nmIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')fin(cleanName($('nmIn').value));if(e.key==='Escape')fin(null)});$('nmIn').addEventListener('keyup',e=>e.stopPropagation())}
+  $('nmT').textContent=titre;$('nmP').textContent=texte;$('nmIn').value=val||'';$('nmDef').textContent='Reprendre « '+def+' »';$('nmDef').hidden=!val||val===def;B._cb=cb;B.hidden=false;setTimeout(()=>{try{$('nmIn').focus();$('nmIn').select()}catch(e){}},50)}
+/* J22 : surnom du compagnon (SV.pnm[numéro du compagnon]) ; sinon le nom de l'espèce */
+SV.pnm=SV.pnm||{};const petNick=i=>SV.pnm[i]||PETS[i].n;
+function petRename(i){askName('Nom de ton compagnon','Choisis un nom pour ton '+PETS[i].n.toLowerCase()+' (16 lettres au plus).',petNick(i),PETS[i].n,v=>{if(!v||v===PETS[i].n)delete SV.pnm[i];else SV.pnm[i]=v;save();if(!$('sheet').hidden&&tab==='pet')renderBody();toast(v&&v!==PETS[i].n?'Ton compagnon s’appelle maintenant '+v+' !':'Ton compagnon reprend son nom : '+PETS[i].n)})}
 $('sheet').addEventListener('keydown',e=>{if(e.target&&e.target.id==='cnIn'){e.stopPropagation();if(e.key==='Enter')charRename(e.target.value)}});
 $('codeOk').addEventListener('click',checkCode);$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')checkCode()});$('codeNo').addEventListener('click',()=>$('codeBox').hidden=true);
 function openCode(){$('codeBox').hidden=false;$('codeIn').value='';$('codeMsg').textContent=CHEATON()?'Le mode triche est actif. Retape le code pour le désactiver.':'';setTimeout(()=>{try{$('codeIn').focus()}catch(e){}},50)}

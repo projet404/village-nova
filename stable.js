@@ -30,7 +30,7 @@ function buildHorse(coat,mane,name,sock){const root=G(S),b=G(root,[0,1.15,0]);co
     M(limb(.42,[.05,.042,.04,.045]),sk,kn,null,null,.005);const hf=M(CYL(.05,.06,.07,10),hoof,kn,[0,-.45,.01],null,.004);return {hip,kn,sz,i}});
   /* tail */
   const tl=G(b,[0,.12,-.82],[.5,0,0]);for(let k=0;k<7;k++)M(lock([[0,0,0],[(k-3)*.015,-.1,-.08],[(k-3)*.03,-.35,-.12],[(k-3)*.035,-.62,-.06]],.045,.6,new V3(0,.2,.3),12,6),mm,tl,null,null,.004);
-  return {root,b,nk,hd,legs,tl,sad,name,ph:0,spd:0,yaw:0,home:new V3(),vy:0,y:0}}
+  return {root,b,nk,hd,legs,tl,sad,name,id:name,ph:0,spd:0,yaw:0,home:new V3(),vy:0,y:0}}
 const STB=new V3(88,0,60);/* écuries reculées au nord : la carrière CSO a doublé */
 /* ===== grande écurie (barn) : allée centrale, 20 box, foin, abreuvoirs ; on entre par les deux bouts ===== */
 const BARN={x0:76,x1:110,z0:56,z1:68,zc:62,roof:[]};CAMBOX.push({x0:76,x1:110,z0:60.1,z1:63.9},{x0:76,x1:110,z0:56,z1:68});/* O12 : allée centrale d’abord (la caméra reste dans l’allée), puis toute l’écurie */
@@ -117,7 +117,7 @@ function freeJump(dt,hp){const h=RIDE.h;const fx=Math.sin(h.yaw),fz=Math.cos(h.y
       else if(o.type!=='riviere'){const s_=o.sec[clamp(Math.floor((lx+3)/2),0,2)];s_.poles.rotation.x=.9;s_.poles.position.y=-.4;setTimeout(()=>{s_.poles.position.copy(s_.base);s_.poles.rotation.set(0,0,0)},3000);RIDE.spd*=.3;toast('Barre tombée ! Prends de l’élan (trot ou galop) pour sauter.')}}
     o.fl=lz})}
 /* ---------- owning a horse, leaving it where you are ---------- */
-SV.horses=SV.horses||[];const HPRICE=1500;const ownHorse=h=>CHEAT()||SV.horses.includes(h.name);
+SV.horses=SV.horses||[];const HPRICE=1500;const ownHorse=h=>CHEAT()||SV.horses.includes(h.id);
 function dismountMenu(){const h=RIDE.h;$('snkT').textContent='Descendre de '+h.name;$('snkL').innerHTML=`<button data-d="stay">Descendre · ${h.name} reste ici<span>${ownHorse(h)?'':'club'}</span></button><button data-d="home">Descendre et renvoyer à l’écurie<span></span></button>`;$('snkMenu').hidden=false}
 addEventListener('load',()=>$('snkL').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||!RIDE.on)return;e.stopImmediatePropagation();const h=RIDE.h;$('snkMenu').hidden=true;dismount();h.stay=b.dataset.d==='stay';if(h.stay)toast(h.name+' t’attend ici.');else toast(h.name+' rentre tranquillement à l’écurie.')},true));
 /* ---------- riding ---------- */
@@ -154,7 +154,7 @@ const _sv=new V3();function stableTick(dt,t){if(Math.abs(pl.position.x-AR.x)<40&
   else{h.spd=lerp(h.spd,0,dt*3);let dd=(h.restYaw??PI)-h.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));h.yaw+=clamp(dd,-dt,dt)}p.y=0;h.root.rotation.y=h.yaw;horseAnim(h,dt,t)})}
 CTXP.push(()=>{if(AREA!=='out'||aiming||ACCRO.on)return [];const out=[];
   if(RIDE.on){if(RIDE.spd<1.5)out.push({label:'Descendre',fn:dismountMenu,prio:4});const g=Math.hypot(pl.position.x-64,pl.position.z-AR.z)<6||(Math.abs(pl.position.x-AR.x)<AR.w/2&&Math.abs(pl.position.z-AR.z)<AR.d/2);if(g&&!CSO.on)out.push({label:'Parcours CSO',fn:csoStart,prio:8});if(CSO.on)out.push({label:'Arrêter le parcours',fn:()=>{CSO.on=false;$('gameHud').hidden=true;csoEnd()},prio:1});return out}
-  const h=HORSES.find(q=>Math.hypot(pl.position.x-q.root.position.x,pl.position.z-q.root.position.z)<2);if(h){out.push({label:`Monter · ${h.name}`,fn:()=>{h.stay=false;mount(h)},prio:7});if(!ownHorse(h))out.push({label:`Acheter ${h.name} · ${HPRICE} pts`,prio:3,fn:()=>{if(SV.pts<HPRICE){toast('Il te faut '+HPRICE+' pts pour acheter '+h.name);return}addPts(-HPRICE);SV.horses.push(h.name);save();toast(h.name+' est à toi ! Tu peux te balader partout en ville avec.')}})}
+  const h=HORSES.find(q=>Math.hypot(pl.position.x-q.root.position.x,pl.position.z-q.root.position.z)<2);if(h){out.push({label:`Monter · ${h.name}`,fn:()=>{h.stay=false;mount(h)},prio:7});if(!ownHorse(h))out.push({label:`Acheter ${h.name} · ${HPRICE} pts`,prio:3,fn:()=>{if(SV.pts<HPRICE){toast('Il te faut '+HPRICE+' pts pour acheter '+h.name);return}addPts(-HPRICE);SV.horses.push(h.id);save();toast(h.name+' est à toi ! Tu peux te balader partout en ville avec.')}})}
   if(Math.hypot(pl.position.x-64,pl.position.z-AR.z)<4)out.push({label:'Parcours CSO',fn:()=>toast('Prends d’abord un cheval aux écuries (juste à côté)'),prio:2});return out});
 /* ---------- chevaux solides, pas dans la piscine, pas à travers les habitants ; siffler son cheval ---------- */
 {const last=new V3(),pushOut=(p,cx,cz,yw,hl,r)=>{/* capsule along the horse body */const fx=Math.sin(yw),fz=Math.cos(yw),dx=p.x-cx,dz=p.z-cz,a=clamp(dx*fx+dz*fz,-hl,hl),qx=cx+fx*a,qz=cz+fz*a,ex=p.x-qx,ez=p.z-qz,d=Math.hypot(ex,ez);if(d<r&&d>1e-5){p.x=qx+ex/d*r;p.z=qz+ez/d*r;return true}return false};
@@ -204,7 +204,7 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||ACCRO.on)return [];const out=[];
     h.root.rotation.y=h.yaw;h.root.position.y=0})})}
 {const b=document.createElement('button');b.dataset.m='siffler';b.textContent='Siffler mon cheval';$('moves').appendChild(b);
  const _sa=startAct;startAct=function(id){if(id!=='siffler')return _sa(id);if(RIDE.on){toast('Tu es déjà à cheval !');return}if(inRoom){toast('Sors d’abord de la maison');return}
-   const mine=HORSES.filter(h=>SV.horses.includes(h.name)),pick=(mine.length?mine:HORSES.filter(h=>h.stay)).sort((a,b)=>a.root.position.distanceTo(pl.position)-b.root.position.distanceTo(pl.position))[0];
+   const mine=HORSES.filter(h=>SV.horses.includes(h.id)),pick=(mine.length?mine:HORSES.filter(h=>h.stay)).sort((a,b)=>a.root.position.distanceTo(pl.position)-b.root.position.distanceTo(pl.position))[0];
    if(!pick){toast('Achète ton propre cheval aux écuries (ou laisse un cheval du club quelque part) pour pouvoir le siffler !');return}
    if(!ownHorse(pick)&&Math.hypot(pick.root.position.x-AR.x,pick.root.position.z-AR.z)>60){toast(pick.name+' est un cheval du club : il ne quitte pas les écuries.');return}
    act={id:'salut',t:0,dur:1.2,fired:1};try{SFX.play('whistle')}catch(_){}pick.stay=false;pick.call=true;pick.wp=null;pick.stuckTot=0;pick.dodgeT=0;pick.tk=null;pick.noProg=0;toast('Fiouuu ! '+pick.name+' arrive au trot.')}}
@@ -217,13 +217,13 @@ function setUnicorn(h,on){if(h.uni){h.uni.forEach(o=>o.parent&&o.parent.remove(o
   const hn=G(h.hd,[0,.17,.1],[.55,0,0]);parts.push(hn);const hm=T(0xffe6a0,{c2:0xffb8e8,spec:1});for(let k=0;k<6;k++)FM(new THREE.ConeGeometry(.045-k*.006,.09,10),hm,hn,[0,k*.055,0],[0,k*.9,0],.002);
   const wm=new THREE.MeshBasicMaterial({color:0xfff0fb,transparent:true,opacity:.85,side:THREE.DoubleSide});[-1,1].forEach(s=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(s*.35,.35,s*.75,.3);sh.quadraticCurveTo(s*.6,.1,s*.7,-.05);sh.quadraticCurveTo(s*.35,-.02,0,0);
     const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),wm);const wg=G(h.b,[s*.28,.3,.1],[0,0,0]);wg.rotation.x=-PI/2;wg.add(w);wg.userData.s=s;parts.push(wg)});h.uni=parts}
-HORSES.forEach(h=>{if(SV.unic[h.name])setUnicorn(h,true)});
+HORSES.forEach(h=>{if(SV.unic[h.id])setUnicorn(h,true)});
 VILLAGE.anim.push(t=>{HORSES.forEach(h=>{if(!h.uni)return;h.uni.forEach(o=>{if(o.userData.s)o.rotation.y=o.userData.s*(.15+Math.sin(t*(RIDE.h===h&&RIDE.y>.05?14:2))*.25)});
   const p=h.root.position;if(Math.random()<(RIDE.h===h&&Math.abs(RIDE.spd)>1?.6:.08))PA.emit(p.x+rnd(-.4,.4),p.y+rnd(.4,1.6),p.z+rnd(-.4,.4),0,.3,0,{c:hueC(Math.random()),s:.06,life:.9,h:1})})});
 {const _dj=doJump;doJump=function(){_dj();if(RIDE.on&&RIDE.h&&RIDE.h.uni&&RIDE.vy>4)RIDE.vy*=1.35}}
 CTXP.push(()=>{if(AREA!=='out'||RIDE.on||FRIDE.on)return [];const h=HORSES.find(q=>Math.hypot(pl.position.x-q.root.position.x,pl.position.z-q.root.position.z)<2.2);if(!h||!ownHorse(h))return [];
-  return [h.uni?{label:`${h.name} redevient un cheval`,prio:2,fn:()=>{SV.unic[h.name]=0;save();setUnicorn(h,false);toast(h.name+' est de nouveau un cheval.')}}
-    :{label:`Faire évoluer ${h.name} en licorne (${UNIP} pts)`,prio:2,fn:()=>{if(!CHEATON()&&SV.pts<UNIP){toast('Il faut '+UNIP+' points');return}addPts(-UNIP);SV.unic[h.name]=1;save();setUnicorn(h,true);const p=h.root.position;PA.burst(p.x,1.6,p.z,80,2.5,{c:()=>hueC(Math.random()),s:.1,life:1.3,h:1});toast(h.name+' est devenu une licorne ! Elle saute plus haut et laisse des paillettes.')}}]});
+  return [h.uni?{label:`${h.name} redevient un cheval`,prio:2,fn:()=>{SV.unic[h.id]=0;save();setUnicorn(h,false);toast(h.name+' est de nouveau un cheval.')}}
+    :{label:`Faire évoluer ${h.name} en licorne (${UNIP} pts)`,prio:2,fn:()=>{if(!CHEATON()&&SV.pts<UNIP){toast('Il faut '+UNIP+' points');return}addPts(-UNIP);SV.unic[h.id]=1;save();setUnicorn(h,true);const p=h.root.position;PA.burst(p.x,1.6,p.z,80,2.5,{c:()=>hueC(Math.random()),s:.1,life:1.3,h:1});toast(h.name+' est devenu une licorne ! Elle saute plus haut et laisse des paillettes.')}}]});
 /* performances : les chevaux très loin du joueur ne sont pas dessinés */
 VILLAGE.anim.push(()=>{if(AREA!=='out')return;const px=pl.position.x,pz=pl.position.z;for(const h of HORSES){const p=h.root.position;h.root.visible=Math.abs(p.x-px)<75&&Math.abs(p.z-pz)<75}});
 
@@ -231,3 +231,8 @@ VILLAGE.anim.push(()=>{if(AREA!=='out')return;const px=pl.position.x,pz=pl.posit
    Et sécurité : si on se retrouve dans un intérieur encore « en selle », on descend (sinon bloqué). */
 {const _eh=enterHouse;enterHouse=function(h){if(RIDE.on&&RIDE.h){const hr=RIDE.h;if(CSO.on){CSO.on=false;$('gameHud').hidden=true;csoEnd()}RIDE.on=false;RIDE.h=null;hr.stay=true;hr.spd=0;$('snkMenu').hidden=true;cd=3.3;toast(hr.name+' t’attend dehors.')}return _eh(h)}}
 VILLAGE.anim.push(()=>{if(RIDE.on&&RIDE.h&&(inRoom||AREA!=='out')){const hr=RIDE.h;RIDE.on=false;RIDE.h=null;hr.stay=true;hr.spd=0}});
+/* J22 : donner un nom à son cheval (SV.hn[nom d'origine] ; h.id = nom d'origine, sert de clé aux sauvegardes) */
+SV.hn=SV.hn||{};function horseNames(){HORSES.forEach(h=>h.name=SV.hn[h.id]||h.id)}horseNames();
+function horseRename(h){askName('Nom de ton cheval','Choisis un nom pour '+h.name+' (16 lettres au plus).',h.name,h.id,v=>{if(!v||v===h.id)delete SV.hn[h.id];else SV.hn[h.id]=v;save();horseNames();toast(h.name===h.id?'Ton cheval reprend son nom : '+h.id:'Ton cheval s’appelle maintenant '+h.name+' !')})}
+CTXP.push(()=>{if(AREA!=='out'||ACCRO.on)return [];if(RIDE.on&&RIDE.h)return ownHorse(RIDE.h)?[{label:'Donner un nom à '+RIDE.h.name,prio:1,fn:()=>horseRename(RIDE.h)}]:[];
+  const h=HORSES.find(q=>Math.hypot(pl.position.x-q.root.position.x,pl.position.z-q.root.position.z)<2.2);if(!h||!ownHorse(h))return [];return [{label:'Donner un nom à '+h.name,prio:1.5,fn:()=>horseRename(h)}]});

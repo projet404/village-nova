@@ -26,14 +26,14 @@
 - [x] Un seul « Village des compagnons » (entrée/sortie par la boutique, enclos arrondis avec relief), animaux refaits, évolutions élémentaires (v55). À faire valider par l'utilisatrice.
 
 ## Liste J — nouveautés
-- [ ] J14 Lumières de la maison : en sortant avec une lumière allumée → popup « Ton père est électricien ? » + perte de points ; éteindre rapporte des points ; allumer/éteindre 5 fois d'affilée grille l'ampoule (contre les points faciles) ; ampoules à acheter en boutique.
+- [x] J14 (v114) Lumières de la maison : en sortant avec une lumière allumée → popup « Ton père est électricien ? » + perte de points ; éteindre rapporte des points ; allumer/éteindre 5 fois d'affilée grille l'ampoule (contre les points faciles) ; ampoules à acheter en boutique. Fait : menu Actions dans ses maisons achetées, pièce sombre lumière éteinte, -10 pts en sortant allumé, +3 pts en éteignant (si allumée depuis 30 s), 5 clics très vite = ampoule grillée, ampoule 15 pts à la caisse Déco & Maison des Galeries. À faire valider.
 - [ ] J15 Licorne « classique » (blanche, crinière arc-en-ciel…) avec ailes ; on peut VOLER en licorne ; jeu de français dans le ciel : anneaux à traverser pour gagner des points.
 - [ ] J17 Ranger vêtements, coiffures, accessoires, etc. dans le sac.
-- [ ] J18 Voler avec jetpack, ailes, animal volant, etc.
+- [x] J18 (v114) Voler avec jetpack, ailes, animal volant : porter « Petites ailes » ou « Jetpack fusée » (Garde-robe → Accessoires, dos), ou avoir un compagnon qui vole → saute puis ressaute en l'air pour monter (flammes du jetpack). À faire valider.
 - [x] J19 (v111) Ponts du lac plus hauts : on doit pouvoir passer dessous en barque. À faire valider.
 - [ ] J20 Plus de monde qui se promène et qui fait des choses : tenir un stand, caissier/caissière, soigner les chevaux, traire… et on peut tous les aider.
-- [ ] J21 Crottins de cheval de temps en temps ; sur une route ou un chemin, perte de points si on ne les ramasse pas et ne les met pas au compost (bac à compost dans le jardin partagé).
-- [ ] J22 Choisir le nom de son personnage, de son cheval, de son compagnon (garder les noms d'origine par défaut).
+- [x] J21 (v114) Crottins de cheval de temps en temps ; sur une route ou un chemin, perte de points si on ne les ramasse pas et ne les met pas au compost (bac à compost dans le jardin partagé). Fait : le cheval qu'on monte en fait un toutes les 1 à 2 min ; sur une rue/un chemin, -5 pts s'il n'est pas ramassé en 1 min 30 ; « Ramasser » → sac ; bac « Compost » au jardin partagé : +4 pts par crottin. À faire valider.
+- [x] J22 (v111 + v114) Choisir le nom de son personnage, de son cheval, de son compagnon : cheval acheté → Actions « Donner un nom à … » ; compagnon → Garde-robe → Compagnon « Donner un nom ». Bouton « Reprendre » le nom d'origine. À faire valider.
 - [ ] J23 Construction de maison : dessiner soi-même les murs, pièces, escaliers, portes (garder aussi les maisons préconstruites proposées).
 - [ ] J24 3 immeubles avec appartements (2 par palier), achat d'un appartement pas cher.
 - [x] J25 (v106, validé le 9 déc.) Toutes les 24 h : bonus points ×2 sur UN jeu de français (tous les jeux existants et futurs), qui change chaque jour, avec une annonce pour que le joueur le sache.
@@ -75,7 +75,7 @@
 - [x] O2 Ce qui rend géant : au moins 5 fois plus grand.
 - [ ] O3 Autos tamponneuses avec les autres joueurs, sans jeu de français (option).
 - [x] O4 Plan : se téléporter en cliquant n'importe où, pas seulement sur un nom d'endroit.
-- [ ] O5 Voilier : naviguer librement, mais avec le choix d'un jeu de français qui rapporte des points (parcours ou autre).
+- [x] O5 (v114) Voilier : bouton « Jeu des bouées » en naviguant : 3 bouées devant le bateau, aller sur la bonne réponse (20 à 40 pts), 3 vies, 8 questions ; dans `BONUSJ`. À faire valider.
 - [x] O6 (v104) Étable : les murs gênent la vue.
 - [x] O7 Si le train nous passe au travers : -5 points.
 - [x] O8 (v104) Garde-robe → Compagnons : images mal faites (du bleu sur beaucoup d'entre elles, on voit mal les animaux).
@@ -112,7 +112,7 @@
 - [x] S2 (v109) Stand de lancer d'anneaux posé sur un chemin, et ce chemin ne va pas jusqu'au bout : stand décalé à côté, l'allée centrale va jusqu'à l'Allée des jeux.
 - [x] S3 (v109, repris en v110) Chemin du côté du panneau « Fête foraine – entrée nord » mal fait. v110 : le chemin s'arrête à la porte, il n'entre plus dans la fête.
 - [x] S4 (v109) Enlever le panneau « Fête foraine – jeux » près de la porte d'entrée nord ; garder le panneau « Fête foraine – entrée nord ».
-- [ ] S5 **Bug sur téléphone seulement** : en entrant dans le centre commercial « Les Galeries », beaucoup d'éléments, dont le sol, deviennent noirs ; pareil en ressortant.
+- [ ] S5 (pas reproduit le 9 déc. sur ordinateur, même en mode Équilibré : sans doute la carte graphique du téléphone ; à regarder avec elle : est-ce aussi noir dans les boutiques Mode/Coiffeur ? dans ses maisons ? de jour comme de nuit ?) **Bug sur téléphone seulement** : en entrant dans le centre commercial « Les Galeries », beaucoup d'éléments, dont le sol, deviennent noirs ; pareil en ressortant.
 - [x] S6 (v111) Quand le personnage pète, il pète des bulles de savon transparentes arc-en-ciel (derrière lui). Aussi en géant(e) : bulles géantes. On les éclate pareil (5 points par bulle).
 - [x] S7 (v109) Action « Faire des bulles » : chaque bulle éclatée rapporte 5 points.
 - [x] S8 (v111) Un comptoir « Caisse » dans chaque boutique du centre commercial (Mode & Accessoires, Coffre à jouets, Déco & Maison ; l'épicerie et le café avaient déjà le leur) pour ouvrir le menu complet de la boutique.
