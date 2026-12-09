@@ -101,3 +101,10 @@ VILLAGE.anim.push(t=>{const a=ANTR.a;if(!a)return;
   h._fp=lerp(h._fp||0,clamp(vy/6,-.5,.5),Math.min(1,dt*2));const sw=Math.sin(t*1.6)*.03;
   h.b.position.y=1.15;h.b.rotation.x=-h._fp*.25;h.nk.rotation.x=.5+h._fp*.15+sw;if(h.hd)h.hd.rotation.y=0;
   h.legs.forEach(l=>{if(l.sz>0){l.hip.rotation.x=-1.05;l.kn.rotation.x=1.7}else{l.hip.rotation.x=.55;l.kn.rotation.x=-.5}})}}
+/* ===== v131 : se poser en haut des toboggans de la piscine (plate-forme de la tour) et redescendre en glissant ===== */
+{const _rh=roofH;roofH=function(x,z,y){const h=_rh(x,z,y);if(typeof SLIDES==='undefined'||AREA!=='out'||inRoom||RIDE.on||!(effOn('vol')||FLY.roof))return h;
+  for(const r of SLIDES){if(Math.abs(x-r.x)<.8&&Math.abs(z-r.z)<.8&&y>r.H-.3){FLY.roof=true;FLY.rh=r.H+.07;return r.H+.07}}return h}}
+CTXP.push(()=>{if(typeof SLIDES==='undefined'||AREA!=='out'||inRoom||FRIDE.on||RIDE.on||FGM.st)return [];const P=pl.position;
+  for(const r of SLIDES)if(Math.abs(P.x-r.x)<.8&&Math.abs(P.z-r.z)<.8&&Math.abs(P.y-(r.H+.07))<.4)return [{label:'🛝 Glisser · '+r.name,prio:9,fn:()=>{SLD.fromTop=performance.now();FLY.h=null;slideBegin(r)}}];return []});
+/* départ depuis le haut : on saute la montée à l'échelle (avant l'animation du toboggan de pool2.js) */
+FAIR.anim.unshift(()=>{if(FRIDE.on==='slide'&&SLD.fromTop&&SLD.ph==='climb'){if(performance.now()-SLD.fromTop<60000)SLD.t=99;SLD.fromTop=0}});

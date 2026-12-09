@@ -52,7 +52,11 @@ SZB.addEventListener('click',e=>{e.stopPropagation();EFF.geant=0;EFF.mini=0;FXS.
   return top<.25?Infinity:top}
  window.MESHIDX=meshIdx;window.MESHOK=ok;
  COLHOP=(o,p)=>{if(p!==pl.position||AREA!=='out'||o.area!=='out'||!(effOn('saut')||effOn('vol')))return false;if(p.y<.3)return false;
-  if(o.ht===undefined){try{o.ht=colTop(o)}catch(_){o.ht=Infinity}}return p.y>o.ht+.03}}
+  if(o.ht===undefined){try{o.ht=colTop(o)}catch(_){o.ht=Infinity}}
+  /* en vol : obstacle dont on n'a pas pu mesurer la hauteur (arbres de la forêt, clôtures dessinées en série, bords invisibles…) :
+     on passe au-dessus dès qu'on est à FLYOVER m au-dessus du sol */
+  if(o.ht===Infinity)return effOn('vol')&&p.y>(typeof outH==='function'?outH(o.x,o.z):0)+FLYOVER;return p.y>o.ht+.03}}
+const FLYOVER=11;
 /* Q4 : quand on est tout petit, des fourmis géantes se promènent autour de nous (seulement dehors).
    Fabriquées la première fois qu'on rapetisse, cachées dès qu'on reprend sa taille. */
 const ANTS={list:[],told:0,t:0};

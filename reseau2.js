@@ -95,4 +95,27 @@ function letWrite(toUid,toN){const box=modal('<h2>✉️ Écrire une lettre</h2>
       ref('courrier/'+to.uid).push({de:ME,n:NET.nom,m,t:TS}).then(()=>{LET.sent.n++;SV.letSent=LET.sent;save();box.remove();toast('📮 Lettre envoyée à '+to.nom+' !');
         const day=new Date().toDateString();SV.letPts=SV.letPts&&SV.letPts.d===day?SV.letPts:{d:day,n:0};if(SV.letPts.n<3){SV.letPts.n++;addPts(5);toast('📮 Lettre envoyée à '+to.nom+' ! +5 pts')}})
        .catch(()=>toast('Envoi impossible : le courrier n’est pas encore activé (règles Firebase à mettre à jour par l’adulte).'))}})}
+/* ---------- 6. course d'anneaux dans le ciel en ligne (monde/ciel, etoiles.js) : même principe que la course de voiliers ---------- */
+if(typeof ECR!=='undefined'){const EC=ref('monde/ciel');let ecSeen=0,ecAsk=null,ecLast=null;const ecAsked=new Set();
+window.ecrAnnounce=()=>{const id=Date.now();ECR.online={id,by:ME};ECR.others=[];EC.set({id,by:ME,n:NET.nom,t:TS,res:null,players:{[ME]:{n:NET.nom,r:false}}}).catch(()=>{});try{ref('monde/ciel/players/'+ME).onDisconnect().remove()}catch(_){}};
+const ecJoin=()=>{const P=ref('monde/ciel/players/'+ME);P.set({n:NET.nom,r:false}).catch(()=>{});try{P.onDisconnect().remove()}catch(_){}};
+window.ecrReadyNet=()=>{ref('monde/ciel/players/'+ME+'/r').set(true).catch(()=>{})};
+window.ecrLeaveNet=()=>{if(ECR.online&&ECR.ph==='lobby')ref('monde/ciel/players/'+ME).remove().catch(()=>{})};
+window.ecrSendResult=tm=>{if(!ECR.online)return;ref('monde/ciel/res/'+ME).set({n:NET.nom,t:+tm.toFixed(2),id:ECR.online.id}).catch(()=>{})};
+window.ecrStartedNet=()=>{if(ECR.online)ref('monde/ciel/st').set('go').catch(()=>{})};
+const ecOpen=v=>v&&v.id&&v.by!==ME&&v.st!=='go'&&Date.now()-v.id<300000&&!(ECR.on&&ECR.online&&ECR.online.id===v.id);
+function ecInvite(v){if(!ecOpen(v)||ecAsked.has(v.id)||ECR.on||!flyAny())return;ecAsked.add(v.id);if(ecAsk)ecAsk.remove();
+  ecAsk=modal(`<h2>🏁 Course d’anneaux dans le ciel</h2><p><b>${esc(String(v.n||'Un copain'))}</b> lance une course d’anneaux ! Tu la rejoins ?</p><div class="row"><button id="ecY">Oui, je m’envole !</button><button class="alt" id="ecN">Non merci</button></div>`);
+  ecAsk.querySelector('#ecY').onclick=()=>{ecAsk.remove();ecAsk=null;const w=ecLast;if(flyAny()&&!ECR.on&&ecOpen(w)&&w.id===v.id){if(typeof ETM!=='undefined'&&ETM.on)etmStop();ecrStart({id:v.id,by:v.by});ECR.online={id:v.id,by:v.by};ecJoin()}else toast('Trop tard : la course est déjà partie !')};
+  ecAsk.querySelector('#ecN').onclick=()=>{ecAsk.remove();ecAsk=null}}
+EC.on('value',s=>{const v=s.val();ecLast=v;if(!v||!v.id)return;
+  if(ECR.on&&ECR.online&&ECR.online.id===v.id){const R=v.res||{};ECR.others=Object.keys(R).filter(k=>k!==ME&&R[k].id===v.id).map(k=>({n:String(R[k].n||'?').slice(0,16),t:+R[k].t||0}));
+    if(ECR.ph==='lobby'){const P=v.players||{},L=Object.keys(P).sort();ECR.pinfo=P;const was=(ECR.plist||[]).join();ECR.plist=L;if(L.join()!==was)ecrLayout();
+      const ok=L.length>=2&&L.includes(ME)&&L.every(k=>P[k]&&P[k].r);if(!ok)ECR.waitT=0;else if(!ECR.waitT)ECR.waitT=performance.now()/1000+CRSWAIT;
+      if(v.st==='go'&&ok)ecrGo()}}
+  if(v.by===ME||v.id===ecSeen)return;ecSeen=v.id;if(!ecOpen(v))return;
+  if(flyAny()&&!ECR.on)ecInvite(v);
+  else if(!flyAny())RNET.netPop('🏁 '+(v.n||'Un copain')+' lance une course d’anneaux dans le ciel ! Envole-toi (ailes, jetpack, licorne…) pour la rejoindre.')});
+/* on s'envole plus tard : l'invitation arrive à ce moment-là */
+{let was=false;VILLAGE.anim.push(()=>{const now=flyAny();if(now&&!was)setTimeout(()=>ecInvite(ecLast),600);was=now})}}
 })();

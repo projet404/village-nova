@@ -46,6 +46,9 @@
       },
       "course": {
         ".write": "auth != null"
+      },
+      "ciel": {
+        ".write": "auth != null"
       }
     },
     "courrier": {

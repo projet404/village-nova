@@ -20,6 +20,7 @@ const BONUSJ=[
  {n:'Course d’orientation',ou:'au grand camping des Pins',on:()=>typeof GC!=='undefined'&&GC.on},
  {n:'Anneaux du ciel',ou:'en licorne ailée (Pré de la licorne, près des écuries)',on:()=>typeof SKY!=='undefined'&&SKY.on},
  {n:'Bouées de la mer',ou:'en mer, en voilier (port de la plage)',on:()=>typeof MJ!=='undefined'&&MJ.on},
+ {n:'Anneaux des mots',ou:'dans le ciel, à l’Étoile des mots (il faut voler : ailes, jetpack, licorne…)',on:()=>typeof ETM!=='undefined'&&ETM.on},
  {n:'Questions surprises',ou:'toutes les petites questions en fenêtre (plongeoir, soigneur du zoo, échelles…)',on:()=>BONUS.qp>0}];
 const BONUS={qp:0,told:0};
 function bonusDay(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
