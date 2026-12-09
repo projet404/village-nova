@@ -89,7 +89,7 @@ function netForm(mode,msg,pre){const inn=mode==='in';
   <div class="tabs"><button id="tIn" class="${inn?'on':''}">Se connecter</button><button id="tNew" class="${inn?'':'on'}">Créer mon compte</button></div>
   <label for="nP">Pseudo</label><input id="nP" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" value="${pre?String(pre).replace(/"/g,''):''}">
   <label for="nW">Mot de passe <button class="show" id="nShow" type="button">voir</button></label><input id="nW" type="password" autocomplete="${inn?'current':'new'}-password">
-  ${inn?'':'<label for="nW2">Mot de passe (encore une fois)</label><input id="nW2" type="password" autocomplete="new-password"><p class="info">Choisis un pseudo (3 à 16 lettres ou chiffres) que tes copains reconnaîtront, et un mot de passe d’au moins 6 caractères. <b>Note-les quelque part !</b></p>'}
+  ${inn?'':'<label for="nW2">Mot de passe (encore une fois)</label><input id="nW2" type="password" autocomplete="new-password"><p class="info">Choisis un pseudo (3 à 16 lettres ou chiffres) que tes copains reconnaîtront : <b>le nom que tu entres sera ton nom dans le jeu.</b> Choisis aussi un mot de passe d’au moins 6 caractères. <b>Note-les quelque part !</b></p>'}
   <p class="err" id="nErr">${msg||''}</p><button class="go" id="nGo">${inn?'Jouer':'Créer mon compte et jouer'}</button>
   ${inn?'<div class="row"><button class="lnk" id="nLost">Mot de passe oublié ?</button></div>':''}
   <hr class="sep"><button class="go alt" id="nGuest">Jouer sans compte</button><p class="sub" style="margin:6px 0 0">Sans compte : partie gardée seulement sur cet appareil, pas de copains.</p>`);
