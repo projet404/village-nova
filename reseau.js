@@ -47,7 +47,7 @@ stopEv(pan);let panT=0;const panSoon=()=>{if(tab!=='j'||pan.hidden||panT)return;
 function online(){return [...RNET.others.values()].filter(o=>o.d&&o.d.n)}
 function btnCount(){const n=online().length;btn.textContent=n?`👋 En ligne · ${n}`:'👋 En ligne'}
 function dist(o){return Math.hypot(o.d.x-pl.position.x,o.d.z-pl.position.z)}
-function renderPan(){if(pan.hidden)return;const T=[['j','Joueurs'],['d','Dire'],['c','Mon compte']];
+function renderPan(){if(pan.hidden)return;const T=[['j','Joueurs'],['d','Discuter'],['c','Mon compte']];
   let h=`<header>${T.map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<button class="alt" data-t="x" aria-label="Fermer">✕</button></header>`;
   if(tab==='j'){const L_=online().sort((a,b)=>dist(a)-dist(b));
     h+=L_.length?L_.map(o=>`<div class="pl"><b>${esc(o.d.n)}</b><span>${o.d.i?'dans une maison':Math.round(dist(o))+' m'}</span>${o.d.i?'':`<button class="alt" data-go="${o.k}">Rejoindre</button>`}<button data-tr="${o.k}">Échanger</button></div>`).join('')
@@ -127,6 +127,15 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
       else{B.as0.rotation.set(s*.45,0,-.12);B.as1.rotation.set(-s*.45,0,.12);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.25}}
     if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)+(dance?Math.abs(Math.sin(t*6))*.08:0)});
   if(RNET.myBub){pl.getWorldPosition(wv);RNET.myBub.position.set(wv.x,wv.y+2.0*pl.scale.y,wv.z);if(t>RNET.myBubEnd){dropSprite(RNET.myBub);RNET.myBub=null}}});
+/* T8 : bouton « Interagir » au-dessus de « Actions » : « Échanger avec … » (les joueurs connectés, du plus proche au plus loin) et « Discuter » (phrases toutes faites) */
+{const ib=document.createElement('button');ib.className='rb';ib.id='interBtn';ib.textContent='👫 Interagir';ib.setAttribute('aria-expanded','false');const mb=q('movesBtn');mb.parentNode.insertBefore(ib,mb);
+ const im=document.createElement('div');im.className='moves';im.id='interM';im.hidden=true;document.body.appendChild(im);stopEv(im);
+ const close=()=>{im.hidden=true;ib.setAttribute('aria-expanded','false')};
+ const fill=()=>{const L_=online().filter(o=>!o.d.i).sort((a,b)=>dist(a)-dist(b)).slice(0,8);
+   im.innerHTML=L_.map(o=>`<button data-tr="${o.k}">🔁 Échanger avec ${esc(o.d.n)} <small style="opacity:.6">${Math.round(dist(o))} m</small></button>`).join('')+`<button data-di="1">💬 Discuter</button>`+(L_.length?'':`<p class="sm" style="grid-column:1/-1;margin:2px 4px;font-size:13px">Personne n’est connecté dehors pour l’instant.</p>`)};
+ ib.addEventListener('click',e=>{e.stopPropagation();if(!im.hidden){close();return}q('moves').hidden=true;q('movesBtn').setAttribute('aria-expanded','false');fill();im.hidden=false;ib.setAttribute('aria-expanded','true')});
+ q('movesBtn').addEventListener('click',close);
+ im.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;close();if(b.dataset.tr)tradeAsk(b.dataset.tr);else if(b.dataset.di){tab='d';pan.hidden=false;btn.setAttribute('aria-expanded','true');renderPan()}})}
 /* proche d'un joueur : bouton d'action « Échanger » */
 CTXP.push(()=>{if(inside()||RNET.trade)return [];let best=null,bd=3.2;RNET.others.forEach(o=>{if(o.d.i||!o.g.visible)return;const dd=dist(o);if(dd<bd){bd=dd;best=o}});
   return best?[{label:'Échanger avec '+best.d.n,fn:()=>tradeAsk(best.k),prio:3}]:[]});

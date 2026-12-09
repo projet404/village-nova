@@ -17,17 +17,23 @@
 - [x] **Validé le 9 déc.** (démarrage rapide et fluide, zoo sans saccade) : sur le téléphone A14, la v94 démarre-t-elle plus vite et est-elle fluide ? Le zoo saccade-t-il quand on arrive (animaux construits à ce moment-là) ?
 
 ## Liste T (9 déc.) — retours de la vérification (à faire)
-- [ ] T1 Autos tamponneuses : des panneaux clairs et bien distincts pour « Autos tamponneuses libre » et « Autos tamponneuses jeu de français » (remarque notée « O6 », elle concerne les autos, O3).
-- [ ] T2 Quand on vole (licorne, ailes, jetpack, compagnon), la caméra doit suivre aussi vers le haut et vers le bas.
-- [ ] T3 J15 Licorne ailée : quand on la monte, elle apparaît incomplète et noire.
-- [ ] T4 O10 Course de voiliers : ne démarre que quand chaque joueur a cliqué « Prêt » ; les joueurs se superposent sur le même voilier → un voilier par joueur ; pas de voilier vide.
-- [ ] T5 P4 Animaux en liberté : ça marche, mais il faut aller chercher de la nourriture ou en avoir dans le sac (à préciser avec elle : nourriture plus facile à trouver près des animaux ?).
+- [x] T1 (v128, fait : deux départs séparés de chaque côté de la porte nord, panneau vert « 🚗 Conduite libre » et panneau bleu « 📚 Jeu de français », rond de couleur au sol ; le bouton dit « Jouer · 📚 Autos tamponneuses + jeu de français » ou « 🚗 … libres ») À faire valider. Autos tamponneuses : des panneaux clairs et bien distincts pour « Autos tamponneuses libre » et « Autos tamponneuses jeu de français » (remarque notée « O6 », elle concerne les autos, O3).
+- [x] T2 (v128, fait : en vol, la caméra suit toute la hauteur) À faire valider. Quand on vole (licorne, ailes, jetpack, compagnon), la caméra doit suivre aussi vers le haut et vers le bas.
+- [x] T3 (v128, corrigé : la licorne était « figée » avec le décor du pré au démarrage, une optimisation ; en vol seuls la selle et une aile la suivaient) À faire valider. J15 Licorne ailée : quand on la monte, elle apparaît incomplète et noire.
+- [x] T4 (v128, fait : salle d'attente avec bouton « ✅ Prêt », liste des joueurs ✅/⏳, départ quand TOUS sont prêts ; chaque joueur a sa place sur la ligne de départ ; les voiliers des habitants ont un équipage) À faire valider (à 2 appareils). O10 Course de voiliers : ne démarre que quand chaque joueur a cliqué « Prêt » ; les joueurs se superposent sur le même voilier → un voilier par joueur ; pas de voilier vide.
+- [x] T5 (v128, fait : on nourrit avec ce qu'on a dans le sac — baies, fruits, légumes, poisson, goûters — gratuitement, sinon avec des points comme avant ; un buisson de baies à côté de chaque animal sauvage : « 🫐 Cueillir des baies », 2 baies, repousse en 1 min) À faire valider. P4 Animaux en liberté : ça marche, mais il faut aller chercher de la nourriture ou en avoir dans le sac (à préciser avec elle : nourriture plus facile à trouver près des animaux ?).
 - [x] T6 (v124, fait : plus de minuterie, on revient avec le bouton « Défusionner ») Fusion avec le compagnon : plus de limite de temps, on revient seulement avec un bouton.
-- [ ] T7 Q4 (tout petit) : pouvoir monter sur une fourmi géante comme on monte à cheval.
-- [ ] T8 Multijoueur : un bouton « Interagir » au-dessus de « Actions », avec dedans « Échanger avec … » et « Discuter » (à la place de « Dire »).
-- [ ] T9 Le menu est parfois un peu caché par les boutons (sur ordinateur et sur téléphone).
+- [x] T7 (v128, fait : tout petit, près d'une fourmi géante → « 🐜 Monter sur la fourmi », on la dirige au joystick, Saut ou « Descendre de la fourmi » pour descendre) À faire valider. Q4 (tout petit) : pouvoir monter sur une fourmi géante comme on monte à cheval.
+- [x] T8 (v128, fait : bouton « 👫 Interagir » au-dessus d'« Actions » : « 🔁 Échanger avec … » pour chaque joueur connecté, et « 💬 Discuter » ; l'onglet « Dire » s'appelle « Discuter ») À faire valider. Multijoueur : un bouton « Interagir » au-dessus de « Actions », avec dedans « Échanger avec … » et « Discuter » (à la place de « Dire »).
+- [x] T9 (v128, fait : quand un menu est ouvert, il passe devant tout, les boutons bleus qui le recouvraient se cachent, et il se place au-dessus d'« Interagir »/« Actions ») À faire valider. Le menu est parfois un peu caché par les boutons (sur ordinateur et sur téléphone).
 - [x] T10 (v123, fait : phrase ajoutée à l’inscription) O13 Nom du personnage : elle n'a pas trouvé où le changer ; pour l'instant le nom dans le jeu est le pseudo de l'inscription. À l'inscription, écrire : « Le nom que tu entres sera ton nom dans le jeu. »
 - [ ] Pas encore vérifié : J21 (crottins et compost) : pas encore eu de crottin (9 déc.).
+
+## Liste U (9 déc.) — vol et fusion (à faire)
+- [x] U1 (v128, fait : en vol, on se pose sur les toits — et les murs, les arbres… — et on peut y marcher ; on tombe en passant le bord) À faire valider. Quand on vole, on doit pouvoir atterrir sur les toits des bâtiments.
+- [x] U2 (v128, fait) À faire valider. Quand on vole et qu'on avance, ne plus faire l'animation de marche ou de course en l'air : personnage penché en avant (45° en marchant, 85° en courant), un bras le long du corps et un bras tendu devant (comme un super-héros).
+- [x] U3 (v128, fait : oreilles/cornes/antennes, queue et couleurs propres à chaque compagnon, y compris les 13 animaux du zoo — crinière du lion, trompe de l'éléphant, carapace de la tortue, roue du paon… ; ailes selon le compagnon : papillon avec motifs (Morpho bleu, Monarque, arc-en-ciel), plumes (hibou, phénix, flamant rose), ailes de dragon, ailes de licorne ; le flamant rose vole) À faire valider. Fusion avec le compagnon : un style qui correspond au compagnon (aujourd'hui on ressemble toujours à une fusion avec un chat). Plusieurs styles selon le compagnon : belles ailes de papillon, couleurs différentes selon le compagnon, etc.
+- [x] U4 (v128, fait : pour toutes les façons de voler, licorne comprise : un saut = on reste à 2,6 m, chaque saut en l'air monte de 2,5 m, bouton « ⬇️ Descendre » à maintenir — ou touche C — pour redescendre) À faire valider. Quand on vole, quelle que soit la manière (accessoire, fusion avec le compagnon ou autre) : sauter nous met en l'air à une hauteur stable (on ne redescend pas tout seul) ; sauter plusieurs fois fait monter plus haut ; il faut aussi pouvoir redescendre jusqu'au sol.
 
 ## Liste J (8 déc., 18 h 39) — bugs
 - [x] J1 à J13 corrigés le 8 déc. (v52, détail dans HISTORIQUE.md).
@@ -40,7 +46,7 @@
 
 ## Liste J — nouveautés
 - [x] J14 (v114) Lumières de la maison : en sortant avec une lumière allumée → popup « Ton père est électricien ? » + perte de points ; éteindre rapporte des points ; allumer/éteindre 5 fois d'affilée grille l'ampoule (contre les points faciles) ; ampoules à acheter en boutique. Fait : menu Actions dans ses maisons achetées, pièce sombre lumière éteinte, -10 pts en sortant allumé, +3 pts en éteignant (si allumée depuis 30 s), 5 clics très vite = ampoule grillée, ampoule 15 pts à la caisse Déco & Maison des Galeries. **Validé le 9 déc.**
-- [ ] J15 (v121) **Pas OK le 9 déc. : voir T2 (caméra en vol) et T3 (licorne noire et incomplète).** Licorne ailée « Arc-en-ciel » au Pré de la licorne (à l'est de l'écurie, 1 500 pts) : on vole en sautant en l'air ; jeu « Les anneaux du ciel » (bouton Actions en vol, 3 anneaux de couleur, 20 à 40 pts, dans `BONUSJ`). À faire valider.
+- [ ] J15 (v121) **Pas OK le 9 déc. ; T2 et T3 corrigés en v128, à revalider.** Licorne ailée « Arc-en-ciel » au Pré de la licorne (à l'est de l'écurie, 1 500 pts) : on vole en sautant en l'air ; jeu « Les anneaux du ciel » (bouton Actions en vol, 3 anneaux de couleur, 20 à 40 pts, dans `BONUSJ`). À faire valider.
 - [x] J17 (v121) Sac → onglet « Vêtements » : tenues, coiffures, accessoires qu'on a, avec Mettre / Enlever (ne prennent pas de place). **Validé le 9 déc.**
 - [x] J18 (v114) Voler avec jetpack, ailes, animal volant : porter « Petites ailes » ou « Jetpack fusée » (Garde-robe → Accessoires, dos), ou avoir un compagnon qui vole → saute puis ressaute en l'air pour monter (flammes du jetpack). **Validé le 9 déc.**
 - [x] J19 (v111) Ponts du lac plus hauts : on doit pouvoir passer dessous en barque. **Validé le 9 déc.**
@@ -93,7 +99,7 @@
 - [x] O7 Si le train nous passe au travers : -5 points. **Validé le 9 déc.**
 - [x] O8 (v104) Garde-robe → Compagnons : images mal faites (du bleu sur beaucoup d'entre elles, on voit mal les animaux). **Validé le 9 déc.**
 - [x] O9 (v106, validé le 9 déc.) Faire éclater des bulles de savon (transparentes, reflets arc-en-ciel).
-- [ ] O10 (v121) **Pas OK le 9 déc. : voir T4.** Voilier → bouton « 🏁 Course » : 5 bouées puis l'arrivée, contre 4 habitants en voilier et les copains en ligne (ils reçoivent une invitation) ; 60 / 40 / 25 / 10 pts selon la place. À faire valider.
+- [ ] O10 (v121) **Pas OK le 9 déc. ; T4 corrigé en v128, à revalider.** Voilier → bouton « 🏁 Course » : 5 bouées puis l'arrivée, contre 4 habitants en voilier et les copains en ligne (ils reçoivent une invitation) ; 60 / 40 / 25 / 10 pts selon la place. À faire valider.
 - [x] O11 (v104) Naviguer sur toute la surface de la mer ; si c'est la limite de la carte, mettre des bouées de limite. **Validé le 9 déc.**
 - [x] O12 (v104) À cheval dans les écuries : les murs gênent la vue. **Validé le 9 déc.**
 - [ ] O13 (voir T10) (v111) Le joueur peut changer le nom de son personnage (Garde-robe → Personnage → « Nom de ton personnage ») (= J22 en partie, reste cheval et compagnon). À faire valider.

@@ -31,11 +31,15 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(WILD.t||t),0,.05);WILD.t=t;if(AREA!=='ou
       const dx=W.tg.x-p.x,dz=W.tg.z-p.z,d=Math.hypot(dx,dz);if(d<.3){W.tg=null;W.wait=1.5+Math.random()*4;P.goal=new V3(p.x,0,p.z)}else{const s=Math.min(d,.5)/d;P.goal=new V3(p.x+dx*s,0,p.z+dz*s)}}
     if(Math.hypot(p.x-W.home.x,p.z-W.home.z)>14&&!(W.come>t)){W.tg={x:W.home.x,z:W.home.z};W.wait=0}
     pet=P;updatePet(dt,t,{pos:new V3(px,0,pz),yaw:0,spd:0,act:null,jumped:false})}}finally{pet=sv}});
-function wildFeed(W){SV.wild=SV.wild||{};const i=W.i,n=SV.wild[i]||0,c=wildMeal(i);
-  if(SV.pts<c&&!CHEATON()){toast(`Il te faut ${c} pts pour acheter à manger à ${PETS[i].n}.`);return}
-  SV.pts-=c;SV.wild[i]=n+1;showPts();const P=W.P,v=P.root.position;W.come=WILD.t+6;P.trick=1.2;
+/* T5 : on peut nourrir avec ce qu'on a dans le sac (baies, fruits, légumes, poisson, goûters) : c'est gratuit ;
+   sinon on achète à manger avec des points comme avant. Un buisson de baies pousse près de chaque animal sauvage. */
+function wildFood(){const b=SV.bag||{},pref=['Baies sauvages','pommes','poires','abricots'];for(const n of pref)if(b[n]>0)return n;
+  for(const n in b){if(!(b[n]>0)||/Amanite|Crottin|Ampoule|Bouquet|Seau/.test(n))continue;const v=typeof BAGV==='function'&&BAGV(n);if(v&&!v.noeat&&!v.drink)return n}return null}
+function wildFeed(W){SV.wild=SV.wild||{};const i=W.i,n=SV.wild[i]||0,c=wildMeal(i),food=wildFood();
+  if(food){bagTake(food)}else{if(SV.pts<c&&!CHEATON()){toast(`Il te faut ${c} pts pour acheter à manger à ${PETS[i].n} (ou des baies : cueille-les au buisson tout près !).`);return}SV.pts-=c;showPts()}
+  SV.wild[i]=n+1;const P=W.P,v=P.root.position;W.come=WILD.t+6;P.trick=1.2;
   try{SFX.play(n+1>=WILDMEALS?'fanfare':'magic')}catch(_){}
-  PN.burst(v.x,v.y+.8,v.z,8,1,{c:0xff6a9a,s:.12,life:1.1,h:3,g:-.4});popText('-'+c+' pts',v.clone().add(new V3(0,1.4,0)));
+  PN.burst(v.x,v.y+.8,v.z,8,1,{c:0xff6a9a,s:.12,life:1.1,h:3,g:-.4});popText(food?'Miam : '+food:'-'+c+' pts',v.clone().add(new V3(0,1.4,0)));
   if(n+1>=WILDMEALS){if(!owns('p',i))SV.own.p.push(i);save();W.gone=true;P.root.visible=false;wear('p',i,true);
     PA.burst(v.x,v.y+.5,v.z,60,2.2,{c:()=>hueC(Math.random()),s:.08,life:1.1,h:1,dr:1.8});
     toast(`🎉 ${PETS[i].n} est apprivoisé ! C'est maintenant ton compagnon (Garde-robe → Compagnons).`)}
@@ -44,4 +48,17 @@ CTXP.push(()=>{if(AREA!=='out'||RIDE.on||!WILD.init)return [];const px=pl.positi
   for(const W of WILD.list){if(W.gone||!W.P||!W.P.root.visible)continue;const p=W.P.root.position,d=Math.hypot(p.x-px,p.z-pz);if(d<bd){bd=d;best=W}}
   if(!best)return [];const i=best.i,n=(SV.wild&&SV.wild[i])||0;
   if(owns('p',i))return [{label:'Câlin · '+PETS[i].n+' (sauvage)',prio:5.5,fn:()=>{best.P.trick=1.2;best.come=WILD.t+4;const v=best.P.root.position;PN.burst(v.x,v.y+.8,v.z,5,.8,{c:0xff6a9a,s:.1,life:1,h:3,g:-.4});toast(`${PETS[i].n} sauvage se laisse caresser. Tu as déjà ce compagnon !`)}}];
-  return [{label:`Nourrir · ${PETS[i].n} (${wildMeal(i)} pts · ${n}/${WILDMEALS})`,prio:6.4,fn:()=>wildFeed(best)}]});
+  const f=wildFood();return [{label:`Nourrir · ${PETS[i].n} (${f?f+' du sac':wildMeal(i)+' pts'} · ${n}/${WILDMEALS})`,prio:6.4,fn:()=>wildFeed(best)}]});
+/* T5 : buisson de baies près de chaque animal sauvage (construit quand on s'approche) ; « Cueillir des baies » = 2 baies dans le sac, il repousse en 1 min */
+const WBUSH=[];
+VILLAGE.anim.push(t=>{if(AREA!=='out'||!WILD.init)return;const px=pl.position.x,pz=pl.position.z;
+  for(const W of WILD.list){if(W.bush||W.gone)continue;if(Math.abs(W.home.x-px)>45||Math.abs(W.home.z-pz)>45)continue;
+    let x=W.home.x+3,z=W.home.z+2;for(let k=0;k<8;k++){const a=k/8*TAU,xx=W.home.x+Math.cos(a)*3.5,zz=W.home.z+Math.sin(a)*3.5;if(!VILLAGE.free||VILLAGE.free(xx,zz,1)){x=xx;z=zz;break}}
+    const g=G(S,[x,typeof outH==='function'?outH(x,z):0,z]);[[0,.35,0,.5],[.35,.3,.1,.38],[-.3,.28,-.1,.4],[0,.55,-.2,.35]].forEach(([a,b,c,r])=>FM(SPH(r,10,8),PLAIN(0x3f8a3a),g,[a,b,c],null,.006));
+    const ber=G(g);for(let k=0;k<14;k++){const a=k*2.4,h=.2+(k%5)*.1;FM(SPH(.06,6,4),PLAIN(k%3?0x4a4ad8:0x9a3ac8),ber,[Math.cos(a)*.48,h,Math.sin(a)*.48],null,0)}
+    const B={g,ber,x,z,next:0};W.bush=B;WBUSH.push(B);break}
+  WBUSH.forEach(B=>{const on=t>=B.next;if(B.ber.visible!==on)B.ber.visible=on})});
+CTXP.push(()=>{if(AREA!=='out'||RIDE.on)return [];const px=pl.position.x,pz=pl.position.z,t=WILD.t||0;const B=WBUSH.find(B=>Math.hypot(B.x-px,B.z-pz)<1.8);if(!B)return [];
+  if(t<B.next)return [{label:'Buisson de baies (elles repoussent…)',prio:3,fn:()=>toast('Les baies repoussent, reviens dans une minute !')}];
+  return [{label:'🫐 Cueillir des baies',prio:6.3,fn:()=>{const before=(SV.bag['Baies sauvages']||0);bagAdd('Baies sauvages',2);if((SV.bag['Baies sauvages']||0)===before){toast('Ton sac est plein !');return}B.next=(WILD.t||0)+60;
+    toast('🫐 Des baies dans ton sac ! Donne-les aux animaux sauvages pour les apprivoiser.')}}]});

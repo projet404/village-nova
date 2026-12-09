@@ -38,13 +38,19 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
 DESTX.push(()=>{const a=[];RNET.others.forEach(o=>{const d=o.d||{};if(d.x==null)return;a.push(['👫 '+(d.n||'?'),+d.x+1.2,+d.z+1.2,'#3346c8'])});return a});
 /* ---------- 4. course de voiliers en ligne ---------- */
 const CR=ref('monde/course');let crsSeen=0,crsAsk=null;
-window.crsAnnounce=()=>{const id=Date.now();COURSE.online={id,by:ME};COURSE.others=[];CR.set({id,by:ME,n:NET.nom,t:TS,res:null}).catch(()=>{})};
+window.crsAnnounce=()=>{const id=Date.now();COURSE.online={id,by:ME};COURSE.others=[];CR.set({id,by:ME,n:NET.nom,t:TS,res:null,players:{[ME]:{n:NET.nom,r:false}}}).catch(()=>{});try{ref('monde/course/players/'+ME).onDisconnect().remove()}catch(_){}};
+/* T4 : salle d'attente : chaque joueur de la course est dans monde/course/players/<uid> {n, r (prêt)} ; la course part quand tous sont prêts */
+const crsJoinNet=()=>{const P=ref('monde/course/players/'+ME);P.set({n:NET.nom,r:false}).catch(()=>{});try{P.onDisconnect().remove()}catch(_){}};
+window.crsReadyNet=()=>{ref('monde/course/players/'+ME+'/r').set(true).catch(()=>{})};
+window.crsLeaveNet=()=>{if(COURSE.online&&COURSE.ph==='lobby')ref('monde/course/players/'+ME).remove().catch(()=>{})};
 window.crsSendResult=tm=>{if(!COURSE.online)return;ref('monde/course/res/'+ME).set({n:NET.nom,t:+tm.toFixed(2),id:COURSE.online.id}).catch(()=>{})};
 CR.on('value',s=>{const v=s.val();if(!v||!v.id)return;
-  if(COURSE.on&&COURSE.online&&COURSE.online.id===v.id){const R=v.res||{};COURSE.others=Object.keys(R).filter(k=>k!==ME&&R[k].id===v.id).map(k=>({n:String(R[k].n||'?').slice(0,16),t:+R[k].t||0}))}
+  if(COURSE.on&&COURSE.online&&COURSE.online.id===v.id){const R=v.res||{};COURSE.others=Object.keys(R).filter(k=>k!==ME&&R[k].id===v.id).map(k=>({n:String(R[k].n||'?').slice(0,16),t:+R[k].t||0}));
+    if(COURSE.ph==='lobby'){const P=v.players||{},L=Object.keys(P).sort();COURSE.pinfo=P;const was=(COURSE.plist||[]).join();COURSE.plist=L;if(L.join()!==was)crsLayout();
+      if(L.includes(ME)&&L.every(k=>P[k]&&P[k].r))crsGo()}}
   if(v.by===ME||v.id===crsSeen)return;crsSeen=v.id;if(Date.now()-v.id>20000)return;
   if(FRIDE.on==='voilier'&&!COURSE.on){if(crsAsk)crsAsk.remove();crsAsk=modal(`<h2>🏁 Course de voiliers</h2><p><b>${esc(String(v.n||'Un copain'))}</b> lance une course ! Tu la rejoins ?</p><div class="row"><button id="crY">Oui, j’y vais !</button><button class="alt" id="crN">Non merci</button></div>`);
-    crsAsk.querySelector('#crY').onclick=()=>{crsAsk.remove();crsAsk=null;if(FRIDE.on==='voilier'&&!COURSE.on){crsStart({id:v.id,by:v.by});COURSE.online={id:v.id,by:v.by}}};
+    crsAsk.querySelector('#crY').onclick=()=>{crsAsk.remove();crsAsk=null;if(FRIDE.on==='voilier'&&!COURSE.on){crsStart({id:v.id,by:v.by});COURSE.online={id:v.id,by:v.by};crsJoinNet()}};
     crsAsk.querySelector('#crN').onclick=()=>{crsAsk.remove();crsAsk=null}}
   else if(FRIDE.on!=='voilier')RNET.netPop('🏁 '+(v.n||'Un copain')+' lance une course de voiliers au port !')});
 /* ---------- 5. courrier ---------- */

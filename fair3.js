@@ -99,10 +99,10 @@ function bumperCar(g,col){const c=G(g);
  VILLAGE.anim.push(t=>{const dt=clamp(t-(BIGF.t||t),0,.05);BIGF.t=t;if(!dt)return;if(!D.on&&Math.abs(pl.position.x-RK.x)>70)return;run(dt)})}
 FARMPOSE.fdrive=(p,t)=>{FARMPOSE.fseat(p,t);arms.forEach(a=>{a.sh.rotation.set(-1.05,0,a.s*-.12);a.e.rotation.set(-.45,0,0)});return 'happy'};
 const DRVQ=(typeof QB!=='undefined'?QB:[]).concat(typeof QARC!=='undefined'?QARC:[]);
-const DRVST={name:'Autos tamponneuses (conduire)',g:BIGF.rinkG,spot:[0,0,-RK.d/2-1.4],yaw:()=>{const c=BIGF.drv.me;return c?Math.atan2(Math.cos(c.h),-Math.sin(c.h)):PI},joy:true,unit:'Question',bank:DRVQ.map((q,i)=>i),n:8,win:'As du volant et des mots !',
+const DRVST={name:'Autos tamponneuses (conduire)',g:BIGF.rinkG,spot:[-4.2,0,-RK.d/2-1.4],lab:'📚 Autos tamponneuses + jeu de français',yaw:()=>{const c=BIGF.drv.me;return c?Math.atan2(Math.cos(c.h),-Math.sin(c.h)):PI},joy:true,unit:'Question',bank:DRVQ.map((q,i)=>i),n:8,win:'As du volant et des mots !',
   cam:[[0,4,-14],[0,0,0]],camP:[[0,5,-15],[0,0,0]],fovL:55,fovP:70,hint:'Conduis avec le joystick (ou les flèches) et tamponne l’auto qui porte la bonne réponse !',
   start(){const D=BIGF.drv,me=BIGF.cars[0];D.on=true;D.me=me;me.ai=false;me.g.position.set(0,.16,-RK.d/2+1.5);me.vx=me.vz=0;me.h=-PI/2;standPose('fdrive');$('joy').hidden=false},
-  stop(){const D=BIGF.drv;D.on=false;if(D.me)D.me.ai=true;D.me=null;this.spot=[0,0,-RK.d/2-1.4];BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});pl.position.y=0;
+  stop(){const D=BIGF.drv;D.on=false;if(D.me)D.me.ai=true;D.me=null;this.spot=[-4.2,0,-RK.d/2-1.4];BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});pl.position.y=0;
     const e=RK.ent;setTimeout(()=>{if(!FGM.st){pl.position.set(e.x,0,e.z+.8);yaw=PI}},0)},
   ask(qi){const q=DRVQ[qi];this.q=q;const opts=fshuffle([q[1],...q[2]]).slice(0,4);const ai=fshuffle(BIGF.cars.filter(c=>c.ai&&!c.net));BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});
     opts.forEach((w,i)=>{const c=ai[i];c.word=w;if(c.flag.material.map)c.flag.material.map.dispose();c.flag.material.map=tagTex(w,OPTC[i%5]);c.flag.material.needsUpdate=true;c.flag.visible=true});
@@ -113,11 +113,20 @@ const DRVST={name:'Autos tamponneuses (conduire)',g:BIGF.rinkG,spot:[0,0,-RK.d/2
     this.cam[0]=[p.x-fx*5.5+sx,3.2+sy,p.z-fz*5.5];this.cam[1]=[p.x+fx*3,.9,p.z+fz*3];this.camP[0]=[p.x-fx*6.5+sx,4+sy,p.z-fz*6.5];this.camP[1]=this.cam[1]}};
 STANDS.push(DRVST);
 /* O3 : mode libre, sans jeu de français : on conduit et on tamponne les copains en ligne (leurs autos apparaissent sur la piste) */
-const DRVL=Object.assign({},DRVST,{name:'Autos tamponneuses (libre)',spot:[3.2,0,-RK.d/2-1.4],unit:'Tour',bank:[0],n:1,win:'Belle balade !',
+const DRVL=Object.assign({},DRVST,{name:'Autos tamponneuses (libre)',spot:[4.2,0,-RK.d/2-1.4],lab:'🚗 Autos tamponneuses libres (sans questions)',unit:'Tour',bank:[0],n:1,win:'Belle balade !',
   hint:'Mode libre : conduis et tamponne qui tu veux (les copains en ligne aussi) ! « Quitter » pour sortir.',
-  stop(){DRVST.stop.call(this);this.spot=[3.2,0,-RK.d/2-1.4]},
+  stop(){DRVST.stop.call(this);this.spot=[4.2,0,-RK.d/2-1.4]},
   ask(){BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});fairQ('Conduis librement !','Autos tamponneuses · mode libre (sans questions)');fairOpts([],false);FGM.phase='libre'}});
 STANDS.push(DRVL);
+/* T1 : deux panneaux bien distincts devant la piste, chacun au-dessus de son départ (rond de couleur au sol) */
+[[DRVST,'#2f6ae0','📚 Jeu de français','Autos tamponneuses',-1],[DRVL,'#2f9a5a','🚗 Conduite libre','Autos tamponneuses',1]].forEach(([st,col,t1,t2,sd])=>{const [x0,,z]=st.spot,x=x0+sd*1.7,g=G(BIGF.rinkG,[x,0,z+.3]);
+  [-.85,.85].forEach(px=>FM(CYL(.06,.07,2.4,8),PLAIN(0xfff6ea),g,[px,1.2,0],null,.004));
+  const cv=document.createElement('canvas');cv.width=640;cv.height=300;const c=cv.getContext('2d');c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(6,6,628,288,40):c.rect(6,6,628,288);c.fill();
+  c.lineWidth=10;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='bold 64px sans-serif';c.fillText(t1,320,110);c.font='bold 44px sans-serif';c.fillText(t2,320,200);
+  const tx=new THREE.CanvasTexture(cv);const m=new THREE.MeshBasicMaterial({map:tx});
+  const a=new THREE.Mesh(new THREE.PlaneGeometry(2,.94),m);a.position.set(0,2.05,-.02);g.add(a);const b=a.clone();b.rotation.y=PI;b.position.z=.02;g.add(b);
+  const d=new THREE.Mesh(new THREE.CircleGeometry(.7,24).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.55}));d.position.set(x0,.03,z);BIGF.rinkG.add(d);
+  colCirc(RK.x+x-.85,RK.z+z+.3,.1);colCirc(RK.x+x+.85,RK.z+z+.3,.1)});
 /* ancien emplacement de la petite piste, dans la fête : bancs, fleurs et un panneau vers la nouvelle piste */
 {const g=G(S,[29.5,0,73]);[[-3,0,PI/2],[3,0,-PI/2]].forEach(([x,z,r])=>{const b=G(g,[x,0,z],[0,r,0]);bench(b);colBox(29.5+x,73+z,.35,.95)});
  [[0,-2.5],[0,2.5]].forEach(([x,z])=>{FM(CYL(.9,1,.5,16),tm(0xd8d0c4,'stone'),g,[x,.25,z],null,.004);for(let k=0;k<8;k++)FM(SPH(.18,8,6),PLAIN([0xff6a9a,0xffd23a,0xfff6ea,0x9a5cff][k%4]),g,[x+Math.cos(k)*.55,.6,z+Math.sin(k)*.55],null,0);colCirc(29.5+x,73+z,1)});

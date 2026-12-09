@@ -190,7 +190,7 @@ const fray=new THREE.Raycaster();
 function screenRay(e){const r=cv.getBoundingClientRect();fray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),C);fray.camera=C;return fray}
 function fairTick(dt,t){FAIR.anim.forEach(f=>f(dt,t));const st=FGM.st;if(!st)return;const p=st.g.localToWorld(new V3(...st.spot));pl.position.x=p.x;pl.position.z=p.z;if(!st.freeYaw)yaw=st.yaw();
   if(st.tick)st.tick(dt,t);if(FGM.phase==='wait'&&!FGM.hold){FGM.wait-=dt;if(FGM.wait<=0){if(st.reset)st.reset();fairNext()}}}
-CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FGM.st)return [];for(const st of STANDS){const p=st.g.localToWorld(new V3(...st.spot));if(Math.hypot(pl.position.x-p.x,pl.position.z-p.z)<2.3)return [{label:'Jouer · '+st.name,fn:()=>fairBegin(st),prio:7}]}return []});
+CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FGM.st)return [];for(const st of STANDS){const p=st.g.localToWorld(new V3(...st.spot));if(Math.hypot(pl.position.x-p.x,pl.position.z-p.z)<2.3)return [{label:'Jouer · '+(st.lab||st.name),fn:()=>fairBegin(st),prio:7}]}return []});
 /* ---- small pose library for the stands ---- */
 FARMPOSE.fkick=(p,t)=>{const a=sm(p/.45),b=sm((p-.45)/.2),c=sm((p-.75)/.25);legs[0].h.rotation.x=lerp(lerp(0,.85,a),-1.25,b)*(1-c);legs[0].k.rotation.x=lerp(lerp(0,1.3,a),.15,b)*(1-c);
   legs[1].k.rotation.x=.25*a*(1-c);ARM_R.sh.rotation.set(.5*a,0,-.6-.3*b);ARM_L.sh.rotation.set(-.6*a*(1-c),0,.7+.3*b);sp.rotation.x=-.1*a+.18*b*(1-c);return p>.5&&p<.9?'happy':'focus'};

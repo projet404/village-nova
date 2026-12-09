@@ -102,6 +102,10 @@ $('fireBtn').addEventListener('click',shoot);$('reloadBtn').addEventListener('cl
 $('movesBtn').addEventListener('click',()=>{const m=$('moves');m.hidden=!m.hidden;$('movesBtn').setAttribute('aria-expanded',!m.hidden)});
 {const b=document.createElement('button');b.dataset.m='tir';b.textContent='Mode tir';$('moves').appendChild(b)}
 {const b=document.createElement('button');b.dataset.m='code';b.textContent='Code secret';$('moves').appendChild(b)}
+/* T9 : quand un menu (.moves) est ouvert, body.menuOpen cache les boutons contextuels qui le recouvraient */
+new MutationObserver(()=>{const m=document.querySelector('.moves:not([hidden])'),o=!!m;if(document.body.classList.contains('menuOpen')!==o)document.body.classList.toggle('menuOpen',o);
+  /* le menu se place juste au-dessus des boutons qui restent (Interagir, Actions) s'il les chevauche */
+  if(m){m.style.bottom='';const st=$('acts').querySelector('.stack').getBoundingClientRect(),r=m.getBoundingClientRect();if(r.bottom>st.top-6&&r.right>st.left&&r.left<st.right)m.style.bottom=(innerHeight-st.top+8)+'px'}}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;startAct(b.dataset.m);$('moves').hidden=true;$('movesBtn').setAttribute('aria-expanded','false')});
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;baseFov=w/h<.8?52:42;C.fov=baseFov;C.updateProjectionMatrix()}
@@ -184,7 +188,8 @@ function pose(t,dt,air){
       ex=p>.15&&p<.82?'blink':'happy';if(p>.18&&!one.fired){one.fired=1;const v=new V3();wp(ARM_R.hd,v);PA.burst(v.x,v.y,v.z,26,1.6,{c:()=>hueC(Math.random()),s:.07,life:.8,h:1,dr:2});popText('DAB !',v)}}
     else if(id==='let'){const a=sm(p/.3);ARM_R.sh.rotation.set(-2.3*a,0,.1);ARM_R.e.rotation.set(-.2,0,0);hg.rotation.x=-.3*a;ex='happy';if(p>.35&&!one.fired){one.fired=1;releaseBalloon()}}
   }
-  if(air&&!(one&&one.id==='salto')){const u=clamp(.5+vy/8.6,0,1);legs[0].h.rotation.x=-.9*u;legs[0].k.rotation.x=1.4*u;legs[1].h.rotation.x=-.2*u;legs[1].k.rotation.x=.8*u;
+  if((air||typeof ANTR!=='undefined'&&ANTR.a)&&!(one&&one.id==='salto')&&typeof flyPose==='function'&&flyPose(dt,w,r)){ex='happy'}
+  else if(air&&!(one&&one.id==='salto')){const u=clamp(.5+vy/8.6,0,1);legs[0].h.rotation.x=-.9*u;legs[0].k.rotation.x=1.4*u;legs[1].h.rotation.x=-.2*u;legs[1].k.rotation.x=.8*u;
     if(!carried&&!aiming){ARM_R.sh.rotation.z=-.13-2.2*u;ARM_L.sh.rotation.z=.13+2.2*u}ex='happy'}
   if(aiming&&BOOTH.on){RIFLE.position.set(-.085,.27,.13);RIFLE.rotation.set(-aimP-kick*.06,.04,0);ARM_R.sh.rotation.set(-.75-aimP*.7,0,.5);ARM_R.e.rotation.set(-1.45,0,0);ARM_L.sh.rotation.set(-(PI/2+aimP)+.3,0,-.6);ARM_L.e.rotation.set(-.35,0,0);hg.rotation.set(-aimP*.5+.12,-.2,-.12);ex='focus'}
   else if(aiming){ARM_R.sh.rotation.set(-(PI/2+aimP)-kick*.18,0,.14);ARM_R.e.rotation.set(0,0,0);ARM_L.sh.rotation.set(-(PI/2+aimP)+.2,0,-.55);ARM_L.e.rotation.set(-.7,0,0);
@@ -229,7 +234,7 @@ function loopIn(now){
   if(!ACCRO.on&&!RIDE.on)pl.position.addScaledVector(vel,dt);
   if(AREA==='out'&&!RIDE.on){pl.position.x=clamp(pl.position.x,-BOUND,BOUND);pl.position.z=clamp(pl.position.z,-BOUND,BOUND)}if(!BOOTH.on&&!ACCRO.on&&!RIDE.on)collide(pl.position,.28,AREA);
   onStair=0;let gy=0;if(FRIDE.on==='dive')gy=-9;/* J6 : pendant le plongeon, pas de sol : on entre dans l'eau */else if(inRoom)gy=heightAt(inRoom.room,pl.position.x,pl.position.z,pl.position.y);else if(AREA==='out'&&!RIDE.on&&!ACCRO.on&&FRIDE.on!=='dive'&&(inPool(pl.position.x,pl.position.z)||(typeof inSea==='function'&&inSea(pl.position.x,pl.position.z)))){if(!SWIM.on){SWIM.on=true;PN.burst(pl.position.x,PL0.y+.2,pl.position.z,30,2.2,{c:0xffffff,s:.09,life:.7,g:5});act=null;if(carried)throwProp(new V3(0,0,0),.1)}gy=swimGround(spd>.3,dt)}else if(SWIM.on){SWIM.on=false;SWIM.under=0;swimLvl=-1.05}
-  if(AREA==='out'&&!inRoom&&!RIDE.on&&!ACCRO.on&&!SWIM.on&&FRIDE.on!=='dive'&&typeof outH==='function')gy=Math.max(gy,outH(pl.position.x,pl.position.z));
+  if(AREA==='out'&&!inRoom&&!RIDE.on&&!ACCRO.on&&!SWIM.on&&FRIDE.on!=='dive'&&typeof outH==='function'){gy=Math.max(gy,outH(pl.position.x,pl.position.z));/* U1 : toits en vol (vol.js) */if(typeof roofH==='function')gy=Math.max(gy,roofH(pl.position.x,pl.position.z,pl.position.y))}
   groundNow=gy;
   if(!ACCRO.on&&!RIDE.on){vy-=12*dt;let ny=pl.position.y+vy*dt;if(ny<=gy||(vy<=0&&ny-gy<.35&&!SWIM.on)||SWIM.on){ny=SWIM.on?lerp(pl.position.y,gy,Math.min(1,dt*6)):gy;vy=Math.max(vy,0)}pl.position.y=ny}
   const air=!ACCRO.on&&!RIDE.on&&!SWIM.on&&!FAIRLOCK&&pl.position.y>gy+.001;pl.rotation.y=yaw;const angV=(yaw-prevYaw)/Math.max(dt,1e-3);
@@ -252,7 +257,7 @@ function loopIn(now){
   if(FAIRCAM)FAIRCAM(dt,t);
   else if(aiming){const head=new V3(pl.position.x,pl.position.y+1.48,pl.position.z),rv=new V3(-Math.cos(yaw),0,Math.sin(yaw)),f=new V3(Math.sin(yaw)*Math.cos(aimP),Math.sin(aimP),Math.cos(yaw)*Math.cos(aimP));
     if(BOOTH.on)C.position.copy(head).addScaledVector(rv,C.aspect<.8?.6:.32).addScaledVector(f,C.aspect<.8?-3.3:-2.3).add(new V3(0,C.aspect<.8?.45:.3,0));else C.position.copy(head).addScaledVector(rv,C.aspect<.8?.42:.62).addScaledVector(f,C.aspect<.8?-1.9:-1.7).add(new V3(0,.16+kick*.01,0));C.lookAt(C.position.clone().add(f));updateScore()}
-  else{const ty=pl.position.y*(ACCRO.on||inRoom||RIDE.on?1:.6)+(sitting?.7:RIDE.on?1.5:1.15)*(pl.scale.x>1.02||pl.scale.x<.98?pl.scale.x:1);camT.lerp(new V3(pl.position.x,ty,pl.position.z),Math.min(1,dt*(act&&ACRO.has(act.id)?6:14)));
+  else{const _g0=Math.max(0,groundNow),ty=(ACCRO.on||inRoom||RIDE.on||effOn('vol')?pl.position.y:_g0+(pl.position.y-_g0)*.6)/* T2 : en vol, la caméra suit toute la hauteur ; sur un toit, elle suit le toit */+(sitting?.7:RIDE.on?1.5:1.15)*(pl.scale.x>1.02||pl.scale.x<.98?pl.scale.x:1);camT.lerp(new V3(pl.position.x,ty,pl.position.z),Math.min(1,dt*(act&&ACRO.has(act.id)?6:14)));
     {const cdk=cd*(pl.scale.x>1.02?pl.scale.x:pl.scale.x<.98?Math.max(.32,pl.scale.x*1.5):1);/* Q4 : tout petit, caméra plus proche */C.position.set(camT.x+Math.sin(cy)*Math.cos(cp)*cdk,camT.y+Math.sin(cp)*cdk,camT.z+Math.cos(cy)*Math.cos(cp)*cdk);camBoxClamp()}if(C.position.y<.2)C.position.y=.2;C.lookAt(camT)}
   {const tf=FAIRCAM&&FAIRCAM.fov?FAIRCAM.fov():aiming?(BOOTH.on?(C.aspect<.8?60:40):34):baseFov;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*8);C.updateProjectionMatrix()}}
   C.updateMatrixWorld();sky.position.copy(C.position);
