@@ -3,7 +3,7 @@
    sauvegarde dans le nuage (saves/<pseudo>, copie de secours par jour de la semaine saves_bak/<pseudo>/<0-6>),
    joueurs visibles sur la carte (monde/joueurs/<uid>, copies de Nova faites par snapNpc de npc2.js), phrases toutes faites (monde/bulles),
    échanges et cadeaux d'objets du sac, de meubles et de points (monde/echanges/<uidA_uidB>), menu « En ligne », outils de l'adulte responsable. */
-const RNET={others:new Map(),dirty:0,conn:false,ses:Math.random().toString(36).slice(2,10),trade:null,lastSend:0,sent:{},look:'',
+const RNET={ext:{},others:new Map(),dirty:0,conn:false,ses:Math.random().toString(36).slice(2,10),trade:null,lastSend:0,sent:{},look:'',
   PHR:['Salut ! 👋','Ça va ?','On joue ensemble ?','Suis-moi !','Viens voir !','Attends-moi !','On fait la course ? 🏁','Allons à la fête foraine 🎡','Allons à l’écurie 🐴','On va nager ? 🏊','Tu veux échanger ?','Merci ! 😊','Bravo ! 👏','Trop bien ! 🤩','Oui 👍','Non 👎','Je reviens 🔜','À plus tard ! 👋','😂','❤️','🌟','😮']};
 if(NET.on)(function(){
 const db=NET.db,ME=NET.uid,TS=firebase.database.ServerValue.TIMESTAMP,ref=p=>db.ref(p);
@@ -83,9 +83,11 @@ const wv=new V3(),wq=new THREE.Quaternion(),we=new THREE.Euler();
 function inside(){return AREA!=='out'||!!inRoom}
 setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPosition(wv);pl.getWorldQuaternion(wq);we.setFromQuaternion(wq,'YXZ');
   const d={x:+wv.x.toFixed(2),y:+wv.y.toFixed(2),z:+wv.z.toFixed(2),r:+we.y.toFixed(2),a:act&&act.id||'',i:inside()?1:0,m:RIDE.on?'r':(typeof SWIM!=='undefined'&&SWIM.on?'s':'')},o=RNET.sent;
-  const moved=Math.hypot(d.x-(o.x||0),d.z-(o.z||0),d.y-(o.y||0))>.04||Math.abs(d.r-(o.r||0))>.05||d.a!==o.a||d.i!==o.i||d.m!==o.m;
+  /* champs ajoutés par d'autres fichiers (reseau2.js : cheval, auto tamponneuse, voilier…) */for(const k in RNET.ext){let v=null;try{v=RNET.ext[k]()}catch(e){}if(v!=null)d[k]=v}
+  const xs=JSON.stringify(Object.keys(RNET.ext).map(k=>d[k]));d._x=xs;
+  const moved=d._x!==o._x||Math.hypot(d.x-(o.x||0),d.z-(o.z||0),d.y-(o.y||0))>.04||Math.abs(d.r-(o.r||0))>.05||d.a!==o.a||d.i!==o.i||d.m!==o.m;
   if(!moved&&now-RNET.lastSend<5000)return;RNET.lastSend=now;RNET.sent=d;
-  const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS},d);if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
+  const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS},d);delete up._x;for(const k in RNET.ext)if(up[k]==null)up[k]=null;if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
   /* Q5 : mes maisons (pour « Maison de … » sur le plan des autres) */{const hk=JSON.stringify(myHouses());if(hk!==RNET.hk){RNET.hk=hk;up.H=JSON.parse(hk)}}
   meRef.update(up).catch(()=>{})},220);
 
@@ -139,8 +141,10 @@ BR.on('child_added',onBub);BR.on('child_changed',onBub);
 /* ---------- 6. échanges et cadeaux ---------- */
 const tid=k=>[ME,k].sort().join('_');
 function inventory(){const a=[];Object.keys(SV.bag||{}).forEach(k=>{if(SV.bag[k]>0){let ic='🎁';try{ic=BAGV(k).ico}catch(e){}a.push(['b',k,SV.bag[k],ic+' '+k])}});
-  Object.keys(SV.inv||{}).forEach(i=>{if(SV.inv[i]>0&&FURN[i])a.push(['f',+i,SV.inv[i],'🪑 '+FURN[i][0]])});return a}
-function itName(ty,k){if(ty==='f')return '🪑 '+(FURN[k]?FURN[k][0]:'Meuble');let ic='🎁';try{ic=BAGV(k).ico}catch(e){}return ic+' '+k}
+  Object.keys(SV.inv||{}).forEach(i=>{if(SV.inv[i]>0&&FURN[i])a.push(['f',+i,SV.inv[i],'🪑 '+FURN[i][0]])});
+  /* J29 : vêtements, coiffures, accessoires achetés et compagnons (sacvet.js) */
+  if(typeof vetGivable==='function')['o','h','a','p'].forEach(k=>(SV.own[k]||[]).filter((v,i,A)=>A.indexOf(v)===i).forEach(i=>{if(vetGivable(k,i))a.push([k,i,1,itName(k,i)])}));return a}
+function itName(ty,k){if('ohap'.includes(ty)&&ty.length===1){const L={o:OUT,h:HAIRS,a:ACC,p:PETS}[ty];return ({o:'👗 ',h:'💇 ',a:'🎀 ',p:'🐾 '})[ty]+(L[k]?L[k].n:'?')}if(ty==='f')return '🪑 '+(FURN[k]?FURN[k][0]:'Meuble');let ic='🎁';try{ic=BAGV(k).ico}catch(e){}return ic+' '+k}
 function tradeAsk(k){const o=RNET.others.get(k);if(!o)return;pan.hidden=true;if(RNET.trade){toast('Termine d’abord ton échange en cours');return}
   if(o.d.i||dist(o)>6){toast('Approche-toi de '+o.d.n+' pour échanger');return}
   ref('monde/echanges/'+tid(k)).set({a:ME,b:k,na:NET.nom,nb:o.d.n,st:'ask',t:TS}).then(()=>toast('Demande envoyée à '+o.d.n+'…')).catch(e=>toast('Échange impossible : '+e.code))}
@@ -174,15 +178,16 @@ document.addEventListener('click',e=>{const R_=RNET.trade;if(!R_||!R_.box.contai
   if(b.dataset.add){R_.add=!R_.add;tradeDraw();return}
   if(b.dataset.rm!=null){const x=it[+b.dataset.rm];if(x){x[2]--;if(x[2]<=0)it.splice(+b.dataset.rm,1)}push();return}
   if(b.dataset.p){const n=Math.max(0,Math.min(SV.pts|0,(me.pts||0)+(+b.dataset.p)));if(n===(me.pts||0)){toast('Pas assez de points');return}me.pts=n;push();return}
-  if(b.dataset.ad){const [ty,k0]=b.dataset.ad.split('|'),k=ty==='f'?+k0:k0;const u=it.find(y=>y[0]===ty&&y[1]===k);if(u)u[2]++;else it.push([ty,k,1]);push()}});
+  if(b.dataset.ad){const [ty,k0]=b.dataset.ad.split('|'),k=ty==='b'?k0:+k0;const u=it.find(y=>y[0]===ty&&y[1]===k);if(u){if(ty!=='b'&&ty!=='f'){toast('Tu ne l’as qu’une fois !');return}u[2]++}else it.push([ty,k,1]);push()}});
 function tradeApply(T,side){const oth=side==='a'?'b':'a',me=T['o'+side]||{},th=T['o'+oth]||{};let gave=0,got=0;
-  (me.it||[]).forEach(([ty,k,n])=>{const src=ty==='f'?SV.inv:SV.bag,h=src[k]||0,g=Math.min(h,n|0);if(g>0){src[k]=h-g;if(!src[k]&&ty==='b')delete src[k];gave+=g}});
-  (th.it||[]).forEach(([ty,k,n])=>{n=n|0;if(n<=0)return;if(ty==='f'){if(FURN[k]){SV.inv[k]=(SV.inv[k]||0)+n;got+=n}}else{let ok=true;try{ok=!!BAGV(k)}catch(e){ok=false}if(ok){SV.bag[k]=(SV.bag[k]||0)+n;got+=n}}});
+  let vmsg='';
+  (me.it||[]).forEach(([ty,k,n])=>{if('ohap'.includes(ty)&&ty.length===1){if(typeof vetTake==='function'&&vetTake(ty,k|0))gave++;return}const src=ty==='f'?SV.inv:SV.bag,h=src[k]||0,g=Math.min(h,n|0);if(g>0){src[k]=h-g;if(!src[k]&&ty==='b')delete src[k];gave+=g}});
+  (th.it||[]).forEach(([ty,k,n])=>{n=n|0;if(n<=0)return;if('ohap'.includes(ty)&&ty.length===1){const L={o:OUT,h:HAIRS,a:ACC,p:PETS}[ty];if(typeof vetGive==='function'&&L[k|0]){const p=vetGive(ty,k|0);got++;if(p)vmsg+=` (${L[k|0].n} : tu l’avais déjà, +${p} pts)`}return}if(ty==='f'){if(FURN[k]){SV.inv[k]=(SV.inv[k]||0)+n;got+=n}}else{let ok=true;try{ok=!!BAGV(k)}catch(e){ok=false}if(ok){SV.bag[k]=(SV.bag[k]||0)+n;got+=n}}});
   const dp=(th.pts|0)-Math.min(me.pts|0,SV.pts|0);if(dp)addPts(dp);
   /* J29 : donner rapporte des points (3 cadeaux récompensés par jour) */
   let bonus=0;if(gave>0){const day=new Date().toDateString();const g=SV.netGift&&SV.netGift.d===day?SV.netGift:(SV.netGift={d:day,n:0});if(g.n<3){g.n++;bonus=10;addPts(bonus)}}
   save();if(typeof bagBadge==='function')bagBadge();
-  toast(`Échange réussi ! ${got?'Tu as reçu '+got+' objet(s). ':''}${bonus?'+'+bonus+' points pour ta générosité 🎁':''}`)}
+  toast(`Échange réussi ! ${got?'Tu as reçu '+got+' objet(s)'+vmsg+'. ':''}${bonus?'+'+bonus+' points pour ta générosité 🎁':''}`)}
 
 /* ---------- 7. adulte responsable ---------- */
 function adminPanel(){pan.hidden=true;const box=modal('<h2>Gérer les comptes</h2><p>Chargement…</p>');const close=()=>box.remove();
@@ -197,5 +202,5 @@ function adminPanel(){pan.hidden=true;const box=modal('<h2>Gérer les comptes</h
         box.firstChild.innerHTML=`<h2>Sauvegardes de ${esc(P[k].nom||k)}</h2><p>Remettre la partie telle qu’elle était ce jour-là (le joueur doit recharger le jeu).</p>${L_.length?L_.map(([d,v])=>`<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><span style="flex:1;text-align:left">${new Date(v.t).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${v.pts|0} pts</span><button class="alt" data-rest="${d}">Remettre</button></div>`).join(''):'<p>Aucune sauvegarde pour l’instant.</p>'}<div class="row"><button data-cl="1">Fermer</button></div>`;
         box.onclick=e2=>{const b2=e2.target.closest('button');if(!b2)return;if(b2.dataset.cl)close();if(b2.dataset.rest){const v=B[b2.dataset.rest];if(!confirm('Remettre cette sauvegarde ? La partie actuelle sera remplacée.'))return;
           ref('saves/'+k).set({d:v.d,t:Date.now(),v:v.v||NET.v,s:'admin'}).then(()=>{toast('Sauvegarde remise en place');close()}).catch(e=>toast('Erreur : '+e.code))}}})}}}).catch(e=>{box.firstChild.innerHTML=`<h2>Erreur</h2><p>${esc(e.code||e)}</p><div class="row"><button>Fermer</button></div>`;box.onclick=close})}
-RNET.upload=upload;RNET.sayPhrase=sayPhrase;RNET.tradeAsk=tradeAsk;
+RNET.upload=upload;RNET.sayPhrase=sayPhrase;RNET.tradeAsk=tradeAsk;RNET.ref=ref;RNET.ME=ME;RNET.TS=TS;RNET.modal=modal;RNET.label=label;RNET.netPop=netPop;RNET.dropSprite=dropSprite;
 })();

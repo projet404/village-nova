@@ -16,7 +16,7 @@ function fire(){const now=L.map(l=>JSON.stringify(getAt(l.p)));L.forEach((l,i)=>
   if(l.ev==='child_removed')for(const k in o)if(!(k in n))l.cb(snap(l.p+'/'+k,o[k]))})}
 const write=(fn)=>{fn();persist();setTimeout(fire,0);return Promise.resolve()};
 function ref(p){p=parts(p).join('/');return {key:parts(p).pop(),
-  child:c=>ref(p+'/'+c),get:()=>Promise.resolve(snap(p,p==='.info/connected'?true:getAt(p))),
+  child:c=>ref(p+'/'+c),push:v=>{const k='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const r=ref(p+'/'+k);return v===undefined?r:r.set(v).then(()=>r)},orderByChild:()=>ref(p),limitToLast:()=>ref(p),off:()=>{},get:()=>Promise.resolve(snap(p,p==='.info/connected'?true:getAt(p))),
   set:v=>write(()=>setAt(p,v)),update:o=>write(()=>{for(const k in o)setAt(p+'/'+k,o[k])}),remove:()=>write(()=>setAt(p,null)),
   on:(ev,cb)=>{if(p==='.info/connected'){setTimeout(()=>cb(snap(p,true)),10);return cb}const l={p,ev,cb,last:ev==='value'?'#':null};L.push(l);
     if(ev==='value')setTimeout(()=>{l.last=JSON.stringify(getAt(p));cb(snap(p,getAt(p)))},0);else setTimeout(()=>{const v=getAt(p)||{};l.last=JSON.stringify(getAt(p));if(ev==='child_added')for(const k in v)cb(snap(p+'/'+k,v[k]))},0);return cb},

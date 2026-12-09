@@ -72,3 +72,29 @@ VILLAGE.anim.push(t=>{if(!FUS.on||!FUS.parts)return;FUS.parts.forEach((g,i)=>{if
   if(typeof FUS!=='undefined'&&FUS.on){toast('Termine d’abord la fusion');return}
   evolvePet();if(pet&&SV.lo.p===pet.idx){SV.lo.ps=pet.st;save()}
   toast(pet.st===0?pet.form+' est revenu à sa première forme':'Ton compagnon a évolué : '+pet.form+' !')})}
+
+/* ===== J26 : fusion « vrai style animal » : en plus des oreilles et de la queue, mains en pattes (fourrure + coussinets),
+   pieds en pattes avec orteils, manchettes et collerette de fourrure, truffe, moustaches et touffes de joues,
+   cheveux et yeux aux couleurs de l'animal. Tout revient comme avant à la fin (tenue, coiffure, yeux du joueur). ===== */
+const FUSFEATH=/Hibou|Phénix|Canard|Cygne|Morpho|Monarque|Papillon|Dragon/;
+function fuseBody(name){const D=PETS.find(p=>p.n===name)||{},cc=FUSCOL[name]||[D.fur||0xc8a070,D.belly||0xffffff],feath=FUSFEATH.test(name);
+  const furM=T(cc[0],{tint:0x8a7ab8,bias:.15}),inM=T(cc[1],{tint:0xd8a8b8,bias:.2}),padM=T(feath?0x3a2a2a:0xff9ab0,{bias:.2}),dk=T(0x2a2026);const parts=[],add=o=>{parts.push(o);return o};
+  /* pattes : la peau des mains et les chaussures prennent la fourrure */
+  RG.hand.forEach(m=>m.material=furM);RG.foot.forEach(m=>m.material=furM);RG.sole.forEach(m=>m.material=feath?dk:inM);
+  const fluff=(par,p,r,n,rr,m)=>{const g=add(G(par,p));for(let k=0;k<n;k++){const a=k/n*TAU;M(feath?new THREE.ConeGeometry(rr*.8,rr*2.4,6):SPH(rr,8,6),m,g,[Math.cos(a)*r,0,Math.sin(a)*r],feath?[Math.sin(a)*1.2,0,-Math.cos(a)*1.2]:null,0)}return g};
+  arms.forEach(A=>{fluff(A.hd,[0,.012,0],.034,8,.016,inM);/* coussinets dans la paume */const pd=add(G(A.hd,[0,-.03,.02]));M(SPH(.013,8,6),padM,pd,[0,0,0],null,0).scale.set(1.2,1,.5);
+    [-1,0,1].forEach(k=>M(SPH(.006,6,4),padM,pd,[k*.011,-.022,.002],null,0))});
+  legs.forEach(L=>{fluff(L.a,[0,.03,0],.046,9,.02,inM);/* orteils */const t=add(G(L.a,[0,-.035,.115]));[-1,0,1].forEach(k=>M(SPH(.018,8,6),furM,t,[k*.024,0,0],null,.002));
+    if(feath)[-1,0,1].forEach(k=>M(new THREE.ConeGeometry(.006,.03,5),dk,t,[k*.024,-.006,.02],[PI/2,0,0],0))});
+  /* collerette au cou */fluff(AN.neck,[0,-.015,0],.07,14,.026,inM);
+  /* visage : truffe (ou bec), moustaches, touffes de joues */
+  const F=add(G(AN.face,[0,-.03,.096]));
+  if(feath){M(new THREE.ConeGeometry(.012,.03,6),T(0xffb020),F,[0,0,.012],[PI/2,0,0],.002)}
+  else{const n=M(SPH(.011,10,8),T(D.nose?new THREE.Color(D.nose).getHex():0x3a2430),F,[0,.002,.004],null,.002);n.scale.set(1.3,.8,.8);
+    if(!/Panda|Grenouille|Mouton|Vache/.test(name))[-1,1].forEach(s=>[-1,0,1].forEach(k=>{const w=M(CYL(.0012,.0012,.08,3),dk,F,[s*.045,-.004+k*.006,-.012],[0,0,PI/2+s*k*.18],0);w.rotation.y=s*.25}))}
+  [-1,1].forEach(s=>{const ck=add(G(AN.face,[s*.088,-.045,.02],[0,0,s*-.9]));for(let k=0;k<3;k++)M(new THREE.ConeGeometry(.011,.035,6),furM,ck,[0,k*.012,-k*.006],[0,0,s*(k-1)*.3],.002)});
+  /* cheveux et yeux couleur de l'animal */
+  FUS.keep={eye,hc:hairCol};hairCol=cc[0];applyHair(hairIdx);if(D.eye){eye=D.eye;lastFace='';face('happy')}
+  return parts}
+{const _fs=fuseStart;fuseStart=function(){const was=FUS.on;_fs();if(!was&&FUS.on){try{FUS.parts=(FUS.parts||[]).concat(fuseBody(FUS.name))}catch(e){console.warn('fusion',e)}}}}
+{const _fe=fuseEnd;fuseEnd=function(){const k=FUS.keep;_fe();FUS.keep=null;applyOutfit(SV.lo.o,SV.lo.oc);if(k){hairCol=SV.lo.hc;applyHair(SV.lo.h);eye=k.eye;lastFace='';face('normal')}}}

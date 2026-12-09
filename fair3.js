@@ -78,6 +78,8 @@ function bumperCar(g,col){const c=G(g);
    if(mine&&performance.now()-D.hitT>90){D.hitT=performance.now();D.shake=Math.min(.35,.08+imp*.06);try{if(navigator.vibrate)navigator.vibrate(Math.round(Math.min(220,30+imp*45)))}catch(_){}try{SFX.play(imp>2?'land':'pop')}catch(_){}}};
  const run=dt=>{const on=D.on,cars=BIGF.cars;
    for(const c of cars){const p=c.g.position;let thr=0,steer=0;
+     /* O3 : auto d'un copain en ligne (reseau2.js) : elle suit sa position, et peut nous tamponner */
+     if(c.net&&c.nt){const n=c.nt,ox=p.x,oz=p.z,k=Math.min(1,dt*9);p.x+=(n.x-p.x)*k;p.z+=(n.z-p.z)*k;c.vx=(p.x-ox)/dt;c.vz=(p.z-oz)/dt;let dh=n.h-c.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.h+=dh*k;continue}
      if(!c.ai){thr=clamp(jy+((keys.ArrowUp||keys.KeyW)?1:0)-((keys.ArrowDown||keys.KeyS)?1:0),-1,1);steer=clamp(jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0),-1,1)}
      else{if(!c.tg||Math.hypot(c.tg.x-p.x,c.tg.z-p.z)<1.5||Math.random()<dt*.15){const me=D.me;c.tg=on&&me&&!c.word&&Math.random()<.35?{x:me.g.position.x,z:me.g.position.z}:{x:rnd(-hw,hw),z:rnd(-hd,hd)}}
        const want=Math.atan2(-(c.tg.z-p.z),c.tg.x-p.x);let dh=want-c.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));steer=-clamp(dh*2,-1,1);const fs=c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h);thr=fs<(on?(c.word?1.9:c.spd):1.2)?.7:0}
@@ -102,7 +104,7 @@ const DRVST={name:'Autos tamponneuses (conduire)',g:BIGF.rinkG,spot:[0,0,-RK.d/2
   start(){const D=BIGF.drv,me=BIGF.cars[0];D.on=true;D.me=me;me.ai=false;me.g.position.set(0,.16,-RK.d/2+1.5);me.vx=me.vz=0;me.h=-PI/2;standPose('fdrive');$('joy').hidden=false},
   stop(){const D=BIGF.drv;D.on=false;if(D.me)D.me.ai=true;D.me=null;this.spot=[0,0,-RK.d/2-1.4];BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});pl.position.y=0;
     const e=RK.ent;setTimeout(()=>{if(!FGM.st){pl.position.set(e.x,0,e.z+.8);yaw=PI}},0)},
-  ask(qi){const q=DRVQ[qi];this.q=q;const opts=fshuffle([q[1],...q[2]]).slice(0,4);const ai=fshuffle(BIGF.cars.filter(c=>c.ai));BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});
+  ask(qi){const q=DRVQ[qi];this.q=q;const opts=fshuffle([q[1],...q[2]]).slice(0,4);const ai=fshuffle(BIGF.cars.filter(c=>c.ai&&!c.net));BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});
     opts.forEach((w,i)=>{const c=ai[i];c.word=w;if(c.flag.material.map)c.flag.material.map.dispose();c.flag.material.map=tagTex(w,OPTC[i%5]);c.flag.material.needsUpdate=true;c.flag.visible=true});
     fairQ(q[0].replace('___','……'),'Autos tamponneuses · tamponne la bonne réponse');fairOpts(opts,false)},
   tick(dt,t){const D=BIGF.drv,c=D.me;if(!c)return;const p=c.g.position;this.spot=[p.x,0,p.z];pl.position.y=.42;
@@ -110,6 +112,12 @@ const DRVST={name:'Autos tamponneuses (conduire)',g:BIGF.rinkG,spot:[0,0,-RK.d/2
     const fx=Math.cos(c.h),fz=-Math.sin(c.h),sh=D.shake;D.shake=Math.max(0,D.shake-dt*1.2);const sx=sh?rnd(-sh,sh):0,sy=sh?rnd(-sh,sh):0;
     this.cam[0]=[p.x-fx*5.5+sx,3.2+sy,p.z-fz*5.5];this.cam[1]=[p.x+fx*3,.9,p.z+fz*3];this.camP[0]=[p.x-fx*6.5+sx,4+sy,p.z-fz*6.5];this.camP[1]=this.cam[1]}};
 STANDS.push(DRVST);
+/* O3 : mode libre, sans jeu de français : on conduit et on tamponne les copains en ligne (leurs autos apparaissent sur la piste) */
+const DRVL=Object.assign({},DRVST,{name:'Autos tamponneuses (libre)',spot:[3.2,0,-RK.d/2-1.4],unit:'Tour',bank:[0],n:1,win:'Belle balade !',
+  hint:'Mode libre : conduis et tamponne qui tu veux (les copains en ligne aussi) ! « Quitter » pour sortir.',
+  stop(){DRVST.stop.call(this);this.spot=[3.2,0,-RK.d/2-1.4]},
+  ask(){BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});fairQ('Conduis librement !','Autos tamponneuses · mode libre (sans questions)');fairOpts([],false);FGM.phase='libre'}});
+STANDS.push(DRVL);
 /* ancien emplacement de la petite piste, dans la fête : bancs, fleurs et un panneau vers la nouvelle piste */
 {const g=G(S,[29.5,0,73]);[[-3,0,PI/2],[3,0,-PI/2]].forEach(([x,z,r])=>{const b=G(g,[x,0,z],[0,r,0]);bench(b);colBox(29.5+x,73+z,.35,.95)});
  [[0,-2.5],[0,2.5]].forEach(([x,z])=>{FM(CYL(.9,1,.5,16),tm(0xd8d0c4,'stone'),g,[x,.25,z],null,.004);for(let k=0;k<8;k++)FM(SPH(.18,8,6),PLAIN([0xff6a9a,0xffd23a,0xfff6ea,0x9a5cff][k%4]),g,[x+Math.cos(k)*.55,.6,z+Math.sin(k)*.55],null,0);colCirc(29.5+x,73+z,1)});

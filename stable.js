@@ -160,7 +160,7 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||ACCRO.on)return [];const out=[];
 {const last=new V3(),pushOut=(p,cx,cz,yw,hl,r)=>{/* capsule along the horse body */const fx=Math.sin(yw),fz=Math.cos(yw),dx=p.x-cx,dz=p.z-cz,a=clamp(dx*fx+dz*fz,-hl,hl),qx=cx+fx*a,qz=cz+fz*a,ex=p.x-qx,ez=p.z-qz,d=Math.hypot(ex,ez);if(d<r&&d>1e-5){p.x=qx+ex/d*r;p.z=qz+ez/d*r;return true}return false};
  VILLAGE.anim.push(t=>{
   if(RIDE.on&&RIDE.h){const p=RIDE.h.root.position;
-    if(typeof inPool==='function'&&inPool(p.x,p.z)){p.x=last.x;p.z=last.z;RIDE.spd*=-.2;if(!(RIDE.pw>performance.now())){RIDE.pw=performance.now()+3000;toast('Les chevaux ne vont pas dans la piscine !')}}
+    if(typeof inPool==='function'&&RIDE.y<1&&inPool(p.x,p.z)){p.x=last.x;p.z=last.z;RIDE.spd*=-.2;if(!(RIDE.pw>performance.now())){RIDE.pw=performance.now()+3000;toast('Les chevaux ne vont pas dans la piscine !')}}
     if(typeof NPCS!=='undefined')NPCS.forEach(o=>{const q=o.g.position,dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d<1.15&&d>1e-5){p.x=q.x+dx/d*1.15;p.z=q.z+dz/d*1.15;RIDE.spd*=.6}});
     last.copy(p)}
   else if(AREA==='out')HORSES.forEach(h=>{const q=h.root.position;if(Math.abs(q.x-pl.position.x)>3||Math.abs(q.z-pl.position.z)>3)return;if(pl.position.y>1.3)return;pushOut(pl.position,q.x,q.z,h.yaw,.62,.62)});
@@ -221,7 +221,7 @@ HORSES.forEach(h=>{if(SV.unic[h.id])setUnicorn(h,true)});
 VILLAGE.anim.push(t=>{HORSES.forEach(h=>{if(!h.uni)return;h.uni.forEach(o=>{if(o.userData.s)o.rotation.y=o.userData.s*(.15+Math.sin(t*(RIDE.h===h&&RIDE.y>.05?14:2))*.25)});
   const p=h.root.position;if(Math.random()<(RIDE.h===h&&Math.abs(RIDE.spd)>1?.6:.08))PA.emit(p.x+rnd(-.4,.4),p.y+rnd(.4,1.6),p.z+rnd(-.4,.4),0,.3,0,{c:hueC(Math.random()),s:.06,life:.9,h:1})})});
 {const _dj=doJump;doJump=function(){_dj();if(RIDE.on&&RIDE.h&&RIDE.h.uni&&RIDE.vy>4)RIDE.vy*=1.35}}
-CTXP.push(()=>{if(AREA!=='out'||RIDE.on||FRIDE.on)return [];const h=HORSES.find(q=>Math.hypot(pl.position.x-q.root.position.x,pl.position.z-q.root.position.z)<2.2);if(!h||!ownHorse(h))return [];
+CTXP.push(()=>{if(AREA!=='out'||RIDE.on||FRIDE.on)return [];const h=HORSES.find(q=>Math.hypot(pl.position.x-q.root.position.x,pl.position.z-q.root.position.z)<2.2);if(!h||!ownHorse(h)||h.ailee)return [];
   return [h.uni?{label:`${h.name} redevient un cheval`,prio:2,fn:()=>{SV.unic[h.id]=0;save();setUnicorn(h,false);toast(h.name+' est de nouveau un cheval.')}}
     :{label:`Faire évoluer ${h.name} en licorne (${UNIP} pts)`,prio:2,fn:()=>{if(!CHEATON()&&SV.pts<UNIP){toast('Il faut '+UNIP+' points');return}addPts(-UNIP);SV.unic[h.id]=1;save();setUnicorn(h,true);const p=h.root.position;PA.burst(p.x,1.6,p.z,80,2.5,{c:()=>hueC(Math.random()),s:.1,life:1.3,h:1});toast(h.name+' est devenu une licorne ! Elle saute plus haut et laisse des paillettes.')}}]});
 /* performances : les chevaux très loin du joueur ne sont pas dessinés */

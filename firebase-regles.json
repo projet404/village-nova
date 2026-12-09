@@ -43,6 +43,30 @@
         "$id": {
           ".write": "auth != null && ($id.beginsWith(auth.uid + '_') || $id.endsWith('_' + auth.uid))"
         }
+      },
+      "course": {
+        ".write": "auth != null"
+      }
+    },
+    "courrier": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.child('de').val() === auth.uid) || auth.uid === $uid)",
+          ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 400 && newData.child('n').isString() && newData.child('n').val().length <= 16)"
+        }
+      }
+    },
+    "defis": {
+      ".read": "auth != null",
+      "$g": {
+        ".indexOn": [
+          "s"
+        ],
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 5000 && newData.child('n').isString() && newData.child('n').val().length <= 16"
+        }
       }
     }
   }

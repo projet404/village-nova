@@ -199,6 +199,7 @@ function serreB(g){const gm=new THREE.MeshBasicMaterial({color:0xcfeef4,transpar
  VILLAGE.anim.push((t)=>{if(Math.random()<.9){const a=Math.random()*TAU;PN.emit(Math.cos(a)*.1,2.45,Math.sin(a)*.1,Math.cos(a)*.7,1.2,Math.sin(a)*.7,{c:0xbfeaff,s:.06,life:.8,g:5})}if(Math.random()<.6){const a=Math.random()*TAU;PN.emit(Math.cos(a)*.62,1.9,Math.sin(a)*.62,Math.cos(a)*.5,.1,Math.sin(a)*.5,{c:0xbfeaff,s:.05,life:.6,g:6})}});
 }
 const ST={E:{u:[1,0]},W:{u:[-1,0]},N:{u:[0,1]},S:{u:[0,-1]}},SW_=2.6,STREET_END=64;
+/* registres partagés : noms de lieux (camping.js ZONES) et destinations du plan (plan.js DEST) ajoutés par d'autres fichiers */const ZONEX=[],DESTX=[];
 const occ=(x0,z0,x1,z1)=>VILLAGE.occ.push([Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1)]);
 Object.keys(ST).forEach(k=>{const [ux,uz]=ST[k].u,L0=12.4,L1=STREET_END,len=L1-L0,cx=ux*(L0+len/2),cz=uz*(L0+len/2),ax=Math.abs(ux)>0;
   const sg=new THREE.PlaneGeometry(ax?len:SW_*2,ax?SW_*2:len);sg.rotateX(-PI/2);sg.translate(cx,0,cz);wuv(sg,.45);const sm=new THREE.Mesh(sg,tm(0xf2e6cc,'cobble'));sm.position.y=.014;sm.receiveShadow=true;S.add(sm);

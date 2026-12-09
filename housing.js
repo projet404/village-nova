@@ -88,7 +88,7 @@ CTXP.push(()=>{const out=[];if(aiming||ACCRO.on)return out;
   if(inRoom){const R=inRoom.room;if(curLv()===0&&Math.hypot(pl.position.x-R.door.x,pl.position.z-R.door.z)<1.6)out.push({label:'Sortir',fn:exitHouse,prio:5});
     if(!place&&ownsHouse(inRoom.h.type)){let best=null,bd=1.3;R.items.forEach(it=>{if(it.lv!==curLv())return;const w=R.g.localToWorld(new V3(it.x,0,it.z));const d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=it}});
       if(best)out.push({label:'Ranger l’objet',fn:()=>{removeItem(R,best);toast(`${FURN[best.id][0]} rangé dans l’inventaire`)},prio:3})}}
-  else{const h=VILLAGE.houses.find(q=>Math.hypot(pl.position.x-q.door.x,pl.position.z-q.door.z)<2.2);if(h)out.push({label:ownsHouse(h.type)?`Entrer · ${h.name}`:`Visiter · ${h.name}`,fn:()=>enterHouse(h),prio:6})}
+  else{const h=VILLAGE.houses.find(q=>!q.appt&&Math.hypot(pl.position.x-q.door.x,pl.position.z-q.door.z)<2.2);if(h)out.push({label:ownsHouse(h.type)?`Entrer · ${h.name}`:`Visiter · ${h.name}`,fn:()=>enterHouse(h),prio:6})}
   return out});
 /* per frame */
 const _cl=new V3();

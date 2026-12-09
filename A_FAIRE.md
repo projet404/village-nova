@@ -27,17 +27,17 @@
 
 ## Liste J — nouveautés
 - [x] J14 (v114) Lumières de la maison : en sortant avec une lumière allumée → popup « Ton père est électricien ? » + perte de points ; éteindre rapporte des points ; allumer/éteindre 5 fois d'affilée grille l'ampoule (contre les points faciles) ; ampoules à acheter en boutique. Fait : menu Actions dans ses maisons achetées, pièce sombre lumière éteinte, -10 pts en sortant allumé, +3 pts en éteignant (si allumée depuis 30 s), 5 clics très vite = ampoule grillée, ampoule 15 pts à la caisse Déco & Maison des Galeries. À faire valider.
-- [ ] J15 Licorne « classique » (blanche, crinière arc-en-ciel…) avec ailes ; on peut VOLER en licorne ; jeu de français dans le ciel : anneaux à traverser pour gagner des points.
-- [ ] J17 Ranger vêtements, coiffures, accessoires, etc. dans le sac.
+- [x] J15 (v121) Licorne ailée « Arc-en-ciel » au Pré de la licorne (à l'est de l'écurie, 1 500 pts) : on vole en sautant en l'air ; jeu « Les anneaux du ciel » (bouton Actions en vol, 3 anneaux de couleur, 20 à 40 pts, dans `BONUSJ`). À faire valider.
+- [x] J17 (v121) Sac → onglet « Vêtements » : tenues, coiffures, accessoires qu'on a, avec Mettre / Enlever (ne prennent pas de place). À faire valider.
 - [x] J18 (v114) Voler avec jetpack, ailes, animal volant : porter « Petites ailes » ou « Jetpack fusée » (Garde-robe → Accessoires, dos), ou avoir un compagnon qui vole → saute puis ressaute en l'air pour monter (flammes du jetpack). À faire valider.
 - [x] J19 (v111) Ponts du lac plus hauts : on doit pouvoir passer dessous en barque. À faire valider.
-- [ ] J20 Plus de monde qui se promène et qui fait des choses : tenir un stand, caissier/caissière, soigner les chevaux, traire… et on peut tous les aider.
+- [x] J20 (v121) 5 habitants qui travaillent (Claire trait la vache à l'étable, Hugo brosse les chevaux à l'écurie, Margot la fromagère et Léa la marchande au marché, Tom le forain à la fête) + 4 promeneurs ; « Aider » = une question de français (+12 pts et un objet : seau de lait, fromage, pommes ; 5 fois par jour chacun). À faire valider.
 - [x] J21 (v114) Crottins de cheval de temps en temps ; sur une route ou un chemin, perte de points si on ne les ramasse pas et ne les met pas au compost (bac à compost dans le jardin partagé). Fait : le cheval qu'on monte en fait un toutes les 1 à 2 min ; sur une rue/un chemin, -5 pts s'il n'est pas ramassé en 1 min 30 ; « Ramasser » → sac ; bac « Compost » au jardin partagé : +4 pts par crottin. À faire valider.
 - [x] J22 (v111 + v114) Choisir le nom de son personnage, de son cheval, de son compagnon : cheval acheté → Actions « Donner un nom à … » ; compagnon → Garde-robe → Compagnon « Donner un nom ». Bouton « Reprendre » le nom d'origine. À faire valider.
-- [ ] J23 Construction de maison : dessiner soi-même les murs, pièces, escaliers, portes (garder aussi les maisons préconstruites proposées).
-- [ ] J24 3 immeubles avec appartements (2 par palier), achat d'un appartement pas cher.
+- [x] J23 (v121) Travaux de la maison → « ✏️ Dessiner le plan » : on dessine les murs au doigt, les portes, l'escalier, la couleur, étage par étage (Gomme, Annuler, Tout effacer, Valider). Les maisons toutes faites restent. À faire valider.
+- [x] J24 (v121) 3 résidences (les Lilas et les Tilleuls près de la place, les Glycines vers le Quartier des Bâtisseurs) de 3 étages, 2 appartements par palier, 250 pts : hall avec la liste des appartements (Visiter / Acheter / Entrer). À faire valider.
 - [x] J25 (v106, validé le 9 déc.) Toutes les 24 h : bonus points ×2 sur UN jeu de français (tous les jeux existants et futurs), qui change chaque jour, avec une annonce pour que le joueur le sache.
-- [ ] J26 Fusion avec le compagnon : vrai style animal (pas seulement oreilles et queue), aussi soigné que la construction de Nova.
+- [x] J26 (v121) Fusion : mains et pieds en pattes de fourrure (coussinets, doigts), touffes aux poignets, chevilles, cou et joues, museau et moustaches (ou bec), cheveux et yeux de la couleur du compagnon. À faire valider.
 - [x] J27 (v104) Verger : si on vide tous les fruits d'un coup sans en laisser aux autres → perte de points.
 - [x] J28 Compagnons : ajouter les papillons (v61, = L6). À faire valider par l'utilisatrice.
 
@@ -73,20 +73,20 @@
 ## Liste O (9 déc.) — O1, O2, O4, O7, O14 faits en v82 (à faire valider)
 - [x] O1 Ce qu'on mange/boit et qui donne des paillettes : au moins 10 fois plus de paillettes.
 - [x] O2 Ce qui rend géant : au moins 5 fois plus grand.
-- [ ] O3 Autos tamponneuses avec les autres joueurs, sans jeu de français (option).
+- [x] O3 (v121) Stand « Autos tamponneuses (libre) » : conduire sans jeu de français ; les copains en ligne sont dans les autres autos. À faire valider (à 2 appareils).
 - [x] O4 Plan : se téléporter en cliquant n'importe où, pas seulement sur un nom d'endroit.
 - [x] O5 (v114) Voilier : bouton « Jeu des bouées » en naviguant : 3 bouées devant le bateau, aller sur la bonne réponse (20 à 40 pts), 3 vies, 8 questions ; dans `BONUSJ`. À faire valider.
 - [x] O6 (v104) Étable : les murs gênent la vue.
 - [x] O7 Si le train nous passe au travers : -5 points.
 - [x] O8 (v104) Garde-robe → Compagnons : images mal faites (du bleu sur beaucoup d'entre elles, on voit mal les animaux).
 - [x] O9 (v106, validé le 9 déc.) Faire éclater des bulles de savon (transparentes, reflets arc-en-ciel).
-- [ ] O10 Voilier : course avec les copains (sans jeu de français), points selon la place (1er, 2e, 3e).
+- [x] O10 (v121) Voilier → bouton « 🏁 Course » : 5 bouées puis l'arrivée, contre 4 habitants en voilier et les copains en ligne (ils reçoivent une invitation) ; 60 / 40 / 25 / 10 pts selon la place. À faire valider.
 - [x] O11 (v104) Naviguer sur toute la surface de la mer ; si c'est la limite de la carte, mettre des bouées de limite.
 - [x] O12 (v104) À cheval dans les écuries : les murs gênent la vue.
 - [x] O13 (v111) Le joueur peut changer le nom de son personnage (Garde-robe → Personnage → « Nom de ton personnage ») (= J22 en partie, reste cheval et compagnon). À faire valider.
 - [x] O14 Petit message en haut quand un joueur se connecte / se déconnecte.
 - [x] O15 Stand de churros et chamboule-tout l'un sur l'autre : les séparer (v89).
-- [ ] O16 Mode « défi » pour les jeux de la fête (tir à l'arc, chamboule-tout, pistolet…) : classement des 3 premiers avec points gagnés.
+- [x] O16 (v121) À la fin de chaque jeu de stand : podium des 3 meilleurs joueurs (en ligne) et ton record ; près d'un stand : bouton « 🏆 Classement ». À faire valider.
 
 ## Liste P (9 déc.) — faite en v89 (avec O15) : à faire valider
 - [x] P1 Enlever le panneau « le camping a déménagé » et les autres panneaux de déménagement (le jeu n'a pas encore été partagé) : camping et animalerie retirés.
@@ -128,8 +128,10 @@
   - [x] Sauvegarde en ligne par compte + 7 copies de secours (une par jour), protection contre les vieilles versions et contre 2 appareils en même temps.
   - [x] Joueurs visibles (tenue, coiffure, accessoires, nom au-dessus de la tête), coucou/danse visibles, phrases toutes faites en bulles, « Rejoindre » un joueur.
   - [x] Échanges et cadeaux : objets du sac, meubles, points ; donner rapporte 10 points (3 fois par jour) (= J29 en partie).
-  - [ ] Plus tard : voir les copains sur le plan, montrer le cheval sous un joueur à cheval, échanger vêtements/coiffures (après J17), chat libre (à décider avec l'utilisatrice : pour l'instant phrases toutes faites seulement, plus sûr pour des enfants), jeux de français à plusieurs.
-- [ ] Courrier entre joueurs (boîtes aux lettres), après le multijoueur.
-- [ ] J29 Donner ou échanger tout avec les autres joueurs (donner rapporte des points) : objets du sac, meubles et points faits (v69) ; reste vêtements, coiffures, accessoires, compagnons.
+  - [x] (v121) Voir les copains sur le plan (👫), cheval sous un joueur à cheval, voilier et auto tamponneuse des copains, échanger vêtements/coiffures/accessoires/compagnons.
+  - [ ] Plus tard : chat libre (à décider avec l'utilisatrice : pour l'instant phrases toutes faites seulement, plus sûr pour des enfants), jeux de français à plusieurs.
+- [x] Courrier entre joueurs (v121) : menu Actions → « 📬 Courrier » : lettres de 1 à 3 phrases toutes faites, Répondre / Jeter ; 15 lettres par jour, +5 pts pour 3 lettres envoyées par jour. À faire valider.
+- [ ] **À faire par l'utilisatrice** : recoller les règles `firebase-regles.json` dans la console Firebase (Realtime Database → Règles → Publier), sinon le courrier, la course en ligne et les classements ne marchent pas.
+- [x] J29 Donner ou échanger tout avec les autres joueurs : objets du sac, meubles et points (v69) ; vêtements, coiffures, accessoires, compagnons (v121). À faire valider.
 
 ## Petites choses

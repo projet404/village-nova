@@ -18,6 +18,7 @@ const BONUSJ=[
  {n:'Jeu de la piscine',ou:'à la piscine',on:()=>typeof SWIM!=='undefined'&&SWIM.game},
  {n:'Jeu des roses',ou:'à la roseraie',on:()=>typeof ROSEG!=='undefined'&&ROSEG.on},
  {n:'Course d’orientation',ou:'au grand camping des Pins',on:()=>typeof GC!=='undefined'&&GC.on},
+ {n:'Anneaux du ciel',ou:'en licorne ailée (Pré de la licorne, près des écuries)',on:()=>typeof SKY!=='undefined'&&SKY.on},
  {n:'Bouées de la mer',ou:'en mer, en voilier (port de la plage)',on:()=>typeof MJ!=='undefined'&&MJ.on},
  {n:'Questions surprises',ou:'toutes les petites questions en fenêtre (plongeoir, soigneur du zoo, échelles…)',on:()=>BONUS.qp>0}];
 const BONUS={qp:0,told:0};

@@ -1,0 +1,81 @@
+'use strict';
+/* ===== reseau2.js (après reseau.js, seulement connecté) : ce que les copains voient en plus =====
+   - le cheval (ou la licorne ailée) sous un joueur à cheval, avec les pas ; le joueur est assis
+   - l'auto tamponneuse d'un copain sur la piste (O3, fair3.js : c.net / c.nt) ; son voilier en mer (O10)
+   - les copains sur le plan (points bleus + bouton pour les rejoindre)
+   - la course de voiliers en ligne (monde/course) : on peut rejoindre la course d'un copain, classement commun
+   - le courrier (courrier/<uid>) : lettres faites de phrases toutes faites (plus sûr pour les enfants)
+   Champs de présence ajoutés : hr (cheval), bc (auto [x,z,cap] dans la piste), sb (voilier [x,z,cap]). */
+if(NET.on&&typeof RNET!=='undefined'&&RNET.ref)(function(){
+const ref=RNET.ref,ME=RNET.ME,TS=RNET.TS,modal=RNET.modal;
+/* ---------- 1. ce que j'envoie ---------- */
+RNET.ext.hr=()=>RIDE.on&&RIDE.h?RIDE.h.id:null;
+RNET.ext.bc=()=>{const D=typeof BIGF!=='undefined'&&BIGF.drv;if(!D||!D.on||!D.me)return null;const p=D.me.g.position;return [+p.x.toFixed(2),+p.z.toFixed(2),+D.me.h.toFixed(2)]};
+RNET.ext.sb=()=>FRIDE.on==='voilier'&&SAIL.b?[+SAIL.b.g.position.x.toFixed(1),+SAIL.b.g.position.z.toFixed(1),+SAIL.yaw.toFixed(2)]:null;
+/* ---------- 2. chevaux, autos, voiliers des autres ---------- */
+function horseOf(id){let h;if(id==='Arc-en-ciel'&&typeof licWings==='function'){h=buildHorse(0xffffff,0xff00fe,id,0xfff4fb);const mm=h.tl.children.find(o=>o.isMesh).material;let k=0;
+    h.root.traverse(o=>{if(o.isMesh&&o.material===mm){o.material=T(RAINB[k%6],{tint:0xb8a8d8,ds:true,c2:0xffffff});k++}});h.ailee=true;h.uni=licWings(h)}
+  else{const d=HDEF.find(x=>x[0]===id)||HDEF[0];h=buildHorse(d[1],d[2],d[0],d[3])}h.root.parent&&h.root.parent.remove(h.root);return h}
+function boatOf(){const src=BEACH.boats[0].g,g=src.clone(true);g.position.set(0,src.position.y,0);g.rotation.set(0,0,0);S.add(g);return g}
+let lt=0;
+VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
+  RNET.others.forEach(o=>{const d=o.d||{},g=o.g;
+    /* cheval */if(d.hr&&!d.i){if(!o.horse||o.horse.id!==d.hr){if(o.horse)g.remove(o.horse.root);o.horse=horseOf(d.hr);o.horse.root.position.set(0,-.69,0);g.add(o.horse.root)}
+      const p=g.position,lp=o._hp||(o._hp=p.clone());const v=Math.hypot(p.x-lp.x,p.z-lp.z)/Math.max(dt,1e-3);lp.copy(p);const h=o.horse;h.spd=lerp(h.spd||0,v,Math.min(1,dt*4));h.y=0;
+      if(g.visible&&Math.hypot(p.x-pl.position.x,p.z-pl.position.z)<70)horseAnim(h,dt,t)}
+    else if(o.horse){g.remove(o.horse.root);o.horse=null}
+    /* assis (cheval ou auto tamponneuse) */const c=o.nova;if(c&&c.visible&&(d.hr||d.bc)){const B=c.userData.B;if(B.lh0){B.lh0.rotation.set(-1.35,0,-.35);B.lh1.rotation.set(-1.35,0,.35);B.lk0.rotation.x=1.3;B.lk1.rotation.x=1.3}
+      if(B.as0){B.as0.rotation.set(-.8,0,-.1);B.as1.rotation.set(-.8,0,.1);B.ae0.rotation.x=-.5;B.ae1.rotation.x=-.5}}
+    /* auto tamponneuse */if(typeof BIGF!=='undefined'){const cars=BIGF.cars;let car=cars.find(k=>k.net===o);
+      if(d.bc&&!d.i){if(!car){car=cars.find(k=>k.ai&&!k.net&&!k.word&&k!==BIGF.drv.me);if(car)car.net=o}if(car){const [x,z,hh]=d.bc;car.nt={x,z,h:hh}}}
+      else if(car){car.net=null;car.nt=null}}
+    /* voilier */if(d.sb&&!d.i&&typeof BEACH!=='undefined'){if(!o.boat)o.boat=boatOf();const b=o.boat,[x,z,y]=d.sb;b.position.x+=(x-b.position.x)*Math.min(1,dt*6);b.position.z+=(z-b.position.z)*Math.min(1,dt*6);
+      let dr=(y+PI/2)-b.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));b.rotation.y+=dr*Math.min(1,dt*6);b.visible=g.visible||Math.hypot(x-pl.position.x,z-pl.position.z)<160}
+    else if(o.boat){S.remove(o.boat);o.boat=null}});
+  /* nettoyage : joueur parti */if(typeof BIGF!=='undefined')BIGF.cars.forEach(k=>{if(k.net&&![...RNET.others.values()].includes(k.net)){k.net=null;k.nt=null}})});
+{const _del=RNET.others.delete.bind(RNET.others);RNET.others.delete=function(k){const o=RNET.others.get(k);if(o&&o.boat){S.remove(o.boat);o.boat=null}return _del(k)}}
+/* ---------- 3. les copains sur le plan ---------- */
+DESTX.push(()=>{const a=[];RNET.others.forEach(o=>{const d=o.d||{};if(d.x==null)return;a.push(['👫 '+(d.n||'?'),+d.x+1.2,+d.z+1.2,'#3346c8'])});return a});
+/* ---------- 4. course de voiliers en ligne ---------- */
+const CR=ref('monde/course');let crsSeen=0,crsAsk=null;
+window.crsAnnounce=()=>{const id=Date.now();COURSE.online={id,by:ME};COURSE.others=[];CR.set({id,by:ME,n:NET.nom,t:TS,res:null}).catch(()=>{})};
+window.crsSendResult=tm=>{if(!COURSE.online)return;ref('monde/course/res/'+ME).set({n:NET.nom,t:+tm.toFixed(2),id:COURSE.online.id}).catch(()=>{})};
+CR.on('value',s=>{const v=s.val();if(!v||!v.id)return;
+  if(COURSE.on&&COURSE.online&&COURSE.online.id===v.id){const R=v.res||{};COURSE.others=Object.keys(R).filter(k=>k!==ME&&R[k].id===v.id).map(k=>({n:String(R[k].n||'?').slice(0,16),t:+R[k].t||0}))}
+  if(v.by===ME||v.id===crsSeen)return;crsSeen=v.id;if(Date.now()-v.id>20000)return;
+  if(FRIDE.on==='voilier'&&!COURSE.on){if(crsAsk)crsAsk.remove();crsAsk=modal(`<h2>🏁 Course de voiliers</h2><p><b>${esc(String(v.n||'Un copain'))}</b> lance une course ! Tu la rejoins ?</p><div class="row"><button id="crY">Oui, j’y vais !</button><button class="alt" id="crN">Non merci</button></div>`);
+    crsAsk.querySelector('#crY').onclick=()=>{crsAsk.remove();crsAsk=null;if(FRIDE.on==='voilier'&&!COURSE.on){crsStart({id:v.id,by:v.by});COURSE.online={id:v.id,by:v.by}}};
+    crsAsk.querySelector('#crN').onclick=()=>{crsAsk.remove();crsAsk=null}}
+  else if(FRIDE.on!=='voilier')RNET.netPop('🏁 '+(v.n||'Un copain')+' lance une course de voiliers au port !')});
+/* ---------- 5. courrier ---------- */
+const LETP=['Coucou ! 👋','Tu me manques !','Merci pour ton cadeau 🎁','Tu viens jouer avec moi ?','On se retrouve à la fête foraine 🎡','On se retrouve aux écuries 🐴','On fait une course de voiliers ? ⛵',
+  'Bravo pour tes points ! 👏','Viens voir ma maison 🏠','Joyeux anniversaire ! 🎂','Bonne journée ! ☀️','Bonne nuit ! 🌙','Tu es mon meilleur copain / ma meilleure copine 💖','À demain ! 😊','J’ai adopté un nouveau compagnon 🐾','Mon cheval s’appelle…','Tu veux échanger des objets ?','Bisous ! 😘'];
+const LET={box:[],unread:0,sent:SV.letSent&&SV.letSent.d===new Date().toDateString()?SV.letSent:{d:new Date().toDateString(),n:0}};
+const LR=ref('courrier/'+ME);
+LR.on('value',s=>{const v=s.val()||{},old=LET.box.length;LET.box=Object.keys(v).map(k=>Object.assign({k},v[k])).sort((a,b)=>(b.t||0)-(a.t||0));LET.unread=LET.box.filter(l=>!l.lu).length;letBtn();
+  if(LET.box.length>old&&LET.box[0]&&!LET.box[0].lu&&old>=0&&LET.ready)RNET.netPop('📬 Tu as reçu une lettre de '+(LET.box[0].n||'?')+' !');LET.ready=1},()=>{LET.off=1});
+function letBtn(){const b=document.querySelector('#moves [data-let]');if(b)b.textContent='📬 Courrier'+(LET.unread?' ('+LET.unread+')':'')}
+{const mv=$('moves');const b=document.createElement('button');b.dataset.let='1';mv.appendChild(b);letBtn();b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');letInbox()})}
+function letInbox(){const box=modal('');const draw=()=>{box.firstChild.innerHTML=`<h2>📬 Mon courrier</h2>${LET.off?'<p>Le courrier n’est pas encore activé : l’adulte responsable doit mettre à jour les règles Firebase.</p>':''}
+   <div style="text-align:left;display:grid;gap:8px;max-height:46vh;overflow:auto">${LET.box.length?LET.box.map(l=>`<div style="background:${l.lu?'#f7f6fb':'#fff4c8'};border-radius:12px;padding:8px 10px"><b>De ${esc(String(l.n||'?'))}</b><div>${esc(String(l.m||''))}</div>
+     <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="alt" data-rep="${esc(String(l.de||''))}" data-n="${esc(String(l.n||''))}">Répondre</button><button class="alt" data-del="${l.k}">Jeter</button></div></div>`).join(''):'<p>Ta boîte aux lettres est vide.</p>'}</div>
+   <div class="row"><button data-new="1">✉️ Écrire une lettre</button><button class="alt" data-x="1">Fermer</button></div>`};draw();
+  LET.box.forEach(l=>{if(!l.lu)ref('courrier/'+ME+'/'+l.k+'/lu').set(true).catch(()=>{})});
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){box.remove();return}if(b.dataset.new){box.remove();letWrite();return}
+    if(b.dataset.del){ref('courrier/'+ME+'/'+b.dataset.del).remove().then(()=>setTimeout(draw,200)).catch(()=>{});return}if(b.dataset.rep){box.remove();letWrite(b.dataset.rep,b.dataset.n)}})}
+function letWrite(toUid,toN){const box=modal('<h2>✉️ Écrire une lettre</h2><p>Chargement des joueurs…</p>');let to=toUid?{uid:toUid,nom:toN}:null;const pick=new Set();
+  const draw=P=>{box.firstChild.innerHTML=`<h2>✉️ Écrire une lettre</h2><p style="text-align:left;margin-bottom:4px"><b>À :</b></p>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:20vh;overflow:auto">${P.map(p=>`<button class="${to&&to.uid===p.uid?'':'alt'}" data-to="${esc(p.uid)}" data-n="${esc(p.nom)}">${esc(p.nom)}</button>`).join('')||'<span>Personne d’autre pour l’instant.</span>'}</div>
+   <p style="text-align:left;margin:10px 0 4px"><b>Ta lettre</b> (choisis jusqu’à 3 phrases) :</p><div style="display:flex;flex-wrap:wrap;gap:6px;max-height:28vh;overflow:auto">${LETP.map((m,i)=>`<button class="${pick.has(i)?'':'alt'}" data-p="${i}">${esc(m)}</button>`).join('')}</div>
+   <div class="row"><button data-send="1"${to&&pick.size?'':' disabled'}>Envoyer</button><button class="alt" data-x="1">Annuler</button></div>`};
+  ref('pseudos').get().then(s=>{const v=s.val()||{};const P=Object.keys(v).map(k=>({uid:v[k]&&v[k].uid,nom:String(v[k]&&v[k].nom||k).slice(0,16)})).filter(p=>p.uid&&p.uid!==ME).sort((a,b)=>a.nom.localeCompare(b.nom));
+    if(to&&!P.some(p=>p.uid===to.uid))P.unshift(to);box._P=P;draw(P)}).catch(()=>{box._P=to?[to]:[];draw(box._P)});
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){box.remove();return}
+    if(b.dataset.to){to={uid:b.dataset.to,nom:b.dataset.n};draw(box._P);return}
+    if(b.dataset.p!=null){const i=+b.dataset.p;if(pick.has(i))pick.delete(i);else if(pick.size<3)pick.add(i);else toast('3 phrases au plus');draw(box._P);return}
+    if(b.dataset.send){if(!to||!pick.size)return;if(LET.sent.n>=15){toast('Tu as déjà envoyé 15 lettres aujourd’hui : reviens demain !');return}
+      const m=[...pick].sort((a,b)=>a-b).map(i=>LETP[i]).join(' ');
+      ref('courrier/'+to.uid).push({de:ME,n:NET.nom,m,t:TS}).then(()=>{LET.sent.n++;SV.letSent=LET.sent;save();box.remove();toast('📮 Lettre envoyée à '+to.nom+' !');
+        const day=new Date().toDateString();SV.letPts=SV.letPts&&SV.letPts.d===day?SV.letPts:{d:day,n:0};if(SV.letPts.n<3){SV.letPts.n++;addPts(5);toast('📮 Lettre envoyée à '+to.nom+' ! +5 pts')}})
+       .catch(()=>toast('Envoi impossible : le courrier n’est pas encore activé (règles Firebase à mettre à jour par l’adulte).'))}})}
+})();
