@@ -334,3 +334,4 @@ Ordre de travail : I2 → I3 → I1 → I5 → I4 → I6 (par étapes, publier a
 - v122 (9 déc.) : **2 erreurs corrigées**. papillon.js : `rod is not defined` (antennes des papillons construites avant le chargement de fair.js) → copie locale `papRod`. plan.js : `startsWith` sur un nom vide (reseau2.js renvoie une liste vide quand aucun copain n'est en ligne) → les destinations vides sont ignorées.
 - 9 déc. (v123) : T10, à l’inscription : « le nom que tu entres sera ton nom dans le jeu ».
 - 9 déc. (v124) : T6, la fusion avec le compagnon n'a plus de limite de temps ; on revient avec « Défusionner ».
+- 9 déc. (v125) : fusion retrouvée en revenant dans le jeu (gratuite) ; « Défusionner » efface bien l'effet.
