@@ -26,7 +26,7 @@ showPts();applyChar(charIdx(SV.ch));applyLO();
 /* ---- thumbnails rendered with the game renderer ---- */
 const THC=new THREE.PerspectiveCamera(30,1,.02,900),RT=new THREE.WebGLRenderTarget(10,10);
 const tcv=document.createElement('canvas'),tctx=tcv.getContext('2d');
-const THUMB={},TQ=[];const STUDIO=new V3(240,0,240);
+const THUMB={},TQ=[];const STUDIO=new V3(-420,0,420);/* O8 : studio photo des vignettes loin de tout (avant : en pleine mer depuis la plage, fond bleu) */
 function shot(w,h){const W=w*2,H=h*2;RT.setSize(W,H);THC.aspect=w/h;THC.updateProjectionMatrix();THC.updateMatrixWorld();
   U.uL.value.copy(CL).applyAxisAngle(new V3(0,1,0),.3).transformDirection(THC.matrixWorldInverse);sky.position.copy(THC.position);
   if(typeof ambDay==='function')ambDay(true);R.setRenderTarget(RT);R.render(S,THC);if(typeof ambDay==='function')ambDay(false);const px=new Uint8Array(W*H*4);R.readRenderTargetPixels(RT,0,0,W,H,px);R.setRenderTarget(null);

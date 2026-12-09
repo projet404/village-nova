@@ -15,7 +15,16 @@ const SAIL={on:false,b:null,spd:0,yaw:0,ph:0};
 BEACH.boats.forEach((q,i)=>{q.g=q.hull.parent;q.home=q.g.position.clone();q.sail=q.hull.children.find(o=>o.geometry&&o.geometry.type==='ShapeGeometry');q.yaw=-PI/2;/* avant du bateau = côté -x (le mât est devant la voile) */
   q.g.rotation.y=0;q.i=i});
 const boatYaw=q=>q.g.rotation.y-PI/2;
-function sailFree(x,z,me){if(z<BEACH.z0+3||z>BEACH.z1-3||x>196)return false;if(x<BEACH.shore(z)+7)return false;const P=BEACH.pier;
+/* O11 : on navigue sur toute la mer, jusqu'à une ligne de bouées rouges et blanches (limite de la carte) */
+const SEAL={x1:262,z:244};SEAL.shore=z=>BEACH.shore(clamp(z,BEACH.z0,BEACH.z1))+(Math.abs(z)>BEACH.z1?Math.pow((Math.abs(z)-BEACH.z1)/60,2)*40:0);
+SEAL.hill=(x,z,m)=>VILLAGE.hills.some(h=>Math.hypot(x-h.x,z-h.z)<h.r+m);
+{const pts=[];for(let z=-SEAL.z;z<=SEAL.z+.1;z+=9)pts.push([SEAL.x1,z]);[-1,1].forEach(k=>{for(let x=SEAL.shore(k*SEAL.z)+8;x<SEAL.x1-4;x+=9)pts.push([x,k*SEAL.z])});
+ const P_=pts.filter(([x,z])=>!SEAL.hill(x,z,1)),body=CYL(.45,.55,1.1,10).translate(0,.35,0),band=CYL(.47,.47,.28,10).translate(0,.45,0),top=new THREE.ConeGeometry(.3,.5,8).translate(0,1.1,0);
+ const mk=(g,c)=>{const im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.25}),P_.length);im.frustumCulled=false;S.add(im);return im};
+ const R=mk(body,0xe23a3a),Wb=mk(band,0xffffff),T_=mk(top,0xe23a3a),m4=new THREE.Matrix4();SEAL.n=P_.length;
+ const put=t=>{P_.forEach(([x,z],i)=>{m4.makeRotationZ(Math.sin(t*1.3+i*.9)*.09);m4.setPosition(x,SEA.y-.25+Math.sin(t*1.1+i*1.7)*.08,z);[R,Wb,T_].forEach(im=>im.setMatrixAt(i,m4))});[R,Wb,T_].forEach(im=>im.instanceMatrix.needsUpdate=true)};
+ put(0);let acc=0;VILLAGE.anim.push(t=>{if(pl.position.x<130||(acc+=1)%3)return;put(t)})}
+function sailFree(x,z,me){if(Math.abs(z)>SEAL.z-2||x>SEAL.x1-2.5)return false;if(x<SEAL.shore(z)+7)return false;if(SEAL.hill(x,z,4))return false;const P=BEACH.pier;
   if(Math.abs(z-P.z)<P.w/2+2.2&&x<P.x1+2.5)return false;if(Math.hypot(x-(P.x1+2.5),z-P.z)<4.2)return false;
   for(const q of BEACH.boats)if(q!==me&&Math.hypot(x-q.g.position.x,z-q.g.position.z)<4.2)return false;return true}
 function sailBegin(q){if(FRIDE.on||FGM.st||RIDE.on)return;closeSheet();if(aiming)setAim(false);if(carried)throwProp(new V3(0,0,0),.1);
@@ -39,7 +48,7 @@ FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='voilier'||!SAIL.b)return;const q=SAIL.b,g
   if(mag>.08){const fx=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy);const ty=Math.atan2(fx*iy+rx*ix,fz*iy+rz*ix);let d=ty-SAIL.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));SAIL.yaw+=clamp(d,-.9*dt,.9*dt);
     if(!drag)cy+=Math.atan2(Math.sin(SAIL.yaw+PI-cy),Math.cos(SAIL.yaw+PI-cy))*dt*.7}
   SAIL.spd=lerp(SAIL.spd,mag>.08?6.5*mag:0,Math.min(1,dt*(mag>.08?.7:1.2)));
-  const nx=g.position.x+Math.sin(SAIL.yaw)*SAIL.spd*dt,nz=g.position.z+Math.cos(SAIL.yaw)*SAIL.spd*dt;if(sailFree(nx,nz,q)){g.position.x=nx;g.position.z=nz}else SAIL.spd*=.5;
+  const nx=g.position.x+Math.sin(SAIL.yaw)*SAIL.spd*dt,nz=g.position.z+Math.cos(SAIL.yaw)*SAIL.spd*dt;if(sailFree(nx,nz,q)){g.position.x=nx;g.position.z=nz}else{SAIL.spd*=.5;if((nx>SEAL.x1-4||Math.abs(nz)>SEAL.z-4)&&!(SEAL.tt>t)){SEAL.tt=t+6;toast('Les bouées marquent la limite de la mer : fais demi-tour !')}}
   g.rotation.y=SAIL.yaw+PI/2;if(q.sail)q.sail.rotation.y=lerp(q.sail.rotation.y,.35+.35*Math.min(1,SAIL.spd/4),Math.min(1,dt*2));
   q.hull.rotation.x=Math.sin(t*.7+q.ph*1.3)*.04+Math.min(.12,SAIL.spd*.02);/* le bateau gîte un peu */
   if(SAIL.spd>1&&Math.random()<.7){const bx=g.position.x-Math.sin(SAIL.yaw)*2.2,bz=g.position.z-Math.cos(SAIL.yaw)*2.2;PN.emit(bx+rnd(-.4,.4),SEA.y+.02,bz+rnd(-.4,.4),0,.1,0,{c:0xffffff,s:.14,life:1.2,gr:1.5})}

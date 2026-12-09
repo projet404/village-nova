@@ -38,7 +38,7 @@
 - [ ] J24 3 immeubles avec appartements (2 par palier), achat d'un appartement pas cher.
 - [ ] J25 Toutes les 24 h : bonus points ×2 sur UN jeu de français (tous les jeux existants et futurs), qui change chaque jour, avec une annonce pour que le joueur le sache.
 - [ ] J26 Fusion avec le compagnon : vrai style animal (pas seulement oreilles et queue), aussi soigné que la construction de Nova.
-- [ ] J27 Verger : si on vide tous les fruits d'un coup sans en laisser aux autres → perte de points.
+- [x] J27 (v104) Verger : si on vide tous les fruits d'un coup sans en laisser aux autres → perte de points.
 - [x] J28 Compagnons : ajouter les papillons (v61, = L6). À faire valider par l'utilisatrice.
 
 ## Liste L (9 déc.) — nouvelles demandes (L1, L2, L5, L6, L9 à L12 faits le 9 déc. en v61 ; L3, L4, L7, L8 faits en v67 : tout est à faire valider)
@@ -76,13 +76,13 @@
 - [ ] O3 Autos tamponneuses avec les autres joueurs, sans jeu de français (option).
 - [x] O4 Plan : se téléporter en cliquant n'importe où, pas seulement sur un nom d'endroit.
 - [ ] O5 Voilier : naviguer librement, mais avec le choix d'un jeu de français qui rapporte des points (parcours ou autre).
-- [ ] O6 Étable : les murs gênent la vue.
+- [x] O6 (v104) Étable : les murs gênent la vue.
 - [x] O7 Si le train nous passe au travers : -5 points.
-- [ ] O8 Garde-robe → Compagnons : images mal faites (du bleu sur beaucoup d'entre elles, on voit mal les animaux).
+- [x] O8 (v104) Garde-robe → Compagnons : images mal faites (du bleu sur beaucoup d'entre elles, on voit mal les animaux).
 - [ ] O9 Faire éclater des bulles de savon (transparentes, reflets arc-en-ciel).
 - [ ] O10 Voilier : course avec les copains (sans jeu de français), points selon la place (1er, 2e, 3e).
-- [ ] O11 Naviguer sur toute la surface de la mer ; si c'est la limite de la carte, mettre des bouées de limite.
-- [ ] O12 À cheval dans les écuries : les murs gênent la vue.
+- [x] O11 (v104) Naviguer sur toute la surface de la mer ; si c'est la limite de la carte, mettre des bouées de limite.
+- [x] O12 (v104) À cheval dans les écuries : les murs gênent la vue.
 - [ ] O13 Le joueur peut changer le nom de son personnage (= J22 en partie).
 - [x] O14 Petit message en haut quand un joueur se connecte / se déconnecte.
 - [x] O15 Stand de churros et chamboule-tout l'un sur l'autre : les séparer (v89).
@@ -93,6 +93,13 @@
 - [x] P2 Croisement des chemins du verger et du tir à l'arc mal fait : vrai carrefour.
 - [x] P3 Quand on a mangé/bu un produit « saute plus haut » (ou « fait voler »), on peut passer par-dessus les obstacles bas (barrières, bancs…).
 - [x] P4 Un peu de tous les animaux du jeu en liberté partout, à apprivoiser en leur donnant à manger (3 repas = moitié du prix d'adoption).
+
+## Liste Q (9 déc.) — faite en v100 : à faire valider
+- [x] Q1 Ce qu'on achète à la crêperie (ou ailleurs) va dans le sac ; dans le sac, « Manger / Boire » joue l'animation.
+- [x] Q2 Chemin devant la carrière de CSO mal fait.
+- [x] Q3 Chemin de la gare « Halte des écuries » mal fait.
+- [x] Q4 Effet « devenir petit » : rendre encore plus petit, et croiser des fourmis géantes.
+- [x] Q5 Plan : écrire « Maison de … » si la maison appartient à quelqu'un.
 
  (avec l'utilisatrice, pas à pas)
 - [ ] Multijoueur (Firebase, gratuit) — **code fait (v69)**, reste à faire avec l'utilisatrice (voir FIREBASE_GUIDE.md) :

@@ -76,7 +76,8 @@ function logout(){RNET.dirty=1;upload();ref('monde/joueurs/'+ME).remove().finall
 
 /* ---------- 3. ma présence ---------- */
 const meRef=ref('monde/joueurs/'+ME);
-ref('.info/connected').on('value',s=>{RNET.conn=!!s.val();if(RNET.conn){meRef.onDisconnect().remove();RNET.look='';RNET.lastSend=0}});
+ref('.info/connected').on('value',s=>{RNET.conn=!!s.val();if(RNET.conn){meRef.onDisconnect().remove();RNET.look='';RNET.hk='';RNET.lastSend=0}});
+function myHouses(){return ((SV.own&&SV.own.H)||[]).map(t=>'h:'+t).concat(Object.keys(SV.lots||{}).filter(i=>SV.lots[i]&&SV.lots[i].cfg).map(i=>'l:'+i))}
 function myLook(){const L_=SV.lo||{};return {ch:SV.ch,o:L_.o|0,oc:L_.oc==null?null:L_.oc,h:L_.h|0,hc:L_.hc==null?0xe4e6f0:L_.hc,e:L_.e||'#f0a030',acc:Object.values(L_.a||{}).map(i=>ACC[i]&&ACC[i].n).filter(Boolean)}}
 const wv=new V3(),wq=new THREE.Quaternion(),we=new THREE.Euler();
 function inside(){return AREA!=='out'||!!inRoom}
@@ -85,6 +86,7 @@ setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPos
   const moved=Math.hypot(d.x-(o.x||0),d.z-(o.z||0),d.y-(o.y||0))>.04||Math.abs(d.r-(o.r||0))>.05||d.a!==o.a||d.i!==o.i||d.m!==o.m;
   if(!moved&&now-RNET.lastSend<5000)return;RNET.lastSend=now;RNET.sent=d;
   const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS},d);if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
+  /* Q5 : mes maisons (pour « Maison de … » sur le plan des autres) */{const hk=JSON.stringify(myHouses());if(hk!==RNET.hk){RNET.hk=hk;up.H=JSON.parse(hk)}}
   meRef.update(up).catch(()=>{})},220);
 
 /* ---------- 4. les autres joueurs ---------- */
@@ -104,7 +106,7 @@ function buildNext(){if(building||!BQ.length)return;const sh=q('sheet');if(sh&&!
 function upd(k,d){if(k===ME||!d)return;const wasKnown=RNET.others.has(k);if(d.t&&Date.now()-d.t>120e3&&!RNET.others.has(k))return;let o=RNET.others.get(k);
   if(!o){o={k,d:{},g:G(S,[d.x||0,d.y||0,d.z||0]),ph:Math.random()*6,tgt:new V3(d.x||0,d.y||0,d.z||0),r:d.r||0};RNET.others.set(k,o);o.d=d;
     o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag);netPop('🟢 '+(d.n||'Un joueur')+' est connecté(e)')}
-  else{if(d.L==null&&o.d.L)d.L=o.d.L;if(d.n!==o.d.n){dropSprite(o.tag);o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag)}o.d=d}
+  else{if(d.L==null&&o.d.L)d.L=o.d.L;if(d.H==null&&o.d.H)d.H=o.d.H;if(d.n!==o.d.n){dropSprite(o.tag);o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag)}o.d=d}
   o.tgt.set(d.x||0,d.y||0,d.z||0);o.r=d.r||0;if(d.L&&JSON.stringify(d.L)!==o.lookK&&!BQ.includes(o)){BQ.push(o);buildNext()}btnCount();if(!wasKnown)renderPan();else panSoon()}
 function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.remove(o.g);dropSprite(o.tag);dropSprite(o.bub);netPop('🔴 '+(o.d.n||'Un joueur')+' s’est déconnecté(e)');btnCount();if(tab==='j')renderPan();
   if(RNET.trade&&RNET.trade.other===k)tradeEnd('Le joueur s’est déconnecté.')}

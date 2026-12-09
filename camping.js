@@ -69,6 +69,11 @@ FARMPOSE.fmarsh=(p,t)=>{FARMPOSE.fseat(p,t);ARM_R.sh.rotation.set(-1.35+Math.sin
 FAIR.anim.push((dt,t)=>{if(!(FRIDE.on==='siege'&&SEAT.kind==='fmarsh'))return;CAMP.roast+=dt;const v=new V3();stick.children[1]&&stick.children[1].getWorldPosition(v);if(Math.random()<.2)PA.emit(v.x,v.y+.05,v.z,0,.3,0,{c:0xffb02e,s:.05,life:.4});
   if(CAMP.roast>=6){CAMP.roast=0;const now=performance.now()/1000;const pts=CAMP.mt&&now-CAMP.mt<30?0:4;CAMP.mt=now;if(pts){addPts(pts);popText('+'+pts,pl.position.clone().add(new V3(0,1.6,0)))}toast('Miam, une guimauve dorée et fondante ! On en grille une autre ?')}});
 const stick=G(null);VILLAGE.anim.push(()=>{if(stick.parent&&!(FRIDE.on==='siege'&&SEAT.kind==='fmarsh'))stick.parent.remove(stick)});{FM(CYL(.012,.012,1.9,5),WOOD(0x8a5a3a),stick,[0,0,.95],[PI/2,0,0],0);FM(new THREE.CapsuleGeometry(.045,.07,3,6),PLAIN(0xfff6ea),stick,[0,0,1.9],[PI/2,0,0],.002)}
+/* J27 : vider presque tout le verger d'un coup (12 arbres sur 15 en 2 minutes) sans en laisser aux autres → -10 points */
+function verGreedy(T_,now){if(T_.town||T_.lot!=null)return false;const V=CAMP.trees.filter(q=>!q.town&&q.lot==null),n=V.filter(q=>{const p=CAMP.pick[q.x+','+q.z];return p&&now-p<120}).length;
+  if(n>=Math.ceil(V.length*.8)){if(CAMP.greedT>now)return false;CAMP.greedT=now+120;addPts(-10);popText('-10',pl.position.clone().add(new V3(0,2.1,0)));
+    toast('Oh non, tu as vidé tout le verger ! Il faut laisser des fruits aux autres promeneurs : -10 points.',5000);return true}
+  if(n===Math.ceil(V.length*.5)){toast('Pense à laisser des fruits aux autres promeneurs, ne vide pas tout le verger !',4500);return true}return false}
 CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st)return [];const x=pl.position.x,z=pl.position.z,out=[],now=performance.now()/1000;
   const df=Math.hypot(x-CAMP.x,z-CAMP.z);if(df<3.4&&df>.9)out.push({label:'Griller des guimauves',fn:()=>{const L=[[-2.4,0],[0,2.4],[0,-2.4]].map(([lx,lz])=>[CAMP.x+lx,CAMP.z+lz]).sort((p,q)=>Math.hypot(p[0]-x,p[1]-z)-Math.hypot(q[0]-x,q[1]-z))[0];
     const a=Math.atan2(CAMP.x-L[0],CAMP.z-L[1]);const fx=Math.sin(a),fz=Math.cos(a);CAMP.roast=0;
@@ -77,7 +82,7 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st)return [];cons
   if(Math.hypot(x-CAMP.ham.x,z-CAMP.ham.z)<2.2)out.push({label:'S’allonger dans le hamac',fn:()=>{const g=CAMP.ham.g;seatBegin('fhammock',()=>g.localToWorld(new V3(.15,.66,0)),()=>-PI/2,{x:CAMP.ham.x,y:0,z:CAMP.ham.z-1.4},null,{cy:0,cp:.3,cd:4.6})},prio:4});
   for(const T_ of CAMP.trees){if(Math.hypot(x-T_.x,z-T_.z)<1.7){const k=T_.x+','+T_.z,ready=!CAMP.pick[k]||now-CAMP.pick[k]>45;const nm=['pommes','poires','abricots'][T_.kind];
       out.push({label:ready?'Cueillir des '+nm:'Plus de '+nm+' pour l’instant',fn:()=>{if(!ready){toast('Reviens plus tard, les fruits repoussent !');return}CAMP.pick[k]=now;act={id:'recolter',t:0,dur:1.1,fired:1};addPts(1);if(typeof bagAdd==='function')bagAdd(nm,2);popText('+1',pl.position.clone().add(new V3(0,1.8,0)));
-        PA.burst(T_.x,2,T_.z,16,1.2,{c:[0xe2384a,0xffc83a,0xff8a2a][T_.kind],s:.09,life:.8,g:4});toast('2 '+nm+' dans ton sac ! Mange-les, vends-les ou offre-les à un habitant.')},prio:5});break}}
+        PA.burst(T_.x,2,T_.z,16,1.2,{c:[0xe2384a,0xffc83a,0xff8a2a][T_.kind],s:.09,life:.8,g:4});if(!verGreedy(T_,now))toast('2 '+nm+' dans ton sac ! Mange-les, vends-les ou offre-les à un habitant.')},prio:5});break}}
   return out});
 /* ---------- zone names in the corner ---------- */
 const ZONES=()=>{const x=pl.position.x,z=pl.position.z;if(Math.hypot(x,z)<14)return 'Place de la vieille ville';if(Math.hypot(x-FAIRC.x,z-FAIRC.z)<22||(typeof inBigFair==='function'&&inBigFair(x,z)))return 'Fête foraine';

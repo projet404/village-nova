@@ -101,7 +101,16 @@ function drawPlan(){const cv=$('planCv'),N=cv.width;if(!PV.base){PV.base=documen
   const disp=cv.getBoundingClientRect().width||600,small=disp<420,fs=Math.max(4.6*k,10.5*N/disp);x.font=`800 ${Math.round(fs)}px ${FFONT}`;x.textAlign='center';x.textBaseline='bottom';const MAJOR=/^(Place|Fête|Parc|Gare|Palais|Piscine|Écuries|Accro)/;
   DEST().forEach(([n,dx,dz,col])=>{if(n.startsWith('Chez')||n.startsWith('🐴'))return;if(small&&!MAJOR.test(n)){x.fillStyle=col;x.beginPath();x.arc(X(dx),Y(dz),2*k,0,7);x.fill();return}x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=.8*k;x.beginPath();x.arc(X(dx),Y(dz),2*k,0,7);x.fill();x.stroke();
     x.lineWidth=1.6*k;x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=fs*.35;x.strokeText(n,X(dx),Y(dz)-2.6*k);x.fillStyle='#1f1a2b';x.fillText(n,X(dx),Y(dz)-2.6*k)});
+  /* Q5 : « Maison de … » sous les maisons qui appartiennent à quelqu'un (moi, et les joueurs en ligne) */
+  {const f2=Math.round(fs*.9),f1=Math.round(f2*.78),R=[];x.textBaseline='middle';planOwners().forEach(([n,hx,hz])=>{x.font=`700 ${f1}px ${FFONT}`;const w1=x.measureText('Maison de').width;x.font=`900 ${f2}px ${FFONT}`;const w2=x.measureText(n).width,w=Math.max(w1,w2)+12,h=f1+f2+8,px=X(hx);
+    /* sous le point, sinon au-dessus, sinon rien (zoomer pour tout voir) */let top=null;for(const ty of [Y(hz)+2.4*k,Y(hz)-2.4*k-h]){if(!R.some(r=>px-w/2<r[2]&&px+w/2>r[0]&&ty<r[3]&&ty+h>r[1])){top=ty;break}}if(top==null)return;R.push([px-w/2,top,px+w/2,top+h]);
+    x.fillStyle='#ffd23a';x.strokeStyle='#1f1a2b';x.lineWidth=Math.max(1,.35*k);x.beginPath();x.roundRect?x.roundRect(px-w/2,top,w,h,Math.min(10,h/3)):x.rect(px-w/2,top,w,h);x.fill();x.stroke();
+    x.fillStyle='#5a4a20';x.font=`700 ${f1}px ${FFONT}`;x.fillText('Maison de',px,top+4+f1/2);x.fillStyle='#1f1a2b';x.font=`900 ${f2}px ${FFONT}`;x.fillText(n,px,top+4+f1+f2/2)})}
   planFrame()}
+function planOwners(){const me=(typeof NET!=='undefined'&&NET&&NET.nom)||CHN(),M_=new Map(),add=(key,n)=>{if(!M_.has(key))M_.set(key,[]);const a=M_.get(key);if(!a.includes(n))a.push(n)};
+  ((SV.own&&SV.own.H)||[]).forEach(t=>add('h:'+t,me));Object.keys(SV.lots||{}).forEach(i=>{if(SV.lots[i]&&SV.lots[i].cfg)add('l:'+i,me)});
+  if(typeof RNET!=='undefined'&&RNET.others)RNET.others.forEach(o=>{const H=o.d&&o.d.H;if(Array.isArray(H))H.forEach(key=>{if(typeof key==='string')add(key,String(o.d.n||'?').slice(0,16))})});
+  const out=[];M_.forEach((ns,key)=>{const [t,v]=key.split(':');const who=ns.length>2?ns.slice(0,2).join(', ')+'…':ns.join(' et ');if(t==='h')VILLAGE.houses.forEach(h=>{if(h.type===v)out.push([who,h.door.x,h.door.z])});else if(t==='l'&&typeof LOTS!=='undefined'){const L=LOTS.list[+v];if(L)out.push([who,L.cx,L.cz])}});return out}
 function planFrame(){const cv=$('planCv');if(!cv||!PV.base)return;const x=cv.getContext('2d'),N=cv.width,kk=N/410*PV.z,k=N/410*Math.min(PV.z,2.2);x.clearRect(0,0,N,N);x.drawImage(PV.base,0,0);
   /* Nova : gros marqueur avec halo qui pulse et « Tu es ici » */
   const px=N/2+(PV.cx-pl.position.x)*kk,pz=N/2+(PV.cz-pl.position.z)*kk,t=performance.now()/1000,u=(t*1.2)%1;

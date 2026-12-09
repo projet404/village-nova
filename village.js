@@ -23,7 +23,7 @@ function signTex(txt,bg,fg,w=512,h=160){const c=document.createElement('canvas')
   let fs=72;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`;while(x.measureText(txt).width>w-50&&fs>24){fs-=4;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`}
   x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+4);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 const glassM=new THREE.MeshBasicMaterial({map:TEX.glass});
-const VILLAGE={houses:[],shops:[],anim:[],occ:[],beds:[],block:[],ground:[]};
+const VILLAGE={hills:[],houses:[],shops:[],anim:[],occ:[],beds:[],block:[],ground:[]};
 /* lake of the park (SE): star-shaped around (x,z), radius factor f(θ) */
 const LAKE={x:74,z:-74,rx:29,rz:22,/* lac agrandi (≈ 2 fois plus grand) */f:a=>1+.13*Math.sin(2*a+.7)+.08*Math.sin(3*a+2.1)+.05*Math.sin(5*a+.4)};
 LAKE.pt=(a,k)=>{const r=LAKE.f(a)*k;return [LAKE.x+Math.cos(a)*LAKE.rx*r,LAKE.z+Math.sin(a)*LAKE.rz*r]};
@@ -300,7 +300,7 @@ const BOUND=200;/* ville agrandie au-delà des rails */occ(62,-24,124,71);occ(26
     else{inst('bl',blossG,PLAIN(0xffb7d0),S,[x,2.4*sc,z],null,[sc,sc,sc]);inst('bl2',blossG,PLAIN(0xffd0e0),S,[x+.5*sc,2.9*sc,z],null,[sc*.7,sc*.7,sc*.7])}colCirc(x,z,.3*sc)};
   VILLAGE.free=free;
   window.plantForest=()=>{let n=0;for(let k=0;k<9000&&n<560;k++){const x=(rr()*2-1)*BOUND,z=(rr()*2-1)*BOUND;if(!free(x,z))continue;n++;treeAt(x,z,.8+rr()*.55,rr()<.35?0:rr()<.85?1:2)}
-  for(let i=0;i<28;i++){const a=i/28*TAU+rr()*.15,r_=34+rr()*26,d=r_+BOUND+8+rr()*40;/* collines toujours au-delà du circuit du train */const h=new THREE.Mesh(new THREE.SphereGeometry(r_,16,10),tm([0x9cc47e,0x8cbc72,0xa8cf88][i%3],'grass'));h.scale.y=.35+rr()*.2;h.position.set(Math.cos(a)*d,-4,Math.sin(a)*d);S.add(h)}}}
+  for(let i=0;i<28;i++){const a=i/28*TAU+rr()*.15,r_=34+rr()*26,d=r_+BOUND+8+rr()*40;/* collines toujours au-delà du circuit du train */const h=new THREE.Mesh(new THREE.SphereGeometry(r_,16,10),tm([0x9cc47e,0x8cbc72,0xa8cf88][i%3],'grass'));h.scale.y=.35+rr()*.2;h.position.set(Math.cos(a)*d,-4,Math.sin(a)*d);if(h.position.x>175)continue;/* O11 : pas de collines dans la mer (on y navigue) */S.add(h);VILLAGE.hills.push({x:h.position.x,z:h.position.z,r:r_})}}}
 /* merge all meshes of a small static group that share one material (used for clouds) */
 function mergeStaticLite(g){const byM=new Map();g.children.slice().forEach(m=>{if(!m.isMesh)return;(byM.get(m.material)||byM.set(m.material,[]).get(m.material)).push(m)});
   byM.forEach((ms,mat)=>{if(ms.length<2)return;const P_=[],N_=[];ms.forEach(m=>{m.updateMatrix();const q=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone());q.applyMatrix4(m.matrix);const p=q.attributes.position,n=q.attributes.normal;

@@ -114,7 +114,8 @@ VILLAGE.ground.push((x,z)=>x<-74.9&&x>-77.5&&z>-79&&z<-53?.36:0);
    VILLAGE.ground.push((x,z)=>{const l=g.worldToLocal(new V3(x,0,z));return Math.abs(l.x)<1.3&&Math.abs(l.z)<8?.36:0})});
  /* paths from the town to each halt */
  pathStrip([[-30,62.6],[-30,96],[-30,123.6]],2.4,gravelM);occ(-33,64,-27,124);
- pathStrip([[59.4,-19],[66,-19],[90,-19.5],[110,-19],[123.6,-18]],2.4,gravelM);occ(58,-23,124,-15);/* allée vers les écuries (au nord de la grande carrière) */pathStrip([[63.6,-2],[64.2,14],[64.2,34],[64.4,46],[65.6,51.5],[71,58],[75.5,62]],2.2,gravelM);
+ /* Q3 : chemin de la Halte des Écuries bien droit, qui arrive au bout du quai (l'arrière de l'abri est fermé) */pathStrip([[59.4,-19.2],[66,-19.2],[90,-19.2],[112,-19.2],[118.4,-20.3],[122.4,-23],[124.7,-26.2],[125.1,-29.4]],2.4,gravelM);occ(58,-23,124,-15);occ(116,-30,127,-18);
+ /* allée vers les écuries (devant la grande carrière) ; Q2 : elle part du chemin du lac et passe devant l'entrée du parcours CSO */pathStrip([[58.2,-9.5],[60.8,-6.4],[63.3,-3],[64.2,4],[64.2,14],[64.2,34],[64.4,46],[65.6,51.5],[71,58],[75.5,62]],2.2,gravelM);pathStrip([[63.4,AR.z],[66.9,AR.z]],4.4,gravelM);/* entrée du parcours CSO */
  {const [lx,lz]=LAKE.pt(-PI*.62,1.33);pathStrip([[lx,lz],[61.5,-112],[60,-123.6]],2.4,gravelM);occ(54,-124,66,lz)}
 }
 /* ---------- the little train ---------- */
@@ -173,7 +174,7 @@ FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='train')return;const c=TR.cars[TR.cars.len
 
  {const fl=new THREE.Mesh(new THREE.PlaneGeometry(w-.4,d-.4).rotateX(-PI/2),tm(0xe8c870,'fabric'));fl.position.y=.03;b.add(fl);ETB.b=b}
  const sh=new THREE.Shape();sh.moveTo(-d/2-.3,0);sh.lineTo(-d/2+.5,1.1);sh.lineTo(0,1.9);sh.lineTo(d/2-.5,1.1);sh.lineTo(d/2+.3,0);sh.closePath();const rg=new THREE.ExtrudeGeometry(sh,{depth:w+.4,bevelEnabled:false});rg.translate(0,0,-(w+.4)/2);rg.rotateY(PI/2);wuv(rg,1.2);
- const rm=new THREE.Mesh(rg,tm(0x5a4a4a,'shingle'));rm.position.y=H;rm.castShadow=true;b.add(rm);rm.add(new THREE.LineSegments(new THREE.EdgesGeometry(rg),edgeM));
+ const rm=new THREE.Mesh(rg,tm(0x5a4a4a,'shingle'));rm.position.y=H;rm.castShadow=true;/* O6 : toit à part (pas fusionné), caché quand on est dans l'étable */{const rg0=G(S,[-112,0,-60],[0,PI/2,0]);rg0.add(rm);GR.dyn.add(rg0);CAMBOX.push({x0:-115.5,x1:-108.5,z0:-65,z1:-55});VILLAGE.anim.push(()=>{const q=pl.position;rg0.visible=!(q.x>-115.5&&q.x<-108.5&&q.z>-65&&q.z<-55)})}rm.add(new THREE.LineSegments(new THREE.EdgesGeometry(rg),edgeM));
  BX(dw+.2,.12,.07,0xffffff,b,0,2.6,d/2+.09,0,false);win(b,0,H+.7,d/2+.06,0,{trim:0xffffff});[-1,1].forEach(k=>win(b,k*(w/2+.06),2,0,k*PI/2,{trim:0xffffff}));
  {const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.5),new THREE.MeshBasicMaterial({map:signTex('Étable','#fff6ea','#8a2a2a',400,100)}));sg.position.set(0,H-.5,d/2+.1);b.add(sg)}
  /* colliders: back, sides, the two front pieces either side of the doorway */[[0,-d/2+.1,w/2,.12],[-(w/2-.1),0,.12,d/2],[w/2-.1,0,.12,d/2],[-px_,d/2-.1,pw/2,.12],[px_,d/2-.1,pw/2,.12],[.9,-d/2+1.7,.08,1.6],[-2.8,-d/2+1.7,.08,1.6],[3.45,-2.6,.95,.5]].forEach(([lx,lz,hx,hz])=>{const v=b.localToWorld(new V3(lx,0,lz));colBox(v.x,v.z,hx,hz,PI/2)});

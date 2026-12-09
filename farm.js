@@ -134,7 +134,7 @@ function foodModel(i){const g=new THREE.Group();switch(i){
   case 8:FM(rbox(.16,.03,.2,.01,1),PLAIN(0xe8b870),g,[0,0,0],null,.003);for(let k=0;k<4;k++){FM(new THREE.BoxGeometry(.16,.035,.008),PLAIN(0xd8a05a),g,[0,.005,-.075+k*.05],null,0);FM(new THREE.BoxGeometry(.008,.035,.2),PLAIN(0xd8a05a),g,[-.06+k*.04,.005,0],null,0)}FM(SPH(.03,8,6),PLAIN(0xfff6ea),g,[0,.03,0],null,0);break;
   case 9:FM(CYL(.006,.006,.3,6),PLAIN(0xfff6ea),g,[0,-.05,0],null,0);[[0,.14,0,.08],[.05,.12,.02,.06],[-.05,.13,-.02,.06],[0,.19,0,.05]].forEach(([x,y,z,r])=>FM(SPH(r,10,8),PLAIN(0xffb7e0),g,[x,y,z],null,.003));break}return g}
 function effOn(k){return EFF[k]&&EFF[k]>performance.now()/1000}
-function eat(i){const f=FOODS[i];if(!CHEAT()){if(!(SV.food[i]>0))return;SV.food[i]--;save()}closeShop();if(act&&!act.loop)act=null;
+function eat(i){const f=FOODS[i];if(!CHEAT()){if(!bagTake(f[0]))return}closeShop();if(act&&!act.loop)act=null;
   if(EQ.main)EQ.main.g.visible=false;toolG&&dropTool();toolG=G(AN.handR);const m=foodModel(i);m.position.set(0,.02,.1);m.scale.setScalar(1.2);toolG.add(m);
   act={id:'manger',t:0,dur:1.6,fired:0,lock:true,done:()=>{dropTool();EFF[f[2]]=performance.now()/1000+f[3];toast(`${f[0]} : ${EFFN[f[2]]} pendant ${f[3]} s`);const v=pl.position;PA.burst(v.x,v.y+1.4,v.z,30,1.5,{c:()=>hueC(Math.random()),s:.07,life:.8,h:1})}}}
 const _addPts=addPts;addPts=function(n){_addPts(n>0&&effOn('x2')?n*2:n)};
@@ -145,10 +145,12 @@ let shopKind=null,shopTab='buy',shopSel=null,pickBed=null;
 function openShop(kind,tab){shopKind=kind;shopTab=tab||'buy';shopSel=null;pickBed=null;closeSheet();closeSheet2();$('shop3').hidden=false;renderShop()}
 function openSeedPicker(B){pickBed=B;shopKind='graines';shopTab='bag';shopSel=null;closeSheet();closeSheet2();$('shop3').hidden=false;renderShop()}
 function closeShop(){$('shop3').hidden=true;pickBed=null}
+/* Q1 : les plats achetés vont dans le sac (SV.bag, sous leur nom) */
+function foodInv(){const o={};FOODS.forEach((f,i)=>o[i]=SV.bag[f[0]]||0);return o}
 const SHOPT={graines:'Graines & Potager',creperie:'Crêperie'};
 function renderShop(){const seeds=shopKind==='graines';$('shopT').textContent=pickBed?'Choisis une graine à semer':SHOPT[shopKind];
   $('tabs3').innerHTML=pickBed?'':[['buy',seeds?'Graines':'Menu'],['bag',seeds?'Mes graines':'Mon sac']].map(([k,n])=>`<button role="tab" data-t="${k}" aria-selected="${k===shopTab}">${n}</button>`).join('');
-  const L_=seeds?CROPS:FOODS,inv=seeds?SV.seeds:SV.food;let h='<div class="grid">';
+  const L_=seeds?CROPS:FOODS,inv=seeds?SV.seeds:foodInv();let h='<div class="grid">';
   if(pickBed&&seeds&&shopSel==null){const k=CROPS.findIndex((c,i)=>inv[i]>0);shopSel=k>=0?k:null}
   L_.forEach((c,i)=>{const n=CHEAT()?'∞':(inv[i]||0);if(shopTab==='bag'&&!pickBed&&!CHEAT()&&!(inv[i]>0))return;const key=(seeds?'C:':'K:')+i;want(key);const src=THUMB[key]?` src="${THUMB[key]}" class="ok"`:'';
     const own=CHEAT()||inv[i]>0,tag=pickBed?(own?'×'+n:c[1]+' pts'):shopTab==='bag'?'×'+n:(CHEAT()?'Gratuit':c[1]+' pts');h+=`<button class="card${pickBed&&!own?' locked':''}" data-i="${i}" aria-pressed="${shopSel===i}"><span class="ph"><img data-k="${key}" alt=""${src}></span><span class="nm">${esc(c[0])}</span>${!seeds&&typeof fxTag==='function'?fxTag(c[2]):''}<span class="tag${(pickBed?own:shopTab==='bag')?' on':''}">${tag}</span></button>`});
@@ -161,9 +163,9 @@ function renderShop(){const seeds=shopKind==='graines';$('shopT').textContent=pi
   b.innerHTML=`<span class="bt"><b>${esc(c[0])}</b><span>${info} · ${n} en stock</span></span>`+(CHEAT()||(pickBed&&!(inv[shopSel]>0))?'':`<button class="alt" data-buy3="1"${SV.pts>=c[1]?'':' disabled'}>Acheter ${c[1]} pts</button>`)+
     (seeds?(pickBed?(CHEAT()||inv[shopSel]>0?`<button data-sow="1">Semer</button>`:`<button data-sow="1" data-buyfirst="1"${SV.pts>=c[1]?'':' disabled'}>Acheter et semer</button>`):''):`<button data-eat="1"${CHEAT()||inv[shopSel]>0?'':' disabled'}>Manger</button>`)}
 $('tabs3').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;shopTab=b.dataset.t;shopSel=null;renderShop()});
-$('shop3').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;const seeds=shopKind==='graines',inv=seeds?SV.seeds:SV.food,L_=seeds?CROPS:FOODS;
+$('shop3').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;const seeds=shopKind==='graines',inv=seeds?SV.seeds:foodInv(),L_=seeds?CROPS:FOODS;
   if(d.i!=null)shopSel=+d.i;
-  else if(d.buy3){const c=L_[shopSel];if(SV.pts<c[1])return;SV.pts-=c[1];inv[shopSel]=(inv[shopSel]||0)+1;save();showPts();toast(`${c[0]} ajouté`)}
+  else if(d.buy3){const c=L_[shopSel];if(SV.pts<c[1])return;if(!seeds&&SV.bagCap-bagCount()<1){toast(`Ton sac est plein (${SV.bagCap} places) ! Mange, vends ou donne quelque chose d’abord.`);return}SV.pts-=c[1];if(seeds)inv[shopSel]=(inv[shopSel]||0)+1;else bagAdd(c[0]);save();showPts();toast(seeds?`${c[0]} ajouté`:`${c[0]} est dans ton sac ! (Sac → Manger)`)}
   else if(d.sow&&pickBed){if(!CHEAT()){if(d.buyfirst&&!(inv[shopSel]>0)){const c=L_[shopSel];if(SV.pts<c[1])return;SV.pts-=c[1];inv[shopSel]=(inv[shopSel]||0)+1;showPts()}if(!(inv[shopSel]>0))return;inv[shopSel]--;save()}const B=pickBed,i=shopSel;closeShop();farmAct('semer',B,1.5,'sachet',()=>{Object.assign(B.s,{st:'seme',crop:i,prog:0,water:0,dry:0,weeds:0,need:'arroser',ck:0});saveFarm();toast(`${CROPS[i][0]} semé ! Arrose tes graines. Il faudra revenir ${nCk(CROPS[i])} fois pour t’en occuper.`)});return}
   else if(d.eat){eat(shopSel);return}
   else if(d.close){closeShop();return}

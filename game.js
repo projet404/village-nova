@@ -197,6 +197,10 @@ applyOutfit(0);applyHair(0);face('normal');buildPet(0,0);
 let last=performance.now()/1000,uiKey='',ctxKey='',ctxFns=[];
 ['ctxA','ctxB'].forEach((id,i)=>$(id).addEventListener('click',()=>{const f=ctxFns[i];ctxKey='';if(f)f()}));
 function gameEnd(title,sub,again){$('geT').textContent=title;$('geS').textContent=sub;$('gameEnd').hidden=false;$('geA').onclick=()=>{$('gameEnd').hidden=true;again()};$('geQ').onclick=()=>{$('gameEnd').hidden=true}}
+/* O6/O12 : bâtiments où la caméra reste dedans quand on y est (écurie, étable) : {x0,x1,z0,z1} */const CAMBOX=[];
+function camBoxClamp(){if(inRoom)return;const q=pl.position;for(const b of CAMBOX){if(q.x<b.x0||q.x>b.x1||q.z<b.z0||q.z>b.z1)continue;const m=.4,dx=C.position.x-camT.x,dz=C.position.z-camT.z;let t=1;
+  if(dx>1e-4)t=Math.min(t,(b.x1-m-camT.x)/dx);else if(dx<-1e-4)t=Math.min(t,(b.x0+m-camT.x)/dx);if(dz>1e-4)t=Math.min(t,(b.z1-m-camT.z)/dz);else if(dz<-1e-4)t=Math.min(t,(b.z0+m-camT.z)/dz);
+  t=Math.max(.15,t);if(t<1){const dy=C.position.y-camT.y;C.position.set(camT.x+dx*t,camT.y+dy*Math.max(t,.6),camT.z+dz*t)}return}}
 const sw2=new THREE.Vector2(),swv=new THREE.Vector2(),vel=new V3(),camT=new V3(),stx={spd:0,air:false,useHold:null,boost:1};
 function loop(now){try{loopIn(now)}catch(e){if(window.__rep)__rep((e&&e.message)+' — '+((e&&e.stack)||'').split('\n')[1]);try{R.render(S,C)}catch(_){}requestAnimationFrame(loop)}}
 function loopIn(now){
@@ -249,7 +253,7 @@ function loopIn(now){
   else if(aiming){const head=new V3(pl.position.x,pl.position.y+1.48,pl.position.z),rv=new V3(-Math.cos(yaw),0,Math.sin(yaw)),f=new V3(Math.sin(yaw)*Math.cos(aimP),Math.sin(aimP),Math.cos(yaw)*Math.cos(aimP));
     if(BOOTH.on)C.position.copy(head).addScaledVector(rv,C.aspect<.8?.6:.32).addScaledVector(f,C.aspect<.8?-3.3:-2.3).add(new V3(0,C.aspect<.8?.45:.3,0));else C.position.copy(head).addScaledVector(rv,C.aspect<.8?.42:.62).addScaledVector(f,C.aspect<.8?-1.9:-1.7).add(new V3(0,.16+kick*.01,0));C.lookAt(C.position.clone().add(f));updateScore()}
   else{const ty=pl.position.y*(ACCRO.on||inRoom||RIDE.on?1:.6)+(sitting?.7:RIDE.on?1.5:1.15)*(pl.scale.x>1.02||pl.scale.x<.98?pl.scale.x:1);camT.lerp(new V3(pl.position.x,ty,pl.position.z),Math.min(1,dt*(act&&ACRO.has(act.id)?6:14)));
-    {const cdk=cd*(pl.scale.x>1.02?pl.scale.x:1);C.position.set(camT.x+Math.sin(cy)*Math.cos(cp)*cdk,camT.y+Math.sin(cp)*cdk,camT.z+Math.cos(cy)*Math.cos(cp)*cdk)}if(C.position.y<.2)C.position.y=.2;C.lookAt(camT)}
+    {const cdk=cd*(pl.scale.x>1.02?pl.scale.x:pl.scale.x<.98?Math.max(.32,pl.scale.x*1.5):1);/* Q4 : tout petit, caméra plus proche */C.position.set(camT.x+Math.sin(cy)*Math.cos(cp)*cdk,camT.y+Math.sin(cp)*cdk,camT.z+Math.cos(cy)*Math.cos(cp)*cdk);camBoxClamp()}if(C.position.y<.2)C.position.y=.2;C.lookAt(camT)}
   {const tf=FAIRCAM&&FAIRCAM.fov?FAIRCAM.fov():aiming?(BOOTH.on?(C.aspect<.8?60:40):34):baseFov;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*8);C.updateProjectionMatrix()}}
   C.updateMatrixWorld();sky.position.copy(C.position);
   U.uL.value.copy(CL).applyAxisAngle(new V3(0,1,0),cy*.6).transformDirection(C.matrixWorldInverse);

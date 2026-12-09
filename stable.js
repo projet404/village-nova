@@ -33,7 +33,7 @@ function buildHorse(coat,mane,name,sock){const root=G(S),b=G(root,[0,1.15,0]);co
   return {root,b,nk,hd,legs,tl,sad,name,ph:0,spd:0,yaw:0,home:new V3(),vy:0,y:0}}
 const STB=new V3(88,0,60);/* écuries reculées au nord : la carrière CSO a doublé */
 /* ===== grande écurie (barn) : allée centrale, 20 box, foin, abreuvoirs ; on entre par les deux bouts ===== */
-const BARN={x0:76,x1:110,z0:56,z1:68,zc:62,roof:[]};
+const BARN={x0:76,x1:110,z0:56,z1:68,zc:62,roof:[]};CAMBOX.push({x0:76,x1:110,z0:60.1,z1:63.9},{x0:76,x1:110,z0:56,z1:68});/* O12 : allée centrale d’abord (la caméra reste dans l’allée), puis toute l’écurie */
 {const g=G(S),B=BARN,Lx=B.x1-B.x0,cx=(B.x0+B.x1)/2,H=4.2,wm=tm(0xb8723a,'siding'),wd=WOOD(0x8a5a3a),wd2=WOOD(0x6b4a34);
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(Lx,B.z1-B.z0).rotateX(-PI/2),tm(0xe8c870,'fabric'));wuv(fl.geometry,.5);fl.position.set(cx,.025,B.zc);fl.receiveShadow=true;g.add(fl);
  const ai=new THREE.Mesh(new THREE.PlaneGeometry(Lx,4).rotateX(-PI/2),tm(0xd8d0c4,'cobble'));wuv(ai.geometry,.5);ai.position.set(cx,.03,B.zc);g.add(ai);
@@ -63,9 +63,8 @@ const AR={x:94,z:16,w:56,d:64};
   const x0=AR.x-AR.w/2,x1=AR.x+AR.w/2,z0=AR.z-AR.d/2,z1=AR.z+AR.d/2;
   [[x0,z0,x1,z0],[x0,z1,x1,z1],[x1,z0,x1,z1],[x0,z0,x0,AR.z-2.2],[x0,AR.z+2.2,x0,z1]].forEach(([a,b,c,e])=>{const L_=Math.hypot(c-a,e-b),n=Math.round(L_/2.4);for(let i=0;i<=n;i++)inst('arp',rbox(.14,1.3,.14,.03,1),PLAIN(0xffffff),S,[lerp(a,c,i/n),.65,lerp(b,e,i/n)]);
     [.55,1.1].forEach(y=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(c-a)+.1||.1,.1,Math.abs(e-b)+.1||.1),PLAIN(0xffffff));m.position.set((a+c)/2,y,(b+e)/2);g.add(m)});colBox((a+c)/2,(b+e)/2,Math.abs(c-a)/2+.08,Math.abs(e-b)/2+.08)});
-  const pth=new THREE.PlaneGeometry(6,4);pth.rotateX(-PI/2);pth.translate(63,0,AR.z);wuv(pth,.35);const pm=new THREE.Mesh(pth,tm(0xe8d4a8,'sand'));pm.position.y=.014;g.add(pm);
-  const p2=new THREE.PlaneGeometry(3.2,8);p2.rotateX(-PI/2);p2.translate(64.4,0,AR.z+4);wuv(p2,.35);const pm2=new THREE.Mesh(p2,tm(0xe8d4a8,'sand'));pm2.position.y=.014;g.add(pm2);
-  const sgp=G(S,[64.4,0,AR.z-3.4]);BX(.08,1.6,.08,0x6b4a34,sgp,0,.8,0,0,false);const sm2=new THREE.Mesh(new THREE.PlaneGeometry(2,.55),new THREE.MeshBasicMaterial({map:signTex('Parcours CSO','#2f9a5a','#fff')}));sm2.position.set(0,1.7,.05);sm2.rotation.y=-PI/2;sgp.add(sm2);colCirc(64.4,AR.z-3.4,.1)}
+  /* Q2 : l'entrée (chemin en gravier, gare.js) ; le panneau est contre la barrière, plus au milieu du chemin */
+  const sgp=G(S,[66,0,AR.z-3.6]);const sm2=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.6),new THREE.MeshBasicMaterial({map:signTex('Parcours CSO','#2f9a5a','#fff')}));sm2.position.set(-.12,1.75,0);sm2.rotation.y=-PI/2;sgp.add(sm2);BX(.1,.66,2.24,0xffffff,sgp,-.06,1.75,0,0,false);[-1,1].forEach(s=>BX(.1,1.9,.1,0xffffff,sgp,-.06,.95,s*1.05,0,false))}
 /* obstacles */
 const SEC=[0xe2384a,0x3a8ae0,0xffc23a],SECN=['A','B','C'],SECC=['#e2384a','#3a8ae0','#e8a400'];
 /* 6 different fences, well spaced: vertical, oxer, wall, water jump, flower boxes, striped « chandeliers » */
