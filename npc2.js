@@ -25,7 +25,7 @@ function mergeUnder(root,joints){root.updateMatrixWorld(true);const owner=new Ma
     const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G2.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G2.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
     const mm=new THREE.Mesh(G2,mat);mm.castShadow=true;own.add(mm)})}
 function snapNpc(cfg){const saveCh=SV.ch,L_=SV.lo;const keepFace=lastFace,keepEye=eye;
-  try{applyChar(charIdx(cfg.ch));applyOutfit(cfg.o,null);hairCol=cfg.hc;applyHair(cfg.h);SLOTS.forEach(unequip);(cfg.acc||[]).forEach(n=>{const i=ACC.findIndex(a=>a.n===n);if(i>=0)equip(i)});
+  try{applyChar(charIdx(cfg.ch));applyOutfit(cfg.o,cfg.oc!=null?cfg.oc:null);/* oc : couleur de tenue (joueurs en ligne) */hairCol=cfg.hc;applyHair(cfg.h);SLOTS.forEach(unequip);(cfg.acc||[]).forEach(n=>{const i=ACC.findIndex(a=>a.n===n);if(i>=0)equip(i)});
     eye=cfg.e||eye;lastFace='';resetPose();face('normal');
     const pos=pl.position.clone(),rot=pl.rotation.y;pl.position.set(0,0,0);pl.rotation.y=0;pl.updateMatrixWorld(true);
     const J={pel,sp,hg,lh0:legs[0].h,lk0:legs[0].k,lh1:legs[1].h,lk1:legs[1].k,as0:arms[0].sh,ae0:arms[0].e,as1:arms[1].sh,ae1:arms[1].e},P_={};for(const k in J)P_[k]=pathOf(J[k]);

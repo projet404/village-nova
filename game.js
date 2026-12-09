@@ -267,4 +267,5 @@ function loopIn(now){
     if(k!==uiKey){uiKey=k;const ub=$('useBtn'),tb=$('takeBtn');ub.hidden=!uLab;ub.textContent=uLab;tb.hidden=!tLab;tb.textContent=tLab}}
   R.render(S,C);requestAnimationFrame(loop)}
 camT.set(pl.position.x,1.15,pl.position.z);
-if(document.readyState==='complete')requestAnimationFrame(loop);else addEventListener('load',()=>requestAnimationFrame(loop));
+/* NOVA_LATE : jeu chargé après la connexion (compte.js) : on attend que tous les fichiers soient là (évènement « load » relancé) */
+if(document.readyState==='complete'&&!window.NOVA_LATE)requestAnimationFrame(loop);else addEventListener('load',()=>requestAnimationFrame(loop),{once:true});

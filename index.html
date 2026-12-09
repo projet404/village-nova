@@ -221,58 +221,8 @@ button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 (function(){var shown=0;function rep(m){if(shown++>2)return;var d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff3f3;color:#a01830;border:2px solid #e2384a;border-radius:12px;padding:8px 10px;font:12px/1.35 system-ui,sans-serif;white-space:pre-wrap;max-height:30vh;overflow:auto';document.body.appendChild(d)}d.textContent+=(d.textContent?'\n':'')+'Erreur : '+m}
 window.addEventListener('error',function(e){rep((e.message||'')+' — '+(e.filename||'').split('/').pop().split('?')[0]+':'+(e.lineno||''))});window.__rep=rep})();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="core.js?v=67"></script>
-<script src="tex.js?v=67"></script>
-<script src="nova.js?v=67"></script>
-<script src="items.js?v=67"></script>
-<script src="chars.js?v=67"></script>
-<script src="pets.js?v=67"></script>
-<script src="gltf.js?v=67"></script>
-<script src="assets.js?v=67"></script>
-<script src="farmpets.js?v=67"></script>
-<script src="zpets.js?v=67"></script>
-<script src="papillon.js?v=67"></script>
-<script src="booth.js?v=67"></script>
-<script src="village.js?v=67"></script>
-<script src="game.js?v=67"></script>
-<script src="shop.js?v=67"></script>
-<script src="furn.js?v=67"></script>
-<script src="trouvailles.js?v=67"></script>
-<script src="housing.js?v=67"></script>
-<script src="lots.js?v=67"></script>
-<script src="farm.js?v=67"></script>
-<script src="pool.js?v=67"></script>
-<script src="stable.js?v=67"></script>
-<script src="fair.js?v=67"></script>
-<script src="lac.js?v=67"></script>
-<script src="gare.js?v=67"></script>
-<script src="shops.js?v=67"></script>
-<script src="pool2.js?v=67"></script>
-<script src="market.js?v=67"></script>
-<script src="galeries.js?v=67"></script>
-<script src="plage.js?v=67"></script>
-<script src="zoo.js?v=67"></script>
-<script src="fair2.js?v=67"></script>
-<script src="fair3.js?v=67"></script>
-<script src="arc.js?v=67"></script>
-<script src="camping.js?v=67"></script>
-<script src="camping2.js?v=67"></script>
-<script src="accro.js?v=67"></script>
-<script src="plan.js?v=67"></script>
-<script src="nature.js?v=67"></script>
-<script src="snack.js?v=67"></script>
-<script src="tasks.js?v=67"></script>
-<script src="lacjeu.js?v=67"></script>
-<script src="npc.js?v=67"></script>
-<script src="npc2.js?v=67"></script>
-<script src="bag2.js?v=67"></script>
-<script src="fusion.js?v=67"></script>
-<script src="campfeu.js?v=67"></script>
-<script src="boutiques.js?v=67"></script>
-<script src="audio.js?v=67"></script>
-<script src="nuit5.js?v=67"></script>
-<script src="mer.js?v=67"></script>
-<script src="effets.js?v=67"></script>
+<script src="compte.js?v=69"></script>
+<script>/* liste des fichiers du jeu, chargés dans cet ordre après la connexion (compte.js) ; changer NOVA_V quand un .js change */
+const NOVA_V=69;NOVA_START(['https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js','core.js','tex.js','nova.js','items.js','chars.js','pets.js','gltf.js','assets.js','farmpets.js','zpets.js','papillon.js','booth.js','village.js','game.js','shop.js','furn.js','trouvailles.js','housing.js','lots.js','farm.js','pool.js','stable.js','fair.js','lac.js','gare.js','shops.js','pool2.js','market.js','galeries.js','plage.js','zoo.js','fair2.js','fair3.js','arc.js','camping.js','camping2.js','accro.js','plan.js','nature.js','snack.js','tasks.js','lacjeu.js','npc.js','npc2.js','bag2.js','fusion.js','campfeu.js','boutiques.js','audio.js','nuit5.js','mer.js','effets.js','reseau.js'],NOVA_V);</script>
 
 </body></html>

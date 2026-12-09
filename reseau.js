@@ -1,0 +1,195 @@
+'use strict';
+/* ===== Jeu en ligne (chargé en dernier, seulement si connecté avec un compte : NET.on, voir compte.js) =====
+   sauvegarde dans le nuage (saves/<pseudo>, copie de secours par jour de la semaine saves_bak/<pseudo>/<0-6>),
+   joueurs visibles sur la carte (monde/joueurs/<uid>, copies de Nova faites par snapNpc de npc2.js), phrases toutes faites (monde/bulles),
+   échanges et cadeaux d'objets du sac, de meubles et de points (monde/echanges/<uidA_uidB>), menu « En ligne », outils de l'adulte responsable. */
+const RNET={others:new Map(),dirty:0,conn:false,ses:Math.random().toString(36).slice(2,10),trade:null,lastSend:0,sent:{},look:'',
+  PHR:['Salut ! 👋','Ça va ?','On joue ensemble ?','Suis-moi !','Viens voir !','Attends-moi !','On fait la course ? 🏁','Allons à la fête foraine 🎡','Allons à l’écurie 🐴','On va nager ? 🏊','Tu veux échanger ?','Merci ! 😊','Bravo ! 👏','Trop bien ! 🤩','Oui 👍','Non 👎','Je reviens 🔜','À plus tard ! 👋','😂','❤️','🌟','😮']};
+if(NET.on)(function(){
+const db=NET.db,ME=NET.uid,TS=firebase.database.ServerValue.TIMESTAMP,ref=p=>db.ref(p);
+const q=id=>document.getElementById(id);
+/* ---------- 1. sauvegarde dans le nuage ---------- */
+const _save=save;save=function(){SV._t=Date.now();RNET.dirty=1;_save()};
+function upload(){if(NET.readonly||!RNET.dirty)return;RNET.dirty=0;const d=JSON.stringify(SV);
+  ref('saves/'+NET.p).set({d,t:SV._t||Date.now(),v:NET.v,s:RNET.ses}).catch(e=>{RNET.dirty=1;console.warn('sauvegarde en ligne',e);if(String(e&&e.code||e).toUpperCase().includes('PERMISSION')){NET.readonly=true;toast('Sauvegarde en ligne refusée : reconnecte-toi (compte réinitialisé ?)')}})}
+setInterval(upload,6000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')upload()});addEventListener('pagehide',upload);
+/* première sauvegarde de la séance : on marque la séance (s) et on garde une copie de secours du jour si elle date d'avant aujourd'hui */
+setTimeout(()=>{if(NET.readonly)return;SV._t=SV._t||Date.now();RNET.dirty=1;upload();const day=new Date().getDay(),bk=ref('saves_bak/'+NET.p+'/'+day);
+  bk.child('t').get().then(s=>{const old=s.val()||0;if(Date.now()-old>12*3600e3)bk.set({d:JSON.stringify(SV),t:Date.now(),v:NET.v,pts:SV.pts|0})}).catch(()=>{});
+  /* même compte ouvert sur un autre appareil : on met cette fenêtre en pause pour ne pas écraser la partie */
+  ref('saves/'+NET.p+'/s').on('value',s=>{const v=s.val();if(v&&v!==RNET.ses&&!NET.readonly){NET.readonly=true;modal(`<h2>Partie ouverte ailleurs</h2><p>Ton compte vient d’être ouvert sur un autre appareil (ou ta partie a été restaurée par l’adulte responsable). Cette fenêtre ne sauvegarde plus.</p><div class="row"><button id="nmR">Recharger</button></div>`).querySelector('#nmR').onclick=()=>location.reload()}})},1500);
+if(NET.readonly)setTimeout(()=>toast('Une nouvelle version du jeu existe : recharge la page pour sauvegarder.'),4000);
+
+/* ---------- 2. styles + menu ---------- */
+const st=document.createElement('style');st.textContent=`
+.netM{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(31,26,43,.45);padding:12px}
+.netM>div{background:#fff;border-radius:22px;padding:20px 20px 16px;width:min(420px,100%);max-height:calc(100dvh - 24px);overflow:auto;text-align:center;box-shadow:0 12px 40px rgba(31,26,43,.3);border-top:10px solid #3346c8}
+.netM h2{margin:0 0 6px;font-size:23px}.netM p{margin:0 0 12px;color:var(--soft)}.netM .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.netM button,#netPan button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;background:#3346c8;color:#fff}
+.netM button.alt,#netPan button.alt{background:#f3f1f8;color:var(--ink)}.netM input,#netPan input{font:inherit;font-size:17px;padding:8px 10px;border:2px solid #e6e2ef;border-radius:10px;width:100%;margin:4px 0}
+#netPan{position:fixed;z-index:60;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 70px);width:min(360px,calc(100vw - 20px));max-height:calc(100dvh - 90px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(31,26,43,.3);padding:12px}
+#netPan header{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#netPan header button{flex:1;padding:0 8px;background:#f3f1f8;color:var(--ink)}#netPan header button.on{background:#3346c8;color:#fff}
+#netPan .pl{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:#f7f6fb;margin-bottom:6px;text-align:left}#netPan .pl b{flex:1}#netPan .pl span{font-size:13px;color:var(--soft)}
+#netPan .pl button{min-height:38px;font-size:14px;padding:0 10px}#netPan .phr{display:grid;grid-template-columns:1fr 1fr;gap:6px}#netPan .phr button{background:#eef1ff;color:var(--ink);font-weight:500;font-size:14px;min-height:40px}
+#netPan .x{float:right;background:none;color:var(--soft);min-height:30px}#netPan h3{margin:12px 0 6px;font-size:16px;text-align:left}#netPan .sm{font-size:13px;color:var(--soft);text-align:left;margin:4px 0}
+.tradeG{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.tradeG>div{background:#f7f6fb;border-radius:12px;padding:8px;min-height:90px}.tradeG h4{margin:0 0 6px;font-size:14px}
+.tradeG .chip{display:flex;align-items:center;gap:4px;font-size:14px;margin:3px 0}.tradeG .chip button{min-height:28px;padding:0 8px;font-size:13px;margin-left:auto}
+.tradeI{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-height:30vh;overflow:auto}.tradeI button{background:#eef1ff!important;color:var(--ink)!important;font-weight:500!important;font-size:13px!important;text-align:left}`;
+document.head.appendChild(st);
+const stopEv=el=>['pointerdown','pointerup','touchstart','touchend','keydown','keyup','wheel'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()));
+function modal(html,cls){const d=document.createElement('div');d.className='netM';if(cls)d.classList.add(cls);d.innerHTML=`<div>${html}</div>`;stopEv(d);document.body.appendChild(d);return d}
+const btn=document.createElement('button');btn.className='pill';btn.id='netBtn';btn.textContent='👋 En ligne';btn.setAttribute('aria-expanded','false');
+const tr=document.querySelector('.tr');if(tr)tr.insertBefore(btn,q('objBtn')||tr.firstChild);
+const pan=document.createElement('div');pan.id='netPan';pan.hidden=true;document.body.appendChild(pan);let tab='j';
+btn.onclick=()=>{pan.hidden=!pan.hidden;btn.setAttribute('aria-expanded',!pan.hidden);if(!pan.hidden)renderPan()};
+stopEv(pan);let panT=0;const panSoon=()=>{if(tab!=='j'||pan.hidden||panT)return;panT=setTimeout(()=>{panT=0;renderPan()},800)};
+function online(){return [...RNET.others.values()].filter(o=>o.d&&o.d.n)}
+function btnCount(){const n=online().length;btn.textContent=n?`👋 En ligne · ${n}`:'👋 En ligne'}
+function dist(o){return Math.hypot(o.d.x-pl.position.x,o.d.z-pl.position.z)}
+function renderPan(){if(pan.hidden)return;const T=[['j','Joueurs'],['d','Dire'],['c','Mon compte']];
+  let h=`<header>${T.map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<button class="alt" data-t="x" aria-label="Fermer">✕</button></header>`;
+  if(tab==='j'){const L_=online().sort((a,b)=>dist(a)-dist(b));
+    h+=L_.length?L_.map(o=>`<div class="pl"><b>${esc(o.d.n)}</b><span>${o.d.i?'dans une maison':Math.round(dist(o))+' m'}</span>${o.d.i?'':`<button class="alt" data-go="${o.k}">Rejoindre</button>`}<button data-tr="${o.k}">Échanger</button></div>`).join('')
+      :`<p class="sm">Personne d’autre n’est connecté pour l’instant. Quand tes copains joueront, tu les verras ici et sur la carte !</p>`;
+    h+=`<p class="sm">« Rejoindre » te téléporte à côté (5 points). Approche-toi d’un joueur pour lui faire un cadeau ou un échange.</p>`;
+    if(NET.admin)h+=`<h3>👑 Adulte responsable</h3><button class="alt" data-adm="1" style="width:100%">Gérer les comptes (mots de passe oubliés, sauvegardes)</button>`}
+  else if(tab==='d')h+=`<p class="sm">Touche une phrase : elle s’affiche au-dessus de ta tête pour les joueurs autour.</p><div class="phr">${RNET.PHR.map((p,i)=>`<button data-ph="${i}">${esc(p)}</button>`).join('')}</div>`;
+  else{h+=`<p class="sm">Connecté(e) en tant que <b>${esc(NET.nom)}</b> (pseudo : ${esc(NET.p)}).</p><p class="sm">Ta partie est sauvegardée en ligne toute seule : tu la retrouves sur n’importe quel téléphone ou ordinateur.</p>
+      <h3>Changer de mot de passe</h3><input type="password" id="npO" placeholder="Mot de passe actuel" autocomplete="current-password"><input type="password" id="npN" placeholder="Nouveau mot de passe (6 caractères ou plus)" autocomplete="new-password">
+      <button id="npGo" style="width:100%;margin-top:4px">Changer</button><p class="sm" id="npMsg"></p><h3>Quitter</h3><button class="alt" id="nOut" style="width:100%">Se déconnecter (changer de joueur)</button>`;
+    if(!NET.admin)h+=`<p class="sm" id="admHint"></p>`}
+  pan.innerHTML=h;
+  if(tab==='c'){q('npGo').onclick=changePw;q('nOut').onclick=logout;
+    if(!NET.admin)ref('admins').get().then(s=>{if(!s.exists()&&q('admHint')){q('admHint').innerHTML=`Personne n’est encore « adulte responsable ». Si tu es le parent qui a installé Nova : <button class="alt" id="beAdm">Devenir l’adulte responsable</button>`;q('beAdm').onclick=()=>ref('admins/'+ME).set(true).then(()=>{NET.admin=true;toast('Tu es l’adulte responsable 👑');tab='j';renderPan()}).catch(e=>toast('Refusé : '+e.code))}}).catch(()=>{})}}
+pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){if(b.dataset.t==='x'){pan.hidden=true;btn.setAttribute('aria-expanded','false')}else{tab=b.dataset.t;renderPan()}return}
+  if(b.dataset.go){const o=RNET.others.get(b.dataset.go);if(o&&typeof planGo==='function'){pan.hidden=true;planGo(o.d.x+1.6,o.d.z+.8)}return}
+  if(b.dataset.tr){tradeAsk(b.dataset.tr);return}
+  if(b.dataset.ph){sayPhrase(RNET.PHR[+b.dataset.ph]);pan.hidden=true;return}
+  if(b.dataset.adm){adminPanel();return}});
+function changePw(){const o=q('npO').value,n=q('npN').value,m=q('npMsg');if(n.length<6){m.textContent='Le nouveau mot de passe doit avoir au moins 6 caractères.';return}
+  const u=NET.auth.currentUser,cred=firebase.auth.EmailAuthProvider.credential(u.email,o);
+  u.reauthenticateWithCredential(cred).then(()=>u.updatePassword(n)).then(()=>{m.textContent='C’est fait ! Note bien ton nouveau mot de passe.';q('npO').value=q('npN').value=''})
+   .catch(e=>m.textContent=netErrText(e))}
+function logout(){RNET.dirty=1;upload();ref('monde/joueurs/'+ME).remove().finally(()=>NET.auth.signOut().then(()=>location.reload()))}
+
+/* ---------- 3. ma présence ---------- */
+const meRef=ref('monde/joueurs/'+ME);
+ref('.info/connected').on('value',s=>{RNET.conn=!!s.val();if(RNET.conn){meRef.onDisconnect().remove();RNET.look='';RNET.lastSend=0}});
+function myLook(){const L_=SV.lo||{};return {ch:SV.ch,o:L_.o|0,oc:L_.oc==null?null:L_.oc,h:L_.h|0,hc:L_.hc==null?0xe4e6f0:L_.hc,e:L_.e||'#f0a030',acc:Object.values(L_.a||{}).map(i=>ACC[i]&&ACC[i].n).filter(Boolean)}}
+const wv=new V3(),wq=new THREE.Quaternion(),we=new THREE.Euler();
+function inside(){return AREA!=='out'||!!inRoom}
+setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPosition(wv);pl.getWorldQuaternion(wq);we.setFromQuaternion(wq,'YXZ');
+  const d={x:+wv.x.toFixed(2),y:+wv.y.toFixed(2),z:+wv.z.toFixed(2),r:+we.y.toFixed(2),a:act&&act.id||'',i:inside()?1:0,m:RIDE.on?'r':(typeof SWIM!=='undefined'&&SWIM.on?'s':'')},o=RNET.sent;
+  const moved=Math.hypot(d.x-(o.x||0),d.z-(o.z||0),d.y-(o.y||0))>.04||Math.abs(d.r-(o.r||0))>.05||d.a!==o.a||d.i!==o.i||d.m!==o.m;
+  if(!moved&&now-RNET.lastSend<5000)return;RNET.lastSend=now;RNET.sent=d;
+  const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS},d);if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
+  meRef.update(up).catch(()=>{})},220);
+
+/* ---------- 4. les autres joueurs ---------- */
+function label(text,bg,fg,sc){const c=document.createElement('canvas'),x=c.getContext('2d'),f='800 40px "M PLUS Rounded 1c",system-ui,sans-serif';x.font=f;
+  const w=Math.min(1000,Math.ceil(x.measureText(text).width)+44);c.width=w;c.height=64;x.font=f;x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(2,2,w-4,60,28):x.rect(2,2,w-4,60);x.fill();
+  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,34);const t=new THREE.CanvasTexture(c);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(w/64*(sc||.2),sc||.2,1);s.renderOrder=5;return s}
+function dropSprite(s){if(!s)return;s.parent&&s.parent.remove(s);s.material.map.dispose();s.material.dispose()}
+const BQ=[];let building=false;
+function buildNext(){if(building||!BQ.length)return;const sh=q('sheet');if(sh&&!sh.hidden){setTimeout(buildNext,1500);return}
+  building=true;const o=BQ.shift();setTimeout(()=>{try{if(RNET.others.get(o.k)===o&&o.d&&o.d.L){const L_=o.d.L,cfg={ch:L_.ch,o:OUT[L_.o]?L_.o:0,oc:L_.oc,h:HAIRS[L_.h]?L_.h:0,hc:L_.hc,acc:L_.acc||[],e:L_.e,sc:1};
+      const c=snapNpc(cfg);if(o.nova){o.g.remove(o.nova)}o.nova=c;o.g.add(c);o.lookK=JSON.stringify(L_)}}catch(e){console.warn('joueur',e)}building=false;buildNext()},120)}
+function upd(k,d){if(k===ME||!d)return;const wasKnown=RNET.others.has(k);if(d.t&&Date.now()-d.t>120e3&&!RNET.others.has(k))return;let o=RNET.others.get(k);
+  if(!o){o={k,d:{},g:G(S,[d.x||0,d.y||0,d.z||0]),ph:Math.random()*6,tgt:new V3(d.x||0,d.y||0,d.z||0),r:d.r||0};RNET.others.set(k,o);o.d=d;
+    o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag);toast((d.n||'Un joueur')+' est en ligne 👋')}
+  else{if(d.L==null&&o.d.L)d.L=o.d.L;if(d.n!==o.d.n){dropSprite(o.tag);o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag)}o.d=d}
+  o.tgt.set(d.x||0,d.y||0,d.z||0);o.r=d.r||0;if(d.L&&JSON.stringify(d.L)!==o.lookK&&!BQ.includes(o)){BQ.push(o);buildNext()}btnCount();if(!wasKnown)renderPan();else panSoon()}
+function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.remove(o.g);dropSprite(o.tag);dropSprite(o.bub);toast((o.d.n||'Un joueur')+' est parti(e)');btnCount();if(tab==='j')renderPan();
+  if(RNET.trade&&RNET.trade.other===k)tradeEnd('Le joueur s’est déconnecté.')}
+const JR=ref('monde/joueurs');JR.on('child_added',s=>upd(s.key,s.val()));JR.on('child_changed',s=>upd(s.key,s.val()));JR.on('child_removed',s=>del(s.key));
+let lastT=0;
+VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const meIn=inside();
+  RNET.others.forEach(o=>{const d=o.d,g=o.g;const far=g.position.distanceTo(o.tgt);if(far>12)g.position.copy(o.tgt);else g.position.lerp(o.tgt,1-Math.exp(-dt*9));
+    let dr=o.r-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*10));
+    const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=!meIn&&!d.i&&dd<160;if(!g.visible)return;
+    if(o.tag)o.tag.visible=dd<90;if(o.bub){o.bub.visible=dd<40;if(t>o.bubEnd){dropSprite(o.bub);o.bub=null}}
+    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const mv=far*dt*60>.01?Math.min(1,far*2):0;o.ph+=mv*dt*11;
+    const s=mv?Math.sin(o.ph):0,wave=d.a==='salut',dance=d.a==='danse'||d.a==='dab';
+    if(B.lh0){B.lh0.rotation.set(-s*.55,0,0);B.lh1.rotation.set(s*.55,0,0);B.lk0.rotation.x=Math.max(0,s)*.7;B.lk1.rotation.x=Math.max(0,-s)*.7}
+    if(B.as0){if(dance){B.as0.rotation.set(-2.4+Math.sin(t*8)*.4,0,-.3);B.as1.rotation.set(-2.4-Math.sin(t*8)*.4,0,.3);B.ae0.rotation.x=-.4;B.ae1.rotation.x=-.4}
+      else if(wave){B.as0.rotation.set(-.2,0,-.15);B.as1.rotation.set(-.2,0,2.1+Math.sin(t*9)*.35);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.5}
+      else{B.as0.rotation.set(s*.45,0,-.12);B.as1.rotation.set(-s*.45,0,.12);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.25}}
+    if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)+(dance?Math.abs(Math.sin(t*6))*.08:0)});
+  if(RNET.myBub){pl.getWorldPosition(wv);RNET.myBub.position.set(wv.x,wv.y+2.0*pl.scale.y,wv.z);if(t>RNET.myBubEnd){dropSprite(RNET.myBub);RNET.myBub=null}}});
+/* proche d'un joueur : bouton d'action « Échanger » */
+CTXP.push(()=>{if(inside()||RNET.trade)return [];let best=null,bd=3.2;RNET.others.forEach(o=>{if(o.d.i||!o.g.visible)return;const dd=dist(o);if(dd<bd){bd=dd;best=o}});
+  return best?[{label:'Échanger avec '+best.d.n,fn:()=>tradeAsk(best.k),prio:3}]:[]});
+
+/* ---------- 5. phrases (bulles) ---------- */
+function bubble(text,isMe,o){const s=label(text,'#fff','#1f1a2b',.22);s.material.depthTest=false;s.renderOrder=9;
+  if(isMe){dropSprite(RNET.myBub);RNET.myBub=s;S.add(s);RNET.myBubEnd=lastT+6}else{dropSprite(o.bub);o.bub=s;s.position.y=2.26;o.g.add(s);o.bubEnd=lastT+6}}
+function sayPhrase(m){bubble(m,true);ref('monde/bulles/'+ME).set({m,t:TS}).catch(()=>{})}
+const BR=ref('monde/bulles');const onBub=s=>{const v=s.val(),o=RNET.others.get(s.key);if(!o||!v||!v.m)return;if(v.t&&Date.now()-v.t>15000)return;bubble(String(v.m).slice(0,60),false,o)};
+BR.on('child_added',onBub);BR.on('child_changed',onBub);
+
+/* ---------- 6. échanges et cadeaux ---------- */
+const tid=k=>[ME,k].sort().join('_');
+function inventory(){const a=[];Object.keys(SV.bag||{}).forEach(k=>{if(SV.bag[k]>0){let ic='🎁';try{ic=BAGV(k).ico}catch(e){}a.push(['b',k,SV.bag[k],ic+' '+k])}});
+  Object.keys(SV.inv||{}).forEach(i=>{if(SV.inv[i]>0&&FURN[i])a.push(['f',+i,SV.inv[i],'🪑 '+FURN[i][0]])});return a}
+function itName(ty,k){if(ty==='f')return '🪑 '+(FURN[k]?FURN[k][0]:'Meuble');let ic='🎁';try{ic=BAGV(k).ico}catch(e){}return ic+' '+k}
+function tradeAsk(k){const o=RNET.others.get(k);if(!o)return;pan.hidden=true;if(RNET.trade){toast('Termine d’abord ton échange en cours');return}
+  if(o.d.i||dist(o)>6){toast('Approche-toi de '+o.d.n+' pour échanger');return}
+  ref('monde/echanges/'+tid(k)).set({a:ME,b:k,na:NET.nom,nb:o.d.n,st:'ask',t:TS}).then(()=>toast('Demande envoyée à '+o.d.n+'…')).catch(e=>toast('Échange impossible : '+e.code))}
+let askBox=null;
+function tradeEnd(msg){if(RNET.trade&&RNET.trade.box)RNET.trade.box.remove();RNET.trade=null;if(askBox){askBox.remove();askBox=null}if(msg)toast(msg)}
+const ER=ref('monde/echanges');
+const onTrade=s=>{const T=s.val(),id=s.key;if(!T||(T.a!==ME&&T.b!==ME))return;const side=T.a===ME?'a':'b',oth=side==='a'?'b':'a',other=T[oth],on=T['n'+oth]||'?';
+  if(T.t&&Date.now()-T.t>15*60e3&&T.st!=='open'){s.ref.remove();return}
+  if(T.st==='non'){if(RNET.trade&&RNET.trade.id===id||askBox)tradeEnd();if(T.by!==ME){toast(on+' a dit non ou a annulé l’échange.');s.ref.remove()}return}
+  if(T.st==='ask'){if(side==='b'&&!askBox&&!RNET.trade){askBox=modal(`<h2>Échange</h2><p><b>${esc(on)}</b> veut faire un échange avec toi.</p><div class="row"><button id="taY">D’accord</button><button class="alt" id="taN">Non merci</button></div>`);
+      askBox.querySelector('#taY').onclick=()=>{askBox.remove();askBox=null;s.ref.update({st:'open'})};askBox.querySelector('#taN').onclick=()=>{askBox.remove();askBox=null;s.ref.update({st:'non',by:ME})}}return}
+  if(T.st==='open'){if(T['d'+side])return;if(!RNET.trade)RNET.trade={id,other,side,box:modal('','tradeM'),add:false};RNET.trade.T=T;tradeDraw();
+    if(T.ka&&T.kb&&!RNET.trade.applying){RNET.trade.applying=1;s.ref.child('d'+side).transaction(v=>v?undefined:1,(e,ok)=>{if(e||!ok){if(RNET.trade)RNET.trade.applying=0;return}tradeApply(T,side);
+      s.ref.child('d'+oth).get().then(x=>{if(x.val())s.ref.remove()});tradeEnd()})}}};
+ER.on('child_added',onTrade);ER.on('child_changed',onTrade);
+ER.on('child_removed',s=>{if(RNET.trade&&RNET.trade.id===s.key&&!RNET.trade.done)tradeEnd();if(askBox&&s.key.includes(ME)){askBox.remove();askBox=null}});
+function tradeDraw(){const R_=RNET.trade;if(!R_)return;const T=R_.T,me=T['o'+R_.side]||{},th=T['o'+(R_.side==='a'?'b':'a')]||{},on=T['n'+(R_.side==='a'?'b':'a')],mk=T['k'+R_.side],tk=T['k'+(R_.side==='a'?'b':'a')];
+  const list=(O,mine)=>(O.it||[]).map((x,i)=>`<div class="chip">${esc(itName(x[0],x[1]))} × ${x[2]}${mine?`<button class="alt" data-rm="${i}">−</button>`:''}</div>`).join('')+(O.pts?`<div class="chip">⭐ ${O.pts} points${mine?'<button class="alt" data-p="-10">−</button>':''}</div>`:'')||'<div class="chip" style="color:var(--soft)">rien pour l’instant</div>';
+  const inv=inventory().filter(x=>{const u=(me.it||[]).find(y=>y[0]===x[0]&&y[1]===x[1]);return !u||u[2]<x[2]});
+  R_.box.firstChild.innerHTML=`<h2>Échange avec ${esc(on)}</h2><p>Chacun choisit ce qu’il donne, puis les deux valident. Donner rapporte aussi 10 points de générosité (3 fois par jour) !</p>
+   <div class="tradeG"><div><h4>Tu donnes</h4>${list(me,true)}</div><div><h4>${esc(on)} donne</h4>${list(th,false)}</div></div>
+   <div class="row"><button class="alt" data-add="1">${R_.add?'Fermer mon sac':'+ Ajouter un objet'}</button>${typeof CHEATON==='function'&&CHEATON()?'':'<button class="alt" data-p="10">+ 10 points</button>'}</div>
+   ${R_.add?`<div class="tradeI">${inv.length?inv.map(x=>`<button data-ad="${x[0]}|${esc(String(x[1]))}">${esc(x[3])} (${x[2]})</button>`).join(''):'<p class="sm">Ton sac est vide.</p>'}</div>`:''}
+   <p style="margin:10px 0 0">${mk?'✅ Tu as validé.':''} ${tk?`✅ ${esc(on)} a validé.`:`⏳ ${esc(on)} n’a pas encore validé.`}</p>
+   <div class="row"><button data-ok="1"${mk?' class="alt"':''}>${mk?'Je change d’avis':'Valider'}</button><button class="alt" data-no="1">Annuler</button></div>`}
+document.addEventListener('click',e=>{const R_=RNET.trade;if(!R_||!R_.box.contains(e.target))return;const b=e.target.closest('button');if(!b)return;
+  const r=ref('monde/echanges/'+R_.id),T=R_.T,me=JSON.parse(JSON.stringify(T['o'+R_.side]||{})),it=me.it||(me.it=[]);
+  const push=()=>r.update({['o'+R_.side]:me,ka:0,kb:0});
+  if(b.dataset.no){r.update({st:'non',by:ME});tradeEnd();return}
+  if(b.dataset.ok){r.update({['k'+R_.side]:T['k'+R_.side]?0:1});return}
+  if(b.dataset.add){R_.add=!R_.add;tradeDraw();return}
+  if(b.dataset.rm!=null){const x=it[+b.dataset.rm];if(x){x[2]--;if(x[2]<=0)it.splice(+b.dataset.rm,1)}push();return}
+  if(b.dataset.p){const n=Math.max(0,Math.min(SV.pts|0,(me.pts||0)+(+b.dataset.p)));if(n===(me.pts||0)){toast('Pas assez de points');return}me.pts=n;push();return}
+  if(b.dataset.ad){const [ty,k0]=b.dataset.ad.split('|'),k=ty==='f'?+k0:k0;const u=it.find(y=>y[0]===ty&&y[1]===k);if(u)u[2]++;else it.push([ty,k,1]);push()}});
+function tradeApply(T,side){const oth=side==='a'?'b':'a',me=T['o'+side]||{},th=T['o'+oth]||{};let gave=0,got=0;
+  (me.it||[]).forEach(([ty,k,n])=>{const src=ty==='f'?SV.inv:SV.bag,h=src[k]||0,g=Math.min(h,n|0);if(g>0){src[k]=h-g;if(!src[k]&&ty==='b')delete src[k];gave+=g}});
+  (th.it||[]).forEach(([ty,k,n])=>{n=n|0;if(n<=0)return;if(ty==='f'){if(FURN[k]){SV.inv[k]=(SV.inv[k]||0)+n;got+=n}}else{let ok=true;try{ok=!!BAGV(k)}catch(e){ok=false}if(ok){SV.bag[k]=(SV.bag[k]||0)+n;got+=n}}});
+  const dp=(th.pts|0)-Math.min(me.pts|0,SV.pts|0);if(dp)addPts(dp);
+  /* J29 : donner rapporte des points (3 cadeaux récompensés par jour) */
+  let bonus=0;if(gave>0){const day=new Date().toDateString();const g=SV.netGift&&SV.netGift.d===day?SV.netGift:(SV.netGift={d:day,n:0});if(g.n<3){g.n++;bonus=10;addPts(bonus)}}
+  save();if(typeof bagBadge==='function')bagBadge();
+  toast(`Échange réussi ! ${got?'Tu as reçu '+got+' objet(s). ':''}${bonus?'+'+bonus+' points pour ta générosité 🎁':''}`)}
+
+/* ---------- 7. adulte responsable ---------- */
+function adminPanel(){pan.hidden=true;const box=modal('<h2>Gérer les comptes</h2><p>Chargement…</p>');const close=()=>box.remove();
+  ref('pseudos').get().then(s=>{const P=s.val()||{};const ks=Object.keys(P).sort();
+    box.firstChild.innerHTML=`<h2>Gérer les comptes</h2><p style="text-align:left;font-size:14px"><b>Mot de passe oublié :</b> « Réinitialiser », puis l’enfant va dans « Créer mon compte » avec le même pseudo et un nouveau mot de passe. Sa partie est gardée.<br><b>Sauvegardes :</b> une copie par jour de la semaine, pour revenir en arrière si besoin.</p>
+     ${ks.map(k=>`<div style="display:flex;gap:6px;align-items:center;margin:6px 0;text-align:left"><b style="flex:1">${esc(P[k].nom||k)}${P[k].reset?' <small style="color:#c0203a">(réinitialisé)</small>':''}</b><button class="alt" data-rs="${k}">Réinitialiser</button><button class="alt" data-bk="${k}">Sauvegardes</button></div>`).join('')}
+     <div class="row"><button data-cl="1">Fermer</button></div>`;
+    box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cl)close();
+      if(b.dataset.rs){const k=b.dataset.rs;if(k===NET.p){toast('Pas ton propre compte !');return}if(!confirm(`Réinitialiser le compte de ${P[k].nom||k} ? (sa partie est gardée)`))return;
+        ref('pseudos/'+k).set({reset:true,n:(P[k].n||0)+1,nom:P[k].nom||k,t:TS}).then(()=>{toast('Compte réinitialisé : '+(P[k].nom||k)+' peut recréer son mot de passe');close()}).catch(e=>toast('Erreur : '+e.code))}
+      if(b.dataset.bk){const k=b.dataset.bk;ref('saves_bak/'+k).get().then(x=>{const B=x.val()||{};const L_=Object.keys(B).map(d=>[d,B[d]]).sort((a,b)=>b[1].t-a[1].t);
+        box.firstChild.innerHTML=`<h2>Sauvegardes de ${esc(P[k].nom||k)}</h2><p>Remettre la partie telle qu’elle était ce jour-là (le joueur doit recharger le jeu).</p>${L_.length?L_.map(([d,v])=>`<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><span style="flex:1;text-align:left">${new Date(v.t).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${v.pts|0} pts</span><button class="alt" data-rest="${d}">Remettre</button></div>`).join(''):'<p>Aucune sauvegarde pour l’instant.</p>'}<div class="row"><button data-cl="1">Fermer</button></div>`;
+        box.onclick=e2=>{const b2=e2.target.closest('button');if(!b2)return;if(b2.dataset.cl)close();if(b2.dataset.rest){const v=B[b2.dataset.rest];if(!confirm('Remettre cette sauvegarde ? La partie actuelle sera remplacée.'))return;
+          ref('saves/'+k).set({d:v.d,t:Date.now(),v:v.v||NET.v,s:'admin'}).then(()=>{toast('Sauvegarde remise en place');close()}).catch(e=>toast('Erreur : '+e.code))}}})}}}).catch(e=>{box.firstChild.innerHTML=`<h2>Erreur</h2><p>${esc(e.code||e)}</p><div class="row"><button>Fermer</button></div>`;box.onclick=close})}
+RNET.upload=upload;RNET.sayPhrase=sayPhrase;RNET.tradeAsk=tradeAsk;
+})();

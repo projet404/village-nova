@@ -51,8 +51,15 @@
 - [x] L12 Il y a deux campings : les regrouper en un seul.
 
 ## Gros chantiers (avec l'utilisatrice, pas à pas)
-- [ ] Multijoueur avec identifiant + mot de passe, sauvegarde par compte, joueurs visibles en même temps sur la carte, données partagées (Firebase, gratuit).
+- [ ] Multijoueur (Firebase, gratuit) — **code fait (v69)**, reste à faire avec l'utilisatrice (voir FIREBASE_GUIDE.md) :
+  - [ ] Elle crée le projet Firebase (étapes 1 à 5) et donne la configuration → la coller dans `FIREBASE_CONFIG` (compte.js), publier.
+  - [ ] Elle crée son compte en premier et devient « l'adulte responsable » (étape 6), puis test à 2 appareils (téléphone + ordinateur).
+  - [x] Comptes pseudo + mot de passe, mot de passe oublié (réinitialisation par l'adulte, partie gardée), changer de mot de passe, plusieurs comptes sur un appareil, jouer sans compte.
+  - [x] Sauvegarde en ligne par compte + 7 copies de secours (une par jour), protection contre les vieilles versions et contre 2 appareils en même temps.
+  - [x] Joueurs visibles (tenue, coiffure, accessoires, nom au-dessus de la tête), coucou/danse visibles, phrases toutes faites en bulles, « Rejoindre » un joueur.
+  - [x] Échanges et cadeaux : objets du sac, meubles, points ; donner rapporte 10 points (3 fois par jour) (= J29 en partie).
+  - [ ] Plus tard : voir les copains sur le plan, montrer le cheval sous un joueur à cheval, échanger vêtements/coiffures (après J17), chat libre (à décider avec l'utilisatrice : pour l'instant phrases toutes faites seulement, plus sûr pour des enfants), jeux de français à plusieurs.
 - [ ] Courrier entre joueurs (boîtes aux lettres), après le multijoueur.
-- [ ] J29 Donner ou échanger tout avec les autres joueurs (donner rapporte des points), après le multijoueur.
+- [ ] J29 Donner ou échanger tout avec les autres joueurs (donner rapporte des points) : objets du sac, meubles et points faits (v69) ; reste vêtements, coiffures, accessoires, compagnons.
 
 ## Petites choses

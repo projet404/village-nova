@@ -1,19 +1,21 @@
 # Nova — guide pour Claude (à lire en premier, court exprès)
 
 Jeu 3D style anime toon pour téléphone et ordinateur, en **français**, avec des jeux éducatifs de français niveau **5e**.
-JavaScript sans build : `index.html` charge three.js 0.149 depuis le CDN jsdelivr, puis tous les fichiers `.js` dans l'ordre des balises `<script>`.
+JavaScript sans build : `index.html` charge `compte.js`, qui affiche l'écran de connexion (si Firebase est configuré) puis charge three.js 0.149 (CDN jsdelivr) et tous les fichiers `.js` dans l'ordre de la liste `NOVA_START([...], NOVA_V)` en bas d'index.html. **Nouveau fichier .js = l'ajouter à cette liste.**
 Publication : **GitHub Pages** (branche `main`, racine). Chaque commit poussé sur `main` met le jeu en ligne.
 Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude.ai/artifact/TRyVwWE8HFo2GjqCBhPcgY
 
 ## Règles
 - Tout le texte du jeu et les réponses à l'utilisatrice en **français** ; elle n'est pas développeuse : explications simples.
-- **Ne jamais casser les sauvegardes** : `SV` dans localStorage `nova-save-v1`. Ne jamais renuméroter ni retirer d'éléments de `FURN`, `PETS`, `OUT`, `HAIRS`, `ACC`, `CROPS` : on ajoute à la fin.
+- **Ne jamais casser les sauvegardes** : `SV` dans localStorage `nova-save-v1`, ET copie en ligne de chaque joueur (Firebase `saves/<pseudo>`, texte JSON de `SV`). Ne jamais renuméroter ni retirer d'éléments de `FURN`, `PETS`, `OUT`, `HAIRS`, `ACC`, `CROPS` : on ajoute à la fin. Ne jamais renommer ni supprimer un champ de `SV` ; un nouveau champ = valeur par défaut au chargement (`SV.x=SV.x||…`). Les noms d'objets du sac (`SV.bag`) servent aussi dans les échanges entre joueurs : ne pas les renommer.
 - Ne lire que les fichiers utiles (ils sont gros) : chercher avec grep, puis lire la zone concernée.
 - Après chaque modification : `node --check fichier.js`. Pour un gros changement, tester dans le navigateur (voir Tests). Pour une petite correction, un test ciblé suffit.
-- Incrémenter `?v=N` sur toutes les balises `<script>` d'index.html quand un .js change (cache des téléphones).
+- Incrémenter `NOVA_V` (et `?v=` de `compte.js`) en bas d'index.html quand un .js change (cache des téléphones). Les sauvegardes en ligne retiennent la version : un appareil avec une version plus ancienne ne les écrase pas.
+- Firebase (comptes, joueurs en ligne) : voir `FIREBASE_GUIDE.md` (pas à pas pour l'utilisatrice) et `firebase-regles.json` (règles de sécurité à coller dans la console). Formule gratuite Spark uniquement.
 - **Toujours** tenir à jour, à chaque série de changements : `A_FAIRE.md` (cocher / retirer / ajouter), une ligne datée dans `HISTORIQUE.md`, et ce fichier `CLAUDE.md` (nouveaux fichiers .js, repères sur la carte, règles).
 - **Chaque exercice ou jeu de français doit rapporter des points** (`addPts`), y compris tous ceux qu'on ajoutera.
-- Pendant les tests dans le navigateur, le cache garde les anciens .js : incrémenter `?v=N` pour voir les changements.
+- Pendant les tests dans le navigateur, le cache garde les anciens .js : incrémenter `NOVA_V` pour voir les changements.
+- Tester les comptes sans vrai Firebase : `bash dev/mocktest.sh .` crée `test-mock.html` (faux Firebase `dev/fbmock.js`, ignoré par git, à supprimer après), serveur `.claude/launch.json` « nova » (port 8777), ouvrir `/test-mock.html`. Globales : `NET` (compte), `RNET` (en ligne), `FBMOCK.setAt(chemin,valeur)` pour simuler un autre joueur (`monde/joueurs/<uid>`).
 - Fichiers à ne pas modifier : `music/danse.mp3` (chanson de l'utilisatrice), `models/*.txt` (modèles 3D CC0 en base64, décodés par `glbLoadB64`).
 
 ## Tests (si besoin)
@@ -21,6 +23,7 @@ Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude
 Script : blocs JS évalués dans la page, séparés par `@@wait ms`, `@@shot nom` (capture dans /tmp/tt/nom.png), `@@-`. `ff(sec)` avance le jeu sans rendu. Globales utiles : `pl` (joueur), `yaw`, `cy/cp/cd` (caméra), `SV`, `VILLAGE`, `CTXP`, `enterHouse(h)`, `mount(h)`, `HORSES`, `PETS`, `buildPet(i,stade,pos)`.
 
 ## Architecture (ordre de chargement)
+- **compte** (avant tout) chargeur `NOVA_START`, écran de connexion pseudo + mot de passe, choix de la sauvegarde (`NET`, `FIREBASE_CONFIG`) · **reseau** (en dernier, seulement connecté) sauvegarde en ligne, joueurs visibles (copies de Nova par `snapNpc`), phrases, échanges, outils de l'adulte responsable (`RNET`)
 - **core** moteur, shader toon `T/TC/M`, particules `PA/PN`, `FAIRC` · **tex** textures procédurales, `rbox`, `FM`, `W`, `BX`, `WOOD/PLAIN/SHINY/LIT`, `tm`
 - **nova** personnage, tenues `OUT`, coiffures `HAIRS`, visage `face()` · **items** accessoires `ACC`, objets à porter/lancer · **chars** 6 personnages `CHARS`
 - **pets** compagnons `PETS`, `FORMS` (3 formes), `buildPetModel` · **gltf + assets** chargeur GLB, compagnons importés · **farmpets** mouton, vache, lapin, canard, cygne, poney · **zpets** animaux du zoo `ZB` (corps lisses `zSweep`), `zAnimate`, compagnons `ZPETS`, évolutions élémentaires `ZELEM` (forme 3) · **papillon** papillons compagnons `PAPS` (PETS 35-37, `PAP0`, forme 1 = chenille)
