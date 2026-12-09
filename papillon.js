@@ -1,4 +1,6 @@
 'use strict';
+/* tige (antennes) : copie locale de rod() de fair.js, chargé plus tard (un papillon peut être construit avant) */
+function papRod(par,a,b,r,mat,ol=.004){const A_=new V3(...a),B_=new V3(...b),L_=A_.distanceTo(B_);const m=FM(CYL(r,r,L_,10),mat,par,null,null,ol);m.position.copy(A_).add(B_).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new V3(0,1,0),B_.clone().sub(A_).normalize());return m}
 /* ===== J28 / L6 : les papillons compagnons (ajoutés à la FIN de PETS, après les animaux du zoo)
    3 espèces, 3 formes chacune : chenille (forme 1) → papillon qui vole (forme 2) → papillon magique (forme 3, ailes qui brillent + paillettes).
    Ils vivent dans le « Jardin des papillons » du Village des compagnons (zoo.js), où on les adopte. ===== */
@@ -34,7 +36,7 @@ function papEyes(par,y,z,dx,r){[-1,1].forEach(s=>{const e=G(par,[s*dx,y,z]);FM(S
     const segs=[];for(let k=0;k<6;k++){const r=.075-k*.004,sg=G(body,[0,r,-k*.105]);const m=FM(SPH(r,16,12),PLAIN(k%2?D.cat2:D.cat),sg,null,null,.004);m.scale.set(1,.95,1.1);
       if(k>0)[-1,1].forEach(s=>FM(SPH(.018,6,5),PLAIN(D.cat2),sg,[s*r*.7,-r*.75,0],null,0));segs.push(sg)}
     const hd=G(body,[0,.1,.09]);FM(SPH(.095,18,14),PLAIN(D.cat),hd,null,null,.005);papEyes(hd,.02,.075,.042,.026);
-    [-1,1].forEach(s=>{FM(SPH(.016,6,5),PLAIN(0xff8aa8),hd,[s*.06,-.02,.07],null,0);rod(hd,[s*.03,.08,.02],[s*.06,.17,.06],.006,PLAIN(0x2a2733),0);FM(SPH(.018,8,6),PLAIN(D.cat2),hd,[s*.06,.17,.06],null,0)});
+    [-1,1].forEach(s=>{FM(SPH(.016,6,5),PLAIN(0xff8aa8),hd,[s*.06,-.02,.07],null,0);papRod(hd,[s*.03,.08,.02],[s*.06,.17,.06],.006,PLAIN(0x2a2733),0);FM(SPH(.018,8,6),PLAIN(D.cat2),hd,[s*.06,.17,.06],null,0)});
     P.anim=(dt,t,P_,happy)=>{const sp=P_.spd;P_.phase+=dt*(2+sp*9);segs.forEach((s,k)=>{s.position.y=(.075-k*.004)+Math.max(0,Math.sin(P_.phase-k*.9))*.05*(sp>.1?1:.25);s.position.x=Math.sin(P_.phase*.5-k*.6)*.012});
       hd.position.y=.1+Math.max(0,Math.sin(P_.phase+.9))*.03*(sp>.1?1:.3);hd.rotation.z=happy?Math.sin(t*8)*.25:0;body.position.y=happy&&sp<.25?Math.abs(Math.sin(t*7))*.08:0};
     return P}
@@ -44,7 +46,7 @@ function papEyes(par,y,z,dx,r){[-1,1].forEach(s=>{const e=G(par,[s*dx,y,z]);FM(S
   const th=FM(new THREE.CapsuleGeometry(.045,.07,6,12),PLAIN(bodyC),body,[0,0,.0],[PI/2,0,0],.004);
   const ab=FM(new THREE.CapsuleGeometry(.035,.16,6,12),PLAIN(bodyC),body,[0,-.005,-.14],[PI/2+.08,0,0],.004);
   const hd=G(body,[0,.015,.09]);FM(SPH(.06,16,12),PLAIN(bodyC),hd,null,null,.004);papEyes(hd,.01,.045,.03,.022);FM(SPH(.012,6,5),PLAIN(0xff8aa8),hd,[0,-.025,.055],null,0);
-  const ant=[];[-1,1].forEach(s=>{const a=G(hd,[s*.02,.045,.02]);rod(a,[0,0,0],[s*.05,.14,.07],.005,PLAIN(0x1a1424),0);FM(SPH(.016,8,6),magic?LIT(D.magic):PLAIN(0x1a1424),a,[s*.05,.14,.07],null,0);ant.push(a)});
+  const ant=[];[-1,1].forEach(s=>{const a=G(hd,[s*.02,.045,.02]);papRod(a,[0,0,0],[s*.05,.14,.07],.005,PLAIN(0x1a1424),0);FM(SPH(.016,8,6),magic?LIT(D.magic):PLAIN(0x1a1424),a,[s*.05,.14,.07],null,0);ant.push(a)});
   const mk=(low)=>{const m=new THREE.MeshToonMaterial({map:papWingTex(D,low,magic),gradientMap:grad,side:THREE.DoubleSide,transparent:true});if(magic){m.emissive=new THREE.Color(D.magic);m.emissiveIntensity=.25}return m};
   const mU=mk(false),mL=mk(true),gU=papWingGeo(false),gL=papWingGeo(true);
   [-1,1].forEach(s=>{const w=G(body,[s*.03,.03,.0]);/* pivot le long du corps */
