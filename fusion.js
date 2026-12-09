@@ -164,3 +164,9 @@ function fusWings(name,cc){const g=G(sp,[0,.3,-.15]),st=fusWingStyle(name);
     g.add(w)});return g}
 {const _fs=fuseStart;fuseStart=function(){const was=FUS.on;_fs();if(!was&&FUS.on&&FUS.ab&&FUS.ab.fly){try{if(FUS.wings)FUS.wings.parent.remove(FUS.wings);const D=PETS.find(p=>p.n===FUS.name)||{};
   FUS.wings=fusWings(FUS.name,FUSCOL[FUS.name]||[D.fur||0xffffff,D.belly||0xffffff])}catch(e){console.warn('ailes',e)}}}}
+/* Bug du 9 déc. : les habitants (et les copies des autres joueurs) sont fabriqués en copiant le modèle de Nova ;
+   si on était en fusion (ex. papillon), ils copiaient aussi les ailes, antennes, pattes… Pendant la copie, on cache
+   la fusion, puis on la remet (les mains/pieds en pattes et la couleur des cheveux aussi). */
+{const _sn=snapNpc;snapNpc=function(cfg){if(!FUS.on)return _sn(cfg);const hid=[];(FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{if(o&&o.parent){hid.push([o,o.parent]);o.parent.remove(o)}});
+  const keep={};['hand','foot','sole'].forEach(k=>keep[k]=RG[k].map(m=>m.material));const hc=hairCol,hi=hairIdx;
+  try{return _sn(cfg)}finally{hid.forEach(([o,p])=>p.add(o));['hand','foot','sole'].forEach(k=>RG[k].forEach((m,i)=>m.material=keep[k][i]));hairCol=hc;applyHair(hi);lastFace='';face('normal')}}}

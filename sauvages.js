@@ -1,7 +1,7 @@
 'use strict';
 /* ===== P4 : animaux sauvages à apprivoiser. Un peu de toutes les espèces de compagnons du jeu vivent en liberté dans la nature
    (forêts, prés, là où rien n'est construit : VILLAGE.free). On les apprivoise en leur donnant à manger 3 fois ;
-   les 3 repas coûtent en tout la moitié du prix d'adoption au Village des compagnons. Ensuite l'animal devient ton compagnon.
+   (avec à manger du sac : baies, fruits… jamais avec des points). Ensuite l'animal devient ton compagnon.
    Progrès gardé dans SV.wild = {indice de PETS : nombre de repas}. Les modèles ne sont construits que quand on s'approche. ===== */
 const WILD={list:[],built:0,t:0,init:false,N:30};
 const WILDMEALS=3;
@@ -32,14 +32,14 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(WILD.t||t),0,.05);WILD.t=t;if(AREA!=='ou
     if(Math.hypot(p.x-W.home.x,p.z-W.home.z)>14&&!(W.come>t)){W.tg={x:W.home.x,z:W.home.z};W.wait=0}
     pet=P;updatePet(dt,t,{pos:new V3(px,0,pz),yaw:0,spd:0,act:null,jumped:false})}}finally{pet=sv}});
 /* T5 : on peut nourrir avec ce qu'on a dans le sac (baies, fruits, légumes, poisson, goûters) : c'est gratuit ;
-   sinon on achète à manger avec des points comme avant. Un buisson de baies pousse près de chaque animal sauvage. */
+   on ne paie JAMAIS avec des points (demande du 9 déc.). Un buisson de baies pousse près de chaque animal sauvage. */
 function wildFood(){const b=SV.bag||{},pref=['Baies sauvages','pommes','poires','abricots'];for(const n of pref)if(b[n]>0)return n;
   for(const n in b){if(!(b[n]>0)||/Amanite|Crottin|Ampoule|Bouquet|Seau/.test(n))continue;const v=typeof BAGV==='function'&&BAGV(n);if(v&&!v.noeat&&!v.drink)return n}return null}
 function wildFeed(W){SV.wild=SV.wild||{};const i=W.i,n=SV.wild[i]||0,c=wildMeal(i),food=wildFood();
-  if(food){bagTake(food)}else{if(SV.pts<c&&!CHEATON()){toast(`Il te faut ${c} pts pour acheter à manger à ${PETS[i].n} (ou des baies : cueille-les au buisson tout près !).`);return}SV.pts-=c;showPts()}
+  if(!food){toast(`${PETS[i].n} a faim ! Il te faut à manger dans ton sac : cueille des baies au buisson tout près 🫐`);return}bagTake(food);
   SV.wild[i]=n+1;const P=W.P,v=P.root.position;W.come=WILD.t+6;P.trick=1.2;
   try{SFX.play(n+1>=WILDMEALS?'fanfare':'magic')}catch(_){}
-  PN.burst(v.x,v.y+.8,v.z,8,1,{c:0xff6a9a,s:.12,life:1.1,h:3,g:-.4});popText(food?'Miam : '+food:'-'+c+' pts',v.clone().add(new V3(0,1.4,0)));
+  PN.burst(v.x,v.y+.8,v.z,8,1,{c:0xff6a9a,s:.12,life:1.1,h:3,g:-.4});popText('Miam : '+food,v.clone().add(new V3(0,1.4,0)));
   if(n+1>=WILDMEALS){if(!owns('p',i))SV.own.p.push(i);save();W.gone=true;P.root.visible=false;wear('p',i,true);
     PA.burst(v.x,v.y+.5,v.z,60,2.2,{c:()=>hueC(Math.random()),s:.08,life:1.1,h:1,dr:1.8});
     toast(`🎉 ${PETS[i].n} est apprivoisé ! C'est maintenant ton compagnon (Garde-robe → Compagnons).`)}
@@ -48,7 +48,7 @@ CTXP.push(()=>{if(AREA!=='out'||RIDE.on||!WILD.init)return [];const px=pl.positi
   for(const W of WILD.list){if(W.gone||!W.P||!W.P.root.visible)continue;const p=W.P.root.position,d=Math.hypot(p.x-px,p.z-pz);if(d<bd){bd=d;best=W}}
   if(!best)return [];const i=best.i,n=(SV.wild&&SV.wild[i])||0;
   if(owns('p',i))return [{label:'Câlin · '+PETS[i].n+' (sauvage)',prio:5.5,fn:()=>{best.P.trick=1.2;best.come=WILD.t+4;const v=best.P.root.position;PN.burst(v.x,v.y+.8,v.z,5,.8,{c:0xff6a9a,s:.1,life:1,h:3,g:-.4});toast(`${PETS[i].n} sauvage se laisse caresser. Tu as déjà ce compagnon !`)}}];
-  const f=wildFood();return [{label:`Nourrir · ${PETS[i].n} (${f?f+' du sac':wildMeal(i)+' pts'} · ${n}/${WILDMEALS})`,prio:6.4,fn:()=>wildFeed(best)}]});
+  const f=wildFood();return [{label:`Nourrir · ${PETS[i].n} (${f?f+' du sac':'il faut à manger'} · ${n}/${WILDMEALS})`,prio:6.4,fn:()=>wildFeed(best)}]});
 /* T5 : buisson de baies près de chaque animal sauvage (construit quand on s'approche) ; « Cueillir des baies » = 2 baies dans le sac, il repousse en 1 min */
 const WBUSH=[];
 VILLAGE.anim.push(t=>{if(AREA!=='out'||!WILD.init)return;const px=pl.position.x,pz=pl.position.z;

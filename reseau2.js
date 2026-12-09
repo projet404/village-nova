@@ -44,15 +44,26 @@ const crsJoinNet=()=>{const P=ref('monde/course/players/'+ME);P.set({n:NET.nom,r
 window.crsReadyNet=()=>{ref('monde/course/players/'+ME+'/r').set(true).catch(()=>{})};
 window.crsLeaveNet=()=>{if(COURSE.online&&COURSE.ph==='lobby')ref('monde/course/players/'+ME).remove().catch(()=>{})};
 window.crsSendResult=tm=>{if(!COURSE.online)return;ref('monde/course/res/'+ME).set({n:NET.nom,t:+tm.toFixed(2),id:COURSE.online.id}).catch(()=>{})};
-CR.on('value',s=>{const v=s.val();if(!v||!v.id)return;
+/* attente : dès qu'au moins 2 joueurs sont là et tous prêts, on attend encore CRSWAIT s pour laisser d'autres joueurs rejoindre ;
+   si un nouveau joueur arrive (pas encore prêt), l'attente s'arrête jusqu'à ce qu'il soit prêt aussi. L'invitation reste valable
+   5 minutes tant que la course n'est pas partie (st:'go'), même pour ceux qui montent en voilier plus tard. */
+let crsLast=null;const crsAsked=new Set();
+window.crsStartedNet=()=>{if(COURSE.online)ref('monde/course/st').set('go').catch(()=>{})};
+const crsOpen=v=>v&&v.id&&v.by!==ME&&v.st!=='go'&&Date.now()-v.id<300000&&!(COURSE.on&&COURSE.online&&COURSE.online.id===v.id);
+function crsInvite(v){if(!crsOpen(v)||crsAsked.has(v.id)||COURSE.on||FRIDE.on!=='voilier')return;crsAsked.add(v.id);if(crsAsk)crsAsk.remove();
+  crsAsk=modal(`<h2>🏁 Course de voiliers</h2><p><b>${esc(String(v.n||'Un copain'))}</b> lance une course ! Tu la rejoins ?</p><div class="row"><button id="crY">Oui, j’y vais !</button><button class="alt" id="crN">Non merci</button></div>`);
+  crsAsk.querySelector('#crY').onclick=()=>{crsAsk.remove();crsAsk=null;const w=crsLast;if(FRIDE.on==='voilier'&&!COURSE.on&&crsOpen(w)&&w.id===v.id){crsStart({id:v.id,by:v.by});COURSE.online={id:v.id,by:v.by};crsJoinNet()}else toast('Trop tard : la course est déjà partie !')};
+  crsAsk.querySelector('#crN').onclick=()=>{crsAsk.remove();crsAsk=null}}
+CR.on('value',s=>{const v=s.val();crsLast=v;if(!v||!v.id)return;
   if(COURSE.on&&COURSE.online&&COURSE.online.id===v.id){const R=v.res||{};COURSE.others=Object.keys(R).filter(k=>k!==ME&&R[k].id===v.id).map(k=>({n:String(R[k].n||'?').slice(0,16),t:+R[k].t||0}));
     if(COURSE.ph==='lobby'){const P=v.players||{},L=Object.keys(P).sort();COURSE.pinfo=P;const was=(COURSE.plist||[]).join();COURSE.plist=L;if(L.join()!==was)crsLayout();
-      if(L.includes(ME)&&L.every(k=>P[k]&&P[k].r))crsGo()}}
-  if(v.by===ME||v.id===crsSeen)return;crsSeen=v.id;if(Date.now()-v.id>20000)return;
-  if(FRIDE.on==='voilier'&&!COURSE.on){if(crsAsk)crsAsk.remove();crsAsk=modal(`<h2>🏁 Course de voiliers</h2><p><b>${esc(String(v.n||'Un copain'))}</b> lance une course ! Tu la rejoins ?</p><div class="row"><button id="crY">Oui, j’y vais !</button><button class="alt" id="crN">Non merci</button></div>`);
-    crsAsk.querySelector('#crY').onclick=()=>{crsAsk.remove();crsAsk=null;if(FRIDE.on==='voilier'&&!COURSE.on){crsStart({id:v.id,by:v.by});COURSE.online={id:v.id,by:v.by};crsJoinNet()}};
-    crsAsk.querySelector('#crN').onclick=()=>{crsAsk.remove();crsAsk=null}}
-  else if(FRIDE.on!=='voilier')RNET.netPop('🏁 '+(v.n||'Un copain')+' lance une course de voiliers au port !')});
+      const ok=L.length>=2&&L.includes(ME)&&L.every(k=>P[k]&&P[k].r);if(!ok)COURSE.waitT=0;else if(!COURSE.waitT)COURSE.waitT=performance.now()/1000+CRSWAIT;
+      if(v.st==='go'&&ok)crsGo()}}
+  if(v.by===ME||v.id===crsSeen)return;crsSeen=v.id;if(!crsOpen(v))return;
+  if(FRIDE.on==='voilier'&&!COURSE.on)crsInvite(v);
+  else if(FRIDE.on!=='voilier')RNET.netPop('🏁 '+(v.n||'Un copain')+' lance une course de voiliers au port ! Monte dans un voilier pour la rejoindre.')});
+/* on monte en voilier plus tard : l'invitation arrive à ce moment-là */
+{let was=null;VILLAGE.anim.push(()=>{const now=FRIDE.on;if(now==='voilier'&&was!=='voilier')setTimeout(()=>crsInvite(crsLast),600);was=now})}
 /* ---------- 5. courrier ---------- */
 const LETP=['Coucou ! 👋','Tu me manques !','Merci pour ton cadeau 🎁','Tu viens jouer avec moi ?','On se retrouve à la fête foraine 🎡','On se retrouve aux écuries 🐴','On fait une course de voiliers ? ⛵',
   'Bravo pour tes points ! 👏','Viens voir ma maison 🏠','Joyeux anniversaire ! 🎂','Bonne journée ! ☀️','Bonne nuit ! 🌙','Tu es mon meilleur copain / ma meilleure copine 💖','À demain ! 😊','J’ai adopté un nouveau compagnon 🐾','Mon cheval s’appelle…','Tu veux échanger des objets ?','Bisous ! 😘'];

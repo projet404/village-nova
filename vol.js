@@ -91,8 +91,13 @@ VILLAGE.anim.push(t=>{const a=ANTR.a;if(!a)return;
   const dt=clamp(t-(ANTR.t||t),0,.05);ANTR.t=t;const P=pl.position;
   /* la fourmi va 1,8 fois plus vite que toi à pied */P.x+=vel.x*dt*.8;P.z+=vel.z*dt*.8;collide(P,.28,'out');
   const fx=Math.sin(yaw),fz=Math.cos(yaw);a.g.position.set(P.x-fx*.06,outH(P.x,P.z),P.z-fz*.06);a.h=yaw;a.g.rotation.y=yaw;a.sp=Math.hypot(vel.x,vel.z)*.5;a.tsp=a.sp;a.wait=9;
-  P.y=a.g.position.y+.31;vy=0});
+  /* assis sur le dos (haut du thorax ≈ 0,30) : le bassin, jambes écartées, est à ≈ 0,8 × la taille au-dessus des pieds */P.y=a.g.position.y+.30-.8*pl.scale.x;vy=0});
 {const _fp=flyPose;flyPose=function(dt,w,r){if(!ANTR.a)return _fp(dt,w,r);
   body.rotation.x=0;body.position.y=.8;sp.rotation.set(-.05,0,0);hg.rotation.x=0;
   legs.forEach((l,i)=>{l.h.rotation.set(-1.25,0,(i?1:-1)*.45);l.k.rotation.x=1.5});
   arms.forEach(a=>{a.sh.rotation.set(-1.05,0,-a.s*.25);a.e.rotation.set(-.35,0,0)});return true}}
+/* licorne ailée : en vol, la tête et le corps restent calmes (avant, la tête suivait chaque petite correction de hauteur) */
+{const _ha=horseAnim;horseAnim=function(h,dt,t){_ha(h,dt,t);if(!h.ailee||!(h.y>.3))return;const vy=RIDE.h===h?RIDE.vy:0;
+  h._fp=lerp(h._fp||0,clamp(vy/6,-.5,.5),Math.min(1,dt*2));const sw=Math.sin(t*1.6)*.03;
+  h.b.position.y=1.15;h.b.rotation.x=-h._fp*.25;h.nk.rotation.x=.5+h._fp*.15+sw;if(h.hd)h.hd.rotation.y=0;
+  h.legs.forEach(l=>{if(l.sz>0){l.hip.rotation.x=-1.05;l.kn.rotation.x=1.7}else{l.hip.rotation.x=.55;l.kn.rotation.x=-.5}})}}

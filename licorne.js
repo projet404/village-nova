@@ -48,6 +48,15 @@ function licWings(h){const parts=[],hm=T(0xffe08a,{c2:0xfff6c0,spec:1});
 /* la licorne ailée garde toujours sa corne et ses grandes ailes (même si on choisit « redevient un cheval ») */
 {const _su=setUnicorn;setUnicorn=function(h,on){if(!h.ailee)return _su(h,on);if(h.uni)h.uni.forEach(o=>o.parent&&o.parent.remove(o));h.uni=licWings(h)}}
 setUnicorn(LIC.h,true);
+/* toujours des licornes au pré : 2 autres licornes ailées y vivent (on ne les monte pas) ; quand tu pars avec Arc-en-ciel, elles restent */
+LIC.herd=[[0xfff0fb,0xffb0e0],[0xf4f0ff,0x9ad8ff]].map(([coat,sock],k)=>{const h=buildHorse(coat,0xff00fe,'Licorne '+(k+1),sock);const mm=h.tl.children.find(o=>o.isMesh).material;let q=k*3;
+  h.root.traverse(o=>{if(o.isMesh&&o.material===mm){o.material=T(RAINB[q%6],{tint:0xb8a8d8,ds:true,c2:0xffffff});q++}});h.uni=licWings(h);if(h.sad)h.sad.visible=false;
+  h.home.set(LIC.x0+3+k*9,0,LIC.z1-3.5);h.root.position.copy(h.home);h.yaw=k?-2:2.2;h.root.rotation.y=h.yaw;h.tg=null;h.wait=2+k*3;return h});
+VILLAGE.anim.push(t=>{const dt=clamp(t-(LIC.ht||t),0,.05);LIC.ht=t;if(!dt||Math.abs(pl.position.x-114)>120||Math.abs(pl.position.z-81)>120)return;
+  LIC.herd.forEach(h=>{const p=h.root.position;if(h.wait>0){h.wait-=dt;h.spd=lerp(h.spd||0,0,dt*3)}
+    else{if(!h.tg)h.tg={x:rnd(LIC.x0+2,LIC.x1-2),z:rnd(LIC.z0+3,LIC.z1-2)};const dx=h.tg.x-p.x,dz=h.tg.z-p.z,d=Math.hypot(dx,dz);
+      if(d<.4){h.tg=null;h.wait=rnd(3,9)}else{let w=Math.atan2(dx,dz)-h.yaw;w=Math.atan2(Math.sin(w),Math.cos(w));h.yaw+=clamp(w,-1.2*dt,1.2*dt);h.spd=lerp(h.spd||0,1.3,dt*2);p.x+=Math.sin(h.yaw)*h.spd*dt;p.z+=Math.cos(h.yaw)*h.spd*dt}}
+    h.root.rotation.y=h.yaw;h.y=0;horseAnim(h,dt,t)})});
 /* on ne monte la licorne qu'une fois qu'elle est à toi (sinon elle resterait bloquée près des écuries) */
 {const _m=mount;mount=function(h){if(h&&h.ailee&&!ownHorse(h)){toast(h.name+' est une licorne ailée : achète-la d’abord pour voler avec elle !');return}return _m.apply(this,arguments)}}
 /* ---------- voler : sauter en l'air = battre des ailes ; on plane ; au-dessus de 5 m, plus d'obstacles ---------- */
