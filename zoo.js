@@ -189,14 +189,20 @@ const byK=k=>ZOO.enc.find(e=>e.k===k);
 function zSpawn(kind,e,n,o={}){const grp=e?e.grp:(o.grp||ZOO.free||(ZOO.free=G(S),ZOO.dyn.push(ZOO.free),ZOO.free));for(let i=0;i<n;i++){const A=(o.make||ZB[kind])(i);A.kind=kind;A.e=e;A.band=o.band;
   const p=e?zRandIn(e,.7):{x:zR(o.band.x0,o.band.x1),z:zR(o.band.z0,o.band.z1)};A.g.position.set(p.x,0,p.z);A.yaw=zR(0,TAU);A.g.rotation.y=A.yaw;A.g.scale.setScalar(A.scale*(o.sc||1));A.wait=zR(0,4);A.ph=zR(0,TAU);A.seed=zR(0,9);A.v=0;grp.add(A.g);zMergeRig(A);A.g.traverse(o=>{o.castShadow=false});ZOO.animals.push(A);
   if(o.perch&&o.perch[i]){A.perch=o.perch[i];A.g.position.set(...o.perch[i]);A.wait=1e9}}}
-zSpawn('flamant',byK('flamants'),5);zSpawn('manchot',byK('manchots'),5,{make:i=>ZB.manchot(i<2)});zSpawn('kangourou',byK('kangourous'),4);zSpawn('tortue',byK('tortues'),3);
-zSpawn('girafe',byK('savane'),2);zSpawn('zebre',byK('savane'),3);zSpawn('elephant',byK('elephants'),2,{make:i=>{const A=ZB.elephant();if(i)A.scale=.6;return A}});
-zSpawn('lion',byK('lions'),3,{make:i=>ZB.lion(i>0)});zSpawn('panda',byK('pandas'),2);zSpawn('hippo',byK('hippos'),2);zSpawn('ours',byK('ours'),2);
-zSpawn('singe',byK('singes'),7,{perch:ZOO.perch});zSpawn('paon',null,3,{band:{x0:8,x1:122,z0:155.6,z1:157.4}});
+/* démarrage plus rapide : les animaux (le plus long à fabriquer) sont construits petit à petit, seulement quand on s'approche
+   du parc, un groupe par image (ZOO.todo, zooBuildStep) */
+ZOO.herds=[];ZOO.todo=[
+ ()=>zSpawn('flamant',byK('flamants'),5),()=>zSpawn('manchot',byK('manchots'),5,{make:i=>ZB.manchot(i<2)}),()=>zSpawn('kangourou',byK('kangourous'),4),()=>zSpawn('tortue',byK('tortues'),3),
+ ()=>zSpawn('girafe',byK('savane'),2),()=>zSpawn('zebre',byK('savane'),3),()=>zSpawn('elephant',byK('elephants'),2,{make:i=>{const A=ZB.elephant();if(i)A.scale=.6;return A}}),
+ ()=>zSpawn('lion',byK('lions'),3,{make:i=>ZB.lion(i>0)}),()=>zSpawn('panda',byK('pandas'),2),()=>zSpawn('hippo',byK('hippos'),2),()=>zSpawn('ours',byK('ours'),2),
+ ()=>zSpawn('singe',byK('singes'),7,{perch:ZOO.perch}),()=>zSpawn('paon',null,3,{band:{x0:8,x1:122,z0:155.6,z1:157.4}})];
 /* the 22 « classic » companions live in the Mini-ferme, the Jardin des copains, the Bois enchanté and the Vallon des légendes */
-ZOO.herds=[];ZOO.enc.forEach(e=>{const cls=e.sp.filter(s=>typeof s==='number');if(!cls.length)return;const ag=G(S);ZOO.keep.push(ag);const herd=[];
+ZOO.enc.forEach(e=>{const cls=e.sp.filter(s=>typeof s==='number');if(!cls.length)return;ZOO.todo.push(()=>{const ag=G(S);ag.visible=false;ZOO.keep.push(ag);const herd=[];
   cls.forEach((i,ci)=>{for(let a=0;a<(cls.length<5?2:1);a++){const P=buildPetModel(i,a===1?0:1);P.root.traverse(o=>{o.castShadow=false});P.fx=[];P.root.scale.setScalar([6,7,17,21].includes(i)?1.1:1.3);const p=zRandIn(e,.7);P.root.position.set(p.x,0,p.z);P.yaw=zR(0,TAU);P.root.rotation.y=P.yaw;ag.add(P.root);herd.push({P,wait:zR(0,3),tg:null})}});
-  ZOO.herds.push({e,ag,herd})});
+  ZOO.herds.push({e,ag,herd})})});
+function zooBuildStep(){const f=ZOO.todo.shift();if(f)try{f()}catch(err){console.warn('zoo',err)}}
+VILLAGE.anim.push(()=>{if(!ZOO.todo.length||AREA!=='out')return;const px=pl.position.x,pz=pl.position.z;
+  if(pz>ZOO.z0-75&&px>ZOO.x0-70&&px<ZOO.x1+70)zooBuildStep()});/* à 75 m du parc : un groupe par image (les animaux ne se montrent qu'à moins de 48 m) */
 /* ---------- life : wander inside the shape, over the hills ---------- */
 VILLAGE.anim.push(t=>{const dt=clamp(t-(ZOO.t||t),0,.05);ZOO.t=t;if(AREA!=='out')return;const px=pl.position.x,pz=pl.position.z,near=pz>ZOO.z0-45&&px>ZOO.x0-40&&px<ZOO.x1+40;
   ZOO.dyn.forEach(gr=>gr.visible=near);ZOO.keep.forEach(gr=>gr.visible=near);if(!near||!dt)return;

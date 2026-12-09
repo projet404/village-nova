@@ -13,8 +13,8 @@
   - Fait le 9 déc. (v71) : mode « Graphismes rapide » automatique sur téléphone (vue limitée à 170 m, résolution 1 adaptative, têtes allégées, grands maillages recoupés en carrés de 50 m). Reste possible : alléger les contours (« ol ») et les arbres lointains si ça rame encore.
   - Fait le 9 déc. (v90) : mode « Équilibré » par défaut sur téléphone (bords lisses, image plus fine, vue 300 m avec brume, petits objets et contours lointains cachés). Pistes si besoin : versions simplifiées des arbres/habitants lointains, ombres en taches.
   - Fait le 9 déc. (v93) : le vrai frein était le nombre de dessins (processeur), pas la résolution. Ombres « taches » sur téléphone, petits objets répétés cachés au loin (~1 000 → ~480 dessins sur la place), démarrage plus rapide (mergeStatic, fitFont) + écran de chargement.
-  - Pistes suivantes si ça rame encore : alléger Nova (~200 dessins à elle seule avec ses contours), regrouper les morceaux d'objets répétés par matériau (attention mémoire), construire le zoo et le camping seulement quand on s'approche.
-- [ ] À confirmer : sur le téléphone A14, la v93 démarre-t-elle plus vite et est-elle fluide ?
+  - Pistes suivantes si ça rame encore : alléger Nova (~200 dessins à elle seule avec ses contours), regrouper les morceaux d'objets répétés par matériau (attention mémoire), construire le camping seulement quand on s'approche (peu utile : il se construit en < 50 ms ; ce qui coûte dans camping.js est `mergeCells` + la forêt). Fait (v94) : animaux du zoo construits à l'approche.
+- [ ] À confirmer : sur le téléphone A14, la v94 démarre-t-elle plus vite et est-elle fluide ? Le zoo saccade-t-il quand on arrive (animaux construits à ce moment-là) ?
 
 ## Liste J (8 déc., 18 h 39) — bugs
 - [x] J1 à J13 corrigés le 8 déc. (v52, détail dans HISTORIQUE.md).
