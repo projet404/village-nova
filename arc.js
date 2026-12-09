@@ -43,7 +43,7 @@ const ARCST={name:'Tir à l’arc',g:ARC.g,spot:[0,0,0],yaw:()=>-PI/2,joy:true,m
   start(){ARC.ret.visible=true;ARC.ax=0;ARC.ay=1.5;standPose('fbow');const h=ARM_L.hd||ARM_L.e;h.add(ARCBOW);ARCBOW.position.set(0,-.04,0);ARCBOW.rotation.set(PI/2,0,0)},
   stop(){ARC.ret.visible=false;ARC.targets.forEach(T=>T.t.visible=false);ARC.arrows.forEach(a=>a.parent&&a.parent.remove(a));ARC.arrows=[];if(ARC.shot)ARC.g.remove(ARC.shot.m);ARC.shot=null;if(ARCBOW.parent)ARCBOW.parent.remove(ARCBOW)},
   ask(qi){const q=ARCQ[qi];ARC.q=q;const opts=fshuffle([q[1],...q[2]]).slice(0,4);ARC.opts=opts;ARC.arrows.forEach(a=>a.parent&&a.parent.remove(a));ARC.arrows=[];
-    const n=opts.length,sp=n>3?2.9:3.4;ARC.targets.forEach((T,i)=>{T.t.visible=i<n;if(i>=n)return;T.x=(i-(n-1)/2)*sp;T.t.position.x=T.x;T.w=opts[i];if(T.lab.material.map)T.lab.material.map.dispose();T.lab.material.map=tagTex(opts[i]);T.lab.material.needsUpdate=true});
+    const n=opts.length,sp=n>3?2.9:3.4;ARC.targets.forEach((T,i)=>{T.t.visible=i<n;if(i>=n)return;T.x=-(i-(n-1)/2)*sp;/* R3 : le +x du pas de tir est à GAUCHE du tireur → on inverse pour que la 1re bulle soit la cible de gauche */T.t.position.x=T.x;T.w=opts[i];if(T.lab.material.map)T.lab.material.map.dispose();T.lab.material.map=tagTex(opts[i],OPTC[i%5]);T.lab.material.needsUpdate=true});
     fairQ(q[0].replace('___','……'),'Tir à l’arc · vise la bonne réponse');fairOpts(opts,false)},
   reset(){if(ARC.shot){ARC.g.remove(ARC.shot.m);ARC.shot=null}},
   drag(dx,dy){ARC.ax=clamp(ARC.ax-dx*.012,-6,6);ARC.ay=clamp(ARC.ay-dy*.012,.2,4)},

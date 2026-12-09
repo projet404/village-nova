@@ -99,7 +99,7 @@ const DRVST={name:'Autos tamponneuses (conduire)',g:BIGF.rinkG,spot:[0,0,-RK.d/2
   stop(){const D=BIGF.drv;D.on=false;if(D.me)D.me.ai=true;D.me=null;this.spot=[0,0,-RK.d/2-1.4];BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});pl.position.y=0;
     const e=RK.ent;setTimeout(()=>{if(!FGM.st){pl.position.set(e.x,0,e.z+.8);yaw=PI}},0)},
   ask(qi){const q=DRVQ[qi];this.q=q;const opts=fshuffle([q[1],...q[2]]).slice(0,4);const ai=fshuffle(BIGF.cars.filter(c=>c.ai));BIGF.cars.forEach(c=>{c.word=null;c.flag.visible=false});
-    opts.forEach((w,i)=>{const c=ai[i];c.word=w;if(c.flag.material.map)c.flag.material.map.dispose();c.flag.material.map=tagTex(w);c.flag.material.needsUpdate=true;c.flag.visible=true});
+    opts.forEach((w,i)=>{const c=ai[i];c.word=w;if(c.flag.material.map)c.flag.material.map.dispose();c.flag.material.map=tagTex(w,OPTC[i%5]);c.flag.material.needsUpdate=true;c.flag.visible=true});
     fairQ(q[0].replace('___','……'),'Autos tamponneuses · tamponne la bonne réponse');fairOpts(opts,false)},
   tick(dt,t){const D=BIGF.drv,c=D.me;if(!c)return;const p=c.g.position;this.spot=[p.x,0,p.z];pl.position.y=.42;
     BIGF.cars.forEach(k=>{if(k.word)k.flag.lookAt(C.position)});

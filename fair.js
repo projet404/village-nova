@@ -345,7 +345,7 @@ const QCLAW=[
    const hy=2.42-L_-.2;aimR.position.set(CL.cx,FLOOR+.03,CL.cz);aimD.position.set(CL.cx,FLOOR+.031,CL.cz);beam.visible=hy>FLOOR+.05;beam.position.set(CL.cx,(hy+FLOOR)/2,CL.cz);beam.scale.y=Math.max(.01,hy-FLOOR);aimR.rotation.y+=.03}
  function capsule(word,i,n){const cg=G(m);const col=[0xe2384a,0x3a8ae0,0x2fbf8a,0xff8a3a,0x9a5cff][i%5];
    FM(new THREE.SphereGeometry(.15,18,12,0,TAU,0,PI/2),T(col,{spec:1}),cg,[0,0,0],null,.004);FM(new THREE.SphereGeometry(.15,18,12,0,TAU,PI/2,PI/2),T(0xfffdf6,{spec:.6}),cg,null,null,.004);FM(TOR(.15,.012,TAU,24),PLAIN(0x3a3046),cg,null,[PI/2,0,0],0);
-   const tg=new THREE.Mesh(new THREE.PlaneGeometry(.44,.183),new THREE.MeshBasicMaterial({map:tagTex(word),transparent:true}));tg.position.set(0,.24,.02);tg.rotation.x=-.75;cg.add(tg);return cg}
+   const tg=new THREE.Mesh(new THREE.PlaneGeometry(.44,.183),new THREE.MeshBasicMaterial({map:tagTex(word,OPTC[i%5]),transparent:true}));tg.position.set(0,.24,.02);tg.rotation.x=-.75;cg.add(tg);return cg}
  const SLOT=[[-.44,-.4],[.44,-.4],[0,-.04],[.46,.3]];
  const st={name:'Grappin',g,spot:[0,0,1.25],yaw:faceYaw(g),joy:true,main:'Descendre',unit:'Capsule',bank:QCLAW,n:6,win:'Reine du grappin !',
    cam:[[0,2.6,2.4],[0,1.2,-.3]],camP:[[0,2.75,2.9],[0,1.18,-.3]],fovL:50,fovP:64,hint:'Déplace la pince avec le joystick, puis « Descendre » sur la bonne orthographe.',
@@ -510,11 +510,11 @@ const QCHAMB=[
 {const g=fstall(-11.2,8.6,PI*.7,{w:4.2,d:2.6,c1:'#2fbf8a',c2:'#fff6ea',title:'CHAMBOULE-TOUT',wall:'#1f3a5a'});const CH={g,piles:[],ball:null,thr:null};
  W(3.9,.12,.7,WOOD(0x8a5a3a),g,0,.98,-.75,0,true);[-1.7,1.7].forEach(x=>FM(rbox(.12,.95,.6,.03,1),WOOD(0x6b4a34),g,[x,.5,-.75],null,.004));
  W(3.9,.08,.3,WOOD(0x8a5a3a),g,0,.2,-.2,0,true);
- const ballG=SPH(.09,14,10);const PX=[-1.35,-.45,.45,1.35],CC=[0xe2384a,0x3a8ae0,0xffb02e,0x9a5cff],canG=CYL(.075,.075,.19,16),rimG=CYL(.077,.077,.02,16);
+ const ballG=SPH(.09,14,10);const PX=[-1.35,-.45,.45,1.35],CC=OPTC.map(c=>parseInt(c.slice(1),16))/* R3 : boîtes de la même couleur que les bulles */,canG=CYL(.075,.075,.19,16),rimG=CYL(.077,.077,.02,16);
  const canMat=CC.map(c=>T(c,{spec:.7})),rim=SHINY(0xd8dde6);
  function buildPile(i,word){const P_={i,word,cans:[],g:G(g,[PX[i],1.04,-.75])};const pos=[[-.16,0],[0,0],[.16,0],[-.08,1],[.08,1],[0,2]];
    pos.forEach(([x,r])=>{const c=G(P_.g,[x,.095+r*.19,0]);FM(canG,canMat[i],c,null,null,.003);FM(rimG,rim,c,[0,.095,0],null,0);FM(rimG,rim,c,[0,-.095,0],null,0);c.userData={home:c.position.clone(),vel:new V3(),spin:new V3()};P_.cans.push(c)});
-   const tg=new THREE.Mesh(new THREE.PlaneGeometry(.78,.32),new THREE.MeshBasicMaterial({map:tagTex(word),transparent:true}));tg.position.set(0,.85,0);P_.g.add(tg);P_.tag=tg;
+   const tg=new THREE.Mesh(new THREE.PlaneGeometry(.78,.32),new THREE.MeshBasicMaterial({map:tagTex(word,OPTC[i%5]),transparent:true}));tg.position.set(0,.85,0);P_.g.add(tg);P_.tag=tg;
    const n=new THREE.Mesh(new THREE.CircleGeometry(.12,20),new THREE.MeshBasicMaterial({map:discTex(String(i+1),OPTC[i]),transparent:true}));n.position.set(-.42,.95,.01);P_.g.add(n);return P_}
  const ball=FM(ballG,T(0xfff6ea,{spec:.5}),g,[0,0,0],null,.003);ball.visible=false;FDYN.add(ball);CH.ball=ball;
  const st={name:'Chamboule-tout',g,spot:[.2,0,2.05],yaw:faceYaw(g),joy:false,main:null,unit:'Lancer',bank:QCHAMB,n:7,win:'Quel lancer !',

@@ -55,8 +55,8 @@ function drawBoard(txt,fill,col){const c=BOOTH.bctx,w=1600,h=300;c.fillStyle='#1
   const bw=c.measureText(blank).width;if(fill){c.fillStyle=col;c.fillText(fill,x,y)}c.strokeStyle=fill?col:'#ffd23a';c.lineWidth=8;c.beginPath();c.moveTo(x-6,y+18);c.lineTo(x+bw+6,y+18);c.stroke();
   x+=bw+15;c.fillStyle='#fdfbf5';c.fillText(parts[1]||'',x,y);BOOTH.btex.needsUpdate=true}
 const BCOL=[0xff4a6a,0x3a8ae0,0xffb02e,0x2fbf8a];
-function tagTex(word){const c=document.createElement('canvas');c.width=384;c.height=160;const x=c.getContext('2d');x.fillStyle='#fffdf6';x.beginPath();if(x.roundRect)x.roundRect(6,6,372,148,34);else x.rect(6,6,372,148);x.fill();
-  x.lineWidth=10;x.strokeStyle='#3a2a4a';x.stroke();let fs=92;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`;while(x.measureText(word).width>330&&fs>40){fs-=4;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`}
+function tagTex(word,col){const c=document.createElement('canvas');c.width=384;c.height=160;const x=c.getContext('2d');x.fillStyle='#fffdf6';x.beginPath();if(x.roundRect)x.roundRect(6,6,372,148,34);else x.rect(6,6,372,148);x.fill();
+  x.lineWidth=col?18:10;x.strokeStyle=col||'#3a2a4a';x.stroke();let fs=92;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`;while(x.measureText(word).width>330&&fs>40){fs-=4;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`}
   x.fillStyle='#2a1a3a';x.textAlign='center';x.textBaseline='middle';x.fillText(word,192,86);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 function clearBalloons(){BOOTH.balloons.forEach(b=>{BG.remove(b.g);b.meshes.forEach(m=>{const k=SHOOT.indexOf(m);if(k>=0)SHOOT.splice(k,1)})});BOOTH.balloons=[]}
 function spawnBalloons(q){clearBalloons();const opts=[q[1],...q[2]].sort(()=>Math.random()-.5),n=opts.length,xs=n===2?[-.95,.95]:n===3?[-1.35,0,1.35]:[-1.55,-.52,.52,1.55];

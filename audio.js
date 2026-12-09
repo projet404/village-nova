@@ -1,13 +1,13 @@
 'use strict';
 /* ===== audio: everything synthesised with WebAudio (no files). Original music only. ===== */
 const SFX=(()=>{
- let ctx=null,master,musG,sfxG,ambG,noiseBuf,muted=false,started=false;
- try{muted=localStorage.getItem('nova-mute')==='1'}catch(e){}
+ let ctx=null,master,musG,sfxG,ambG,noiseBuf,muted=false,started=false,musOff=false,fxOff=false;
+ try{muted=localStorage.getItem('nova-mute')==='1';musOff=localStorage.getItem('nova-mus-off')==='1';fxOff=localStorage.getItem('nova-fx-off')==='1'}catch(e){}/* R2 : musique et bruitages coupables séparément */
  const N=n=>440*Math.pow(2,(n-69)/12);
  function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
    master=ctx.createGain();master.gain.value=muted?0:1;
    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master.connect(comp);comp.connect(ctx.destination);
-   musG=ctx.createGain();musG.gain.value=.32;musG.connect(master);sfxG=ctx.createGain();sfxG.gain.value=.7;sfxG.connect(master);ambG=ctx.createGain();ambG.gain.value=.5;ambG.connect(master);
+   musG=ctx.createGain();musG.gain.value=musOff?0:.32;musG.connect(master);sfxG=ctx.createGain();sfxG.gain.value=fxOff?0:.7;sfxG.connect(master);ambG=ctx.createGain();ambG.gain.value=fxOff?0:.5;ambG.connect(master);
    loadSamples();noiseBuf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const now=()=>ctx.currentTime;
  /* J12 : vrais enregistrements (domaine public, Wikimedia Commons « Wiehern.ogg ») ; la synthèse reste en secours */
@@ -61,7 +61,7 @@ const SFX=(()=>{
   bird(t){const f=2200+Math.random()*1600;for(let i=0;i<2+((Math.random()*3)|0);i++){tone(f,t+i*.11,.09,{v:.025,to:f*1.35,glide:.06,dest:ambG})}},
   duck(t){for(let i=0;i<2;i++)noise(t+i*.16,.1,{f:900,q:6,v:.08,dest:ambG})},
  };
- function play(n,o){if(!ctx||muted||!S[n])return;try{S[n](now()+.01,o)}catch(e){}}
+ function play(n,o){if(!ctx||muted||fxOff||!S[n])return;try{S[n](now()+.01,o)}catch(e){}}
  /* --- music: two original loops written for the game --- */
  /* village: gentle waltz-pop in F major, I–vi–IV–V with a music-box melody */
  const VIL={bpm:84,len:32,chords:[[53,57,60,64],[50,53,57,60],[46,50,53,57],[48,52,55,58]],
@@ -74,7 +74,7 @@ const SFX=(()=>{
    mel:[79,null,76, 77,79,81, 79,null,76, 72,null,null, 74,null,77, 76,null,74, 72,null,71, 72,null,null, 76,null,74, 72,74,76, 77,null,79, 81,null,null, 79,null,77, 76,null,74, 76,null,72, 72,null,null]};
  let song=null,step=0,nextT=0,timer=null;
  function setSong(s){if(song===s)return;song=s;step=0;if(ctx)nextT=now()+.08}
- function schedule(){if(!ctx||muted||!song){return}const sp=60/song.bpm/2;while(nextT<now()+.15){const t=nextT,st=step%song.len,bar=Math.floor(step/8)%4,ch=song.chords[bar];
+ function schedule(){if(!ctx||muted||!song){return}if(musOff){nextT=now()+.08;return}const sp=60/song.bpm/2;while(nextT<now()+.15){const t=nextT,st=step%song.len,bar=Math.floor(step/8)%4,ch=song.chords[bar];
      if(song.waltz){const sp3=60/song.bpm;const b3=st%3,bar3=Math.floor(st/12)%4,c3=song.chords[bar3];if(b3===0)tone(N(c3[0]-12),t,sp3*.9,{type:'triangle',v:.16,dest:musG,lp:800});else c3.forEach(n=>tone(N(n+12),t,sp3*.5,{type:'square',v:.016,dest:musG,lp:2400}));
        const m=song.mel[st];if(m){tone(N(m),t,sp3*.9,{type:'square',v:.03,dest:musG,lp:3200});tone(N(m+12),t,sp3*.6,{type:'sine',v:.03,dest:musG})}if(b3===0&&st%12===0)noise(t,.08,{f:3000,q:2,v:.03,dest:musG});
        nextT+=sp3;step++;continue}
@@ -92,22 +92,36 @@ const SFX=(()=>{
      nextT+=sp;step++}}
  function start(){if(started)return;started=true;init();if(!ctx)return;if(ctx.state==='suspended')ctx.resume();nextT=now()+.1;timer=setInterval(schedule,40)}
  function setMute(m){muted=m;try{localStorage.setItem('nova-mute',m?'1':'0')}catch(e){}if(ctx){master.gain.cancelScheduledValues(now());master.gain.setTargetAtTime(m?0:1,now(),.05);if(!m)nextT=now()+.1}}
- return {play,start,setSong,setMute,get muted(){return muted},get ctx(){return ctx},VIL,DAN,FAI};
+ function setMus(m){musOff=m;try{localStorage.setItem('nova-mus-off',m?'1':'0')}catch(e){}if(ctx){musG.gain.setTargetAtTime(m?0:.32,now(),.05);if(!m)nextT=now()+.1}}
+ function setFx(m){fxOff=m;try{localStorage.setItem('nova-fx-off',m?'1':'0')}catch(e){}if(ctx){sfxG.gain.setTargetAtTime(m?0:.7,now(),.05);ambG.gain.setTargetAtTime(m?0:.5,now(),.05)}}
+ return {play,start,setSong,setMute,setMus,setFx,get musOff(){return musOff},get fxOff(){return fxOff},get muted(){return muted},get ctx(){return ctx},VIL,DAN,FAI};
 })();
 /* ---- dance music: the player's own song (music/danse.mp3) ---- */
 const DMUS=(()=>{let a=null,bad=false,on=false;
  function el(){if(a||bad)return a;try{a=new Audio('music/danse.mp3');a.loop=true;a.preload='auto';a.volume=.75;a.addEventListener('error',()=>{bad=true;a=null})}catch(e){bad=true}return a}
- return {want(w){if(w===on)return !!a&&!bad;on=w;const x=el();if(!x)return false;if(w&&!SFX.muted){x.currentTime=0;const p=x.play();if(p&&p.catch)p.catch(()=>{bad=true})}else x.pause();return !bad},
+ return {want(w){if(w===on)return !!a&&!bad;on=w;const x=el();if(!x)return false;if(w&&!SFX.muted&&!SFX.musOff){x.currentTime=0;const p=x.play();if(p&&p.catch)p.catch(()=>{bad=true})}else x.pause();return !bad},
    mute(m){if(a&&m)a.pause();on=false}};
 })();
-/* ---- sound button ---- */
+/* ---- sound button (R2 : un petit menu — musique, bruitages, tout couper) ---- */
 {const b=document.createElement('button');b.className='pill snd';b.id='sndBtn';const ico=m=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${m?'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'}</svg>`;
- const upd=()=>{b.innerHTML=ico(SFX.muted);b.setAttribute('aria-label',SFX.muted?'Remettre le son':'Couper le son');b.title=b.getAttribute('aria-label')};upd();
- b.addEventListener('click',e=>{e.stopPropagation();SFX.start();SFX.setMute(!SFX.muted);DMUS.mute(SFX.muted);upd();toast(SFX.muted?'Son coupé':'Son activé')});
+ const pan=document.createElement('div');pan.id='sndPan';pan.hidden=true;
+ pan.style.cssText='position:fixed;z-index:60;background:#fffdf6;color:#2a1a3a;border-radius:16px;padding:8px;box-shadow:0 6px 22px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:6px;min-width:210px;font:700 15px "M PLUS Rounded 1c",system-ui,sans-serif';
+ document.body.appendChild(pan);
+ const allOff=()=>SFX.muted||(SFX.musOff&&SFX.fxOff);
+ const upd=()=>{b.innerHTML=ico(allOff());b.setAttribute('aria-label','Son : musique et bruitages');b.title=b.getAttribute('aria-label');
+   const row=(k,txt,on)=>`<button data-k="${k}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;background:${on?'#d9f5e4':'#f6dde2'};color:#2a1a3a">${txt}<b style="color:${on?'#1f8a4a':'#c02a4a'}">${on?'oui':'non'}</b></button>`;
+   pan.innerHTML=row('mus','🎵 Musique',!SFX.muted&&!SFX.musOff)+row('fx','🔔 Bruitages',!SFX.muted&&!SFX.fxOff)+`<button data-k="all" style="border:0;border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;background:#3a2a4a;color:#fff">${allOff()?'🔊 Tout remettre':'🔇 Tout couper'}</button>`};upd();
+ const place=()=>{const r=b.getBoundingClientRect();pan.style.top=(r.bottom+6)+'px';pan.style.left=Math.max(6,Math.min(innerWidth-226,r.left))+'px'};
+ b.addEventListener('click',e=>{e.stopPropagation();SFX.start();upd();place();pan.hidden=!pan.hidden});
+ pan.addEventListener('click',e=>{e.stopPropagation();const k=e.target.closest('button')&&e.target.closest('button').dataset.k;if(!k)return;SFX.start();
+   if(k==='all'){const off=!allOff();SFX.setMute(false);SFX.setMus(off);SFX.setFx(off);toast(off?'Musique et bruitages coupés':'Musique et bruitages remis')}
+   else{if(SFX.muted){SFX.setMute(false);SFX.setMus(true);SFX.setFx(true)}if(k==='mus'){SFX.setMus(!SFX.musOff);toast(SFX.musOff?'Musique coupée':'Musique remise')}else{SFX.setFx(!SFX.fxOff);toast(SFX.fxOff?'Bruitages coupés':'Bruitages remis')}}
+   if(SFX.musOff)DMUS.mute(true);upd()});
+ addEventListener('pointerdown',e=>{if(!pan.hidden&&!pan.contains(e.target)&&e.target!==b&&!b.contains(e.target))pan.hidden=true},true);
  const tr=document.querySelector('.tr');tr.insertBefore(b,tr.firstChild)}
 /* first touch starts the audio (browser rule) */
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>SFX.start(),{once:false,passive:true}));
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.id!=='sndBtn')SFX.play('click')},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.id!=='sndBtn'&&!b.closest('#sndPan'))SFX.play('click')},true);
 /* ---- hooks into the game ---- */
 {const _add=addPts;addPts=function(n){_add(n);if(n>0)SFX.play('coin')}}
 {const _t=toast;toast=function(s){_t(s);if(/^Raté|Dommage|Plus de vies/.test(s))SFX.play('error');else if(/est à toi|Bravo|Parfait|Super/.test(s))SFX.play('success')}}
