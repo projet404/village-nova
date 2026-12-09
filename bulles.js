@@ -20,6 +20,9 @@ function bulPop(b,quiet,byMe){const i=BUL.list.indexOf(b);if(i<0)return;BUL.list
   PA.burst(p.x,p.y,p.z,10,1.2*b.k,{c:()=>hueC(Math.random()),s:.035*Math.min(b.k,4),life:.45,h:1});if(byMe&&b.pts)addPts(5);try{SFX.play('pop')}catch(_){}}
 /* souffler des bulles depuis un point, vers l'avant de Nova (plus grosses et plus rapides quand Nova est géant(e)) */
 function bulBlow(from,n){const fx=Math.sin(yaw),fz=Math.cos(yaw),k=Math.max(.3,pl.scale.x||1);for(let i=0;i<(n||8);i++)setTimeout(()=>bulAdd(from.x+rnd(-.08,.08)*k,from.y+rnd(-.05,.05)*k,from.z+rnd(-.08,.08)*k,fx*1.1*k,fz*1.1*k,k),i*90)}
+/* S6 : les prouts font des bulles de savon (derrière Nova, géantes quand Nova est géant(e)) ; on les éclate pareil, 5 points chacune */
+function bulPet(){const s=pl.scale.x||1,k=Math.max(.3,s),bx=-Math.sin(yaw),bz=-Math.cos(yaw),n=3+Math.floor(Math.random()*3);
+  for(let i=0;i<n;i++)setTimeout(()=>{const p=pl.position;bulAdd(p.x+bx*.75*k+rnd(-.15,.15)*k,p.y+.7*s+rnd(-.1,.1)*k,p.z+bz*.75*k+rnd(-.15,.15)*k,bx*.9*k,bz*.9*k,k)},i*80)}
 VILLAGE.anim.push(t=>{const dt=clamp(t-(BUL.t||t),0,.05);BUL.t=t;BUL.mat.uniforms.uT.value=t;if(!BUL.list.length)return;
   const P=pl.position,s=pl.scale.x||1;
   for(let i=BUL.list.length-1;i>=0;i--){const b=BUL.list[i],m=b.m,p=m.position;b.age+=dt;

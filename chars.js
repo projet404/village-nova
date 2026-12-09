@@ -136,7 +136,9 @@ ACC.push(
 );
 /* ---- apply a character: skin, head shape, face style, body build ---- */
 const TOPG={f:RG.top[0].geometry,m:lathe([[.088,0],[.091,.05],[.099,.11],[.11,.17],[.118,.22],[.117,.262],[.095,.3],[.05,.322],[0,.33]])};
-function applyChar(i){CH=CHARS[i]||CHARS[0];setC(skinM,CH.skin[0]);skinM.uniforms.uTint.value.set(CH.skin[1]);setC(headMesh.material,CH.skin[0]);headMesh.material.uniforms.uTint.value.set(CH.skin[1]);
+/* O13 : noms choisis par le joueur (SV.cn[id]) ; le nom d'origine est gardé dans n0 */
+function charNames(){if(typeof SV==='undefined'||!SV||!SV.cn)return;CHARS.forEach(c=>{if(c.n0==null)c.n0=c.n;c.n=SV.cn[c.id]||c.n0})}
+function applyChar(i){charNames();CH=CHARS[i]||CHARS[0];setC(skinM,CH.skin[0]);skinM.uniforms.uTint.value.set(CH.skin[1]);setC(headMesh.material,CH.skin[0]);headMesh.material.uniforms.uTint.value.set(CH.skin[1]);
   CHF=Object.assign({},CHF0,CH.face,{id:CH.id});lastFace='';reshapeHead(CH.fp);BODYW=CH.w;hg.scale.set(1/BODYW,1,1);inner.scale.setScalar(CH.h);
   const tp=RG.top[0],tg=TOPG[CH.g];if(tp.geometry!==tg){tp.geometry=tg;tp.children.forEach(c=>{if(c.userData.ol)c.geometry=tg})}RG.bot[0].scale.x=CH.g==='m'?.9:1;
   const h1=document.querySelector('.name h1');if(h1)h1.textContent=CH.n;document.title=CH.n+' sur la place'}

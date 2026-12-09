@@ -13,7 +13,7 @@ const HAIRC=[[0xe4e6f0,'argent'],[0x2a2733,'noir'],[0xf08bb5,'rose'],[0x3b4f9a,'
 const KEY='nova-save-v1';
 let SV={pts:300,own:{o:[0],h:[0],a:[ACC.findIndex(a=>a.u==='aim')],p:[0],e:['#f0a030']},lo:{o:0,oc:null,h:0,hc:0xe4e6f0,a:{},p:0,ps:0,e:'#f0a030'}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.own&&s.lo)SV=Object.assign(SV,s)}catch(e){}
-if(!SV.ch)SV.ch='nova';if(!SV.los)SV.los={};
+if(!SV.ch)SV.ch='nova';if(!SV.los)SV.los={};SV.cn=SV.cn||{};/* O13 : noms des personnages choisis par le joueur */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
 /* triche = points illimités seulement (on achète quand même chaque chose) */const CHEAT=()=>false,CHEATON=()=>!!SV.cheat,CHEATPTS=999999;if(SV.cheat)SV.pts=CHEATPTS;const owns=(k,i)=>CHEAT()||SV.own[k].includes(i);
 const ptsEl=$('pts');
@@ -78,7 +78,8 @@ function renderTabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" 
 function renderBody(){let h='';
   if(tab==='perso'){h+='<h3>Choisis ton personnage</h3><div class="grid">'+CHARS.map((c,i)=>{const key='c:'+i;want(key);const on=c===CH;
       return `<button class="card tall" data-char="${i}" aria-pressed="${on}"><span class="ph"><img data-k="${key}" alt=""${THUMB[key]?` src="${THUMB[key]}" class="ok"`:''}></span><span class="nm">${esc(c.n)}</span>${on?'<span class="tag on">Choisi</span>':''}</button>`}).join('')+'</div>';
-    h+=`<p class="note">${esc(CH.n)} · ${esc(CH.d)}. Chaque personnage garde sa tenue, sa coiffure et ses accessoires ; les points, les maisons et le compagnon sont partagés.</p>`}
+    h+=`<p class="note">${esc(CH.n)} · ${esc(CH.d)}. Chaque personnage garde sa tenue, sa coiffure et ses accessoires ; les points, les maisons et le compagnon sont partagés.</p>`;
+    /* O13 : changer le nom de son personnage */h+=`<h3>Nom de ton personnage</h3><div class="cnRow"><input id="cnIn" maxlength="16" autocomplete="off" value="${esc(CH.n)}" aria-label="Nom du personnage"><button data-cn="ok">Renommer</button>${CH.n0&&CH.n!==CH.n0?`<button data-cn="def">Reprendre « ${esc(CH.n0)} »</button>`:''}</div>`}
   else if(tab==='tenues'){h+=`<h3>Tenues de ${esc(CH.n)}</h3><div class="grid g2">`+OUT.map((o,i)=>o.c===CH.id||(CH.id==='nova'&&i===0)?card('o',i,o.n,OUTP[i],i===outfitIdx,o.f,'o:'+i,1):'').join('')+'</div>';
     h+='<h3>Classiques</h3><div class="grid g2">'+OUT.map((o,i)=>o.f||o.c||!forChar(o)||(CH.id==='nova'&&i===0)?'':card('o',i,o.n,OUTP[i],i===outfitIdx,0,'o:'+i,1)).join('')+'</div>';
     h+='<h3>Incroyables</h3><div class="grid g2">'+OUT.map((o,i)=>o.f&&!o.c&&forChar(o)?card('o',i,o.n,OUTP[i],i===outfitIdx,1,'o:'+i,1):'').join('')+'</div>';
@@ -109,6 +110,7 @@ function renderBuy(){const b=$('buyBar');if(!pending){b.hidden=true;return}const
 function cancelPreview(){if(!pending)return;pending=null;applyLO()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cancelPreview();tab=b.dataset.t;renderTabs();renderBody()});
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.cn){charRename(d.cn==='def'?'':($('cnIn')||{}).value||'');return}
   if(d.char!=null){switchChar(+d.char)}
   else if(d.kind){const k=d.kind,i=+d.i,key=k==='e'?EYEC[i][0]:i,own=priceOf(k,i)===0||owns(k,key);
     if(own){cancelPreview();wear(k,i,true)}else{if(pending)applyLO();pending={k,i};wear(k,i,false)}}
@@ -135,6 +137,9 @@ $('wardBtn').addEventListener('click',()=>$('sheet').hidden?openSheet():closeShe
 setTimeout(()=>{OUT.forEach((o,i)=>want('o:'+i))},1500);
 
 /* ---- secret code ---- */
+function charRename(v){v=String(v).replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,16);charNames();const n0=CH.n0||CH.n;if(!v||v===n0)delete SV.cn[CH.id];else SV.cn[CH.id]=v;save();
+  charNames();const h1=document.querySelector('.name h1');if(h1)h1.textContent=CH.n;document.title=CH.n+' sur la place';if(typeof refreshSigns==='function')refreshSigns();renderBody();toast('Ton personnage s’appelle maintenant '+CH.n+' !')}
+$('sheet').addEventListener('keydown',e=>{if(e.target&&e.target.id==='cnIn'){e.stopPropagation();if(e.key==='Enter')charRename(e.target.value)}});
 $('codeOk').addEventListener('click',checkCode);$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')checkCode()});$('codeNo').addEventListener('click',()=>$('codeBox').hidden=true);
 function openCode(){$('codeBox').hidden=false;$('codeIn').value='';$('codeMsg').textContent=CHEATON()?'Le mode triche est actif. Retape le code pour le désactiver.':'';setTimeout(()=>{try{$('codeIn').focus()}catch(e){}},50)}
 function checkCode(){const v=$('codeIn').value.trim();if(v==='314159'){SV.cheat=!SV.cheat;if(SV.cheat){SV.ptsBak=SV.pts;SV.pts=CHEATPTS}else{SV.pts=SV.ptsBak||0;delete SV.ptsBak}save();showPts();refreshSigns();$('codeBox').hidden=true;toast(SV.cheat?'Mode triche activé : points illimités !':'Mode triche désactivé');

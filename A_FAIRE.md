@@ -30,7 +30,7 @@
 - [ ] J15 Licorne « classique » (blanche, crinière arc-en-ciel…) avec ailes ; on peut VOLER en licorne ; jeu de français dans le ciel : anneaux à traverser pour gagner des points.
 - [ ] J17 Ranger vêtements, coiffures, accessoires, etc. dans le sac.
 - [ ] J18 Voler avec jetpack, ailes, animal volant, etc.
-- [ ] J19 Ponts du lac plus hauts : on doit pouvoir passer dessous en barque.
+- [x] J19 (v111) Ponts du lac plus hauts : on doit pouvoir passer dessous en barque. À faire valider.
 - [ ] J20 Plus de monde qui se promène et qui fait des choses : tenir un stand, caissier/caissière, soigner les chevaux, traire… et on peut tous les aider.
 - [ ] J21 Crottins de cheval de temps en temps ; sur une route ou un chemin, perte de points si on ne les ramasse pas et ne les met pas au compost (bac à compost dans le jardin partagé).
 - [ ] J22 Choisir le nom de son personnage, de son cheval, de son compagnon (garder les noms d'origine par défaut).
@@ -83,7 +83,7 @@
 - [ ] O10 Voilier : course avec les copains (sans jeu de français), points selon la place (1er, 2e, 3e).
 - [x] O11 (v104) Naviguer sur toute la surface de la mer ; si c'est la limite de la carte, mettre des bouées de limite.
 - [x] O12 (v104) À cheval dans les écuries : les murs gênent la vue.
-- [ ] O13 Le joueur peut changer le nom de son personnage (= J22 en partie).
+- [x] O13 (v111) Le joueur peut changer le nom de son personnage (Garde-robe → Personnage → « Nom de ton personnage ») (= J22 en partie, reste cheval et compagnon). À faire valider.
 - [x] O14 Petit message en haut quand un joueur se connecte / se déconnecte.
 - [x] O15 Stand de churros et chamboule-tout l'un sur l'autre : les séparer (v89).
 - [ ] O16 Mode « défi » pour les jeux de la fête (tir à l'arc, chamboule-tout, pistolet…) : classement des 3 premiers avec points gagnés.
@@ -107,17 +107,18 @@
 - [x] R3 Tir à l'arc : les réponses sont inversées entre les bulles de couleur du haut et les panneaux des réponses (trompeur) ; vérifier que ça n'arrive pas ailleurs dans le jeu. Vérifié : seul le tir à l'arc était inversé ; le chamboule-tout avait des boîtes de couleurs différentes des bulles (corrigé).
 - [x] R4 Quand on quitte le jeu et qu'on revient, on réapparaît sur la place : revenir là où on était, avec le sac comme il était, la taille, etc.
 
-## Liste S (9 déc.) — S2, S3, S4, S7, S9 faits en v109 ; S2, S4, S7, S9 validés le 9 déc. ; sol unique et chemin corrigés en v110 (à faire valider)
-- [ ] S1 Déplacer le stand « Roue des homophones » (violet, Allée des jeux) pour le mettre devant l'accès aux autos tamponneuses sans gêner le passage (décidé par l'utilisatrice le 9 déc.). C'est un jeu de français : il rapporte des points et il est dans `BONUSJ`, à vérifier après le déplacement.
+## Liste S (9 déc.) — S2, S3, S4, S7, S9 faits en v109 ; S2, S4, S7, S9 validés le 9 déc. ; sol unique et chemin corrigés en v110 ; S1, S6, S8, S11 faits en v111 (à faire valider)
+- [x] S1 (v111) Déplacer le stand « Roue des homophones » (violet, Allée des jeux) pour le mettre devant l'accès aux autos tamponneuses sans gêner le passage : il est maintenant juste à droite de l'allée pavée qui mène à la porte nord (il était posé au milieu du passage). Vérifié : il rapporte toujours 5 points (questions en fenêtre, comptées dans `BONUSJ` « Questions surprises »).
 - [x] S2 (v109) Stand de lancer d'anneaux posé sur un chemin, et ce chemin ne va pas jusqu'au bout : stand décalé à côté, l'allée centrale va jusqu'à l'Allée des jeux.
 - [x] S3 (v109, repris en v110) Chemin du côté du panneau « Fête foraine – entrée nord » mal fait. v110 : le chemin s'arrête à la porte, il n'entre plus dans la fête.
 - [x] S4 (v109) Enlever le panneau « Fête foraine – jeux » près de la porte d'entrée nord ; garder le panneau « Fête foraine – entrée nord ».
 - [ ] S5 **Bug sur téléphone seulement** : en entrant dans le centre commercial « Les Galeries », beaucoup d'éléments, dont le sol, deviennent noirs ; pareil en ressortant.
-- [ ] S6 Quand le personnage pète, il pète des bulles de savon transparentes arc-en-ciel. **Aussi en géant(e) : bulles géantes** (comme S9), et éclater ces bulles doit marcher pareil.
+- [x] S6 (v111) Quand le personnage pète, il pète des bulles de savon transparentes arc-en-ciel (derrière lui). Aussi en géant(e) : bulles géantes. On les éclate pareil (5 points par bulle).
 - [x] S7 (v109) Action « Faire des bulles » : chaque bulle éclatée rapporte 5 points.
-- [ ] S8 Un comptoir dans chaque boutique du centre commercial pour ouvrir le menu complet de la boutique.
+- [x] S8 (v111) Un comptoir « Caisse » dans chaque boutique du centre commercial (Mode & Accessoires, Coffre à jouets, Déco & Maison ; l'épicerie et le café avaient déjà le leur) pour ouvrir le menu complet de la boutique.
 - [x] S9 (v109) En géant(e), les bulles ne se voient pas et éclatent tout de suite (on l'entend au son) : sans doute nées dans la tête du personnage. Corriger, et faire des bulles géantes quand on est géant(e).
 - [x] S10 (v110) La fête foraine et l'Allée des jeux n'ont plus qu'un seul sol (les deux sols se mélangeaient et cachaient les pavés de l'allée centrale).
+- [x] S11 (ajouté le 9 déc., fait en v111) La route pavée qui mène aux autos tamponneuses était en partie cachée dans la fête foraine (par le stand « Roue des homophones », posé devant la porte nord, et les pavés s'arrêtaient au milieu de la fête) : stand déplacé (S1), pavés prolongés de l'Allée des jeux jusqu'à la porte nord puis jusqu'au bord de la piste. À faire valider.
 
  (avec l'utilisatrice, pas à pas)
 - [ ] Multijoueur (Firebase, gratuit) — **code fait (v69)**, reste à faire avec l'utilisatrice (voir FIREBASE_GUIDE.md) :

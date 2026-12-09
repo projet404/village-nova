@@ -61,7 +61,7 @@ const ISL={x:80,z:-72,r:4};
  /* weeping tree on the island */
  PK.isl=g}
 /* ---------- bridge from the north shore to the island ---------- */
-const BRG={x:ISL.x,z0:0,z1:ISL.z+ISL.r-.6,w:2.1,H:1.05};
+/* J19 : ponts plus hauts (H 2,7 m au lieu de 1,05) : on passe dessous en barque */const BRG={x:ISL.x,z0:0,z1:ISL.z+ISL.r-.6,w:2.1,H:2.7};
 {let z=ISL.z+ISL.r;while(LAKE.k(BRG.x,z)<1.0)z+=.1;BRG.z0=z+1.2;
  BRG.h=z=>{const t=clamp((BRG.z0-z)/(BRG.z0-BRG.z1),0,1);return lerp(0,.3,t)+BRG.H*Math.sin(PI*t)};
  const g=G(S),L_=BRG.z0-BRG.z1,N=24,deck=WOOD(0xb5814f),rail=WOOD(0x8a5a3a);
@@ -77,7 +77,7 @@ const BRG={x:ISL.x,z0:0,z1:ISL.z+ISL.r-.6,w:2.1,H:1.05};
  [BRG.z0,BRG.z1].forEach(z=>[-1,1].forEach(s=>{const y=BRG.h(z)+1.15;FM(rbox(.2,.26,.2,.04,1),PLAIN(0x2a2733),g,[BRG.x+s*(BRG.w/2-.06),y,z],null,0);const gl=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,.14),LIT(0xffe6a0));gl.position.set(BRG.x+s*(BRG.w/2-.06),y,z);g.add(gl)}));
  PK.bridge=g}
 /* ---------- second bridge: island → south shore, so a path crosses the middle of the lake ---------- */
-const BRG2={x:ISL.x,z0:0,z1:ISL.z-ISL.r+.6,w:2.1,H:1.05,ok:false};
+const BRG2={x:ISL.x,z0:0,z1:ISL.z-ISL.r+.6,w:2.1,H:2.7,ok:false};
 {let z=ISL.z-ISL.r;while(LAKE.k(BRG2.x,z)<1.0&&z>LAKE.z-LAKE.rz*1.5)z-=.1;BRG2.z0=z-1.2;BRG2.ok=true;
  BRG2.h=z=>{const t=clamp((z-BRG2.z0)/(BRG2.z1-BRG2.z0),0,1);return lerp(0,.3,t)+BRG2.H*Math.sin(PI*t)};
  const g=G(S),L_=BRG2.z1-BRG2.z0,N=28,deck=WOOD(0xb5814f),rail=WOOD(0x8a5a3a);
@@ -85,10 +85,12 @@ const BRG2={x:ISL.x,z0:0,z1:ISL.z-ISL.r+.6,w:2.1,H:1.05,ok:false};
  [-1,1].forEach(s=>{const P1=[],P2=[],AB=[];for(let i=0;i<=N;i++){const z=BRG2.z0+i/N*L_;P1.push(new V3(BRG2.x+s*(BRG2.w/2-.06),BRG2.h(z)+1.0,z));P2.push(new V3(BRG2.x+s*(BRG2.w/2-.06),BRG2.h(z)+.5,z));AB.push(new V3(BRG2.x+s*(BRG2.w/2-.2),BRG2.h(z)-.12,z))}
    [P1,P2].forEach((P_,k)=>FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P_),48,k?.035:.06,6),rail,g,null,null,.004));FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(AB),48,.1,6),rail,g,null,null,.004);
    for(let i=0;i<=10;i++){const z=BRG2.z0+i/10*L_;FM(rbox(.12,1.05,.12,.03,1),rail,g,[BRG2.x+s*(BRG2.w/2-.06),BRG2.h(z)+.52,z],null,.004);if(i%2===0)FM(SPH(.08,8,6),SHINY(0xffd23a),g,[BRG2.x+s*(BRG2.w/2-.06),BRG2.h(z)+1.1,z],null,0)}
-   for(let i=0;i<=4;i++){const z=BRG2.z0+i/4*L_;FM(CYL(.14,.16,1.8,8),tm(0xd8d0c4,'stone'),g,[BRG2.x+s*(BRG2.w/2+.1),-.5+BRG2.h(z)*.2,z],null,.004)}});
+   for(let i=0;i<=4;i++){if(i===2)continue;/* J19 : plus de pilier au milieu (passage des barques) */const z=BRG2.z0+i/4*L_;FM(CYL(.14,.16,1.8,8),tm(0xd8d0c4,'stone'),g,[BRG2.x+s*(BRG2.w/2+.1),-.5+BRG2.h(z)*.2,z],null,.004)}});
  [BRG2.z0,BRG2.z1].forEach(z=>[-1,1].forEach(s=>{const y=BRG2.h(z)+1.15;FM(rbox(.2,.26,.2,.04,1),PLAIN(0x2a2733),g,[BRG2.x+s*(BRG2.w/2-.06),y,z],null,0);const gl=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,.14),LIT(0xffe6a0));gl.position.set(BRG2.x+s*(BRG2.w/2-.06),y,z);g.add(gl)}));PK.bridge2=g}
 const onBridge=(x,z,m=0)=>(Math.abs(x-BRG.x)<BRG.w/2+m&&z<BRG.z0+.4&&z>BRG.z1-.6)||(BRG2.ok&&Math.abs(x-BRG2.x)<BRG2.w/2+m&&z>BRG2.z0-.4&&z<BRG2.z1+.6);
 const bridgeH=z=>z>ISL.z?BRG.h(z):BRG2.h(z);
+/* J19 : une barque passe sous un pont seulement là où il est assez haut (sinon elle bute contre) */
+const bridgeLow=(x,z,m)=>onBridge(x,z,m)&&bridgeH(z)<2.15;
 /* ---------- dock (ponton) on the west shore ---------- */
 const DOCK={z:-76,w:2.2,y:.22,x0:0,x1:0};
 {let x=LAKE.x;while(LAKE.k(x,DOCK.z)<1.0)x-=.1;DOCK.x0=x-1.6;DOCK.x1=x+7.5;const g=G(S),L_=DOCK.x1-DOCK.x0,dk=WOOD(0xb5814f);
@@ -253,8 +255,8 @@ function boatEnd(){const b=BOAT.b;FRIDE.on=null;FAIRLOCK=false;act=null;$('acts'
   b.g.position.copy(b.home);b.g.rotation.set(0,b.hy,0);b.g.userData.oars.forEach(o=>o.rotation.set(0,0,0));b.busy=false;BOAT.b=null;pl.position.set(DOCK.x1-2.8,DOCK.y+.04,DOCK.z);yaw=-PI/2;cy=yaw+PI;vy=0;
   if(pet){pet.root.visible=true;pet.root.position.set(DOCK.x0-.5,0,DOCK.z+1)}ctxKey='';uiKey='';PN.burst(pl.position.x,.1,pl.position.z,16,1.2,{c:0xdff6ff,s:.08,life:.6,g:4})}
 {const _re=rideEnd;rideEnd=function(){if(FRIDE.on==='barque'){boatEnd();return}_re()}}
-const boatHit=(x,z,yw)=>{for(let k=-1;k<=1;k++){const px=x+Math.sin(yw)*k*1.15,pz=z+Math.cos(yw)*k*1.15;for(const L of LILY)if(Math.hypot(px-L[0],pz-L[1])<L[2]+.62)return true;}return false};
-const boatFree=(x,z)=>LAKE.k(x,z)<.9&&Math.hypot(x-ISL.x,z-ISL.z)>ISL.r+1.4&&!onBridge(x,z,1.2)&&!onDock(x,z,.6)&&Math.hypot(x-LAKE.x+4,z-LAKE.z+3)>1.4;
+const boatHit=(x,z,yw)=>{for(let k=-1;k<=1;k++){const px=x+Math.sin(yw)*k*1.15,pz=z+Math.cos(yw)*k*1.15;if(bridgeLow(px,pz,.7))return true;for(const L of LILY)if(Math.hypot(px-L[0],pz-L[1])<L[2]+.62)return true;}return false};
+const boatFree=(x,z)=>LAKE.k(x,z)<.9&&Math.hypot(x-ISL.x,z-ISL.z)>ISL.r+1.4&&!bridgeLow(x,z,1.2)&&!onDock(x,z,.6)&&Math.hypot(x-LAKE.x+4,z-LAKE.z+3)>1.4;
 FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='barque')return;const b=BOAT.b,g=b.g;let ix=jx+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0),iy=jy+((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0);
   const mag=Math.min(1,Math.hypot(ix,iy));if(mag>.08){const fx=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy);const ty=Math.atan2(fx*iy+rx*ix,fz*iy+rz*ix);let d=ty-BOAT.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));BOAT.yaw+=clamp(d,-1.4*dt,1.4*dt);
     if(!drag)cy+=Math.atan2(Math.sin(BOAT.yaw+PI-cy),Math.cos(BOAT.yaw+PI-cy))*dt*.8}

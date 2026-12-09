@@ -123,6 +123,12 @@ function furnishMall(R){const L0=R.L[0],B=R.base,col=(x,z,hx,hz)=>colBox(B.x+x,B
     sp.push({x:-9,z:8.5,r:1.2,label:'Plan du centre',fn:()=>toast('Au fond : Mode & Accessoires, Coffre à jouets, Déco & Maison. À gauche : Épicerie. À droite : Café.')})
     const pb=G(L0,[9.5,0,9.8]);FM(rbox(1.6,2.3,1.4,.06,1),PLAIN(0xffd23a),pb,[0,1.15,0],null,.005);const m2=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.4),fsignMat('PHOTO',{w:500,h:150,bg:'#e2384a'}));m2.position.set(0,2.05,.71);pb.add(m2);col(9.5,9.8,.8,.7);
     sp.push({x:9.5,z:8.6,r:1.1,label:'Photomaton (2 pts)',fn:()=>{if(SV.pts<2&&!CHEATON()){toast('Il faut 2 points');return}addPts(-2);const f=$('flash');if(f){f.style.transition='none';f.style.opacity=.9;setTimeout(()=>{f.style.transition='opacity .6s';f.style.opacity=0},60)}act={id:'pose',t:0,dur:1.6,fired:1};toast('Clic ! Quelle jolie photo !')}})}
+  /* S8 : un comptoir (caisse) dans chaque boutique pour ouvrir le menu complet (l'épicerie et le café ont déjà le leur) */
+  [[-8.3,-9.3,'Mode & Accessoires','#e05aa0',()=>openSheet('tenues')],[1.8,-9.3,'Le Coffre à jouets','#e2384a',()=>openSheet2('Jeux')],[8.1,-9.3,'Déco & Maison','#3a6ad8',()=>openSheet2()]].forEach(([x,z,n,bg,fn])=>{
+    const c=G(L0,[x,0,z]);FM(rbox(1.7,1.02,.7,.06,1),WOOD(0xc8935a),c,[0,.51,0],null,.005);FM(rbox(1.8,.06,.8,.02,1),PLAIN(0xfff6ea),c,[0,1.05,0],null,0);
+    FM(rbox(.42,.26,.34,.04,1),PLAIN(0x3a3448),c,[.45,1.21,-.05],null,.003);FM(rbox(.34,.16,.04,.02,1),PLAIN(0x9fe8c8),c,[.45,1.42,-.2],[-.3,0,0],0);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.36),fsignMat('Caisse',{w:600,h:144,bg}));m.position.set(0,.7,.36);c.add(m);col(x,z,.9,.4);
+    sp.push({x,z:z+1.15,r:1.3,label:'Comptoir · tout le magasin '+n,fn})});
   /* menus at the store fronts */sp.push({x:-13.3,z:-6.2,r:2.4,label:'Mode : toutes les tenues',fn:()=>openSheet('tenues')},{x:-9,z:-6.2,r:1.6,label:'Accessoires',fn:()=>openSheet('acc')},
     {x:0,z:-6.2,r:2.6,label:'Le Coffre à jouets (catalogue)',fn:()=>openSheet2('Jeux')},{x:13.3,z:-6.2,r:2.6,label:'Déco & Maison (catalogue)',fn:()=>openSheet2()})}
 /* frames (depend on the current character): outfits, toys, deco */

@@ -20,6 +20,9 @@ occ(20,18,64,64);
    const pg=new THREE.PlaneGeometry(4,25.6);pg.rotateX(-PI/2);wuv(pg,.45);const pm=new THREE.Mesh(pg,tm(0xfff0d8,'cobble'));pm.position.set(41.5,.02,74.8);pm.receiveShadow=true;g.add(pm);
    [-1,1].forEach(s=>{const cb=new THREE.Mesh(new THREE.BoxGeometry(.14,.12,25.6),tm(0xd8d0c4,'stone'));cb.position.set(41.5+s*2.07,.06,74.8);g.add(cb)});
    [[38.6,66],[44.4,70],[38.6,78],[44.4,82]].forEach(([x,z])=>lampPost(x,z));
+   /* S11 : les pavés continuent de l'Allée des jeux jusqu'à la porte nord (autos tamponneuses) : avant, ils s'arrêtaient au milieu de la fête */
+   {const L2=103.4-87.6,pg2=new THREE.PlaneGeometry(4,L2);pg2.rotateX(-PI/2);wuv(pg2,.45);const pm2=new THREE.Mesh(pg2,tm(0xfff0d8,'cobble'));pm2.position.set(41.5,.02,87.6+L2/2);pm2.receiveShadow=true;g.add(pm2);
+    [-1,1].forEach(s=>{const cb=new THREE.Mesh(new THREE.BoxGeometry(.14,.12,L2),tm(0xd8d0c4,'stone'));cb.position.set(41.5+s*2.07,.06,87.6+L2/2);g.add(cb)})}
    /* bunting across the midway */for(let k=0;k<4;k++){const z=64+k*6.5;catenary(g,[38.9,3.4,z],[44.1,3.4,z],.5,10,(p,i)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.2,.36,3),PLAIN(FLAGC[(i+k)%FLAGC.length]));m.position.copy(p);m.position.y-=.22;m.rotation.x=PI;g.add(m)});
      [38.9,44.1].forEach(x=>{FM(CYL(.06,.08,3.5,8),PLAIN(0xfff6ea),g,[x,1.75,z],null,.003);colCirc(x,z,.09)})}
    [[38.8,72.5,PI/2],[44.2,76.5,-PI/2]].forEach(([x,z,r])=>{const b=G(g,[x,0,z],[0,r,0]);bench(b);colBox(x,z,.35,.95)})}
@@ -65,7 +68,7 @@ function bumperCar(g,col){const c=G(g);
  colBox(RK.x,RK.z,RK.w/2+.15,RK.d/2+.15);
  /* porte nord de la fête, face à la piste */{const a=G(S,[41.5,0,103.5]);[-3,3].forEach(x=>{FM(CYL(.2,.22,4.6,12),tmap(stripeT('#e2384a','#fff6ea',8),[1,3]),a,[x,2.3,0],null,.004);FM(SPH(.3,12,10),SHINY(0xffc83a),a,[x,4.75,0],null,0);colCirc(41.5+x,103.5,.24)});
    const sm=new THREE.Mesh(new THREE.PlaneGeometry(5.6,.9),fsignMat('AUTOS TAMPONNEUSES →',{w:1100,h:170,bg:'#e2384a'}));sm.position.set(0,4.1,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb);
-   const pg=new THREE.PlaneGeometry(5,2.2);pg.rotateX(-PI/2);const pm=new THREE.Mesh(pg,tm(0xfff0d8,'cobble'));pm.position.set(0,.03,1.1);a.add(pm)}
+   /* S11 : pavés jusqu'au bord de la piste */const pg=new THREE.PlaneGeometry(5,3);pg.rotateX(-PI/2);wuv(pg,.45);const pm=new THREE.Mesh(pg,tm(0xfff0d8,'cobble'));pm.position.set(0,.03,1.5);a.add(pm)}
  const cols=[0xe2384a,0x3a8ae0,0x2fbf8a,0xffd23a,0x9a5cff,0xff7ab0,0xff8a2a,0x5ad8ff,0x8ad85a,0xffffff,0x3a3046];
  for(let i=0;i<11;i++){const {c,sp,fl}=bumperCar(g,cols[i]);c.position.set(rnd(-13,13),.16,rnd(-6,6));c.rotation.y=rnd(0,TAU);GR.dyn.add(c);
    BIGF.cars.push({g:c,spark:sp,flag:fl,vx:0,vz:0,h:c.rotation.y,ai:true,tg:null,word:null,spd:rnd(1.8,2.8)})}

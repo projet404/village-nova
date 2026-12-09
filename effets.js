@@ -25,7 +25,7 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(FXS.t||t),0,.05);FXS.t=t;if(!dt)return;
   if(effOn('vol')&&!RIDE.on&&!SWIM.on&&!FAIRLOCK&&pl.position.y>groundNow+.2){vy+=12*dt*.8;if(vy<-1.6)vy=-1.6;if(Math.random()<.25){const v=pl.position;PA.emit(v.x+rnd(-.4,.4),v.y+1,v.z+rnd(-.4,.4),0,-.3,0,{c:0xffffff,s:.05,life:.7,h:1})}}
   /* prouts : un petit nuage vert derrière, un son, et un petit saut */
   if(effOn('pet')&&AREA&&t>FXS.nextPet){FXS.nextPet=t+rnd(1.6,4);const v=pl.position,bx=v.x-Math.sin(yaw)*.35,bz=v.z-Math.cos(yaw)*.35,s=pl.scale.x;
-    PN.burst(bx,v.y+.75*s,bz,14,.8,{c:0x9ad85a,s:.14*s,life:1.2,g:-.3});prout();if(!RIDE.on&&!SWIM.on&&!FAIRLOCK&&pl.position.y<=groundNow+.12&&!(act&&act.lock)){vy=Math.max(vy,2.2);jumped=true}}
+    /* S6 : des bulles de savon arc-en-ciel au lieu du nuage vert */if(typeof bulPet==='function')bulPet();else PN.burst(bx,v.y+.75*s,bz,14,.8,{c:0x9ad85a,s:.14*s,life:1.2,g:-.3});prout();if(!RIDE.on&&!SWIM.on&&!FAIRLOCK&&pl.position.y<=groundNow+.12&&!(act&&act.lock)){vy=Math.max(vy,2.2);jumped=true}}
   if(effOn('pet')===false)FXS.nextPet=Math.min(FXS.nextPet,t+1.2);
   /* géant / tout petit */
   const want=RIDE.on||FRIDE.on?1:effOn('geant')?(inRoom?1.2:8):effOn('mini')?(inRoom?.4:.18):1,cur=pl.scale.x;if(Math.abs(want-cur)>.002){pl.scale.setScalar(lerp(cur,want,Math.min(1,dt*3)));if(Math.abs(want-cur)>.3&&Math.random()<.3){const v=pl.position;PA.emit(v.x+rnd(-.4,.4),v.y+rnd(0,1.5),v.z+rnd(-.4,.4),0,.4,0,{c:hueC(Math.random()),s:.06,life:.6,h:1})}}});
