@@ -2,14 +2,19 @@
 /* ===== core: renderer, toon shaders, particles, trails, world ===== */
 const stage=document.getElementById('stage'),PI=Math.PI,TAU=PI*2,V3=THREE.Vector3;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
-/* graphismes : « rapide » (téléphones) ou « beau » (ordinateurs) ; choix gardé dans localStorage nova-gfx (auto / rapide / beau) */
-const GFX={mode:'auto',low:false,pr:1,far:700};
-try{const m=localStorage.getItem('nova-gfx');if(m==='rapide'||m==='beau')GFX.mode=m}catch(e){}
+/* graphismes (localStorage nova-gfx) : auto (= équilibré sur téléphone, beau sur ordinateur) / rapide / equilibre / beau.
+   GFX.low = mode téléphone (rapide ou équilibré) ; brume au loin (GFX.fog) pour cacher la limite de vue ; résolution entre prMin et prMax, adaptée par nuit5.js */
+const GFX={mode:'auto'};
+try{const m=localStorage.getItem('nova-gfx');if(['rapide','equilibre','beau'].includes(m))GFX.mode=m}catch(e){}
 GFX.phone=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900);
-GFX.low=GFX.mode==='rapide'||(GFX.mode==='auto'&&GFX.phone);
-GFX.pr=GFX.low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,2);GFX.far=GFX.low?170:700;
-const R=new THREE.WebGLRenderer({antialias:!GFX.low,powerPreference:'high-performance'});
-R.setPixelRatio(GFX.pr);R.shadowMap.enabled=true;R.shadowMap.type=GFX.low?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+GFX.PRESET={rapide:{aa:false,prMax:1,prMin:.6,far:200,sky:.62,fog:[85,190],sh:512,soft:false},
+  equilibre:{aa:true,prMax:1.35,prMin:.8,far:300,sky:.92,fog:[120,285],sh:1024,soft:false},
+  beau:{aa:true,prMax:2,prMin:2,far:700,sky:1,fog:null,sh:1024,soft:true}};
+function gfxSet(mode){GFX.mode=mode;GFX.q=mode==='auto'?(GFX.phone?'equilibre':'beau'):mode;Object.assign(GFX,GFX.PRESET[GFX.q]);GFX.low=GFX.q!=='beau';
+  GFX.prMax=Math.min(devicePixelRatio,GFX.prMax);GFX.prMin=Math.min(GFX.prMin,GFX.prMax);GFX.pr=GFX.prMax}
+gfxSet(GFX.mode);
+const R=new THREE.WebGLRenderer({antialias:GFX.aa,powerPreference:'high-performance'});
+R.setPixelRatio(GFX.pr);R.shadowMap.enabled=true;R.shadowMap.type=GFX.soft?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
 stage.prepend(R.domElement);
 const S=new THREE.Scene();
 const C=new THREE.PerspectiveCamera(42,1,.05,GFX.far);
@@ -18,9 +23,13 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMat
  vertexShader:`varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform vec3 uA,uB;uniform float uStars,uTime;varying vec3 d;float hs(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 void main(){float h=d.y;vec3 c=mix(uA,uB,smoothstep(-.02,.4,h));if(uStars>0.){vec3 q=floor(d*160.);float s=step(.996,hs(q))*smoothstep(.02,.25,h);c+=s*uStars*(.6+.4*sin(uTime*2.+hs(q+1.)*30.));}gl_FragColor=vec4(c,1.);}`}));
-S.add(sky);if(GFX.low)sky.scale.setScalar(.5);/* le ciel doit rester plus près que la limite de vue */
+S.add(sky);sky.scale.setScalar(GFX.sky);/* le ciel doit rester plus près que la limite de vue */
+/* brume : couleur de l'horizon (SKYU.uA, suit les ambiances), début et fin en mètres ; pour les matériaux toon (U.uFog) et ceux de three.js (S.fog) */
+const FOGU={c:SKYU.uA,r:{value:new THREE.Vector2(1e5,2e5)}};
+function fogApply(){const f=GFX.fog;FOGU.r.value.set(f?f[0]:1e5,f?f[1]:2e5);S.fog=f?new THREE.Fog(SKYU.uA.value.getHex(),f[0],f[1]):null}
+fogApply();
 const HEMI=new THREE.HemisphereLight(0xffffff,0x9d8fc4,.5);S.add(HEMI);
-const sun=new THREE.DirectionalLight(0xfff0dc,.62);sun.castShadow=true;sun.shadow.mapSize.set(GFX.low?512:1024,GFX.low?512:1024);
+const sun=new THREE.DirectionalLight(0xfff0dc,.62);sun.castShadow=true;sun.shadow.mapSize.set(GFX.sh,GFX.sh);
 {const sc=sun.shadow.camera;sc.left=sc.bottom=-5;sc.right=sc.top=5;sc.near=1;sc.far=30;}
 sun.shadow.bias=-.0006;S.add(sun,sun.target);
 const SUN=new V3(3,6,2).normalize(),CL=new V3(2,2.4,3.2).normalize();
@@ -54,7 +63,7 @@ p+=normal*sin(uTime*9.+tt*12.+position.x*60.)*.008*tt;p.y+=tt*tt*.014*sin(uTime*
 `;
 const VS=VHEAD+`varying vec3 vN;varying vec3 vV;varying vec3 vP;varying vec3 vON;varying float vT;varying vec3 vW;
 void main(){`+DISP+`vP=position;vON=normal;vT=tt;vec4 wp=modelMatrix*vec4(p,1.);vW=wp.xyz;vec4 mv=viewMatrix*wp;vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
-const FS=`uniform vec3 uCol,uCol2,uTint,uL,uAmb;uniform float uSpec,uBias,uTime;
+const FS=`uniform vec3 uCol,uCol2,uTint,uL,uAmb,uFogC;uniform vec2 uFog;uniform float uSpec,uBias,uTime;
 varying vec3 vN;varying vec3 vV;varying vec3 vP;varying vec3 vON;varying float vT;varying vec3 vW;
 #ifdef FACE
 uniform sampler2D uFace;
@@ -112,21 +121,21 @@ c=b*(1.12+.18*sin(uTime*5.+vW.y*14.));
 #ifdef FACE
 {vec2 uv=vec2(vP.x/.24+.5,(vP.y+.12)/.24);vec4 fc=texture2D(uFace,uv);float m=smoothstep(.12,.35,normalize(vON).z);c=mix(c,fc.rgb,fc.a*m);}
 #endif
-gl_FragColor=vec4(c*uAmb,1.);}`;
+gl_FragColor=vec4(mix(c*uAmb,uFogC,smoothstep(uFog.x,uFog.y,1./gl_FragCoord.w)),1.);}`;
 const matCache={};
 function T(hex,o={}){
   const defs={};(o.defs||[]).forEach(d=>defs[d]=1);if(o.tail)defs.TAIL=1;if(o.face)defs.FACE=1;
   const m=new THREE.ShaderMaterial({uniforms:{uCol:{value:new THREE.Color(hex)},uCol2:{value:new THREE.Color(o.c2!=null?o.c2:hex)},uTint:{value:new THREE.Color(o.tint||0x9a8fc8)},
-    uL:U.uL,uAmb:U.uAmb,uSpec:{value:o.spec||0},uBias:{value:o.bias||0},uSway:U.uSway,uSway2:U.uSway2,uSway3:U.uSway3,uTime:U.uTime,uFace:{value:o.face||null}},
+    uL:U.uL,uAmb:U.uAmb,uSpec:{value:o.spec||0},uBias:{value:o.bias||0},uSway:U.uSway,uSway2:U.uSway2,uSway3:U.uSway3,uTime:U.uTime,uFace:{value:o.face||null},uFogC:FOGU.c,uFog:FOGU.r},
     vertexShader:VS,fragmentShader:FS,side:o.ds?THREE.DoubleSide:THREE.FrontSide,defines:defs});
-  m.userData.disp=['TAIL','TAIL2','TAIL3','USE_T','WAVE','FLAME'].filter(k=>defs[k]);return m}
+  m.userData.fog=1;m.userData.disp=['TAIL','TAIL2','TAIL3','USE_T','WAVE','FLAME'].filter(k=>defs[k]);return m}
 function TC(hex,o={}){const k=hex+JSON.stringify(o);return matCache[k]||(matCache[k]=T(hex,o))}
 function setC(m,hex){m.uniforms.uCol.value.set(hex)}
 const olCache={};
 function OLm(w,disp){disp=disp||[];const k=w+'|'+disp.join();if(!olCache[k]){const defs={};disp.forEach(d=>defs[d]=1);
-  olCache[k]=new THREE.ShaderMaterial({uniforms:{uW:{value:w},uSway:U.uSway,uSway2:U.uSway2,uSway3:U.uSway3,uTime:U.uTime},side:THREE.BackSide,defines:defs,
+  olCache[k]=new THREE.ShaderMaterial({uniforms:{uFogC:FOGU.c,uFog:FOGU.r,uW:{value:w},uSway:U.uSway,uSway2:U.uSway2,uSway3:U.uSway3,uTime:U.uTime},side:THREE.BackSide,defines:defs,
   vertexShader:VHEAD+`uniform float uW;void main(){`+DISP+`p+=normal*uW;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-  fragmentShader:`void main(){gl_FragColor=vec4(.12,.1,.17,1.);}`})}return olCache[k]}
+  fragmentShader:`uniform vec3 uFogC;uniform vec2 uFog;void main(){gl_FragColor=vec4(mix(vec3(.12,.1,.17),uFogC,smoothstep(uFog.x,uFog.y,1./gl_FragCoord.w)),1.);}`});olCache[k].userData.fog=1}return olCache[k]}
 function M(geo,mat,par,p,r,w=.0035){const m=new THREE.Mesh(geo,mat);m.castShadow=true;if(p)m.position.set(...p);if(r)m.rotation.set(...r);if(par)par.add(m);
   if(w){const o=new THREE.Mesh(geo,OLm(w,mat.userData&&mat.userData.disp));o.userData.ol=1;m.add(o)}return m}
 const G=(par,p,r)=>{const g=new THREE.Group();if(p)g.position.set(...p);if(r)g.rotation.set(...r);if(par)par.add(g);return g};

@@ -11,7 +11,8 @@
 - [ ] Refonte de la ville (suite de I6) : plus de maisons et de boutiques dans le centre, améliorer tous les anciens bâtiments (façades, toits, portes, enseignes). Déjà faits (voir HISTORIQUE.md, « Fait (nuit 5) ») : Quartier des Galeries + centre commercial où l'on entre, plage et port, une seule grande fête foraine, terrains de toutes tailles.
 - [ ] Amélioration générale : performances téléphone, finitions. (Mesuré le 8 déc. : quand on regarde la ville depuis le nord, environ 4 600 dessins ; il faudrait cacher les objets lointains.)
   - Fait le 9 déc. (v71) : mode « Graphismes rapide » automatique sur téléphone (vue limitée à 170 m, résolution 1 adaptative, têtes allégées, grands maillages recoupés en carrés de 50 m). Reste possible : alléger les contours (« ol ») et les arbres lointains si ça rame encore.
-- [ ] À confirmer : le jeu est-il fluide sur le téléphone A14 avec la v71 ?
+  - Fait le 9 déc. (v90) : mode « Équilibré » par défaut sur téléphone (bords lisses, image plus fine, vue 300 m avec brume, petits objets et contours lointains cachés). Pistes si besoin : versions simplifiées des arbres/habitants lointains, ombres en taches.
+- [ ] À confirmer : sur le téléphone A14, la v90 est-elle jolie ET fluide ? (sinon essayer Actions → Graphismes : Rapide)
 
 ## Liste J (8 déc., 18 h 39) — bugs
 - [x] J1 à J13 corrigés le 8 déc. (v52, détail dans HISTORIQUE.md).

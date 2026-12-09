@@ -71,16 +71,4 @@ function chunkBig(CELL,MINR){CELL=CELL||50;MINR=MINR||45;const list=[];
     if(g!==o.geometry)g.dispose();o.layers.set(31)});
   return [list.length,made]}
 addEventListener('load',()=>{setTimeout(()=>{try{chunkBig()}catch(e){console.warn('chunkBig',e)}},250)});
-/* résolution qui s'adapte en mode rapide : si le jeu rame, l'image devient un peu moins fine ; s'il est fluide, elle revient */
-{let lt=0,acc=0,n=0;const prMax=()=>Math.min(devicePixelRatio,1);
- VILLAGE.anim.push(t=>{const dt=t-lt;lt=t;if(!GFX.low||dt<=0||dt>.5)return;acc+=dt;n++;if(acc<2.5)return;const avg=acc/n;acc=0;n=0;
-   let p=GFX.pr;if(avg>1/26&&p>.6)p=Math.max(.6,p-.1);else if(avg<1/50&&p<prMax())p=Math.min(prMax(),p+.1);else return;
-   GFX.pr=Math.round(p*100)/100;R.setPixelRatio(GFX.pr);if(typeof size==='function')size()})}
-/* bouton « Graphismes » dans le menu Actions : Auto (rapide sur téléphone) / Rapide / Beau */
-{const NM={auto:'Auto',rapide:'Rapide',beau:'Beau'},L=['auto','rapide','beau'];const b=document.createElement('button');b.dataset.m='graphismes';
- const lab=()=>b.textContent='Graphismes : '+NM[GFX.mode]+(GFX.mode==='auto'?(GFX.phone?' (rapide)':' (beau)'):'');lab();$('moves').appendChild(b);
- const _sa=startAct;startAct=function(id){if(id!=='graphismes')return _sa(id);
-   GFX.mode=L[(L.indexOf(GFX.mode)+1)%L.length];try{localStorage.setItem('nova-gfx',GFX.mode)}catch(e){}lab();
-   GFX.low=GFX.mode==='rapide'||(GFX.mode==='auto'&&GFX.phone);GFX.pr=GFX.low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,2);GFX.far=GFX.low?170:700;
-   R.setPixelRatio(GFX.pr);C.far=GFX.far;C.updateProjectionMatrix();sky.scale.setScalar(GFX.low?.5:1);if(typeof size==='function')size();
-   toast('Graphismes : '+NM[GFX.mode]+(GFX.low?' — plus fluide.':' — plus joli.')+' Tout sera appliqué au prochain lancement du jeu.')}}
+/* résolution adaptative, brume, petits objets lointains cachés, bouton Graphismes : voir gfx.js */
