@@ -20,8 +20,19 @@ const netMail=(p,n)=>p+(n?'.'+n:'')+'@'+FIREBASE_CONFIG.authDomain;
 const netLS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 
 /* charge les fichiers du jeu dans l'ordre ; si la page était déjà chargée, on relance l'évènement « load » attendu par certains fichiers */
-function novaLoad(){const before=document.readyState==='complete',F=NET.files;window.NOVA_LATE=before;
+/* écran de chargement : barre qui avance à chaque fichier du jeu, retiré par gfx.js (novaReady) quand les premières images sont dessinées */
+function novaLoadScreen(){if(document.getElementById('novaLoad'))return;const d=document.createElement('div');d.id='novaLoad';
+  d.innerHTML='<div class="nl-c"><h1>Nova</h1><p id="nlT">Le village se prépare…</p><div class="nl-b"><i id="nlB"></i></div></div>';
+  const st=document.createElement('style');st.textContent=`#novaLoad{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:linear-gradient(#ffd9b8,#9cc4f0);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;color:#1f1a2b;transition:opacity .5s}
+#novaLoad .nl-c{text-align:center;width:min(320px,80vw)}#novaLoad h1{margin:0;font-size:46px;font-weight:800;color:#3346c8}#novaLoad p{margin:4px 0 14px;color:#4a4560;font-weight:700}
+#novaLoad .nl-b{height:14px;border-radius:9px;background:rgba(255,255,255,.7);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}#novaLoad .nl-b i{display:block;height:100%;width:3%;border-radius:9px;background:linear-gradient(90deg,#ff9ac2,#3346c8);transition:width .25s}`;
+  document.head.appendChild(st);document.body.appendChild(d)}
+function novaLoadStep(k,n){const b=document.getElementById('nlB'),t=document.getElementById('nlT');if(b)b.style.width=Math.round(3+92*k/n)+'%';
+  if(t)t.textContent=k>=n?'Presque prêt : on allume les lampions…':k>n*.6?'On installe la fête foraine et le zoo…':k>n*.3?'On construit les maisons…':'Le village se prépare…'}
+function novaReady(){const d=document.getElementById('novaLoad');if(!d||d.dataset.out)return;d.dataset.out=1;const b=document.getElementById('nlB');if(b)b.style.width='100%';d.style.opacity=0;setTimeout(()=>d.remove(),550)}
+function novaLoad(){const before=document.readyState==='complete',F=NET.files;window.NOVA_LATE=before;novaLoadScreen();let done=0;
   F.forEach((f,k)=>{const s=document.createElement('script');s.src=f+(/^https?:/.test(f)||!NET.v?'':'?'+'v='+NET.v);s.async=false;
+    s.addEventListener('load',()=>{done++;novaLoadStep(done,F.length);if(done>=F.length)setTimeout(novaReady,25000)});/* sécurité : jamais bloqué derrière l'écran */
     if(k===F.length-1)s.onload=()=>{if(before)dispatchEvent(new Event('load'))};document.body.appendChild(s)})}
 function NOVA_START(files,v){NET.files=files;NET.v=v;if(!FIREBASE_CONFIG){novaLoad();return}netScreen()}
 

@@ -9,7 +9,9 @@ const FTX={};
 function fTex(key,w,h,draw,o={}){if(FTX[key])return FTX[key];const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;if(o.wrap!==false)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(o.redraw)FAIR.signs.push(()=>{x.clearRect(0,0,w,h);draw(x,w,h);t.needsUpdate=true});return FTX[key]=t}
 const rrect=(x,a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
-function fitFont(x,txt,max,fs,min=28){x.font=`800 ${fs}px ${FFONT}`;while(x.measureText(txt).width>max&&fs>min){fs-=3;x.font=`800 ${fs}px ${FFONT}`}return fs}
+/* taille de police qui tient dans max : une mesure puis règle de trois (au lieu de descendre de 3 en 3, très lent au démarrage) */
+function fitFont(x,txt,max,fs,min=28){x.font=`800 ${fs}px ${FFONT}`;const w0=x.measureText(txt).width;if(w0>max&&fs>min){fs=Math.max(min,Math.floor(fs*max/w0/3)*3);x.font=`800 ${fs}px ${FFONT}`;
+  while(x.measureText(txt).width>max&&fs>min){fs-=3;x.font=`800 ${fs}px ${FFONT}`}}return fs}
 const stripeT=(a,b,n=8,hz)=>fTex('st'+a+b+n+(hz?'h':''),256,256,(x,w,h)=>{for(let i=0;i<n;i++){x.fillStyle=i%2?b:a;if(hz)x.fillRect(0,i*h/n,w,h/n+1);else x.fillRect(i*w/n,0,w/n+1,h)}
   for(let i=0;i<500;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.06})`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}x.fillStyle='rgba(0,0,0,.06)';for(let i=0;i<w;i+=4)x.fillRect(i,0,1,h)});
 const barberT=(a,b)=>fTex('bb'+a+b,128,128,(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.fillStyle=b;for(let i=-2;i<4;i++){x.beginPath();x.moveTo(i*w/2,0);x.lineTo(i*w/2+w/4,0);x.lineTo(i*w/2+w/4+w,h);x.lineTo(i*w/2+w,h);x.fill()}});
@@ -554,12 +556,17 @@ function mergeStatic(root,skip){root.updateMatrixWorld(true);const inv=root.matr
   root.traverse(o=>{if(o===root||!(o.isMesh||o.isLineSegments)||o.isInstancedMesh||o.isSprite||o.isPoints||o.layers.mask!==1)return;let p=o;while(p&&p!==root){if(skip.has(p)||!p.visible)return;p=p.parent}
     const k=matKey(o);if(!k)return;if(!o.isLineSegments&&!o.geometry.attributes.normal)return;let gr=groups.get(k);if(!gr)groups.set(k,gr={mat:o.material,line:!!o.isLineSegments,items:[],cast:false});gr.items.push({o,m:mm.clone().multiplyMatrices(inv,o.matrixWorld)});if(o.castShadow)gr.cast=true});
   let made=0,removed=0;
-  groups.forEach(gr=>{if(gr.items.length<2)return;const P_=[],N_=[],UV=[];const needUV=!gr.line;
-    gr.items.forEach(({o,m})=>{let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(m);const p=g.attributes.position;
-      for(let i=0;i<p.count;i++)P_.push(p.getX(i),p.getY(i),p.getZ(i));
-      if(!gr.line){const n=g.attributes.normal;for(let i=0;i<p.count;i++)N_.push(n.getX(i),n.getY(i),n.getZ(i));const uv=g.attributes.uv;for(let i=0;i<p.count;i++)UV.push(uv?uv.getX(i):0,uv?uv.getY(i):0)}
-      g.dispose();o.layers.set(31);removed++});
-    const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));if(!gr.line){G2.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));G2.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2))}
+  /* recopie directe dans des tableaux réservés d'avance (bien plus rapide au démarrage que clone + push) ; même résultat qu'avant */
+  const nm=new THREE.Matrix3();
+  groups.forEach(gr=>{if(gr.items.length<2)return;let tot=0;gr.items.forEach(({o})=>{const g=o.geometry;tot+=g.index?g.index.count:g.attributes.position.count});
+    const P_=new Float32Array(tot*3),N_=gr.line?null:new Float32Array(tot*3),UV=gr.line?null:new Float32Array(tot*2);let w=0;
+    gr.items.forEach(({o,m})=>{const g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,ix=g.index,cnt=ix?ix.count:pa.count,e=m.elements;nm.getNormalMatrix(m);const q=nm.elements;
+      for(let j=0;j<cnt;j++,w++){const i=ix?ix.getX(j):j,x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i),iw=1/(e[3]*x+e[7]*y+e[11]*z+e[15]);
+        P_[w*3]=(e[0]*x+e[4]*y+e[8]*z+e[12])*iw;P_[w*3+1]=(e[1]*x+e[5]*y+e[9]*z+e[13])*iw;P_[w*3+2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*iw;
+        if(N_){const a=na.getX(i),b=na.getY(i),c=na.getZ(i);let nx=q[0]*a+q[3]*b+q[6]*c,ny=q[1]*a+q[4]*b+q[7]*c,nz=q[2]*a+q[5]*b+q[8]*c;const l=Math.hypot(nx,ny,nz)||1;N_[w*3]=nx/l;N_[w*3+1]=ny/l;N_[w*3+2]=nz/l;
+          UV[w*2]=ua?ua.getX(i):0;UV[w*2+1]=ua?ua.getY(i):0}}
+      o.layers.set(31);removed++});
+    const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.BufferAttribute(P_,3));if(!gr.line){G2.setAttribute('normal',new THREE.BufferAttribute(N_,3));G2.setAttribute('uv',new THREE.BufferAttribute(UV,2))}
     const M_=gr.line?new THREE.LineSegments(G2,gr.mat):new THREE.Mesh(G2,gr.mat);if(!gr.line){M_.castShadow=gr.cast;M_.receiveShadow=true}root.add(M_);made++});
   return [made,removed]}
 FAIR.merge=mergeStatic(FG,FDYN);

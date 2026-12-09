@@ -21,22 +21,26 @@ function farBuild(){const L=[],olM=new Set(Object.values(olCache));
   S.children.forEach(top=>{if(top===pl||top===sky||(typeof pet!=='undefined'&&pet&&top===pet.root))return;
     top.traverse(o=>{if(!(o.isMesh||o.isLineSegments)||o.isSprite||o.isPoints||o.isSkinnedMesh)return;if(o.isInstancedMesh&&!o.userData.chunk)return;
       if(o.layers.mask!==1&&!FARC.hid.has(o))return;const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;
+      if(o.isInstancedMesh){/* morceau d'objets répétés (fleurs, barrières, lampadaires…) : distance selon la taille d'un objet */
+        if(o.userData.gs==null){const P=g.attributes.position;let m=0;for(let i=0;i<P.count;i++)m=Math.max(m,P.getX(i)**2+P.getY(i)**2+P.getZ(i)**2);
+          const M_=new THREE.Matrix4();o.getMatrixAt(0,M_);o.userData.gs=Math.sqrt(m)*new V3().setFromMatrixScale(M_).length()/1.732}
+        const gs=o.userData.gs,th=gs<.35?35:gs<.8?60:gs<1.6?100:0;if(!th||!g.boundingSphere)return;L.push({o,r:g.boundingSphere.radius,ol:false,c:g.boundingSphere.center,th});return}
       if(!g.boundingSphere)g.computeBoundingSphere();const bs=g.boundingSphere;if(!bs||!isFinite(bs.radius))return;
       const sc=o.isInstancedMesh?1:o.matrixWorld.getMaxScaleOnAxis(),r=bs.radius*sc,ol=!!(o.userData.ol||olM.has(o.material));
       if(!ol&&r>=4)return;L.push({o,r,ol,c:bs.center})})});
   FARC.list=L;FARC.i=0}
 function farShowAll(){FARC.hid.forEach(o=>{if(o.layers.mask===4)o.layers.set(0)});FARC.hid.clear()}
-function farStep(){const L=FARC.list;if(!L.length)return;const n=Math.ceil(L.length/8),k=GFX.q==='rapide'?1:1.3,v=FARC.v,cp=C.position;
+function farStep(){const L=FARC.list;if(!L.length)return;const n=Math.ceil(L.length/8),k=GFX.q==='rapide'?.8:1,v=FARC.v,cp=C.position;
   for(let j=0;j<n;j++){if(FARC.i>=L.length)FARC.i=0;const e=L[FARC.i++],o=e.o;
     if(e.o.isInstancedMesh)v.copy(e.c);else v.copy(e.c).applyMatrix4(o.matrixWorld);
-    const d=v.distanceTo(cp)-e.r,th=(e.ol?32:45+e.r*20)*k,m=o.layers.mask;
+    const d=v.distanceTo(cp)-e.r,th=(e.th||(e.ol?32:45+e.r*20))*k,m=o.layers.mask;
     if(m===1&&d>th){o.layers.set(2);FARC.hid.add(o)}else if(m===4&&d<th*.92&&FARC.hid.has(o)){o.layers.set(0);FARC.hid.delete(o)}}}
 /* vignettes de la garde-robe et miroirs du coiffeur : ils voient tout */
 addEventListener('load',()=>{setTimeout(()=>{try{if(typeof THC!=='undefined')THC.layers.enable(2);if(typeof MIRR!=='undefined')MIRR.cam.layers.enable(2)}catch(e){}},0)});
 
 /* ---- chaque image : couleur de la brume, objets lointains, résolution adaptative ---- */
-{let lt=0,acc=0,n=0,scanT=0,buildT=0;
- VILLAGE.anim.push(t=>{if(S.fog)S.fog.color.copy(SKYU.uA.value);
+{let lt=0,acc=0,n=0,scanT=0,buildT=0,frames=0;
+ VILLAGE.anim.push(t=>{if(frames<4&&++frames===4&&typeof novaReady==='function')novaReady();/* écran de chargement retiré après les premières images */if(S.fog)S.fog.color.copy(SKYU.uA.value);
    if(t-scanT>3||t<scanT){scanT=t;try{fogScan()}catch(e){}}
    if(GFX.low){if(t-buildT>4||t<buildT){buildT=t;try{farBuild()}catch(e){}}try{farStep()}catch(e){}}
    const dt=t-lt;lt=t;if(!GFX.low||dt<=0||dt>.5)return;acc+=dt;n++;if(acc<2.5)return;const avg=acc/n;acc=0;n=0;
@@ -44,11 +48,27 @@ addEventListener('load',()=>{setTimeout(()=>{try{if(typeof THC!=='undefined')THC
    GFX.pr=Math.round(p*100)/100;gfxRes()})}
 function gfxRes(){R.setPixelRatio(GFX.pr);[PA,PN].forEach(q=>{if(q&&q.m&&q.m.uniforms.uPR)q.m.uniforms.uPR.value=GFX.pr});if(typeof size==='function')size()}
 
+/* ---- ombres « taches » en mode téléphone : les vraies ombres (sun.castShadow) refont un passage sur toute la scène à chaque image ----
+   une seule forme instanciée (1 dessin) sous Nova, le compagnon et les habitants proches */
+const BLOB={n:48,m:new THREE.Matrix4(),q:new THREE.Quaternion(),p:new V3(),s:new V3()};
+{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,4,32,32,31);g.addColorStop(0,'rgba(40,30,60,.42)');g.addColorStop(.6,'rgba(40,30,60,.22)');g.addColorStop(1,'rgba(40,30,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+ const mat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,fog:true});
+ BLOB.mesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-PI/2),mat,BLOB.n);BLOB.mesh.frustumCulled=false;BLOB.mesh.renderOrder=1;BLOB.mesh.count=0;S.add(BLOB.mesh)}
+function blobPut(i,x,y,z,r){BLOB.p.set(x,y+.025,z);BLOB.s.set(r,1,r);BLOB.m.compose(BLOB.p,BLOB.q,BLOB.s);BLOB.mesh.setMatrixAt(i,BLOB.m)}
+function shadowsApply(){sun.castShadow=!GFX.low;BLOB.mesh.visible=GFX.low}
+shadowsApply();
+VILLAGE.anim.push(()=>{if(!GFX.low)return;let i=0;const P=pl.position,sc=pl.scale.x||1;
+  const gy=RIDE.on?(typeof outH==='function'?outH(P.x,P.z):0):groundNow;const up=Math.max(0,P.y-gy);
+  if(pl.visible)blobPut(i++,P.x,gy,P.z,(RIDE.on?1.7:.85)*sc*Math.max(.45,1-up*.25));
+  if(typeof pet!=='undefined'&&pet&&pet.root&&pet.root.visible){const q=pet.root.position;const py=pet.fly?gy:q.y;blobPut(i++,q.x,py,q.z,.6*(pet.root.scale.x||1))}
+  if(AREA==='out'&&!inRoom&&typeof NPCS!=='undefined')for(const o of NPCS){if(i>=BLOB.n)break;const g=o.g;if(!g||!g.visible)continue;const q=g.position;if(Math.abs(q.x-P.x)>40||Math.abs(q.z-P.z)>40)continue;blobPut(i++,q.x,q.y,q.z,.8*(g.scale.x||1))}
+  BLOB.mesh.count=i;BLOB.mesh.instanceMatrix.needsUpdate=true});
+
 /* ---- bouton « Graphismes » dans le menu Actions ---- */
 {const NM={auto:'Auto',rapide:'Rapide',equilibre:'Équilibré',beau:'Beau'},L=['auto','rapide','equilibre','beau'];const b=document.createElement('button');b.dataset.m='graphismes';
  const lab=()=>b.textContent='Graphismes : '+NM[GFX.mode]+(GFX.mode==='auto'?' ('+NM[GFX.q].toLowerCase()+')':'');lab();$('moves').appendChild(b);
  const _sa=startAct;startAct=function(id){if(id!=='graphismes')return _sa(id);
    const aa0=GFX.aa,soft0=GFX.soft,sh0=GFX.sh;gfxSet(L[(L.indexOf(GFX.mode)+1)%L.length]);try{localStorage.setItem('nova-gfx',GFX.mode)}catch(e){}lab();
-   C.far=GFX.far;C.updateProjectionMatrix();sky.scale.setScalar(GFX.sky);fogApply();gfxRes();if(!GFX.low)farShowAll();
-   const later=aa0!==GFX.aa||soft0!==GFX.soft||sh0!==GFX.sh;
-   toast('Graphismes : '+NM[GFX.mode]+' — '+({rapide:'le plus fluide',equilibre:'joli et fluide (conseillé sur téléphone)',beau:'le plus joli (pour ordinateur)'})[GFX.q]+'.'+(later?' Les bords lisses et les ombres changeront au prochain lancement du jeu.':''))}}
+   C.far=GFX.far;C.updateProjectionMatrix();sky.scale.setScalar(GFX.sky);fogApply();gfxRes();shadowsApply();if(!GFX.low)farShowAll();
+   const later=aa0!==GFX.aa;
+   toast('Graphismes : '+NM[GFX.mode]+' — '+({rapide:'le plus fluide',equilibre:'joli et fluide (conseillé sur téléphone)',beau:'le plus joli (pour ordinateur)'})[GFX.q]+'.'+(later?' Les bords lisses changeront au prochain lancement du jeu.':''))}}

@@ -12,7 +12,9 @@
 - [ ] Amélioration générale : performances téléphone, finitions. (Mesuré le 8 déc. : quand on regarde la ville depuis le nord, environ 4 600 dessins ; il faudrait cacher les objets lointains.)
   - Fait le 9 déc. (v71) : mode « Graphismes rapide » automatique sur téléphone (vue limitée à 170 m, résolution 1 adaptative, têtes allégées, grands maillages recoupés en carrés de 50 m). Reste possible : alléger les contours (« ol ») et les arbres lointains si ça rame encore.
   - Fait le 9 déc. (v90) : mode « Équilibré » par défaut sur téléphone (bords lisses, image plus fine, vue 300 m avec brume, petits objets et contours lointains cachés). Pistes si besoin : versions simplifiées des arbres/habitants lointains, ombres en taches.
-- [ ] À confirmer : sur le téléphone A14, la v90 est-elle jolie ET fluide ? (sinon essayer Actions → Graphismes : Rapide)
+  - Fait le 9 déc. (v93) : le vrai frein était le nombre de dessins (processeur), pas la résolution. Ombres « taches » sur téléphone, petits objets répétés cachés au loin (~1 000 → ~480 dessins sur la place), démarrage plus rapide (mergeStatic, fitFont) + écran de chargement.
+  - Pistes suivantes si ça rame encore : alléger Nova (~200 dessins à elle seule avec ses contours), regrouper les morceaux d'objets répétés par matériau (attention mémoire), construire le zoo et le camping seulement quand on s'approche.
+- [ ] À confirmer : sur le téléphone A14, la v93 démarre-t-elle plus vite et est-elle fluide ?
 
 ## Liste J (8 déc., 18 h 39) — bugs
 - [x] J1 à J13 corrigés le 8 déc. (v52, détail dans HISTORIQUE.md).
