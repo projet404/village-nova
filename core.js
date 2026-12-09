@@ -2,19 +2,25 @@
 /* ===== core: renderer, toon shaders, particles, trails, world ===== */
 const stage=document.getElementById('stage'),PI=Math.PI,TAU=PI*2,V3=THREE.Vector3;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
-const R=new THREE.WebGLRenderer({antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+/* graphismes : « rapide » (téléphones) ou « beau » (ordinateurs) ; choix gardé dans localStorage nova-gfx (auto / rapide / beau) */
+const GFX={mode:'auto',low:false,pr:1,far:700};
+try{const m=localStorage.getItem('nova-gfx');if(m==='rapide'||m==='beau')GFX.mode=m}catch(e){}
+GFX.phone=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900);
+GFX.low=GFX.mode==='rapide'||(GFX.mode==='auto'&&GFX.phone);
+GFX.pr=GFX.low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,2);GFX.far=GFX.low?170:700;
+const R=new THREE.WebGLRenderer({antialias:!GFX.low,powerPreference:'high-performance'});
+R.setPixelRatio(GFX.pr);R.shadowMap.enabled=true;R.shadowMap.type=GFX.low?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 stage.prepend(R.domElement);
 const S=new THREE.Scene();
-const C=new THREE.PerspectiveCamera(42,1,.05,700);
+const C=new THREE.PerspectiveCamera(42,1,.05,GFX.far);
 const SKYU={uA:{value:new THREE.Color(1,.86,.78)},uB:{value:new THREE.Color(.55,.72,.95)},uStars:{value:0},uTime:{value:0}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:SKYU,
  vertexShader:`varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform vec3 uA,uB;uniform float uStars,uTime;varying vec3 d;float hs(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 void main(){float h=d.y;vec3 c=mix(uA,uB,smoothstep(-.02,.4,h));if(uStars>0.){vec3 q=floor(d*160.);float s=step(.996,hs(q))*smoothstep(.02,.25,h);c+=s*uStars*(.6+.4*sin(uTime*2.+hs(q+1.)*30.));}gl_FragColor=vec4(c,1.);}`}));
-S.add(sky);
+S.add(sky);if(GFX.low)sky.scale.setScalar(.5);/* le ciel doit rester plus près que la limite de vue */
 const HEMI=new THREE.HemisphereLight(0xffffff,0x9d8fc4,.5);S.add(HEMI);
-const sun=new THREE.DirectionalLight(0xfff0dc,.62);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+const sun=new THREE.DirectionalLight(0xfff0dc,.62);sun.castShadow=true;sun.shadow.mapSize.set(GFX.low?512:1024,GFX.low?512:1024);
 {const sc=sun.shadow.camera;sc.left=sc.bottom=-5;sc.right=sc.top=5;sc.near=1;sc.far=30;}
 sun.shadow.bias=-.0006;S.add(sun,sun.target);
 const SUN=new V3(3,6,2).normalize(),CL=new V3(2,2.4,3.2).normalize();

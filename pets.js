@@ -19,7 +19,7 @@ const ADULT=[{fur:0x5a6aa8,belly:0xbfe8ff,eye:'#7fe8ff',ruff:1,ex2:'lynx'},{fur:
 const BABY=[{},{},{},{},{},{},{ex2:'egg'},{horn:0},{},{}];
 
 /* ---- sculpted head with snout ---- */
-function petHead(D){const g=new THREE.SphereGeometry(.1,64,48),p=g.attributes.position,v=new V3(),sn=(D.mouth==='horse'?0:(D.sn||0)*.6),w=D.snW||.03,sy=(D.ny||-.03)+.008;
+function petHead(D){const g=new THREE.SphereGeometry(.1,GFX.low?40:64,GFX.low?30:48),p=g.attributes.position,v=new V3(),sn=(D.mouth==='horse'?0:(D.sn||0)*.6),w=D.snW||.03,sy=(D.ny||-.03)+.008;
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize();
     if(D.mouth==='horse'){v.x*=.9;const fz=clamp((n.z-.05)/.95,0,1),fy=clamp((.4-n.y)/.9,0,1),f=fz*fz*(3-2*fz)*fy;v.z+=.135*f;v.y-=.032*f-.01*fz*(1-fy);v.x*=1-.42*f;if(n.y>.55)v.y+=.006;p.setXYZ(i,v.x,v.y,v.z);continue}
     if(n.y<0)v.x*=1-.18*(-n.y);

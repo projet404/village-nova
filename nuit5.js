@@ -53,3 +53,34 @@ addEventListener('load',()=>{setTimeout(()=>{try{chunkInstances()}catch(e){conso
 /* chimney smoke near the camera */
 {let ct=0;const v=new V3();VILLAGE.anim.push(t=>{if(t-ct<.12||!VILLAGE.chims||AREA!=='out')return;ct=t;for(const c of VILLAGE.chims){if(!c.w){c.g.updateMatrixWorld(true);c.w=c.g.localToWorld(c.p.clone())}if(Math.abs(c.w.x-C.position.x)>70||Math.abs(c.w.z-C.position.z)>70)continue;
   if(Math.random()<.5)PN.emit(c.w.x+rnd(-.1,.1),c.w.y,c.w.z+rnd(-.1,.1),rnd(-.05,.15),rnd(.4,.7),rnd(-.05,.05),{c:0xe8e6f0,s:.35,life:3.2,gr:2.2,sw:.2})}})}
+/* ===== performances (téléphones) : les grands maillages fusionnés couvraient tout le village (rayon ~200 m) et étaient
+   donc toujours dessinés en entier, même hors de vue : on les recoupe en carrés de 50 m que la caméra peut ignorer ===== */
+function chunkBig(CELL,MINR){CELL=CELL||50;MINR=MINR||45;const list=[];
+  S.traverse(o=>{if(!(o.isMesh||o.isLineSegments)||o.isInstancedMesh||o.isSkinnedMesh||o.layers.mask!==1||o.morphTargetInfluences||o===sky)return;const g=o.geometry;if(!g||!g.attributes.position||g.type!=='BufferGeometry'||g.index)return;/* seulement les maillages fusionnés (mergeStatic / mergeEdges) */
+    if(!g.boundingSphere)g.computeBoundingSphere();o.updateMatrixWorld();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()>MINR&&g.attributes.position.count>300)list.push(o)});
+  let made=0;const v=new V3();
+  list.forEach(o=>{let g=o.geometry;if(g.index)g=g.toNonIndexed();const P=g.attributes.position,per=o.isLineSegments?2:3,n=Math.floor(P.count/per),cells=new Map();
+    for(let t=0;t<n;t++){v.set(0,0,0);for(let j=0;j<per;j++){v.x+=P.getX(t*per+j);v.y+=P.getY(t*per+j);v.z+=P.getZ(t*per+j)}v.multiplyScalar(1/per).applyMatrix4(o.matrixWorld);
+      const k=Math.floor(v.x/CELL)+','+Math.floor(v.z/CELL);let c=cells.get(k);if(!c)cells.set(k,c=[]);c.push(t)}
+    if(cells.size<2)return;const names=Object.keys(g.attributes);
+    cells.forEach(T=>{const G2=new THREE.BufferGeometry();
+      names.forEach(nm=>{const a=g.attributes[nm];if(a.isInterleavedBufferAttribute)return;const s=a.itemSize,arr=new a.array.constructor(T.length*per*s);let w=0;
+        T.forEach(t=>{for(let j=0;j<per;j++){const i=(t*per+j)*s;for(let q=0;q<s;q++)arr[w++]=a.array[i+q]}});G2.setAttribute(nm,new THREE.BufferAttribute(arr,s,a.normalized))});
+      G2.computeBoundingSphere();const m=o.isLineSegments?new THREE.LineSegments(G2,o.material):new THREE.Mesh(G2,o.material);
+      m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.userData.chunk=1;o.parent.add(m);made++});
+    if(g!==o.geometry)g.dispose();o.layers.set(31)});
+  return [list.length,made]}
+addEventListener('load',()=>{setTimeout(()=>{try{chunkBig()}catch(e){console.warn('chunkBig',e)}},250)});
+/* résolution qui s'adapte en mode rapide : si le jeu rame, l'image devient un peu moins fine ; s'il est fluide, elle revient */
+{let lt=0,acc=0,n=0;const prMax=()=>Math.min(devicePixelRatio,1);
+ VILLAGE.anim.push(t=>{const dt=t-lt;lt=t;if(!GFX.low||dt<=0||dt>.5)return;acc+=dt;n++;if(acc<2.5)return;const avg=acc/n;acc=0;n=0;
+   let p=GFX.pr;if(avg>1/26&&p>.6)p=Math.max(.6,p-.1);else if(avg<1/50&&p<prMax())p=Math.min(prMax(),p+.1);else return;
+   GFX.pr=Math.round(p*100)/100;R.setPixelRatio(GFX.pr);if(typeof size==='function')size()})}
+/* bouton « Graphismes » dans le menu Actions : Auto (rapide sur téléphone) / Rapide / Beau */
+{const NM={auto:'Auto',rapide:'Rapide',beau:'Beau'},L=['auto','rapide','beau'];const b=document.createElement('button');b.dataset.m='graphismes';
+ const lab=()=>b.textContent='Graphismes : '+NM[GFX.mode]+(GFX.mode==='auto'?(GFX.phone?' (rapide)':' (beau)'):'');lab();$('moves').appendChild(b);
+ const _sa=startAct;startAct=function(id){if(id!=='graphismes')return _sa(id);
+   GFX.mode=L[(L.indexOf(GFX.mode)+1)%L.length];try{localStorage.setItem('nova-gfx',GFX.mode)}catch(e){}lab();
+   GFX.low=GFX.mode==='rapide'||(GFX.mode==='auto'&&GFX.phone);GFX.pr=GFX.low?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,2);GFX.far=GFX.low?170:700;
+   R.setPixelRatio(GFX.pr);C.far=GFX.far;C.updateProjectionMatrix();sky.scale.setScalar(GFX.low?.5:1);if(typeof size==='function')size();
+   toast('Graphismes : '+NM[GFX.mode]+(GFX.low?' — plus fluide.':' — plus joli.')+' Tout sera appliqué au prochain lancement du jeu.')}}

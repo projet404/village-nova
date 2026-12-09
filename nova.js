@@ -56,12 +56,12 @@ function deform(g){const p=g.attributes.position,v=new V3();
 function frontZ(g,x,y){const p=g.attributes.position;let best=1e9,z=0;for(let i=0;i<p.count;i++){const pz=p.getZ(i);if(pz<=0)continue;const d=(p.getX(i)-x)**2+(p.getY(i)-y)**2;if(d<best){best=d;z=pz}}return z}
 const fcv=document.createElement('canvas');fcv.width=fcv.height=1024;const fx=fcv.getContext('2d');
 const ftex=new THREE.CanvasTexture(fcv);ftex.anisotropy=4;
-const headG=deform(new THREE.SphereGeometry(.1,128,96));
+const headG=deform(new THREE.SphereGeometry(.1,GFX.low?72:128,GFX.low?54:96));
 const headMesh=M(headG,T(0xffe6d8,{tint:0xf2bcb4,bias:.22,face:ftex}),sk,[0,.1,0],null,.003);
 const noseM=M(SPH(.0062),skinM,headMesh,[0,FP.noseY,frontZ(headG,0,FP.noseY)-.0012],[-.38,0,0],0);noseM.scale.set(...FP.nose);
 const FP0=Object.assign({},FP,{nose:FP.nose.slice()});
 /* rebuild the head shape for another character (FP overrides) */
-function reshapeHead(o){Object.assign(FP,FP0,{nose:FP0.nose.slice()},o||{});const g=deform(new THREE.SphereGeometry(.1,128,96));const old=headMesh.geometry;headMesh.geometry=g;headMesh.children.forEach(c=>{if(c.userData.ol)c.geometry=g});
+function reshapeHead(o){Object.assign(FP,FP0,{nose:FP0.nose.slice()},o||{});const g=deform(new THREE.SphereGeometry(.1,GFX.low?72:128,GFX.low?54:96));const old=headMesh.geometry;headMesh.geometry=g;headMesh.children.forEach(c=>{if(c.userData.ol)c.geometry=g});
   if(old!==headG)old.dispose();noseM.position.set(0,FP.noseY,frontZ(g,0,FP.noseY)-.0012);noseM.scale.set(...FP.nose)}
 /* character face style (set by chars.js) */
 const CHF0={id:'nova',lash:1,eyeW:1.25,eyeH:1.42,top:-80,lid:14,blush:.22,brow:0,browCol:'#5a3a3a',freck:0,mouth:1,lip:'#7a3040',iris2:null};
