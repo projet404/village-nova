@@ -4,9 +4,9 @@ const AJ={z:92,x0:24,x1:62,stands:[],ride:null};
 occ(20,64,64,120);
 {const g=G(S),Z=AJ.z;
  const pr=new THREE.Mesh(new THREE.PlaneGeometry(AJ.x1-AJ.x0,9).rotateX(-PI/2),tm(0xf4dcb0,'sand'));wuv(pr.geometry,.4);pr.position.set((AJ.x0+AJ.x1)/2,.018,Z);pr.receiveShadow=true;g.add(pr);
- pathStrip([[2.5,63],[3,70],[4.4,78.6],[12,87.6],[AJ.x0,Z]],3,gravelM);/* J13 : ne passe plus à travers les arbres */
- /* entrance arch */{const a=G(g,[AJ.x0+.6,0,Z],[0,PI/2,0]);[-3,3].forEach(x=>{FM(CYL(.18,.2,4.2,12),tmap(stripeT('#e2384a','#fff6ea',8),[1,3]),a,[x,2.1,0],null,.004);colCirc(AJ.x0+.6,Z+x,.22)});
-   const sm=new THREE.Mesh(new THREE.PlaneGeometry(6.4,.9),fsignMat('FÊTE FORAINE · JEUX',{w:1024,h:150,bg:'#e2384a'}));sm.position.set(0,4.4,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb)}
+ /* S3 : le chemin arrive bien droit au milieu de la porte « Entrée nord » (x 20,8) et continue jusqu'au sol de l'allée */
+ pathLink([[2.5,63],[3,70],[4.6,78.6],[9,86.4],[14,91.2],[18,92],[AJ.x0+.8,Z]],3,gravelM);/* J13 : ne passe plus à travers les arbres */
+ /* S4 : l'ancienne arche « Fête foraine · Jeux » est retirée (doublon de la porte « Entrée nord » de fair3.js, juste à côté) */
  /* bunting along the promenade */for(const s of [-1,1]){const pts=[];for(let i=0;i<=12;i++){const x=AJ.x0+2+i*(AJ.x1-AJ.x0-4)/12;pts.push(new V3(x,3.6-Math.sin(i/12*PI)*.6+(i%2?.15:0),Z+s*4.6))}
    for(let i=0;i<pts.length-1;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.22,.4,3),PLAIN([0xe2384a,0xffd23a,0x3a8ae0,0x2fbf8a,0xff7ab0][i%5]));m.position.copy(pts[i]).lerp(pts[i+1],.5);m.position.y-=.25;m.rotation.x=PI;g.add(m)}
    FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.012,4),PLAIN(0x3a3046),g,null,null,0);[AJ.x0+2,AJ.x1-2].forEach(x=>{FM(CYL(.07,.09,3.8,8),PLAIN(0xfff6ea),g,[x,1.9,Z+s*4.6],null,.003);colCirc(x,Z+s*4.6,.1)})}
@@ -16,7 +16,7 @@ occ(20,64,64,120);
    const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.55),fsignMat(title,{w:900,h:150,bg:col}));sg.position.set(0,2.6,.52);s.add(sg);deco(s);s.updateMatrixWorld(true);const v=s.localToWorld(new V3(0,0,-.3));colBox(v.x,v.z,1.95,.95,s.rotation.y);
    const f=s.localToWorld(new V3(0,0,1.6));AJ.stands.push({kind,title,x:f.x,z:f.z,g:s});return s};
  stand(30,-1,'Chamboule-tout','#e2384a','cans',s=>{for(let r=0;r<3;r++)for(let i=0;i<3-r;i++){const c=FM(CYL(.13,.13,.3,12),SHINY([0xe2384a,0xffd23a,0x3a8ae0][(r+i)%3]),s,[-.27+i*.27+r*.135,1.23+r*.3,-.7],null,.002);c.userData.can=1}});
- stand(42,-1,'Lancer d’anneaux','#3a8ae0','rings',s=>{for(let i=0;i<9;i++)FM(CYL(.05,.08,.35,10),new THREE.MeshToonMaterial({color:[0x5ac05a,0x9fd8ff,0xffc83a][i%3],gradientMap:grad,transparent:true,opacity:.85}),s,[-.8+(i%3)*.8,1.27,-.9+Math.floor(i/3)*.25],null,.002)});
+ /* S2 : déplacé (il était sur le bout de l'allée centrale) */stand(49,-1,'Lancer d’anneaux','#3a8ae0','rings',s=>{for(let i=0;i<9;i++)FM(CYL(.05,.08,.35,10),new THREE.MeshToonMaterial({color:[0x5ac05a,0x9fd8ff,0xffc83a][i%3],gradientMap:grad,transparent:true,opacity:.85}),s,[-.8+(i%3)*.8,1.27,-.9+Math.floor(i/3)*.25],null,.002)});
  stand(30,1,'Tir à l’arc','#2fbf8a','arc',s=>{const t=G(s,[0,1.9,-1.45]);[[.6,0xffffff],[.48,0xe2384a],[.34,0xffffff],[.2,0xe2384a],[.08,0xffd23a]].forEach(([r,c],k)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,28),PLAIN(c));m.position.z=.01+k*.004;t.add(m)})});
  stand(42,1,'Roue des homophones','#9a5cff','wheel',s=>{const w=G(s,[0,1.9,-1.42]);for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.CircleGeometry(.75,12,i/8*TAU,TAU/8),PLAIN([0xff7ab0,0xffd23a,0x3a8ae0,0x2fbf8a][i%4]));w.add(m)}s.userData.wheel=w;
    VILLAGE.anim.push(t=>{w.rotation.z+=AJ.spin?.3:.01;if(AJ.spin)AJ.spin=Math.max(0,AJ.spin-.02)})});

@@ -16,8 +16,9 @@ occ(20,18,64,64);
  {const a=G(g,[20.8,0,92],[0,PI/2,0]);[-3.5,3.5].forEach(x=>{FM(CYL(.2,.22,4.6,12),tmap(stripeT('#3a8ae0','#fff6ea',8),[1,3]),a,[x,2.3,0],null,.004);FM(SPH(.3,12,10),SHINY(0xffc83a),a,[x,4.75,0],null,0);colCirc(20.8,92+x,.24)});
    const sm=new THREE.Mesh(new THREE.PlaneGeometry(6.6,1),fsignMat('FÊTE FORAINE · ENTRÉE NORD',{w:1200,h:180,bg:'#3a8ae0'}));sm.position.set(0,4.1,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb)}
  /* central midway: from the back of the round fair to the games alley */
- {const pg=new THREE.PlaneGeometry(4,24);pg.rotateX(-PI/2);wuv(pg,.45);const pm=new THREE.Mesh(pg,tm(0xfff0d8,'cobble'));pm.position.set(41.5,.02,74);pm.receiveShadow=true;g.add(pm);
-   [-1,1].forEach(s=>{const cb=new THREE.Mesh(new THREE.BoxGeometry(.14,.12,24),tm(0xd8d0c4,'stone'));cb.position.set(41.5+s*2.07,.06,74);g.add(cb)});
+ {/* S2 : l'allée va maintenant jusqu'au sol de l'Allée des jeux (z 87,5) ; le stand d'anneaux qui la bouchait est déplacé (fair2.js) */
+   const pg=new THREE.PlaneGeometry(4,25.6);pg.rotateX(-PI/2);wuv(pg,.45);const pm=new THREE.Mesh(pg,tm(0xfff0d8,'cobble'));pm.position.set(41.5,.02,74.8);pm.receiveShadow=true;g.add(pm);
+   [-1,1].forEach(s=>{const cb=new THREE.Mesh(new THREE.BoxGeometry(.14,.12,25.6),tm(0xd8d0c4,'stone'));cb.position.set(41.5+s*2.07,.06,74.8);g.add(cb)});
    [[38.6,66],[44.4,70],[38.6,78],[44.4,82]].forEach(([x,z])=>lampPost(x,z));
    /* bunting across the midway */for(let k=0;k<4;k++){const z=64+k*6.5;catenary(g,[38.9,3.4,z],[44.1,3.4,z],.5,10,(p,i)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.2,.36,3),PLAIN(FLAGC[(i+k)%FLAGC.length]));m.position.copy(p);m.position.y-=.22;m.rotation.x=PI;g.add(m)});
      [38.9,44.1].forEach(x=>{FM(CYL(.06,.08,3.5,8),PLAIN(0xfff6ea),g,[x,1.75,z],null,.003);colCirc(x,z,.09)})}
