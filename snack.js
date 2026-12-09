@@ -46,7 +46,7 @@ function binLook(g){FM(CYL(.28,.24,.8,14,true),PLAIN(0x2f7a5a),g,[0,.4,0],null,.
 function binMesh(x,z){const g=binLook(G(S,[x,0,z]));colCirc(x,z,.3);SNK.bins.push({g,p:new V3(x,0,z)});return g}
 const spotFree=(x,z,r)=>{for(const o of COL){if(o.area!=='out')continue;if(o.t==='c'){if(Math.hypot(o.x-x,o.z-z)<o.r+r)return false}else{const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;if(Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r)return false}}return true};
 /* bins on the sidewalks (aligned with the street lamps, never on the road), plus a few at the plaza rim, fair, pool, stations… */
-{const C_=[];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([ux,uz])=>[18,34,50].forEach((d,i)=>{const s=i%2?1:-1,o=SW_+.78;for(const a of [0,.9,-.9,1.8,-1.8,2.7]){const x=ux*(d+a)+uz*s*o,z=uz*(d+a)-ux*s*o;if(spotFree(x,z,.32)){binMesh(x,z);break}}}));
+{const C_=[];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([ux,uz])=>[18,34,50].forEach((d,i)=>{const s=i%2?1:-1,o=SW_+.45;/* L : plus près de la bordure, plus dans les haies */for(const a of [0,.9,-.9,1.8,-1.8,2.7]){const x=ux*(d+a)+uz*s*o,z=uz*(d+a)-ux*s*o;if(spotFree(x,z,.32)){binMesh(x,z);break}}}));
  C_.push([8.6,-8.6],[-8.6,8.6],[fairW(5,14).x,fairW(5,14).z],[fairW(-6,-4).x,fairW(-6,-4).z],[-70,5.5],[-80,9.2],[30,-65],[-74.4,-60],[-44,-49],[CAMP.x+3.5,CAMP.z+3],[-74,-64.8],[48,-58.6]);
  C_.forEach(([x,z])=>{for(let k=0;k<6;k++){if(Math.hypot(x,z)<14&&k>0)break;const ox=x+(k%3-1)*.9*(k>0?1:0),oz=z+(k>2?.9:0);if(spotFree(ox,oz,.45)){binMesh(ox,oz);break}}})}
 function nearBin(r){let best=null,bd=r;for(const b of SNK.bins){const d=Math.hypot(b.p.x-pl.position.x,b.p.z-pl.position.z);if(d<bd){bd=d;best=b}}return best}
@@ -58,7 +58,7 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st)return [];cons
   let L=null,ld=1.2;for(const l of SNK.litter){const d=Math.hypot(l.x-x,l.z-z);if(d<ld){ld=d;L=l}}
   if(L&&!SNK.held)out.push({label:'Ramasser le déchet',prio:6,fn:()=>{act={id:'fpick',t:0,dur:1,lock:true};setTimeout(()=>{S.remove(L.m);SNK.litter.splice(SNK.litter.indexOf(L),1);addPts(2);popText('+2',new V3(L.x,1,L.z));holdSnack(L.k,true);toast('Bravo ! Maintenant, à la poubelle.')},600)}});
   /* kiosks and drinks */
-  const K=[[fairW(-8.6,-14.1),'Barbe à papa',['barbe']],[fairW(8.8,-13.5),'Glaces',['glace']],[fairW(-13.4,9.2),'Churros',['churros']],[new V3(26,0,-67.8),'Café du Lac · à emporter',['cafe','the','choco']],[new V3(-24,0,-56.2),'Boulangerie · à emporter',['cafe','choco']]];
+  const K=[[fairW(-8.6,-14.1),'Barbe à papa',['barbe']],[fairW(8.8,-13.5),'Glaces',['glace']],[fairW(-9.6,1.2),'Churros',['churros']],[new V3(26,0,-67.8),'Café du Lac · à emporter',['cafe','the','choco']],[new V3(-24,0,-56.2),'Boulangerie · à emporter',['cafe','choco']]];
   K.forEach(([p,t,ks])=>{if(Math.hypot(p.x-x,p.z-z)<3.2)out.push({label:'Acheter · '+t,prio:5,fn:()=>snackMenu(t,ks)})});
   for(const v of SNK.vend){if(Math.hypot(v.x-x,v.z-z)<1.6)out.push({label:'Distributeur de boissons',prio:5,fn:()=>snackMenu('Distributeur',['soda','jus'])})}
   return out});

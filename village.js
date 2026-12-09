@@ -1,13 +1,13 @@
 'use strict';
 /* ===== village v3: streets from the plaza, textured buildings, shops, garden, collisions ===== */
-const COL=[];
+const COL=[];let COLHOP=null;/* P3 : COLHOP(o,p) → true = on passe par-dessus cet obstacle (effets.js) */
 function colBox(x,z,hx,hz,ry=0,area='out',lv){COL.push({t:'b',x,z,hx,hz,c:Math.cos(ry),s:Math.sin(ry),area,lv})}
 function colCirc(x,z,r,area='out',lv){COL.push({t:'c',x,z,r,area,lv})}
 function collide(p,r,area){const _H=(typeof inRoom!=='undefined'&&inRoom&&inRoom.room.area===area)?inRoom.room.H:3.2,lv=Math.max(0,Math.floor(p.y/_H+.5));for(let k=0;k<2;k++)for(const o of COL){if(o.area!==area||(o.lv!=null&&o.lv!==lv))continue;
-  if(o.t==='c'){const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>1e-6){p.x=o.x+dx/d*m;p.z=o.z+dz/d*m}}
+  if(o.t==='c'){const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>1e-6&&!(COLHOP&&COLHOP(o,p))){p.x=o.x+dx/d*m;p.z=o.z+dz/d*m}}
   else{const dx=p.x-o.x,dz=p.z-o.z;if(Math.abs(dx)>o.hx+o.hz+r+1&&Math.abs(dz)>o.hx+o.hz+r+1)continue;
     const lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;const cx=clamp(lx,-o.hx,o.hx),cz=clamp(lz,-o.hz,o.hz);let ex=lx-cx,ez=lz-cz,d=Math.hypot(ex,ez);
-    if(d<r){let nx,nz;if(d>1e-6){nx=ex/d;nz=ez/d}else{const px=o.hx-Math.abs(lx),pz=o.hz-Math.abs(lz);if(px<pz){nx=Math.sign(lx)||1;nz=0}else{nx=0;nz=Math.sign(lz)||1}d=-(px<pz?px:pz)}
+    if(d<r&&!(COLHOP&&COLHOP(o,p))){let nx,nz;if(d>1e-6){nx=ex/d;nz=ez/d}else{const px=o.hx-Math.abs(lx),pz=o.hz-Math.abs(lz);if(px<pz){nx=Math.sign(lx)||1;nz=0}else{nx=0;nz=Math.sign(lz)||1}d=-(px<pz?px:pz)}
       const push=r-d,wx=nx*o.c+nz*o.s,wz=-nx*o.s+nz*o.c;p.x+=wx*push;p.z+=wz*push}}}
   if(area==='out'){for(const f of VILLAGE.block)f(p,r);PROPS.forEach(q=>{if(q.held)return;const dx=p.x-q.g.position.x,dz=p.z-q.g.position.z,d=Math.hypot(dx,dz),m=q.r+r;if(d<m&&d>1e-6){p.x=q.g.position.x+dx/d*m;p.z=q.g.position.z+dz/d*m;q.vel.x-=dx/d*.6;q.vel.z-=dz/d*.6}})}}
 const VMC={};const vm=c=>VMC[c]||(VMC[c]=tE(c));

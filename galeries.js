@@ -11,11 +11,13 @@ occ(-100,-136,100,-142.5);occ(-30,-154,30,-133);occ(-23,-179,23,-153);occ(-100,-
  const cob=tm(0xf2e6cc,'cobble'),pav=tm(0xe8e2d8,'tiles');
  /* streets */strip(-100,Z,100,Z,6,cob);strip(-100,TZ,100,TZ,6,cob);strip(32,Z,32,TZ,5,cob);strip(-32,Z,-32,TZ,5,cob);
  /* level crossing + paths to the market and to the station */
- strip(0,-120,0,Z,4,cob);pathStrip([[6,-116],[2,-119],[0,-121]],3,cobM);
+ strip(0,-120,0,Z,4,cob);pathLink([[12.5,-107.2],[9.5,-111.5],[6,-116],[2,-119],[0,-121]],3,cobM);/* v73 : rejoint le marché (finissait dans l'herbe) */
  for(let k=-3;k<=3;k++){const pl_=new THREE.Mesh(new THREE.BoxGeometry(4,.06,.5),WOOD(0x8a6a4a));pl_.position.set(0,.05,-128.6+k*.6);g.add(pl_)}
  [-1,1].forEach(s=>{const b=G(g,[s*3,0,s>0?-124:-133.5]);FM(CYL(.08,.1,1.2,8),PLAIN(0xfff6ea),b,[0,.6,0],null,.003);const arm=G(b,[0,1.1,0],[0,0,s>0?0:0]);FM(rbox(2.4,.12,.08,.03,1),tmap(stripeT('#e2384a','#ffffff',8),[1,1]),arm,[s>0?-1.2:1.2,0,0],null,.003);
    arm.rotation.z=s>0?1.35:-1.35;FM(SPH(.1,8,6),LIT(0xff3a3a),b,[0,1.32,0],null,0);colCirc(s*3,s>0?-124:-133.5,.12)});
- pathStrip([[-72,-76],[-69,-98],[-58,-118],[-48,-131],[-38,-137]],2.6,gravelM);
+ /* L : chemin gare → Galeries refait : part du parvis de la gare, longe le pré, traverse les rails tout droit sur un passage en planches, arrive sur la rue ; terrain réservé (pas d'arbres dessus) */
+ {const cv=pathStrip([[-67.5,-66],[-68.5,-82],[-68.5,-98],[-64,-111],[-55,-119.5],[-49.5,-123.5],[-48,-129],[-48,-136.5]],2.6,gravelM);for(let i=0;i<=120;i++){const p=cv.getPointAt(i/120);occ(p.x-2.2,p.z-2.2,p.x+2.2,p.z+2.2)}
+  for(let k=-3;k<=3;k++){const pl_=new THREE.Mesh(new THREE.BoxGeometry(3,.06,.5),WOOD(0x8a6a4a));pl_.position.set(-48,.05,-127.6+k*.6);g.add(pl_)}}
  /* plaza in front of the mall */{const pg=new THREE.PlaneGeometry(56,12);pg.rotateX(-PI/2);wuv(pg,.4);const pm=new THREE.Mesh(pg,pav);pm.position.set(0,.019,-148);pm.receiveShadow=true;g.add(pm);
    /* fountain */const f=G(g,[0,0,-147]);FM(CYL(2.4,2.6,.6,32),tm(0xd8d0c4,'stone'),f,[0,.3,0],null,.005);const wa=new THREE.Mesh(CYL(2.15,2.15,.06,32),new THREE.MeshToonMaterial({color:0x7fd0f0,gradientMap:grad,emissive:0x1a4a6a}));wa.position.y=.55;f.add(wa);
    FM(CYL(.25,.35,1.8,14),tm(0xd8d0c4,'stone'),f,[0,1.2,0],null,.004);FM(CYL(.9,.45,.32,20),tm(0xd8d0c4,'stone'),f,[0,2.1,0],null,.004);FM(SPH(.2,12,10),SHINY(0xffc83a),f,[0,2.45,0],null,0);colCirc(0,-147,2.65);

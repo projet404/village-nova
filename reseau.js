@@ -93,16 +93,20 @@ function label(text,bg,fg,sc){const c=document.createElement('canvas'),x=c.getCo
   x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,34);const t=new THREE.CanvasTexture(c);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(w/64*(sc||.2),sc||.2,1);s.renderOrder=5;return s}
 function dropSprite(s){if(!s)return;s.parent&&s.parent.remove(s);s.material.map.dispose();s.material.dispose()}
+/* O14 : petit message en haut quand un joueur se connecte / se déconnecte (disparaît tout seul) */
+const NPOP=document.createElement('div');NPOP.id='netPop';document.body.appendChild(NPOP);
+{const st=document.createElement('style');st.textContent='#netPop{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#netPop div{background:rgba(255,255,255,.95);color:#33306a;font:800 15px "M PLUS Rounded 1c",system-ui,sans-serif;padding:7px 16px;border-radius:20px;box-shadow:0 3px 12px rgba(0,0,0,.2);transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-12px)}#netPop div.on{opacity:1;transform:none}';document.head.appendChild(st)}
+function netPop(txt){const d=document.createElement('div');d.textContent=txt;NPOP.appendChild(d);while(NPOP.children.length>3)NPOP.firstChild.remove();requestAnimationFrame(()=>d.classList.add('on'));setTimeout(()=>{d.classList.remove('on');setTimeout(()=>d.remove(),450)},3200)}
 const BQ=[];let building=false;
 function buildNext(){if(building||!BQ.length)return;const sh=q('sheet');if(sh&&!sh.hidden){setTimeout(buildNext,1500);return}
   building=true;const o=BQ.shift();setTimeout(()=>{try{if(RNET.others.get(o.k)===o&&o.d&&o.d.L){const L_=o.d.L,cfg={ch:L_.ch,o:OUT[L_.o]?L_.o:0,oc:L_.oc,h:HAIRS[L_.h]?L_.h:0,hc:L_.hc,acc:L_.acc||[],e:L_.e,sc:1};
       const c=snapNpc(cfg);if(o.nova){o.g.remove(o.nova)}o.nova=c;o.g.add(c);o.lookK=JSON.stringify(L_)}}catch(e){console.warn('joueur',e)}building=false;buildNext()},120)}
 function upd(k,d){if(k===ME||!d)return;const wasKnown=RNET.others.has(k);if(d.t&&Date.now()-d.t>120e3&&!RNET.others.has(k))return;let o=RNET.others.get(k);
   if(!o){o={k,d:{},g:G(S,[d.x||0,d.y||0,d.z||0]),ph:Math.random()*6,tgt:new V3(d.x||0,d.y||0,d.z||0),r:d.r||0};RNET.others.set(k,o);o.d=d;
-    o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag);toast((d.n||'Un joueur')+' est en ligne 👋')}
+    o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag);netPop('🟢 '+(d.n||'Un joueur')+' est connecté(e)')}
   else{if(d.L==null&&o.d.L)d.L=o.d.L;if(d.n!==o.d.n){dropSprite(o.tag);o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag)}o.d=d}
   o.tgt.set(d.x||0,d.y||0,d.z||0);o.r=d.r||0;if(d.L&&JSON.stringify(d.L)!==o.lookK&&!BQ.includes(o)){BQ.push(o);buildNext()}btnCount();if(!wasKnown)renderPan();else panSoon()}
-function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.remove(o.g);dropSprite(o.tag);dropSprite(o.bub);toast((o.d.n||'Un joueur')+' est parti(e)');btnCount();if(tab==='j')renderPan();
+function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.remove(o.g);dropSprite(o.tag);dropSprite(o.bub);netPop('🔴 '+(o.d.n||'Un joueur')+' s’est déconnecté(e)');btnCount();if(tab==='j')renderPan();
   if(RNET.trade&&RNET.trade.other===k)tradeEnd('Le joueur s’est déconnecté.')}
 const JR=ref('monde/joueurs');JR.on('child_added',s=>upd(s.key,s.val()));JR.on('child_changed',s=>upd(s.key,s.val()));JR.on('child_removed',s=>del(s.key));
 let lastT=0;

@@ -13,10 +13,16 @@ function streetX(x0,x1,z,o={}){const a=Math.min(x0,x1),b=Math.max(x0,x1),len=b-a
 /* J1/J13 : chaque chemin est dessiné nettement au-dessus de la pelouse et des autres chemins qu'il croise (plus de texture qui « bouge ») */
 const PATHM=new Map(),PATHS=[];let PATHN=0;function pathMat(mat,k){let L=PATHM.get(mat);if(!L)PATHM.set(mat,L=[]);if(!L[k]){const m=mat.clone();m.polygonOffset=true;m.polygonOffsetFactor=-2-k;m.polygonOffsetUnits=-8-k*4;L[k]=m}return L[k]}
 function pathStrip(pts,w,mat,y=.016,par=S){const slot=PATHN++%4;y=Math.max(y,.022)+slot*.004;mat=pathMat(mat,slot);const pos=[],idx=[];const P_=pts.map(p=>new V3(p[0],0,p[1]));const cv=new THREE.CatmullRomCurve3(P_);const n=Math.max(8,Math.round(cv.getLength()/.8));
-  for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),tg=cv.getTangentAt(i/n),nx=-tg.z,nz=tg.x;pos.push(p.x+nx*w/2,y,p.z+nz*w/2,p.x-nx*w/2,y,p.z-nz*w/2);if(i<n){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}
+  const onRing=(x,z)=>{const k=LAKE.k(x,z);return k>1.2&&k<1.36};let prevR=false;/* v73 : pas de gravier par-dessus les dalles de l'allée du lac */
+  for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),tg=cv.getTangentAt(i/n),nx=-tg.z,nz=tg.x;pos.push(p.x+nx*w/2,y,p.z+nz*w/2,p.x-nx*w/2,y,p.z-nz*w/2);const r=onRing(p.x,p.z);if(i>0&&!(r&&prevR)){const k=(i-1)*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}prevR=r}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wuv(g,.45);const m=new THREE.Mesh(g,mat);m.receiveShadow=true;par.add(m);
-  [-1,1].forEach(s=>{const e=[];for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),tg=cv.getTangentAt(i/n);e.push(new V3(p.x-tg.z*s*w/2,.03,p.z+tg.x*s*w/2))}par.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e),n,.06,4),vm(0xd2cabe)))});PATHS.push({cv,w,pts});return cv}
+  /* v73 : bordure blanche coupée là où le chemin passe sur l'allée du lac (plus de traits qui se croisent) */
+  [-1,1].forEach(s=>{let e=[];const flush=()=>{if(e.length>1)par.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e),Math.max(2,e.length-1),.06,4),vm(0xd2cabe)));e=[]};for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),tg=cv.getTangentAt(i/n),x=p.x-tg.z*s*w/2,z=p.z+tg.x*s*w/2;const lk=LAKE.k(x,z);if(lk>1.17&&lk<1.39){flush();continue}e.push(new V3(x,.03,z))}flush()});PATHS.push({cv,w,pts});return cv}
+/* v73 : est-ce que (x,z) est sur un chemin ? (pour ne pas y planter de lampadaire) */
+function onPathStrip(x,z,m=0){for(const p of PATHS){if(!p.sm){const n=Math.max(4,Math.round(p.cv.getLength()/.8));p.sm=[];for(let i=0;i<=n;i++){const q=p.cv.getPointAt(i/n);p.sm.push(q.x,q.z)}}for(let i=0;i<p.sm.length;i+=2)if(Math.hypot(x-p.sm[i],z-p.sm[i+1])<p.w/2+m)return true}return false}
 const gravelM=tm(0xf0e2c2,'sand'),cobM=tm(0xf2e6cc,'cobble');
+/* v73 : chemin qui réserve aussi le terrain (la forêt plantée plus tard ne pousse pas dessus) */
+function pathLink(pts,w,mat,y){const cv=pathStrip(pts,w,mat,y);const n=Math.max(4,Math.round(cv.getLength()/1.5));for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),r=w/2+1.4;occ(p.x-r,p.z-r,p.x+r,p.z+r)}return cv}
 /* ---------- the palace boulevard: avenue du Lac (east) ---------- */
 streetX(13,44,-62);
 /* ---------- lake bowl (vertex-coloured), water, shore ---------- */
@@ -117,16 +123,16 @@ VILLAGE.block.push((p,r)=>{if(Math.abs(p.x-LAKE.x)>LAKE.rx*1.3+2||Math.abs(p.z-L
 VILLAGE.ground.push((x,z)=>{if(Math.abs(x-LAKE.x)>LAKE.rx*1.3||Math.abs(z-LAKE.z)>LAKE.rz*1.3)return 0;
   if(onBridge(x,z,.2)){onStair=onStair||0;return bridgeH(z)+.12}if(onDock(x,z))return DOCK.y+.04;const di=Math.hypot(x-ISL.x,z-ISL.z);if(di<ISL.r)return di<ISL.r-.35?.31:lerp(.31,.05,(di-ISL.r+.35)/.35);return 0});
 /* ---------- park paths: loop around the lake, kiosque alley, gate from the avenue ---------- */
-{const N=160,k1=1.22,k2=1.34,pos=[],idx=[];for(let i=0;i<=N;i++){const a=i/N*TAU,[x1,z1]=LAKE.pt(a,k1),[x2,z2]=LAKE.pt(a,k2);pos.push(x1,.02,z1,x2,.02,z2);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wuv(g,.45);const m=new THREE.Mesh(g,pathMat(gravelM,0));/* J13 : la promenade du lac passe au-dessus de la pelouse */m.receiveShadow=true;S.add(m);
+{const N=160,k1=1.22,k2=1.34,pos=[],idx=[];for(let i=0;i<=N;i++){const a=i/N*TAU,[x1,z1]=LAKE.pt(a,k1),[x2,z2]=LAKE.pt(a,k2);pos.push(x1,.02,z1,x2,.02,z2);if(i<N){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}/* v73 : faces tournées vers le haut (la promenade était invisible) */
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wuv(g,.45);const m=new THREE.Mesh(g,pathMat(cobM,0));/* v73 : dalles */ /* J13 : la promenade du lac passe au-dessus de la pelouse */m.receiveShadow=true;S.add(m);
  [k1,k2].forEach(k=>{const e=[];for(let i=0;i<N;i++){const [x,z]=LAKE.pt(i/N*TAU,k);e.push(new V3(x,.03,z))}S.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e,true),N,.06,4,true),vm(0xd2cabe)))})}
 PK.kio={x:60,z:-41};
-{const [lx,lz]=LAKE.pt(PI*.62,1.28);pathStrip([[58,-3.8],[58,-20],[59.2,-30],[60,-34.5]],3,gravelM);pathStrip([[PK.kio.x,-48],[58,-52],[lx,lz]],3,gravelM);
- const [gx,gz]=LAKE.pt(PI*1.02,1.28);pathStrip([[43,-62],[41.8,-64.8],[39,-70],[gx,gz]],3.2,gravelM);/* J13 : évite le lampadaire et le panneau */
- const [dx,dz]=LAKE.pt(Math.atan2((DOCK.z-LAKE.z)/LAKE.rz,(DOCK.x0-LAKE.x)/LAKE.rx),1.25);pathStrip([[dx,dz],[(dx+DOCK.x0)/2,DOCK.z],[DOCK.x0+.6,DOCK.z]],2.2,gravelM,.018);
- const [bx,bz]=LAKE.pt(Math.atan2((BRG.z0-LAKE.z)/LAKE.rz,(BRG.x-LAKE.x)/LAKE.rx),1.25);pathStrip([[bx,bz],[BRG.x,(bz+BRG.z0)/2],[BRG.x,BRG.z0-.2]],2.2,gravelM,.018);{const [cx,cz]=LAKE.pt(Math.atan2((BRG2.z0-LAKE.z)/LAKE.rz,(BRG2.x-LAKE.x)/LAKE.rx),1.25);pathStrip([[cx,cz],[BRG2.x,(cz+BRG2.z0)/2],[BRG2.x,BRG2.z0+.2]],2.2,gravelM,.018)}
- const [px,pz]=LAKE.pt(.45,1.28);pathStrip([[px,pz],[99,-52],[97,-44]],2.6,gravelM);
- const [rx,rz]=LAKE.pt(PI*1.32,1.28);pathStrip([[rx,rz],[51,-96],[50,-100]],2.6,gravelM)}
+{const [lx,lz]=LAKE.pt(PI*.62,1.33);pathStrip([[58,-3.8],[58,-20],[59.2,-30],[60,-34.5]],3,gravelM);pathStrip([[PK.kio.x,-48],[58,-52],[lx,lz]],3,gravelM);
+ /* v73 : l'ancien raccord rue → lac (coupait l'allée en biais) est retiré : la rue arrive directement sur l'allée *//* J13 : évite le lampadaire et le panneau */
+ const [dx,dz]=LAKE.pt(Math.atan2((DOCK.z-LAKE.z)/LAKE.rz,(DOCK.x0-LAKE.x)/LAKE.rx),1.23);pathStrip([[dx,dz],[(dx+DOCK.x0)/2,DOCK.z],[DOCK.x0+.6,DOCK.z]],2.2,gravelM,.018);
+ const [bx,bz]=LAKE.pt(Math.atan2((BRG.z0-LAKE.z)/LAKE.rz,(BRG.x-LAKE.x)/LAKE.rx),1.23);pathStrip([[bx,bz],[BRG.x,(bz+BRG.z0)/2],[BRG.x,BRG.z0-.2]],2.2,gravelM,.018);{const [cx,cz]=LAKE.pt(Math.atan2((BRG2.z0-LAKE.z)/LAKE.rz,(BRG2.x-LAKE.x)/LAKE.rx),1.23);pathStrip([[cx,cz],[BRG2.x,(cz+BRG2.z0)/2],[BRG2.x,BRG2.z0+.2]],2.2,gravelM,.018)}
+ const [px,pz]=LAKE.pt(.45,1.33);pathStrip([[px,pz],[99,-52],[97,-44]],2.6,gravelM);
+ const [rx,rz]=LAKE.pt(PI*1.32,1.33);pathStrip([[rx,rz],[51,-96],[50,-100]],2.6,gravelM)}
 /* ---------- kiosque à musique ---------- */
 {const K=PK.kio,g=G(S,[K.x,0,K.z]);const pl_=new THREE.Mesh(new THREE.CircleGeometry(7,48).rotateX(-PI/2),cobM);wuv(pl_.geometry,.45);pl_.position.y=.017;pl_.receiveShadow=true;g.add(pl_);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(7,.12,6,64),tm(0xd8d0c4,'stone'));ring.rotation.x=PI/2;ring.position.y=.03;g.add(ring);
@@ -169,7 +175,7 @@ function willow(x,z,sc=1){const g=G(S,[x,0,z]);FM(wuv(new THREE.CylinderGeometry
   const n=26;for(let i=0;i<n;i++){const a=i/n*TAU,r=(1.7+(i%3)*.35)*sc;inst('wstr'+(i%2),new THREE.ConeGeometry(.28,2.6,5),PLAIN(i%2?0x8ac46a:0x9ad07a),g,[Math.cos(a)*r,(2.9+(i%2)*.3)*sc,Math.sin(a)*r],[PI,a,(i%2-.5)*.1],[sc,sc*(.9+(i%4)*.12),sc])}
   colCirc(x,z,.45*sc);return g}
 [[.15,1.13],[.75,1.12],[2.25,1.14],[2.75,1.13],[3.75,1.12],[4.55,1.13],[5.4,1.13],[5.95,1.12]].forEach(([a,k],i)=>{const [x,z]=LAKE.pt(a,k);willow(x,z,.9+(i%3)*.12)});
-{const N=26;for(let i=0;i<N;i++){const a=i/N*TAU+.05;const [x,z]=LAKE.pt(a,1.39);lampPost(x,z)}
+{const N=26;for(let i=0;i<N;i++){const a=i/N*TAU+.05;const [x,z]=LAKE.pt(a,1.39);if(onPathStrip(x,z,.5))continue;lampPost(x,z)}
  /* J13 : bancs décalés pour ne plus être posés au bout des chemins qui arrivent à la promenade */[.7,1.15,2.2,2.55,3.45,3.85,5.15,5.6].forEach(a=>{const [x,z]=LAKE.pt(a,1.16),[x2,z2]=LAKE.pt(a,1.0);if(onDock(x,z,2)||onBridge(x,z,2))return;const ry=Math.atan2(x-x2,z-z2)+PI;const g=G(S,[x,0,z],[0,ry,0]);bench(g);colBox(x,z,.95,.35,ry)})}
 function flowerBed(x,z,rx,rz,seed=1){const g=G(S,[x,0,z]);const e=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.2,28),tm(0x7a5a3a,'sand'));e.scale.set(rx,1,rz);e.position.y=.08;e.receiveShadow=true;g.add(e);
   const b=new THREE.Mesh(new THREE.TorusGeometry(1,.06,4,32),tm(0xd8d0c4,'stone'));b.rotation.x=PI/2;b.scale.set(rx,rz,1);b.position.y=.16;g.add(b);
@@ -185,10 +191,10 @@ flowerBed(54.4,-22,1.3,2.2,1);flowerBed(61.8,-15,1.3,2.2,2);flowerBed(54.5,-41,1
    g.updateMatrixWorld(true);colBox(C_.x+dx,C_.z+dz,1.15,.95,r)});
  const sg=G(S,[C_.x-6,0,C_.z+5]);BX(.08,1.3,.08,0x6b4a34,sg,0,.65,0,0,false);const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.5),new THREE.MeshBasicMaterial({map:signTex('Pique-nique','#2f9a5a','#fff6ea')}));sm.position.set(0,1.45,.05);sm.rotation.y=-.6;sg.add(sm);colCirc(C_.x-6,C_.z+5,.12)}
 /* rose garden (south-west): arches covered in roses */
-{const C_={x:50,z:-103};const ir=PLAIN(0xfffdf6);for(let i=0;i<3;i++){const g=G(S,[C_.x+(i-1)*3.2,0,C_.z],[0,PI/2,0]);g.updateMatrixWorld(true);FM(new THREE.TorusGeometry(1.2,.05,6,24,PI),ir,g,[0,1.6,0],null,.003);[-1,1].forEach(s=>FM(CYL(.05,.05,1.6,6),ir,g,[s*1.2,.8,0],null,.003));
+{const C_={x:50,z:-103};const ir=PLAIN(0xfffdf6);/* v73 : les 3 arches enjambent le chemin qui monte au jeu des roses */const AP=[[50.25,-101.6],[50.85,-104],[51.45,-106.4]];for(let i=0;i<3;i++){const g=G(S,[AP[i][0],0,AP[i][1]],[0,-.24,0]);g.updateMatrixWorld(true);FM(new THREE.TorusGeometry(1.2,.05,6,24,PI),ir,g,[0,1.6,0],null,.003);[-1,1].forEach(s=>FM(CYL(.05,.05,1.6,6),ir,g,[s*1.2,.8,0],null,.003));
    for(let k=0;k<16;k++){const a=k/15*PI,r=1.2;inst('rose'+(k%3),SPH(.11,8,6),PLAIN([0xff6a9a,0xe2384a,0xfff0f4][k%3]),g,[Math.cos(a)*r+(k%2-.5)*.1,1.6+Math.sin(a)*r,(k%2-.5)*.14]);inst('rlf',G_leaf,PLAIN(0x4a9a4a),g,[Math.cos(a+.1)*r,1.6+Math.sin(a+.1)*r,.08],null,[1.6,1,1.6])}
    [-1,1].forEach(s=>{const v=g.localToWorld(new V3(s*1.2,0,0));colCirc(v.x,v.z,.1)})}
- flowerBed(C_.x-6,C_.z-1,1.6,1.6,5);flowerBed(C_.x+6,C_.z-1,1.6,1.6,6);const sg=G(S,[C_.x,0,C_.z+3]);BX(.08,1.3,.08,0x6b4a34,sg,0,.65,0,0,false);const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.5),new THREE.MeshBasicMaterial({map:signTex('Roseraie','#e05aa0','#fff6ea')}));sm.position.set(0,1.45,.05);sg.add(sm);colCirc(C_.x,C_.z+3,.12)}
+ flowerBed(C_.x-6,C_.z-1,1.6,1.6,5);flowerBed(C_.x+6,C_.z-1,1.6,1.6,6);const sg=G(S,[C_.x-2.6,0,C_.z+2.6],[0,-.5,0]);BX(.08,1.3,.08,0x6b4a34,sg,0,.65,0,0,false);const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.5),new THREE.MeshBasicMaterial({map:signTex('Roseraie','#e05aa0','#fff6ea')}));sm.position.set(0,1.45,.05);sg.add(sm);colCirc(C_.x-2.6,C_.z+2.6,.12)}
 /* big oak + lookout rocks (south-east) */
 {const x=108,z=-104;FM(wuv(new THREE.CylinderGeometry(.7,1.1,4.6,12),.8),tm(0x8a6a4a,'bark'),S,[x,2.3,z],null,.006);[[0,6,0,3.4],[2,5.2,1,2.4],[-2.1,5.4,-.6,2.6],[.4,7.2,-.8,2.2],[-.6,5,2,2.2]].forEach(([a,b,c,r],i)=>FM(new THREE.IcosahedronGeometry(r,1),PLAIN(i%2?0x5aa45a:0x6fb36a),S,[x+a,b,z+c],null,.008));colCirc(x,z,1);
  const sw=G(S,[x+2.4,4.4,z]);[-.3,.3].forEach(dz=>W(.03,3.75,.03,PLAIN(0xc8a36a),sw,0,-1.875,dz,0,false));W(.3,.08,.8,WOOD(0x2f9a5a),sw,0,-3.75,0,0,false);PK.oakSw=sw;const rec={sw,seat:-3.75,on:false,ang:0,amp:.55};(VILLAGE.swings||(VILLAGE.swings=[])).push(rec);VILLAGE.anim.push(t=>{sw.rotation.z=0;sw.rotation.x=rec.on?rec.ang:Math.sin(t*1.1)*.15});sw.rotation.order='YXZ';sw.rotation.y=0;/* balance le long du tronc, jamais dedans */
@@ -288,9 +294,11 @@ placeLot('L',27,1,null,{spec:{lw:15,ld:13,bd:7.2,b:bibliB},hedge:true});
 placeLot('L',26,-1,null,{spec:{lw:14,ld:13,bd:6.3,b:cafeB},hedge:true});
 /* ---------- park bookkeeping: keep forest trees out, park trees in the margins ---------- */
 occ(40,-114,114,-26);occ(52,-40,68,-3);
-{let sd=33;const r_=()=>(sd=sd*16807%2147483647)/2147483647;let n=0;for(let k=0;k<2500&&n<70;k++){const x=42+r_()*70,z=-112+r_()*84;const lk=LAKE.k(x,z);if(lk<1.5)continue;
+/* v73 : le chemin du coin pique-nique vers la plage (avant les arbres du parc) */pathLink([[97,-44],[103,-39.5],[110,-34],[115.5,-31],[121,-29.8]],2.6,gravelM);
+{const PS=[];PATHS.forEach(p=>{const n=Math.max(4,Math.round(p.cv.getLength()/1.2));for(let i=0;i<=n;i++){const q=p.cv.getPointAt(i/n);PS.push(q.x,q.z,p.w/2+1.6)}});const onPath=(x,z)=>{for(let i=0;i<PS.length;i+=3)if(Math.hypot(x-PS[i],z-PS[i+1])<PS[i+2])return true;return false};
+ let sd=33;const r_=()=>(sd=sd*16807%2147483647)/2147483647;let n=0;for(let k=0;k<2500&&n<70;k++){const x=42+r_()*70,z=-112+r_()*84;const lk=LAKE.k(x,z);if(lk<1.5)continue;if(onPath(x,z))continue;
    if(Math.hypot(x-PK.kio.x,z-PK.kio.z)<9||Math.hypot(x-97,z+42)<8||Math.hypot(x-50,z+101)<8||Math.hypot(x-108,z+104)<6||Math.abs(x-60)<3&&z>-40||Math.abs(z+62)<4&&x<52)continue;
-   const pk=Math.atan2((z-LAKE.z)/LAKE.rz,(x-LAKE.x)/LAKE.rx);const [px,pz]=LAKE.pt(pk,1.28);if(Math.hypot(x-px,z-pz)<3)continue;
+   const pk=Math.atan2((z-LAKE.z)/LAKE.rz,(x-LAKE.x)/LAKE.rx);const [px,pz]=LAKE.pt(pk,1.28);if(Math.hypot(x-px,z-pz)<3||lk<1.62)continue;
    if(Math.hypot(x-99,z+50)<4||Math.hypot(x-51,z+97)<3||Math.hypot(x-52,z+115.5)<9.5||Math.hypot(x-51,z+104)<2.5||Math.abs(x-76)<10&&Math.abs(z+104)<8.5)continue;n++;treeAt(x,z,.85+r_()*.5,r_()<.25?0:r_()<.75?1:2)}}
 /* plaza signpost (south-east of the fountain) */
 {const g=G(S,[7.2,0,-7.2]);FM(CYL(.09,.11,3.0,10),WOOD(0x6b4a34),g,[0,1.5,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.05,0],null,.004);colCirc(7.2,-7.2,.18);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;

@@ -64,3 +64,11 @@ function fuseLook(name){const lk=FUSLOOK[name]||['cat','cat'],D=PETS.find(p=>p.n
 function updFuseBtn(){const b=document.querySelector('#moves [data-f]');if(b)b.textContent=FUS.on?'Défusionner':'Fusion (compagnon)'}
 VILLAGE.anim.push(t=>{if(!FUS.on||!FUS.parts)return;FUS.parts.forEach((g,i)=>{if(g.userData.tail){g.rotation.y=Math.sin(t*3+i)*.25*(1+Math.min(1,spd*.3));g.rotation.x=Math.sin(t*2.2+i)*.08}})});
 /* J28 : les papillons font voler */Object.assign(FUSAB,{'Morpho bleu':{fly:1,t:'vole avec des ailes bleues',c:0x2f7bff},'Monarque':{fly:1,t:'vole avec des ailes orange',c:0xff8a1a},'Papillon arc-en-ciel':{fly:1,j:1.5,t:'vole avec des ailes arc-en-ciel',c:0xff5aa8}});
+
+/* Bouton « Faire évoluer le compagnon » dans le menu Actions (utilisable partout) */
+{const mv=$('moves');const b=document.createElement('button');b.dataset.evo2='1';b.textContent='Faire évoluer le compagnon';mv.appendChild(b);
+ b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');
+  if(!pet){toast('Il te faut un compagnon (adopte-en un au Village des compagnons)');return}
+  if(typeof FUS!=='undefined'&&FUS.on){toast('Termine d’abord la fusion');return}
+  evolvePet();if(pet&&SV.lo.p===pet.idx){SV.lo.ps=pet.st;save()}
+  toast(pet.st===0?pet.form+' est revenu à sa première forme':'Ton compagnon a évolué : '+pet.form+' !')})}

@@ -138,8 +138,8 @@ function eat(i){const f=FOODS[i];if(!CHEAT()){if(!(SV.food[i]>0))return;SV.food[
   if(EQ.main)EQ.main.g.visible=false;toolG&&dropTool();toolG=G(AN.handR);const m=foodModel(i);m.position.set(0,.02,.1);m.scale.setScalar(1.2);toolG.add(m);
   act={id:'manger',t:0,dur:1.6,fired:0,lock:true,done:()=>{dropTool();EFF[f[2]]=performance.now()/1000+f[3];toast(`${f[0]} : ${EFFN[f[2]]} pendant ${f[3]} s`);const v=pl.position;PA.burst(v.x,v.y+1.4,v.z,30,1.5,{c:()=>hueC(Math.random()),s:.07,life:.8,h:1})}}}
 const _addPts=addPts;addPts=function(n){_addPts(n>0&&effOn('x2')?n*2:n)};
-let effKey='';function effTick(t){SPEEDMUL=effOn('vitesse')?1.45:1;JUMPMUL=effOn('saut')?1.55:1;if(effOn('etoiles')&&Math.random()<.6){const v=pl.position;PA.emit(v.x+rnd(-.5,.5),v.y+rnd(0,1.8),v.z+rnd(-.5,.5),0,.3,0,{c:hueC(Math.random()),s:.06,life:.8,h:1})}
-  const now=performance.now()/1000,on=Object.keys(EFF).filter(k=>EFF[k]>now);const key=on.map(k=>k+Math.ceil(EFF[k]-now)).join();if(key!==effKey){effKey=key;$('effBar').innerHTML=on.map(k=>`<span>${EFFN[k]} · ${Math.ceil(EFF[k]-now)} s</span>`).join('');$('effBar').hidden=!on.length}}
+let effKey='';function effTick(t){SPEEDMUL=(effOn('vitesse')?1.45:1)*(pl.scale.x>1.5?Math.min(3,pl.scale.x*.4):1);JUMPMUL=effOn('saut')?2.2:1;if(effOn('etoiles')){const v=pl.position,s=Math.max(1,pl.scale.x);for(let i=0;i<6;i++)PA.emit(v.x+rnd(-.9,.9)*s,v.y+rnd(-.1,2.1)*s,v.z+rnd(-.9,.9)*s,rnd(-.4,.4),rnd(.2,.9),rnd(-.4,.4),{c:hueC(Math.random()),s:rnd(.07,.16)*s,life:rnd(.7,1.3),h:1})}
+  const now=performance.now()/1000,on=Object.keys(EFF).filter(k=>EFF[k]>now);const key=on.map(k=>k+Math.ceil(EFF[k]-now)).join();if(key!==effKey){effKey=key;$('effBar').innerHTML=on.map(k=>EFF[k]>1e9?`<span>${EFFN[k]}</span>`:`<span>${EFFN[k]} · ${Math.ceil(EFF[k]-now)} s</span>`).join('');$('effBar').hidden=!on.length}}
 /* ---- shop sheet (seeds, crêperie, my bag) ---- */
 let shopKind=null,shopTab='buy',shopSel=null,pickBed=null;
 function openShop(kind,tab){shopKind=kind;shopTab=tab||'buy';shopSel=null;pickBed=null;closeSheet();closeSheet2();$('shop3').hidden=false;renderShop()}

@@ -24,7 +24,7 @@ occ(132,-204,204,204);
  /* the shore blocks walking further than knee-deep water */
  VILLAGE.block.push((p,r)=>{if(p.x<150||p.z<BEACH.z0-2||p.z>BEACH.z1+2)return;const P=BEACH.pier;if(Math.abs(p.z-P.z)<P.w/2-.2&&p.x<P.x1)return;const lim=RIDE.on||(typeof SAIL!=='undefined'&&SAIL.on)?BEACH.shore(p.z)+4.5:199;if(p.x>lim)p.x=lim});
  /* access: level crossing over the eastern rails, south of the station of the stables */
- pathStrip([[118,-30],[128,-30],[138,-30]],3.2,cobM);for(let k=-3;k<=3;k++){const pl_=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,3.4),WOOD(0x8a6a4a));pl_.position.set(127.6+k*.6,.05,-30);g.add(pl_)}
+ pathLink([[114.6,-18.6],[116,-25],[120,-29.6],[128,-30],[138,-30]],3.2,cobM);/* v73 : le chemin de la plage part de l'allée des écuries et du coin pique-nique du lac (il commençait dans l'herbe) */for(let k=-3;k<=3;k++){const pl_=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,3.4),WOOD(0x8a6a4a));pl_.position.set(127.6+k*.6,.05,-30);g.add(pl_)}
  /* entrance sign */{const a=G(g,[137,0,-30],[0,PI/2,0]);[-2.2,2.2].forEach(x=>{FM(CYL(.14,.16,3.6,10),WOOD(0x8a6a4a),a,[x,1.8,0],null,.004);colCirc(137,-30+x,.16)});
    [-1,1].forEach(k=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.7),fsignMat('Plage du Grand Lac',{w:1024,h:156,bg:'#3a9ad8'}));m.position.set(0,3.3,k*.05);if(k<0)m.rotation.y=PI;a.add(m)})}
  /* boardwalk along the beach */{const pg=new THREE.PlaneGeometry(3,BEACH.z1-BEACH.z0-8);pg.rotateX(-PI/2);wuv(pg,.5);const m=new THREE.Mesh(pg,tm(0xc8935a,'planks'));m.position.set(141,.03,0);m.receiveShadow=true;g.add(m);

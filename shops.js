@@ -11,11 +11,11 @@ lampPost(PASS.x+1.6,-18);lampPost(PASS.x+1.6,-33);
  FM(rbox(3.2,.12,.14,.04,1),PLAIN(0x2a2733),g,[0,3.05,0],null,.004);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.55),fsignMat('Passage des Boutiques',{bg:'#3a2a4a',fg:'#ffe6a0',br:'#ffd23a',w:1024,h:200}));m.position.set(0,2.65,.08);g.add(m);
  const b=m.clone();b.rotation.y=PI;b.position.z=-.08;g.add(b);for(let i=0;i<7;i++){const k=FM(SPH(.05,8,6),LIT([0xff8ac8,0xffd23a,0x7fd8ff][i%3]),g,[-1.4+i*.47,3.14,0],null,0)}}
 const SHOPL={};
-/* l'animalerie a fermé : tous les compagnons vivent maintenant au Parc animalier (zoo.js) ; à sa place, un petit jardin avec un panneau */
+/* l'animalerie a fermé : tous les compagnons vivent maintenant au Parc animalier (zoo.js) ; à sa place, un petit jardin (P1 : panneau « a déménagé » retiré) */
 occ(-58,-33,-45.6,-20);{const g=G(S,[-51.4,0,-26.6]);const gr=new THREE.Mesh(new THREE.PlaneGeometry(11,11).rotateX(-PI/2),tm(0x9ad27a,'grass',{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));gr.position.y=.02;g.add(gr);
  [[-3,-3],[3,-3],[-3,3],[3,3]].forEach(([x,z],k)=>{FM(CYL(1.1,1.2,.35,16),tm(0xd8d0c4,'stone'),g,[x,.17,z],null,.004);for(let f=0;f<7;f++)FM(SPH(.14,8,6),PLAIN([0xff8ac8,0xffd23a,0xe2384a,0x9a5cff][(f+k)%4]),g,[x+Math.cos(f)*.6,.45,z+Math.sin(f)*.6],null,0);colCirc(-51.4+x,-26.6+z,1.2)});
  {const b=G(g,[0,0,-4.2]);bench(b)}
- const s=G(g,[4.6,0,0],[0,PI/2,0]);[-.9,.9].forEach(a=>FM(CYL(.06,.07,1.7,8),WOOD(0x6b4a34),s,[a,.85,0],null,.003));const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.1),fsignMat('L’animalerie a déménagé !',{w:1024,h:470,bg:'#2f6a3a',sub:'Tous les compagnons sont au Village des compagnons (nord)'}));m.position.set(0,1.55,.05);s.add(m);colCirc(-46.8,-26.6,.4)}
+}
 SHOPL.coiffeur=lotAt(-51.4,-39.4,PI/2,null,{spec:{lw:12,ld:12,bd:6,b:g=>shopB(g,'coiffeur')},hedge:true});
 ['coiffeur'].forEach(k=>{const L_=SHOPL[k];VILLAGE.shops.push({kind:k,name:SHOPDEF[k].n,door:L_.door,doorRot:L_.doorRot})});
 /* shop-front details */

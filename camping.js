@@ -3,7 +3,7 @@
 /* L12 : un seul camping. Le camping des Écureuils a déménagé dans le Grand camping des Pins (à l'ouest de sa boucle) ; l'ancienne clairière (-46,66) reste une petite clairière avec un panneau */
 const CAMP={x:-108,z:160,fire:null,trees:[],pick:{}};
 /* path from the north street (below the tree-top course) */
-pathStrip([[-3.9,62],[-18,62.4],[-30,63],[-37.5,64.5]],2.8,gravelM);pathStrip([[-31.5,61.2],[-32.6,56],[-33.7,50],[-33.85,45.2]],1.7,gravelM);occ(-35,44,-30,62);
+/* P2 : carrefour propre en x -30 (chemin du verger au sud, chemin de la Halte du Nord au nord, tir à l’arc à l’ouest) */pathStrip([[-3.9,62],[-18,62.4],[-30,63],[-36.5,63.1]],2.8,gravelM);pathStrip([[-30,63.4],[-30.4,58],[-32.4,52],[-33.85,45.2]],1.9,gravelM);occ(-35,44,-30,62);
 occ(-40,59.5,-3.9,65.5);occ(-36,46,-27,63);
 lampPost(-12,60.3);lampPost(-24,65);lampPost(-33,57);
 {const g=G(S,[-6.5,0,59.4]);FM(CYL(.09,.11,2.6,10),WOOD(0x6b4a34),g,[0,1.3,0],null,.006);colCirc(-6.5,59.4,.16);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
@@ -60,11 +60,8 @@ VILLAGE.anim.push(t=>{const fm=CAMP.fire;if(!fm)return;const near=Math.abs(pl.po
    FM(rbox(.66,.08,.56,.03,1),PLAIN(0xb5814f),h,[0,.85,0],null,.003);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>FM(CYL(.03,.03,.25,5),WOOD(0x6b4a34),h,[a*.24,.1,b*.18],null,0));colBox(x,z,.35,.3)});
  CAMP.hives=[[O.x-11,O.z+7],[O.x-9.4,O.z+7.6]];CAMP.O=O;occ(x0-1,z0-1,x1+1,z1+1)}
 VILLAGE.anim.push(t=>{if(Math.abs(pl.position.x-CAMP.O.x)>40||Math.abs(pl.position.z-CAMP.O.z)>40)return;CAMP.hives.forEach(([x,z])=>{if(Math.random()<.25){const a=Math.random()*TAU;PN.emit(x+Math.cos(a)*.5,.9+Math.random()*.6,z+Math.sin(a)*.5,Math.cos(a+1.5)*.8,rnd(-.2,.3),Math.sin(a+1.5)*.8,{c:0xffd23a,s:.05,life:1.6,sw:2})}})});
-/* L12 : l'ancienne clairière (panneau « le camping a déménagé ») et l'allée qui relie le coin des Écureuils à la boucle du Grand camping des Pins */
-{const g=G(S);/* le panneau « le camping a déménagé » est au bord du pas de tir à l'arc (arc.js) */
- const sg=G(g,[-35,0,61.2],[0,PI,0]);[-1,1].forEach(k=>FM(CYL(.08,.1,2.4,8),WOOD(0x6b4a34),sg,[k*1.3,1.2,0],null,.004));
- const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.1),new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=700;c.height=280;const x=c.getContext('2d');x.fillStyle='#5a3a24';x.fillRect(0,0,700,280);x.strokeStyle='#ffe6a0';x.lineWidth=10;x.strokeRect(8,8,684,264);x.fillStyle='#ffe6a0';x.textAlign='center';x.textBaseline='middle';[['800 54px','Le camping a déménagé !',62],['800 44px','→ Grand camping des Pins',140],['700 36px','(train : Halte des Pins)',214]].forEach(([f,t,y])=>{x.font=f+' "M PLUS Rounded 1c", system-ui, sans-serif';x.fillText(t,350,y)});const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})(),side:THREE.DoubleSide}));sm.position.y=1.85;sg.add(sm);
- sg.updateMatrixWorld(true);[-1,1].forEach(k=>{const v=sg.localToWorld(new V3(k*1.3,0,0));colCirc(v.x,v.z,.12)});
+/* L12 : l'allée qui relie le coin des Écureuils à la boucle du Grand camping des Pins */
+{/* P1 : panneau « le camping a déménagé » retiré (le jeu n'a pas encore été partagé) */
  pathStrip([[-82,164],[-90,163],[-97.5,161.5]],2.4,gravelM);occ(-98,160,-81,166)}
 /* ---------- interactions ---------- */
 FARMPOSE.fhammock=(p,t)=>{FARMPOSE.flie(p,t);body.rotation.x=-1.25;body.position.set(0,.18,-.1);legs.forEach((l,i)=>{l.h.rotation.set(-.55,0,(i?1:-1)*.08);l.k.rotation.x=.55});arms.forEach(a=>{a.sh.rotation.set(-.2,0,a.s*-.35);a.e.rotation.set(-.6,0,0)});hg.rotation.set(-.25,0,0);return 'blink'};

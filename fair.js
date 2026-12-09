@@ -130,7 +130,7 @@ function kiosk(x,z,face,title,col,deco){const g=G(FG,[x,0,z],[0,face,0]);W(2.4,.
 kiosk(-8.6,-14.1,PI*.2,'Barbe à papa','#ff7ab0',g=>{for(let i=0;i<5;i++){const c=G(g,[-.7+i*.35,1.3,.55]);FM(CYL(.012,.012,.35,5),PLAIN(0xfff6ea),c,[0,.17,0],null,0);FM(SPH(.13,12,10),PLAIN([0xffb7d0,0xbfe8ff,0xfff2a0][i%3]),c,[0,.42,0],null,.003)}
   FM(CYL(.45,.35,.45,20),SHINY(0xd8dde6),g,[0,1.5,-.3],null,.004)});
 kiosk(8.8,-13.5,-PI*.2,'Glaces','#3a8ae0',g=>{for(let i=0;i<4;i++){const c=G(g,[-.6+i*.4,1.3,.55]);FM(new THREE.ConeGeometry(.08,.22,10),PLAIN(0xd8a060),c,[0,.11,0],[PI,0,0],.003);FM(SPH(.09,10,8),PLAIN([0xffb7d0,0xfff2c0,0x8a5a3a,0xbff0d0][i]),c,[0,.26,0],null,.003)}});
-kiosk(-13.4,9.2,PI*.55,'Churros','#ff8a3a',g=>{for(let i=0;i<6;i++)FM(new THREE.CylinderGeometry(.025,.025,.5,6),PLAIN(0xd8963a),g,[-.6+i*.24,1.5,.5],[0,0,.3],0)});
+kiosk(-9.6,1.2,PI*.5,'Churros','#ff8a3a',g=>{for(let i=0;i<6;i++)FM(new THREE.CylinderGeometry(.025,.025,.5,6),PLAIN(0xd8963a),g,[-.6+i*.24,1.5,.5],[0,0,.3],0)});
 /* benches, planters, balloon seller */
 [[4.2,8.6,PI],[-4.2,8.6,PI],[12.5,4.6,PI],[-8.6,-4.6,PI/2]].forEach(([x,z,r])=>{const g=G(FG,[x,0,z],[0,r,0]);bench(g);fcolBox(x,z,.95,.35,r)});
 [[2.6,16.4],[-2.6,16.4],[6.4,5.6],[-6.4,5.6]].forEach(([x,z])=>{const w=fairW(x,z);planter(S,w.x,w.z);colCirc(w.x,w.z,.6)});

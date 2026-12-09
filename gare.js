@@ -87,7 +87,7 @@ const TR={cx:-94.6,cz:-77,rx:16,rz:33,len:0,s:0,v:0,wait:0,stopS:0,cars:[],ride:
  lampPost(-68,-56.5);lampPost(-68,-67.5)}
 VILLAGE.ground.push((x,z)=>x<-74.9&&x>-77.5&&z>-79&&z<-53?.36:0);
 /* ---------- the grand circuit: one loop around the whole town, 4 stations ---------- */
-{const CP=[[-78.6,-92],[-78.6,-40],[-86,-30],[-118,-28],[-127,-12],[-127,60],[-124,112],[-110,126],[-40,128],[40,128],[110,126],[125,112],[128,40],[128,-60],[125,-112],[110,-127],[40,-128],[-40,-128],[-68,-124],[-78,-112]];
+{const CP=[[-78.6,-92],/* L : ligne bien droite le long du quai */[-78.6,-79],[-78.6,-66],[-78.6,-53],[-78.6,-40],[-86,-30],[-118,-28],[-127,-12],[-127,60],[-124,112],[-110,126],[-40,128],[40,128],[110,126],[125,112],[128,40],[128,-60],[125,-112],[110,-127],[40,-128],[-40,-128],[-68,-124],[-78,-112]];
  TR.cv=new THREE.CatmullRomCurve3(CP.map(([x,z])=>new V3(x,0,z)),true,'centripetal');TR.len=TR.cv.getLength();
  const near=(px,pz)=>{let best=0,bd=1e9;for(let i=0;i<1200;i++){const p=TR.cv.getPointAt(i/1200),d=Math.hypot(p.x-px,p.z-pz);if(d<bd){bd=d;best=i/1200}}return best*TR.len};
  /* stations: name, stop point on the line, platform side, path to town */
@@ -113,9 +113,9 @@ VILLAGE.ground.push((x,z)=>x<-74.9&&x>-77.5&&z>-79&&z<-53?.36:0);
    for(const z of [-3,3]){const c=g.localToWorld(new V3(.4,0,z));colCirc(c.x,c.z,.14)}
    VILLAGE.ground.push((x,z)=>{const l=g.worldToLocal(new V3(x,0,z));return Math.abs(l.x)<1.3&&Math.abs(l.z)<8?.36:0})});
  /* paths from the town to each halt */
- pathStrip([[-30,65.6],[-30,96],[-30,123.6]],2.4,gravelM);occ(-33,64,-27,124);
- pathStrip([[66,-19],[90,-19.5],[110,-19],[123.6,-18]],2.4,gravelM);occ(64,-23,124,-15);/* allée vers les écuries (au nord de la grande carrière) */pathStrip([[63.6,-2],[64.2,14],[64.2,34],[64.4,46],[65.6,51.5],[71,58],[75.5,62]],2.2,gravelM);
- {const [lx,lz]=LAKE.pt(-PI*.62,1.28);pathStrip([[lx,lz],[61.5,-112],[60,-123.6]],2.4,gravelM);occ(54,-124,66,lz)}
+ pathStrip([[-30,62.6],[-30,96],[-30,123.6]],2.4,gravelM);occ(-33,64,-27,124);
+ pathStrip([[59.4,-19],[66,-19],[90,-19.5],[110,-19],[123.6,-18]],2.4,gravelM);occ(58,-23,124,-15);/* allée vers les écuries (au nord de la grande carrière) */pathStrip([[63.6,-2],[64.2,14],[64.2,34],[64.4,46],[65.6,51.5],[71,58],[75.5,62]],2.2,gravelM);
+ {const [lx,lz]=LAKE.pt(-PI*.62,1.33);pathStrip([[lx,lz],[61.5,-112],[60,-123.6]],2.4,gravelM);occ(54,-124,66,lz)}
 }
 /* ---------- the little train ---------- */
 function trainCar(kind,col){const g=G(null),body=G(g),wheels=[];const blk=PLAIN(0x2a2733),gold=SHINY(0xffd23a),c=PLAIN(col);
@@ -297,7 +297,7 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st)return [];cons
   return out});
 /* ---------- villa du lac (south shore) ---------- */
 const VILLAH=homeReg(lotAt(76,-104,0,'villa',{veg:false,mail:0x2f7a6a}),'villa');
-{const [lx,lz]=LAKE.pt(-PI/2+.06,1.3);pathStrip([[lx,lz],[76,-94],[76,-96.6]],2.4,gravelM)}
+{const [lx,lz]=LAKE.pt(-PI/2+.06,1.33);pathStrip([[lx,lz],[76,-94],[76,-96.6]],2.4,gravelM)}
 /* ---------- bookkeeping: merge the static meshes of the new districts per 40 m cell ---------- */
 function mergeCells(n0,dyn){const kids=S.children.slice(n0).filter(o=>!dyn.has(o)&&!o.isInstancedMesh&&!o.isPoints&&!(o.material&&o.material.isShaderMaterial&&!o.material.uniforms.uCol));const cells=new Map();
   kids.forEach(o=>{o.updateMatrixWorld(true);const p=new V3().setFromMatrixPosition(o.matrixWorld);if(o.isMesh&&o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();p.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld)}
@@ -341,3 +341,9 @@ CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||!ETB.b)return [];const lx=ETB.b.worldT
     act={id:'fmilk',t:0,dur:4.5,lock:true,done:()=>{ETB.pail.visible=false;ETB.cd=performance.now()/1000+120;bagAdd('Seau de lait');addPts(4);popText('+4',pl.position.clone().add(new V3(0,1.4,0)));toast('Un seau de lait tout frais dans ton sac ! Bois-le, donne-le ou vends-le à la fromagerie.')}};toast('Pschitt… pschitt… La traite commence !')}});
   return out});
 VILLAGE.anim.push(t=>{if(act&&act.id==='fmilk'&&ETB.milk){ETB.milk.position.y=.05+Math.min(1,act.t/act.dur)*.22;if(Math.random()<.3){const v=ETB.pail.getWorldPosition(new V3());PN.emit(v.x+rnd(-.05,.05),.5,v.z+rnd(-.05,.05),0,-.5,0,{c:0xffffff,s:.03,life:.3,g:4})}}});
+/* O7 : si le train nous passe au travers (il roule, on n'est pas dedans) → -5 points, et on est poussé sur le côté */
+VILLAGE.anim.push(t=>{if(TR.ride||FRIDE.on||AREA!=='out'||TR.v<1||t<(TR.hitT||0))return;const P=pl.position;if(P.y>4)return;
+  for(const c of TR.cars){const g=c.g;if(Math.abs(g.position.x-P.x)>4||Math.abs(g.position.z-P.z)>4)continue;const l=g.worldToLocal(P.clone());
+    if(Math.abs(l.x)<1.1&&Math.abs(l.z)<2.1){TR.hitT=t+5;addPts(-5);toast('🚂 Aïe ! Le train t’est passé au travers : -5 points. Attention aux rails !');
+      const sd=l.x>=0?1:-1,dx=Math.cos(g.rotation.y)*sd,dz=-Math.sin(g.rotation.y)*sd;P.x+=dx*2;P.z+=dz*2;try{SFX.play('toot')}catch(_){}
+      if(navigator.vibrate)try{navigator.vibrate(200)}catch(_){}PA.burst(P.x,P.y+1,P.z,20,1.5,{c:0xffffff,s:.08,life:.6});break}}});

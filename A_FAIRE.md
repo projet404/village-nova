@@ -52,7 +52,46 @@
 - [x] L11 Vérifier que TOUS les exercices de français rapportent des points (et corriger ceux qui n'en donnent pas).
 - [x] L12 Il y a deux campings : les regrouper en un seul.
 
-## Gros chantiers (avec l'utilisatrice, pas à pas)
+## Liste M (9 déc., faite en v72 : à faire valider)
+- [x] M1 La gare devant le pré aux moutons était encore sur les rails (la ligne faisait un petit ventre sur le quai) : ligne bien droite le long du quai.
+- [x] M2 Bouton « Macarena » renommé « Danse » (seulement le nom).
+- [x] M3 Maison avec toboggan et balançoire (l'école, près de la place) : la poubelle du trottoir était dans la haie → poubelles des trottoirs plus près de la bordure.
+- [x] M4 Chemin gare → Galeries refait : part de la gare, longe le pré, traverse les rails sur un passage en planches, plus d'arbres dessus.
+- [x] M5 Chemin du marché refait : arrive tout droit sous l'arche d'entrée, déplacée au nord du marché.
+
+## Liste N (9 déc., faite en v80 : à faire valider)
+- [x] N1 Chemins : l'allée du tour du lac était invisible (surface à l'envers) → refaite en dalles ; raccords propres (plus de gravier ni de bordures blanches par-dessus les dalles, plus de lampadaires au milieu des chemins) ; roseraie : les 3 arches enjambent le chemin du jeu des roses, panneau sur le côté ; chemin de la plage relié à l'allée des écuries et au coin pique-nique du lac (il commençait dans l'herbe, un arbre dessus) ; chemin des Galeries relié au marché ; allée de la halte de l'écurie reliée à l'allée du kiosque ; vieux raccord en biais retiré.
+- [ ] N1 bis : si d'autres chemins semblent encore mal faits, noter OÙ (nom du lieu affiché en haut à gauche) pour les reprendre.
+- [x] N2 Travaux dans les maisons achetées (menu Actions → « Travaux de la maison ») : construire un mur (avec une porte), enlever un mur, ajouter/enlever une porte, déplacer l'escalier, couleur des murs, tout remettre comme avant.
+- [x] N3 Bouton « Faire évoluer le compagnon » dans le menu Actions (partout).
+- [x] N4 Bug : entrer dans un bâtiment à cheval → on descend tout seul, le cheval attend dehors (avant : on restait bloqué en selle).
+- [x] N5 Géant / tout petit : plus de compte à rebours, bouton « Taille normale » pour revenir.
+
+## Liste O (9 déc.) — O1, O2, O4, O7, O14 faits en v82 (à faire valider)
+- [x] O1 Ce qu'on mange/boit et qui donne des paillettes : au moins 10 fois plus de paillettes.
+- [x] O2 Ce qui rend géant : au moins 5 fois plus grand.
+- [ ] O3 Autos tamponneuses avec les autres joueurs, sans jeu de français (option).
+- [x] O4 Plan : se téléporter en cliquant n'importe où, pas seulement sur un nom d'endroit.
+- [ ] O5 Voilier : naviguer librement, mais avec le choix d'un jeu de français qui rapporte des points (parcours ou autre).
+- [ ] O6 Étable : les murs gênent la vue.
+- [x] O7 Si le train nous passe au travers : -5 points.
+- [ ] O8 Garde-robe → Compagnons : images mal faites (du bleu sur beaucoup d'entre elles, on voit mal les animaux).
+- [ ] O9 Faire éclater des bulles de savon (transparentes, reflets arc-en-ciel).
+- [ ] O10 Voilier : course avec les copains (sans jeu de français), points selon la place (1er, 2e, 3e).
+- [ ] O11 Naviguer sur toute la surface de la mer ; si c'est la limite de la carte, mettre des bouées de limite.
+- [ ] O12 À cheval dans les écuries : les murs gênent la vue.
+- [ ] O13 Le joueur peut changer le nom de son personnage (= J22 en partie).
+- [x] O14 Petit message en haut quand un joueur se connecte / se déconnecte.
+- [x] O15 Stand de churros et chamboule-tout l'un sur l'autre : les séparer (v89).
+- [ ] O16 Mode « défi » pour les jeux de la fête (tir à l'arc, chamboule-tout, pistolet…) : classement des 3 premiers avec points gagnés.
+
+## Liste P (9 déc.) — faite en v89 (avec O15) : à faire valider
+- [x] P1 Enlever le panneau « le camping a déménagé » et les autres panneaux de déménagement (le jeu n'a pas encore été partagé) : camping et animalerie retirés.
+- [x] P2 Croisement des chemins du verger et du tir à l'arc mal fait : vrai carrefour.
+- [x] P3 Quand on a mangé/bu un produit « saute plus haut » (ou « fait voler »), on peut passer par-dessus les obstacles bas (barrières, bancs…).
+- [x] P4 Un peu de tous les animaux du jeu en liberté partout, à apprivoiser en leur donnant à manger (3 repas = moitié du prix d'adoption).
+
+ (avec l'utilisatrice, pas à pas)
 - [ ] Multijoueur (Firebase, gratuit) — **code fait (v69)**, reste à faire avec l'utilisatrice (voir FIREBASE_GUIDE.md) :
   - [x] Projet Firebase « nova-jeu » créé et configuré (9 déc. : connexion e-mail/mot de passe, Realtime Database en Belgique + règles, appli web « nova », domaine adriankell4-bit.github.io autorisé), configuration dans `FIREBASE_CONFIG` (compte.js), v70 publiée.
   - [ ] Elle crée son compte en premier et devient « l'adulte responsable » (étape 6), puis test à 2 appareils (téléphone + ordinateur).

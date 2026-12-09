@@ -28,7 +28,7 @@ function startAct(id){
   if(id==='salto'){vy=5.6;jumped=true}
   act={id,t:0,dur:ONE[id],fired:0};
 }
-function doJump(){if(FAIRLOCK)return;if(RIDE.on){if(RIDE.y<=.08&&(RIDE.vy||0)<=.5)RIDE.vy=5.2*JUMPMUL;return}if(SWIM.on||(act&&!act.loop&&act.lock))return;if(act&&!act.loop)act=null;if(pl.position.y<=groundNow+.12&&vy<=.5){vy=4.3*Math.sqrt(JUMPMUL);jumped=true;if(act&&act.loop)act=null}}
+function doJump(){if(FAIRLOCK)return;if(RIDE.on){if(RIDE.y<=.08&&(RIDE.vy||0)<=.5)RIDE.vy=5.2*Math.min(JUMPMUL,1.55);return}if(SWIM.on||(act&&!act.loop&&act.lock))return;if(act&&!act.loop)act=null;if(pl.position.y<=groundNow+.12&&vy<=.5){vy=4.3*Math.sqrt(JUMPMUL);jumped=true;if(act&&act.loop)act=null}}
 let groundNow=0;
 function useItem(){const it=heldItem();if(!it){toast('Équipe un objet dans la main : Garde-robe, Accessoires');return}
   if(carried){toast('Pose d’abord ce que tu portes');return}

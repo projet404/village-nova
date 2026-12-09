@@ -61,7 +61,7 @@ const DEST=()=>{const L_=[['Place',0,5,'#e2384a'],['Fête foraine',fairW(0,23).x
   /* L1 : bouton pour aller retrouver son cheval */if(typeof HORSES!=='undefined')planHorses().forEach(h=>{const p=h.root.position;L_.push(['🐴 Retrouver '+h.name,p.x+1.8,p.z+1.8,'#8a5a3a'])});
   VILLAGE.houses.forEach(h=>{if(ownsHouse(h.type)&&!CHEAT())L_.push(['Chez '+CHN()+' · '+h.name,h.door.x,h.door.z,'#ffd23a'])});return L_};
 function planGo(x,z){if(FRIDE.on||FGM.st||RIDE.on||ACCRO.on||SWIM.game||CSO.on){toast('Termine d’abord ce que tu fais');return}if(!CHEATON()&&SV.pts<5){toast('Il faut 5 points pour te téléporter');return}addPts(-5);if(aiming)setAim(false);if(inRoom)exitHouse();
-  pl.position.set(x,0,z);vy=0;camT.set(x,1.15,z);if(pet){pet.root.position.set(x+.8,0,z+.6)}$('planBox').hidden=true;PA.burst(x,1,z,40,2,{c:()=>hueC(Math.random()),s:.08,life:.9,h:1});toast('Te voilà arrivée ! (−5 pts)')}
+  x=clamp(x,-BOUND+1,BOUND-1);z=clamp(z,-BOUND+1,BOUND-1);pl.position.set(x,0,z);for(let i=0;i<4;i++)collide(pl.position,.28,'out');x=pl.position.x;z=pl.position.z;vy=0;camT.set(x,1.15,z);if(pet){pet.root.position.set(x+.8,0,z+.6)}$('planBox').hidden=true;PA.burst(x,1,z,40,2,{c:()=>hueC(Math.random()),s:.08,life:.9,h:1});toast('Te voilà arrivée ! (−5 pts)')}
 /* J11 : vue du plan (zoom + déplacement) ; le fond est dessiné une fois, le marqueur « Tu es ici » est animé par-dessus */
 const PV={z:1,cx:0,cz:0,base:null,raf:0};
 function planClamp(){PV.z=clamp(PV.z,1,8);const h=205/PV.z;PV.cx=clamp(PV.cx,-205+h,205-h);PV.cz=clamp(PV.cz,-205+h,205-h)}
@@ -135,7 +135,7 @@ $('planDest').addEventListener('click',e=>{const b=e.target.closest('button');if
    const dx=n[0]-o[0],dz=n[1]-o[1];moved+=Math.hypot(dx,dz)/n[2];if(moved>8&&PV.z>1){const k=cv.width/410*PV.z;PV.cx+=dx/k;PV.cz+=dz/k;drawPlan()}});
  const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('wheel',e=>{e.preventDefault();const [px,pz]=loc(e);planZoom(e.deltaY<0?1.25:.8,px,pz)},{passive:false});
- cv.addEventListener('click',e=>{if(moved>8)return;const [px,pz]=loc(e),k=cv.width/410*PV.z,wx=PV.cx-(px-cv.width/2)/k,wz=PV.cz-(pz-cv.height/2)/k;let best=null,bd=9/Math.sqrt(PV.z);DEST().forEach(d=>{const q=Math.hypot(d[1]-wx,d[2]-wz);if(q<bd){bd=q;best=d}});if(best)planGo(best[1],best[2])});
+ cv.addEventListener('click',e=>{if(moved>8)return;const [px,pz]=loc(e),k=cv.width/410*PV.z,wx=PV.cx-(px-cv.width/2)/k,wz=PV.cz-(pz-cv.height/2)/k;let best=null,bd=9/Math.sqrt(PV.z);DEST().forEach(d=>{const q=Math.hypot(d[1]-wx,d[2]-wz);if(q<bd){bd=q;best=d}});if(best)planGo(best[1],best[2]);else planGo(wx,wz)});
  $('planZin').addEventListener('click',e=>{e.stopPropagation();planZoom(1.6)});$('planZout').addEventListener('click',e=>{e.stopPropagation();planZoom(1/1.6)});$('planMe').addEventListener('click',e=>{e.stopPropagation();planMe()})}
 {const _sa=startAct;startAct=function(id){if(id==='plan'){openPlan();return}return _sa(id)}}
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat){const b=$('planBox');if(b.hidden)openPlan();else b.hidden=true}});

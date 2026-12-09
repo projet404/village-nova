@@ -227,3 +227,8 @@ CTXP.push(()=>{if(AREA!=='out'||RIDE.on||FRIDE.on)return [];const h=HORSES.find(
     :{label:`Faire évoluer ${h.name} en licorne (${UNIP} pts)`,prio:2,fn:()=>{if(!CHEATON()&&SV.pts<UNIP){toast('Il faut '+UNIP+' points');return}addPts(-UNIP);SV.unic[h.name]=1;save();setUnicorn(h,true);const p=h.root.position;PA.burst(p.x,1.6,p.z,80,2.5,{c:()=>hueC(Math.random()),s:.1,life:1.3,h:1});toast(h.name+' est devenu une licorne ! Elle saute plus haut et laisse des paillettes.')}}]});
 /* performances : les chevaux très loin du joueur ne sont pas dessinés */
 VILLAGE.anim.push(()=>{if(AREA!=='out')return;const px=pl.position.x,pz=pl.position.z;for(const h of HORSES){const p=h.root.position;h.root.visible=Math.abs(p.x-px)<75&&Math.abs(p.z-pz)<75}});
+
+/* À cheval devant une porte : on descend automatiquement, le cheval attend dehors, puis on entre.
+   Et sécurité : si on se retrouve dans un intérieur encore « en selle », on descend (sinon bloqué). */
+{const _eh=enterHouse;enterHouse=function(h){if(RIDE.on&&RIDE.h){const hr=RIDE.h;if(CSO.on){CSO.on=false;$('gameHud').hidden=true;csoEnd()}RIDE.on=false;RIDE.h=null;hr.stay=true;hr.spd=0;$('snkMenu').hidden=true;cd=3.3;toast(hr.name+' t’attend dehors.')}return _eh(h)}}
+VILLAGE.anim.push(()=>{if(RIDE.on&&RIDE.h&&(inRoom||AREA!=='out')){const hr=RIDE.h;RIDE.on=false;RIDE.h=null;hr.stay=true;hr.spd=0}});

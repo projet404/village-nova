@@ -4,7 +4,7 @@ const MKT={x:22,z:-99,stalls:[],mall:{x:36,z:-118}};
 occ(5,-126,49,-84);occ(-104,134,-4,196);/* grand camping (camping2.js) */
 {const g=G(S);
  /* square */const sq=new THREE.Mesh(new THREE.PlaneGeometry(24,18).rotateX(-PI/2),tm(0xf2e6cc,'cobble'));wuv(sq.geometry,.4);sq.position.set(MKT.x,.02,MKT.z);sq.receiveShadow=true;g.add(sq);
- pathStrip([[15.5,-63.6],[15.8,-77],[12.4,-89],[MKT.x-12,MKT.z]],2.6,gravelM)/* J13 : longe le jardin du palais au lieu de couper sa haie et sa cour */;
+ /* L : le chemin arrive tout droit par le nord, entre la Fromagerie et les Fleurs, sous l'arche d'entrée (déplacée ici) */{const cv=pathStrip([[15.5,-63.6],[15.8,-76],[17.4,-84],[18.25,-89.6]],2.6,gravelM);for(let i=0;i<=40;i++){const p=cv.getPointAt(i/40);occ(p.x-2,p.z-2,p.x+2,p.z+2)}}
  /* a stall: counter, striped awning, produce crates, sign */
  const stall=(x,z,ry,title,col,goods,kind)=>{const s=G(g,[x,0,z],[0,ry,0]);W(2.6,.9,.8,WOOD(0xa8733a),s,0,.45,0,0,true);W(2.8,.06,1,WOOD(0x8a5a3a),s,0,.93,0,0,false);
    [-1.25,1.25].forEach(px=>W(.1,2.4,.1,WOOD(0x6b4a34),s,px,1.2,-.45,0,false));const aw=new THREE.Mesh(new THREE.BoxGeometry(3,.12,1.6),new THREE.MeshToonMaterial({map:awningTex(col),gradientMap:grad}));aw.position.set(0,2.4,.1);aw.rotation.x=.22;s.add(aw);
@@ -18,7 +18,7 @@ occ(5,-126,49,-84);occ(-104,134,-4,196);/* grand camping (camping2.js) */
  stall(MKT.x-7.5,Z1,PI,'Fromagerie','#e8b84a',[0xffe08a,0xfff2c0,0xffd060,0xffffff],'fromage');
  stall(MKT.x,Z1,PI,'Fleurs','#ff7ab0',[0xff7ab0,0xffd23a,0xb98aff,0xffffff],'fleurs');
  stall(MKT.x+7.5,Z1,PI,'Miel & confitures','#d9a441',[0xd9a441,0xe2384a,0xff8a2a,0x9a5cff],'miel');
- /* arch sign at the entrance */{const a=G(g,[MKT.x-12.3,0,MKT.z],[0,PI/2,0]);[-1.6,1.6].forEach(x=>{W(.2,3.2,.2,WOOD(0x6b4a34),a,x,1.6,0,0,true);colCirc(MKT.x-12.3,MKT.z+x,.15)});W(3.6,.5,.15,WOOD(0x8a5a3a),a,0,3.25,0,0,true);
+ /* arch sign at the entrance (L : au nord, au bout du chemin) */{const AX=MKT.x-3.75,AZ=MKT.z+9;const a=G(g,[AX,0,AZ],[0,0,0]);[-1.6,1.6].forEach(x=>{W(.2,3.2,.2,WOOD(0x6b4a34),a,x,1.6,0,0,true);colCirc(AX+x,AZ,.15)});W(3.6,.5,.15,WOOD(0x8a5a3a),a,0,3.25,0,0,true);
    const sm=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.42),new THREE.MeshBasicMaterial({map:signTex('Marché du village','#2f9a5a','#fff6ea',640,82)}));[-1,1].forEach(k=>{const m=sm.clone();m.position.set(0,3.25,k*.08);m.rotation.y=k>0?0:PI;a.add(m)})}
  /* the mall */{const M_=MKT.mall,b=G(g,[M_.x,0,M_.z],[0,0,0]);house(b,{w:14,d:8,fl:2,wc:0xe8ecf4,wt:'plaster',rc:0x5a6a8a,shut:null,trim:0xffffff,dc:0x3a8ae0,roof:'flat',box:6});
    const gl=new THREE.Mesh(new THREE.PlaneGeometry(9,2.4),new THREE.MeshToonMaterial({color:0x9fd8ff,gradientMap:grad,transparent:true,opacity:.75}));gl.position.set(0,1.55,4.06);b.add(gl);
