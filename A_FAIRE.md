@@ -36,7 +36,7 @@
 - [ ] J22 Choisir le nom de son personnage, de son cheval, de son compagnon (garder les noms d'origine par défaut).
 - [ ] J23 Construction de maison : dessiner soi-même les murs, pièces, escaliers, portes (garder aussi les maisons préconstruites proposées).
 - [ ] J24 3 immeubles avec appartements (2 par palier), achat d'un appartement pas cher.
-- [x] J25 (v106) Toutes les 24 h : bonus points ×2 sur UN jeu de français (tous les jeux existants et futurs), qui change chaque jour, avec une annonce pour que le joueur le sache.
+- [x] J25 (v106, validé le 9 déc.) Toutes les 24 h : bonus points ×2 sur UN jeu de français (tous les jeux existants et futurs), qui change chaque jour, avec une annonce pour que le joueur le sache.
 - [ ] J26 Fusion avec le compagnon : vrai style animal (pas seulement oreilles et queue), aussi soigné que la construction de Nova.
 - [x] J27 (v104) Verger : si on vide tous les fruits d'un coup sans en laisser aux autres → perte de points.
 - [x] J28 Compagnons : ajouter les papillons (v61, = L6). À faire valider par l'utilisatrice.
@@ -79,7 +79,7 @@
 - [x] O6 (v104) Étable : les murs gênent la vue.
 - [x] O7 Si le train nous passe au travers : -5 points.
 - [x] O8 (v104) Garde-robe → Compagnons : images mal faites (du bleu sur beaucoup d'entre elles, on voit mal les animaux).
-- [x] O9 (v106) Faire éclater des bulles de savon (transparentes, reflets arc-en-ciel).
+- [x] O9 (v106, validé le 9 déc.) Faire éclater des bulles de savon (transparentes, reflets arc-en-ciel).
 - [ ] O10 Voilier : course avec les copains (sans jeu de français), points selon la place (1er, 2e, 3e).
 - [x] O11 (v104) Naviguer sur toute la surface de la mer ; si c'est la limite de la carte, mettre des bouées de limite.
 - [x] O12 (v104) À cheval dans les écuries : les murs gênent la vue.
@@ -101,7 +101,7 @@
 - [x] Q4 Effet « devenir petit » : rendre encore plus petit, et croiser des fourmis géantes.
 - [x] Q5 Plan : écrire « Maison de … » si la maison appartient à quelqu'un.
 
-## Liste R (9 déc.) — R2, R3, R4 faits en v106 (avec J25 et O9) : à faire valider
+## Liste R (9 déc.) — R2, R3, R4 faits en v106 (avec J25 et O9) : **tout validé par l'utilisatrice le 9 déc.** (reste R1 à décider)
 - [ ] R1 Changer l'adresse « https://adriankell4-bit.github.io/nova/ » pour autre chose (réponse donnée : renommer le dépôt change la fin ; le début = nom du compte GitHub ou nom de domaine payant ; à décider par l'utilisatrice).
 - [x] R2 Option pour couper la musique du jeu et/ou les effets sonores.
 - [x] R3 Tir à l'arc : les réponses sont inversées entre les bulles de couleur du haut et les panneaux des réponses (trompeur) ; vérifier que ça n'arrive pas ailleurs dans le jeu. Vérifié : seul le tir à l'arc était inversé ; le chamboule-tout avait des boîtes de couleurs différentes des bulles (corrigé).
