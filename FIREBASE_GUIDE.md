@@ -43,7 +43,7 @@ Durée : environ 15 minutes. Il faut seulement un compte Google. **Aucune carte 
 ## Étape 5 — Autoriser l'adresse du jeu
 
 1. **Authentication** → onglet **Paramètres** → **Domaines autorisés** → **Ajouter un domaine**.
-2. Ajoute **`adriankell4-bit.github.io`** (l'adresse du jeu sur GitHub Pages).
+2. Ajoute **`projet404.github.io`** (l'adresse du jeu sur GitHub Pages ; avant le 9 déc. c'était `adriankell4-bit.github.io`).
 
 ## Étape 6 — Devenir « l'adulte responsable » (après la mise en ligne)
 

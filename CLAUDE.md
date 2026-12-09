@@ -2,7 +2,7 @@
 
 Jeu 3D style anime toon pour téléphone et ordinateur, en **français**, avec des jeux éducatifs de français niveau **5e**.
 JavaScript sans build : `index.html` charge `compte.js`, qui affiche l'écran de connexion (si Firebase est configuré) puis charge three.js 0.149 (CDN jsdelivr) et tous les fichiers `.js` dans l'ordre de la liste `NOVA_START([...], NOVA_V)` en bas d'index.html. **Nouveau fichier .js = l'ajouter à cette liste.**
-Publication : **GitHub Pages** (branche `main`, racine). Chaque commit poussé sur `main` met le jeu en ligne.
+Publication : **GitHub Pages** (dépôt `projet404/village-nova`, branche `main`, racine) → https://projet404.github.io/village-nova/ (compte GitHub renommé le 9 déc. : ancien nom adriankell4-bit). Chaque commit poussé sur `main` met le jeu en ligne.
 Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude.ai/artifact/TRyVwWE8HFo2GjqCBhPcgY
 
 ## Règles
