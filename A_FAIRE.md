@@ -107,16 +107,17 @@
 - [x] R3 Tir à l'arc : les réponses sont inversées entre les bulles de couleur du haut et les panneaux des réponses (trompeur) ; vérifier que ça n'arrive pas ailleurs dans le jeu. Vérifié : seul le tir à l'arc était inversé ; le chamboule-tout avait des boîtes de couleurs différentes des bulles (corrigé).
 - [x] R4 Quand on quitte le jeu et qu'on revient, on réapparaît sur la place : revenir là où on était, avec le sac comme il était, la taille, etc.
 
-## Liste S (9 déc.) — S2, S3, S4, S7, S9 faits en v109 (à faire valider)
+## Liste S (9 déc.) — S2, S3, S4, S7, S9 faits en v109 ; S2, S4, S7, S9 validés le 9 déc. ; sol unique et chemin corrigés en v110 (à faire valider)
 - [ ] S1 Déplacer le stand « Roue des homophones » (violet, Allée des jeux) pour le mettre devant l'accès aux autos tamponneuses sans gêner le passage (décidé par l'utilisatrice le 9 déc.). C'est un jeu de français : il rapporte des points et il est dans `BONUSJ`, à vérifier après le déplacement.
 - [x] S2 (v109) Stand de lancer d'anneaux posé sur un chemin, et ce chemin ne va pas jusqu'au bout : stand décalé à côté, l'allée centrale va jusqu'à l'Allée des jeux.
-- [x] S3 (v109) Chemin du côté du panneau « Fête foraine – entrée nord » mal fait.
+- [x] S3 (v109, repris en v110) Chemin du côté du panneau « Fête foraine – entrée nord » mal fait. v110 : le chemin s'arrête à la porte, il n'entre plus dans la fête.
 - [x] S4 (v109) Enlever le panneau « Fête foraine – jeux » près de la porte d'entrée nord ; garder le panneau « Fête foraine – entrée nord ».
 - [ ] S5 **Bug sur téléphone seulement** : en entrant dans le centre commercial « Les Galeries », beaucoup d'éléments, dont le sol, deviennent noirs ; pareil en ressortant.
-- [ ] S6 Quand le personnage pète, il pète des bulles de savon transparentes arc-en-ciel.
+- [ ] S6 Quand le personnage pète, il pète des bulles de savon transparentes arc-en-ciel. **Aussi en géant(e) : bulles géantes** (comme S9), et éclater ces bulles doit marcher pareil.
 - [x] S7 (v109) Action « Faire des bulles » : chaque bulle éclatée rapporte 5 points.
 - [ ] S8 Un comptoir dans chaque boutique du centre commercial pour ouvrir le menu complet de la boutique.
 - [x] S9 (v109) En géant(e), les bulles ne se voient pas et éclatent tout de suite (on l'entend au son) : sans doute nées dans la tête du personnage. Corriger, et faire des bulles géantes quand on est géant(e).
+- [x] S10 (v110) La fête foraine et l'Allée des jeux n'ont plus qu'un seul sol (les deux sols se mélangeaient et cachaient les pavés de l'allée centrale).
 
  (avec l'utilisatrice, pas à pas)
 - [ ] Multijoueur (Firebase, gratuit) — **code fait (v69)**, reste à faire avec l'utilisatrice (voir FIREBASE_GUIDE.md) :

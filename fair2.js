@@ -3,9 +3,9 @@
 const AJ={z:92,x0:24,x1:62,stands:[],ride:null};
 occ(20,64,64,120);
 {const g=G(S),Z=AJ.z;
- const pr=new THREE.Mesh(new THREE.PlaneGeometry(AJ.x1-AJ.x0,9).rotateX(-PI/2),tm(0xf4dcb0,'sand'));wuv(pr.geometry,.4);pr.position.set((AJ.x0+AJ.x1)/2,.018,Z);pr.receiveShadow=true;g.add(pr);
- /* S3 : le chemin arrive bien droit au milieu de la porte « Entrée nord » (x 20,8) et continue jusqu'au sol de l'allée */
- pathLink([[2.5,63],[3,70],[4.6,78.6],[9,86.4],[14,91.2],[18,92],[AJ.x0+.8,Z]],3,gravelM);/* J13 : ne passe plus à travers les arbres */
+ /* v110 : plus de sol à part pour l'Allée des jeux : c'est le sol unique de la grande fête (fair3.js) qui est dessous (les deux sols se mélangeaient et cachaient les pavés) */
+ /* S3 : le chemin arrive bien droit au milieu de la porte « Entrée nord » (x 20,8) et s'arrête à la porte (v110 : il n'entre plus dans la fête) */
+ pathLink([[2.5,63],[3,70],[4.6,78.6],[9,86.4],[14,91.2],[17,92],[20.9,Z]],3,gravelM);/* J13 : ne passe plus à travers les arbres */
  /* S4 : l'ancienne arche « Fête foraine · Jeux » est retirée (doublon de la porte « Entrée nord » de fair3.js, juste à côté) */
  /* bunting along the promenade */for(const s of [-1,1]){const pts=[];for(let i=0;i<=12;i++){const x=AJ.x0+2+i*(AJ.x1-AJ.x0-4)/12;pts.push(new V3(x,3.6-Math.sin(i/12*PI)*.6+(i%2?.15:0),Z+s*4.6))}
    for(let i=0;i<pts.length-1;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.22,.4,3),PLAIN([0xe2384a,0xffd23a,0x3a8ae0,0x2fbf8a,0xff7ab0][i%5]));m.position.copy(pts[i]).lerp(pts[i+1],.5);m.position.y-=.25;m.rotation.x=PI;g.add(m)}
