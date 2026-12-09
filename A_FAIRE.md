@@ -52,7 +52,7 @@
 
 ## Gros chantiers (avec l'utilisatrice, pas à pas)
 - [ ] Multijoueur (Firebase, gratuit) — **code fait (v69)**, reste à faire avec l'utilisatrice (voir FIREBASE_GUIDE.md) :
-  - [ ] Elle crée le projet Firebase (étapes 1 à 5) et donne la configuration → la coller dans `FIREBASE_CONFIG` (compte.js), publier.
+  - [x] Projet Firebase « nova-jeu » créé et configuré (9 déc. : connexion e-mail/mot de passe, Realtime Database en Belgique + règles, appli web « nova », domaine adriankell4-bit.github.io autorisé), configuration dans `FIREBASE_CONFIG` (compte.js), v70 publiée.
   - [ ] Elle crée son compte en premier et devient « l'adulte responsable » (étape 6), puis test à 2 appareils (téléphone + ordinateur).
   - [x] Comptes pseudo + mot de passe, mot de passe oublié (réinitialisation par l'adulte, partie gardée), changer de mot de passe, plusieurs comptes sur un appareil, jouer sans compte.
   - [x] Sauvegarde en ligne par compte + 7 copies de secours (une par jour), protection contre les vieilles versions et contre 2 appareils en même temps.

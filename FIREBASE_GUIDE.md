@@ -1,5 +1,7 @@
 # Mettre Nova en ligne avec Firebase — guide pas à pas
 
+> ✅ Étapes 1 à 5 faites le 9 décembre (projet `nova-jeu`). Il reste l'étape 6. Ce guide sert si on doit tout refaire.
+
 Durée : environ 15 minutes. Il faut seulement un compte Google. **Aucune carte bancaire** n'est demandée avec la formule gratuite (« Spark ») : rien ne peut donc être facturé.
 
 ---

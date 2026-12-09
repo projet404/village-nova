@@ -11,7 +11,7 @@ Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude
 - Ne lire que les fichiers utiles (ils sont gros) : chercher avec grep, puis lire la zone concernée.
 - Après chaque modification : `node --check fichier.js`. Pour un gros changement, tester dans le navigateur (voir Tests). Pour une petite correction, un test ciblé suffit.
 - Incrémenter `NOVA_V` (et `?v=` de `compte.js`) en bas d'index.html quand un .js change (cache des téléphones). Les sauvegardes en ligne retiennent la version : un appareil avec une version plus ancienne ne les écrase pas.
-- Firebase (comptes, joueurs en ligne) : voir `FIREBASE_GUIDE.md` (pas à pas pour l'utilisatrice) et `firebase-regles.json` (règles de sécurité à coller dans la console). Formule gratuite Spark uniquement.
+- Firebase (comptes, joueurs en ligne) : voir `FIREBASE_GUIDE.md` (pas à pas pour l'utilisatrice) et `firebase-regles.json` (règles de sécurité à coller dans la console). Formule gratuite Spark uniquement. Projet Firebase : `nova-jeu` (Realtime Database `nova-jeu-default-rtdb`, europe-west1). Si on change `firebase-regles.json`, recoller les règles dans la console (Realtime Database → Règles → Publier).
 - **Toujours** tenir à jour, à chaque série de changements : `A_FAIRE.md` (cocher / retirer / ajouter), une ligne datée dans `HISTORIQUE.md`, et ce fichier `CLAUDE.md` (nouveaux fichiers .js, repères sur la carte, règles).
 - **Chaque exercice ou jeu de français doit rapporter des points** (`addPts`), y compris tous ceux qu'on ajoutera.
 - Pendant les tests dans le navigateur, le cache garde les anciens .js : incrémenter `NOVA_V` pour voir les changements.

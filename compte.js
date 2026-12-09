@@ -8,8 +8,10 @@
      donc le code du jeu ne change pas. Copies de secours par compte : « nova-save-u-<pseudo> » (et « nova-save-u-invite » sans compte).
    Données dans la base (voir firebase-regles.json) : pseudos/<p> {uid,n,nom,reset?} · saves/<p> {d (texte JSON de SV),t,v} ·
    saves_bak/<p>/<jour 0-6> · admins/<uid> · monde/joueurs/<uid> · monde/bulles/<uid> · monde/echanges/<id> */
-/* À REMPLIR : la configuration donnée par la console Firebase (Paramètres du projet → Vos applications → Config). NOVA_FB_TEST = faux Firebase de dev/fbmock.js */
-const FIREBASE_CONFIG=window.NOVA_FB_TEST||null;
+/* configuration du projet Firebase « nova-jeu » (console Firebase → Paramètres du projet → Vos applications → nova). Pas secrète : la sécurité vient des règles (firebase-regles.json). NOVA_FB_TEST = faux Firebase de dev/fbmock.js */
+const FIREBASE_CONFIG=window.NOVA_FB_TEST||{apiKey:'AIzaSyCntZy7v7epz8FYlAJqDngCq02aqepajFM',authDomain:'nova-jeu.firebaseapp.com',
+  databaseURL:'https://nova-jeu-default-rtdb.europe-west1.firebasedatabase.app',projectId:'nova-jeu',storageBucket:'nova-jeu.firebasestorage.app',
+  messagingSenderId:'132999201899',appId:'1:132999201899:web:ed41432b0085c14237dd2e'};
 const FB_SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const NOVA_KEY='nova-save-v1';
 const NET={on:false,p:null,nom:null,uid:null,admin:false,db:null,auth:null,v:0,cloudT:0,readonly:false,files:[]};
