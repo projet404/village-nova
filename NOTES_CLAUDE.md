@@ -4,17 +4,21 @@
 
 ## Routine de début de session (sans que l'utilisatrice le demande)
 1. `git pull` (elle téléverse parfois des fichiers directement sur GitHub : commits « Add files via upload »).
-2. Lire **`VERIFICATIONS.md`** : ses réponses (✅ OK / ❌ Pas OK + ses explications).
-   - ✅ OK → dans `A_FAIRE.md`, marquer « **Validé le <date>** » ; retirer le point de `VERIFICATIONS.md` (le déplacer dans la section « Déjà validé » en bas, une ligne).
-   - ❌ Pas OK → ajouter le point à corriger dans `A_FAIRE.md` (nouvelle liste ou liste en cours), en citant son explication ; garder le point dans `VERIFICATIONS.md` en attendant la correction.
-   - Rien de coché → ne rien changer.
-3. Lire `A_FAIRE.md` (ce qui reste) et seulement la **fin** de `HISTORIQUE.md` (`tail -15`) : le début est très ancien (époque Artifact) et gros.
-4. Ne lire les fichiers .js qu'avec grep puis la zone utile (ils sont gros).
+2. Lire ses réponses sur la **page « Vérifications de Nova »** (artifact slug `6331d447-68e4-45a4-b0a3-2ca261da1273`, https://claude.ai/artifact/DFSZY9HnQrHCZZ5RGh3hRt) : `db_list` collection `reponses` (petit : seulement ce qu'elle a rempli). Le doc `reponses/_autre` = « Autre chose que tu as remarqué ».
+   - `r:"ok"` → `db_write` merge `items/<id>` : `etat:"valide"`, `valide_le:"AAAA-MM-JJ"` ; supprimer `reponses/<id>` ; noter « validé » dans HISTORIQUE.md (une ligne pour le lot).
+   - `r:"ko"` → ajouter le point dans `A_FAIRE.md` « À corriger » avec son explication (`note`) ; merge `items/<id>` : `etat:"a_corriger"`, `retour:<sa note>` ; supprimer `reponses/<id>`.
+   - Après correction d'un point « a_corriger » → merge `items/<id>` : `etat:"a_verifier"`, `version:"vNNN"`, `test` mis à jour, retirer `retour` (`{"__delete__":true}`).
+   - `_autre` non vide → recopier dans `A_FAIRE.md` (À corriger / Demandes), puis vider sa `note`.
+   - Toujours `db_get`/`db_list` avant `db_write` (il faut `ifVersion` pour un doc existant).
+3. Lire `A_FAIRE.md` (court : seulement ce qui reste) et la fin de `HISTORIQUE.md` (`tail -5`). Ne pas lire `ARCHIVE_A_FAIRE.md` ni le début d'HISTORIQUE (anciens, gros).
+4. `JEUX.md` seulement si on touche un jeu de français ou un cours.
+5. Ne lire les fichiers .js qu'avec grep puis la zone utile (ils sont gros).
 
 ## Routine de fin de série de changements
 - `node --check` sur chaque .js modifié ; `NOVA_V` +1 (et `?v=` de compte.js si compte.js change) en bas d'`index.html`.
-- `A_FAIRE.md` (cocher, « À faire valider »), une ligne datée dans `HISTORIQUE.md` (version, fichiers, noms de fonctions), `CLAUDE.md` si nouveau fichier/repère/règle.
-- **Ajouter dans `VERIFICATIONS.md`** chaque point fait qui doit être validé par elle, avec « Comment tester » en mots simples (où aller, quoi faire, quoi doit se passer).
+- `A_FAIRE.md` : retirer ce qui est fait (le détail va dans HISTORIQUE.md) ; une ligne datée dans `HISTORIQUE.md` (version, fichiers, noms de fonctions) ; `CLAUDE.md` si nouveau fichier/repère/règle.
+- **Ajouter sur la page Vérifications** chaque point fait à valider : `db_write` set `items/<code>` avec `{code, titre, test, groupe, deux (2 appareils), ordre (après le plus grand existant), etat:"a_verifier", version:"vNNN", ajoute:"AAAA-MM-JJ"}`. `test` = « Comment tester » en mots simples (où aller, quoi faire, ce qui doit se passer), commence par une majuscule. id du doc = code sans espaces ni « / ».
+- La page elle-même : source `dev/verifications.html` ; la republier avec publish_files (slug ci-dessus) si on la modifie.
 - Jeu ou questions ajoutés/modifiés → mettre à jour `JEUX.md` (tableaux, nombres, index des notions).
 - Noter ici toute nouvelle leçon (section « Erreurs déjà rencontrées »).
 - Commit en français « vNNN : liste X (résumé) » puis `git push origin main` = mise en ligne.
@@ -22,7 +26,7 @@
 ## Façon de travailler avec elle
 - Elle n'est pas développeuse : français simple, pas de jargon, dire où aller dans le jeu pour vérifier.
 - Elle donne ses retours par **listes lettrées** (T, U, V… Z, AA, AB…) : chaque point = un code (ex. « Y3 »). La liste suivante après AB est **AC**, puis AD, etc.
-- Elle valide par lots ; un point n'est « Validé » que quand elle l'a dit.
+- Elle valide par lots, sur la page Vérifications ; un point n'est « Validé » que quand elle l'a dit.
 - Plusieurs points « à 2 appareils » (multijoueur) : elle teste avec téléphone + ordinateur.
 - Changement de `firebase-regles.json` → lui rappeler de recoller les règles dans la console Firebase (elle sait le faire, voir FIREBASE_GUIDE.md).
 - Elle joue surtout sur un **téléphone Samsung A14** (petite mémoire graphique) : toujours penser au téléphone.

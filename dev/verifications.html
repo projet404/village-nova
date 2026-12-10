@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vérifications de Nova</title>
+<meta name="claude:search" content="Carnet de vérifications d'un jeu vidéo : une carte par point à tester, avec deux gros boutons OK et Pas OK et une zone pour écrire ce qui ne marche pas. Bandeau jaune orangé avec un compteur et une barre de progression colorée, filtres par état. Liste de recette, checklist de tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, joyeux mais clair : un carnet de jeu qu'on remplit en testant
+   IDEA le bandeau « Bonus du jour » du jeu (jaune-orange, lettres rondes) devenu carnet de quêtes à cocher
+   PICTURE la liste elle-même, avec en haut le compteur et la barre segmentée vert / rouge / gris
+   COLOUR fond blanc, encre violet nuit #2a1a3a, bandeau jaune #ffd84a → orange #ff9a5a, vert OK #1f9d55, rouge #e2384a, bleu #3a8ae0
+   TYPE M PLUS Rounded 1c (la police du jeu) partout
+   LAYOUT bandeau pleine largeur (titre à gauche, compteur à droite ; empilés sur téléphone), filtres, puis une colonne de cartes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17121f);--ink:light-dark(#2a1a3a,#f3ecff);--soft:light-dark(#6a5a7a,#b9aacb);--card:light-dark(#ffffff,#221b2e);--line:light-dark(#e6dcef,#3a3048);--tint:light-dark(#faf6ff,#1c1626);--ok:#1f9d55;--ko:#e2384a;--blue:#3a8ae0;--sun:#ffd84a;--org:#ff9a5a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:linear-gradient(135deg,var(--sun),var(--org));color:#2a1a3a;padding-bottom:0}
+.hd{max-width:880px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:end}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.sub{margin:0;max-width:52ch;font-size:16px}
+.meter{background:rgba(255,255,255,.55);border-radius:20px;padding:14px 18px;min-width:250px}
+.big{font-size:40px;font-weight:800;line-height:1;white-space:nowrap}
+.big span{font-size:24px}
+.lbl{font-size:14px;margin:4px 0 10px}
+.bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:rgba(42,26,58,.15)}
+.bar i{display:block;height:100%}
+.leg{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;margin-top:8px;align-items:center}
+.k{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+.k.ok{background:var(--ok)}.k.ko{background:var(--ko)}.k.no{background:rgba(42,26,58,.25)}
+.filt{max-width:880px;margin:22px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.filt button{font:700 15px "M PLUS Rounded 1c",system-ui,sans-serif;border:0;border-radius:14px 14px 0 0;padding:10px 16px;min-height:44px;background:rgba(255,255,255,.45);color:#2a1a3a;cursor:pointer}
+.filt button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.filt button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+main{max-width:880px;margin:0 auto}
+.msg{color:var(--soft);font-size:17px;padding:24px 0}
+h2{font-size:22px;line-height:1.2;margin:28px 0 12px;font-weight:800}
+main h2:first-child{margin-top:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:14px}
+.card.r-ok{border-color:var(--ok)}
+.card.r-ko{border-color:var(--ko)}
+.ch{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.code{font-weight:800;font-size:14px;background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 8px;white-space:nowrap}
+.ch h3{margin:0;font-size:18px;line-height:1.3;flex:1 1 220px}
+.two{font-size:13px;font-weight:700;color:var(--blue);border:2px solid var(--blue);border-radius:999px;padding:0 9px;white-space:nowrap}
+.how{margin:8px 0 12px;color:var(--ink)}
+.how b{font-weight:700}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px}
+.b{font:800 17px "M PLUS Rounded 1c",system-ui,sans-serif;min-height:52px;border-radius:16px;border:3px solid currentColor;background:transparent;cursor:pointer;transition:transform .12s}
+.b.ok{color:var(--ok)}.b.ko{color:var(--ko)}
+.b[aria-pressed=true]{color:#fff}
+.b.ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.b.ko[aria-pressed=true]{background:var(--ko);border-color:var(--ko)}
+.b:active{transform:scale(.97)}
+.b:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.b:disabled{opacity:.45;cursor:wait}
+.nl{display:block;font-size:14px;font-weight:700;margin:14px 0 6px;color:var(--soft)}
+.r-ko .nl{color:var(--ko)}
+textarea{width:100%;font:16px/1.45 "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:var(--tint);border:2px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical;min-height:64px}
+.st{display:block;font-size:13px;color:var(--soft);min-height:20px;margin-top:4px}
+.st.err{color:var(--ko);font-weight:700}
+.fix{background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:12px;padding:8px 12px;margin:10px 0 0;font-size:15px}
+.done .how,.done .btns,.done .nl,.done textarea,.done .st{display:none}
+.done{padding:12px 18px;background:var(--tint)}
+.vd{font-size:14px;color:var(--ok);font-weight:700;white-space:nowrap}
+.autre{max-width:880px;margin:0 auto;padding-top:8px}
+.autre p{margin:0 0 10px;color:var(--soft)}
+@media(max-width:640px){.hd{grid-template-columns:minmax(0,1fr)}.meter{min-width:0}.filt button{padding:10px 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.b{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="hd">
+    <div>
+      <h1>Vérifications de Nova</h1>
+      <p class="sub">Teste chaque point dans le jeu, puis touche <b>OK</b> ou <b>Pas OK</b>. Si ça ne marche pas, écris ce que tu as vu. Tout s'enregistre tout seul et Claude le lit au début de chaque session.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="big"><b id="nDone">0</b> <span>/ <span id="nTot">0</span></span></div>
+      <div class="lbl">points vérifiés</div>
+      <div class="bar" id="bar"></div>
+      <div class="leg"><span><span class="k ok"></span>OK <b id="nOk">0</b></span><span><span class="k ko"></span>Pas OK <b id="nKo">0</b></span><span><span class="k no"></span>à faire <b id="nNo">0</b></span></div>
+    </div>
+  </div>
+  <nav class="filt" id="filt" aria-label="Filtrer les points">
+    <button type="button" data-f="todo" aria-pressed="true">À vérifier <span id="cTodo"></span></button>
+    <button type="button" data-f="fix" aria-pressed="false">Claude corrige <span id="cFix"></span></button>
+    <button type="button" data-f="done" aria-pressed="false">Validés <span id="cDone"></span></button>
+    <button type="button" data-f="all" aria-pressed="false">Tout</button>
+  </nav>
+</header>
+<main class="band" id="list"><p class="msg" id="msg">Chargement des points à vérifier…</p></main>
+<section class="band autre">
+  <h2>Autre chose que tu as remarqué</h2>
+  <p>Tout ce qui ne va pas ailleurs dans le jeu : où (le nom du lieu en haut à gauche), quoi, sur ordinateur ou téléphone.</p>
+  <textarea id="autre" rows="4" disabled></textarea>
+  <span class="st" id="st-autre"></span>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,items=[],rep={},filter='todo',ready=false;
+const busy={};
+const etat=it=>it.etat==='valide'?'done':it.etat==='a_corriger'?'fix':'todo';
+const fmtD=d=>{if(!d)return '';const p=String(d).split('-');return p.length===3?(+p[2])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+p[1]-1]:String(d)};
+
+function counts(){
+  const todo=items.filter(i=>etat(i)==='todo');
+  let ok=0,ko=0;todo.forEach(i=>{const r=(rep[i.id]||{}).r;if(r==='ok')ok++;else if(r==='ko')ko++});
+  const n=todo.length,no=n-ok-ko;
+  $('nDone').textContent=ok+ko;$('nTot').textContent=n;$('nOk').textContent=ok;$('nKo').textContent=ko;$('nNo').textContent=no;
+  $('bar').innerHTML=n?`<i style="width:${ok/n*100}%;background:var(--ok)"></i><i style="width:${ko/n*100}%;background:var(--ko)"></i>`:'';
+  $('cTodo').textContent='('+n+')';$('cFix').textContent='('+items.filter(i=>etat(i)==='fix').length+')';$('cDone').textContent='('+items.filter(i=>etat(i)==='done').length+')';
+}
+
+function cardHTML(it){
+  const e=etat(it),id=esc(it.id);
+  let h=`<article class="card${e==='done'?' done':''}" data-id="${id}"><div class="ch"><span class="code">${esc(it.code||it.id)}</span><h3>${esc(it.titre)}</h3>`;
+  if(it.deux)h+=`<span class="two">2 appareils</span>`;
+  if(e==='done')h+=`<span class="vd">Validé${it.valide_le?' le '+esc(fmtD(it.valide_le)):''}</span>`;
+  h+=`</div>`;
+  if(e==='fix')h+=`<p class="fix"><b>Claude corrige ce point.</b> Il reviendra dans « À vérifier » une fois corrigé.${it.retour?'<br>Ta remarque : « '+esc(it.retour)+' »':''}</p>`;
+  if(e!=='fix'){
+    h+=`<p class="how"><b>Comment tester :</b> ${esc(it.test)}${it.version?' <span style="color:var(--soft)">('+esc(it.version)+')</span>':''}</p>`;
+    h+=`<div class="btns"><button type="button" class="b ok" data-r="ok" aria-pressed="false" disabled>✓ OK</button><button type="button" class="b ko" data-r="ko" aria-pressed="false" disabled>✕ Pas OK</button></div>`;
+    h+=`<label class="nl" for="n-${id}">Ce qui ne marche pas, et pourquoi</label><textarea id="n-${id}" rows="2" disabled placeholder="Où, quoi, sur ordinateur ou téléphone…"></textarea><span class="st" id="s-${id}"></span>`;
+  }
+  return h+`</article>`;
+}
+
+function renderList(){
+  const L=$('list');
+  const show=items.filter(i=>filter==='all'||etat(i)===filter).sort((a,b)=>(a.ordre||0)-(b.ordre||0));
+  if(!items.length){L.innerHTML='<p class="msg">Rien à vérifier pour l’instant. Claude ajoutera ici les prochains points.</p>';counts();return}
+  if(!show.length){L.innerHTML='<p class="msg">'+({todo:'Tout est vérifié ici. Bravo !',fix:'Aucun point en correction.',done:'Aucun point validé pour l’instant.'}[filter]||'Aucun point.')+'</p>';counts();return}
+  const groups=[];const gi={};
+  show.forEach(i=>{const g=i.groupe||'Autres';if(!(g in gi)){gi[g]=groups.length;groups.push([g,[]])}groups[gi[g]][1].push(i)});
+  L.innerHTML=groups.map(([g,l])=>`<h2>${esc(g)}</h2>`+l.map(cardHTML).join('')).join('');
+  applyRep();counts();
+}
+
+function applyRep(){
+  document.querySelectorAll('#list .card').forEach(c=>{
+    const id=c.dataset.id,r=rep[id]||{};
+    c.classList.toggle('r-ok',r.r==='ok');c.classList.toggle('r-ko',r.r==='ko');
+    c.querySelectorAll('.b').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.r===r.r));b.disabled=!ready});
+    const t=c.querySelector('textarea');
+    if(t){t.disabled=!ready;if(document.activeElement!==t&&!busy[id])t.value=r.note||''}
+  });
+  const a=$('autre');a.disabled=!ready;if(document.activeElement!==a&&!busy._autre)a.value=(rep._autre||{}).note||'';
+  counts();
+}
+
+function setSt(id,txt,err){const s=$(id==='_autre'?'st-autre':'s-'+id);if(s){s.textContent=txt;s.classList.toggle('err',!!err)}}
+
+function save(id){
+  const B=busy[id]||(busy[id]={timer:0,saving:false,again:false});
+  if(B.saving){B.again=true;return}
+  B.saving=true;setSt(id,'Enregistrement…');
+  const r=rep[id]||{};
+  db.doc('reponses/'+id).set({r:r.r||'',note:r.note||'',t:Date.now()}).then(()=>{
+    B.saving=false;if(B.again){B.again=false;save(id);return}setSt(id,'Enregistré');delete busy[id];
+  }).catch(()=>{B.saving=false;B.again=false;setSt(id,'Pas enregistré : vérifie ta connexion, puis touche à nouveau.',true)});
+}
+function later(id){const B=busy[id]||(busy[id]={timer:0,saving:false,again:false});clearTimeout(B.timer);setSt(id,'…');B.timer=setTimeout(()=>save(id),700)}
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('.b');if(!b||!ready)return;
+  const id=b.closest('.card').dataset.id,r=Object.assign({},rep[id]||{});
+  r.r=r.r===b.dataset.r?'':b.dataset.r;rep[id]=r;applyRep();save(id);
+  if(r.r==='ko'){const t=$('n-'+id);if(t&&!t.value)t.focus()}
+});
+$('list').addEventListener('input',e=>{
+  const t=e.target;if(t.tagName!=='TEXTAREA'||!ready)return;
+  const id=t.closest('.card').dataset.id;rep[id]=Object.assign({},rep[id]||{},{note:t.value});later(id);
+});
+$('autre').addEventListener('input',e=>{if(!ready)return;rep._autre=Object.assign({},rep._autre||{},{note:e.target.value});later('_autre')});
+$('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;
+  document.querySelectorAll('#filt button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderList()});
+
+const fail=t=>{$('list').innerHTML='<p class="msg">'+esc(t)+'</p>'};
+const timer=setTimeout(()=>{if(!items.length&&!ready)fail('Impossible de charger les points. Vérifie ta connexion, puis rouvre la page depuis claude.ai.')},10000);
+
+(async()=>{
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(_){db=null}
+  if(!db){clearTimeout(timer);fail('Ouvre cette page depuis claude.ai, connectée à ton compte, pour voir et enregistrer tes vérifications.');return}
+  db.collection('items').onSnapshot(s=>{clearTimeout(timer);items=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));renderList()},()=>{clearTimeout(timer);fail('Impossible de lire les points à vérifier. Rouvre la page dans un moment.')});
+  db.collection('reponses').onSnapshot(s=>{
+    const fresh=!(s.metadata&&s.metadata.fromCache);
+    const n={};s.docs.forEach(d=>{n[d.id]=Object.assign({},d.data())});
+    for(const id in busy){if(rep[id])n[id]=rep[id]}
+    rep=n;if(fresh)ready=true;applyRep();
+  },()=>{setSt('_autre','Impossible de lire tes réponses. Rouvre la page dans un moment.',true)});
+})();
+}
+</script>
+</body>
+</html>

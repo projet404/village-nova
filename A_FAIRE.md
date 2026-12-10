@@ -1,209 +1,29 @@
 # Nova — ce qui reste à faire
 
-(Cocher ou retirer une ligne quand c'est fait, et noter le détail dans HISTORIQUE.md. Travailler dans l'ordre des sections, bugs d'abord.)
+Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retirée d'ici (son détail est dans HISTORIQUE.md). Les anciennes listes J à AB, avec tout leur détail, sont dans `ARCHIVE_A_FAIRE.md` (à ne lire que si besoin).
 
-## À confirmer par l'utilisatrice
-- [x] Caméra « cliquer-glisser » : **validée le 9 déc.**
-- [x] Bouton Saut sur téléphone au galop et en marchant : **validé le 9 déc.**
-- [x] « Le personnage dans(e) plus vite » : c'était bien la DANSE, **validé le 9 déc.**
+**Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-## Reste du plan des nuits (sessions 2 à 4 de la nuit 5 non faites, faute de crédit)
-- [ ] Refonte de la ville (suite de I6) : plus de maisons et de boutiques dans le centre, améliorer tous les anciens bâtiments (façades, toits, portes, enseignes). Déjà faits (voir HISTORIQUE.md, « Fait (nuit 5) ») : Quartier des Galeries + centre commercial où l'on entre, plage et port, une seule grande fête foraine, terrains de toutes tailles.
-- [ ] Amélioration générale : performances téléphone, finitions. (Mesuré le 8 déc. : quand on regarde la ville depuis le nord, environ 4 600 dessins ; il faudrait cacher les objets lointains.)
-  - Fait le 9 déc. (v71) : mode « Graphismes rapide » automatique sur téléphone (vue limitée à 170 m, résolution 1 adaptative, têtes allégées, grands maillages recoupés en carrés de 50 m). Reste possible : alléger les contours (« ol ») et les arbres lointains si ça rame encore.
-  - Fait le 9 déc. (v90) : mode « Équilibré » par défaut sur téléphone (bords lisses, image plus fine, vue 300 m avec brume, petits objets et contours lointains cachés). Pistes si besoin : versions simplifiées des arbres/habitants lointains, ombres en taches.
-  - Fait le 9 déc. (v93) : le vrai frein était le nombre de dessins (processeur), pas la résolution. Ombres « taches » sur téléphone, petits objets répétés cachés au loin (~1 000 → ~480 dessins sur la place), démarrage plus rapide (mergeStatic, fitFont) + écran de chargement.
-  - Fait le 10 déc. (v134) : **lags et écran noir sur téléphone** (mémoire graphique pleine). A objets retirés vraiment effacés de la mémoire (étiquettes des jeux de mots, mannequins, vignettes, tenues/coiffures changées, copains en ligne) ; B visages des habitants/compagnons en 512 sur téléphone ; C vignettes gardées dans l'appareil, une à la fois sur téléphone ; D si les images sont perdues : message puis rechargement automatique ; E grandes pancartes allégées sur téléphone ; F petits objets lointains cachés un peu plus tôt sur téléphone. Ordinateur inchangé.
-- [ ] **À faire valider sur le téléphone (v134)** : démarrage plus fluide ? plus d'écran noir après une longue partie ?
-  - Pistes suivantes si ça rame encore : alléger Nova (~200 dessins à elle seule avec ses contours), regrouper les morceaux d'objets répétés par matériau (attention mémoire), construire le camping seulement quand on s'approche (peu utile : il se construit en < 50 ms ; ce qui coûte dans camping.js est `mergeCells` + la forêt). Fait (v94) : animaux du zoo construits à l'approche.
-- [x] **Validé le 9 déc.** (démarrage rapide et fluide, zoo sans saccade) : sur le téléphone A14, la v94 démarre-t-elle plus vite et est-elle fluide ? Le zoo saccade-t-il quand on arrive (animaux construits à ce moment-là) ?
+Codes des listes : la prochaine liste de demandes s'appellera **AC** (puis AD, AE…).
 
-## Liste T (9 déc.) — retours de la vérification (à faire)
-- [x] T1 (v128, fait : deux départs séparés de chaque côté de la porte nord, panneau vert « 🚗 Conduite libre » et panneau bleu « 📚 Jeu de français », rond de couleur au sol ; le bouton dit « Jouer · 📚 Autos tamponneuses + jeu de français » ou « 🚗 … libres ») À faire valider. Autos tamponneuses : des panneaux clairs et bien distincts pour « Autos tamponneuses libre » et « Autos tamponneuses jeu de français » (remarque notée « O6 », elle concerne les autos, O3).
-- [x] T2 (v128, fait : en vol, la caméra suit toute la hauteur) À faire valider. Quand on vole (licorne, ailes, jetpack, compagnon), la caméra doit suivre aussi vers le haut et vers le bas.
-- [x] T3 (v128, corrigé : la licorne était « figée » avec le décor du pré au démarrage, une optimisation ; en vol seuls la selle et une aile la suivaient) À faire valider. J15 Licorne ailée : quand on la monte, elle apparaît incomplète et noire.
-- [x] T4 (v128, fait : salle d'attente avec bouton « ✅ Prêt », liste des joueurs ✅/⏳, départ quand TOUS sont prêts ; chaque joueur a sa place sur la ligne de départ ; les voiliers des habitants ont un équipage) À faire valider (à 2 appareils). O10 Course de voiliers : ne démarre que quand chaque joueur a cliqué « Prêt » ; les joueurs se superposent sur le même voilier → un voilier par joueur ; pas de voilier vide.
-- [x] T5 (v128, fait : on nourrit avec ce qu'on a dans le sac — baies, fruits, légumes, poisson, goûters — gratuitement, sinon avec des points comme avant ; un buisson de baies à côté de chaque animal sauvage : « 🫐 Cueillir des baies », 2 baies, repousse en 1 min) À faire valider. P4 Animaux en liberté : ça marche, mais il faut aller chercher de la nourriture ou en avoir dans le sac (à préciser avec elle : nourriture plus facile à trouver près des animaux ?).
-- [x] T6 (v124, fait : plus de minuterie, on revient avec le bouton « Défusionner ») Fusion avec le compagnon : plus de limite de temps, on revient seulement avec un bouton.
-- [x] T7 (v128, fait : tout petit, près d'une fourmi géante → « 🐜 Monter sur la fourmi », on la dirige au joystick, Saut ou « Descendre de la fourmi » pour descendre) À faire valider. Q4 (tout petit) : pouvoir monter sur une fourmi géante comme on monte à cheval.
-- [x] T8 (v128, fait : bouton « 👫 Interagir » au-dessus d'« Actions » : « 🔁 Échanger avec … » pour chaque joueur connecté, et « 💬 Discuter » ; l'onglet « Dire » s'appelle « Discuter ») À faire valider. Multijoueur : un bouton « Interagir » au-dessus de « Actions », avec dedans « Échanger avec … » et « Discuter » (à la place de « Dire »).
-- [x] T9 (v128, fait : quand un menu est ouvert, il passe devant tout, les boutons bleus qui le recouvraient se cachent, et il se place au-dessus d'« Interagir »/« Actions ») À faire valider. Le menu est parfois un peu caché par les boutons (sur ordinateur et sur téléphone).
-- [x] T10 (v123, fait : phrase ajoutée à l’inscription) O13 Nom du personnage : elle n'a pas trouvé où le changer ; pour l'instant le nom dans le jeu est le pseudo de l'inscription. À l'inscription, écrire : « Le nom que tu entres sera ton nom dans le jeu. »
-- [x] (v129, 9 déc.) Retours sur la v128 : course de voiliers seulement entre joueurs qui la rejoignent (2 ou plus, les autres font autre chose), plus de voiliers d'habitants ; Nova bien assise sur la fourmi ; tête de la licorne calme en vol ; 2 autres licornes vivent toujours au pré ; animaux sauvages : jamais payés avec des points (il faut à manger dans le sac). À faire valider.
-- [x] (v130, 9 déc.) Bug : tous les habitants avaient des ailes de papillon (ils étaient copiés sur Nova alors qu'elle était en fusion) → corrigé. Course de voiliers : une fois au moins 2 joueurs prêts, on attend encore 15 s pour que d'autres rejoignent (à 2 ou plus) ; l'invitation reste valable tant que la course n'est pas partie, même en montant en voilier plus tard. À faire valider.
-- [ ] Pas encore vérifié : J21 (crottins et compost) : pas encore eu de crottin (9 déc.).
+## À corriger (retours ❌ de la page Vérifications)
+(rien pour l'instant)
 
-## Liste U (9 déc.) — vol et fusion (à faire)
-- [x] U1 (v128, fait : en vol, on se pose sur les toits — et les murs, les arbres… — et on peut y marcher ; on tombe en passant le bord) À faire valider. Quand on vole, on doit pouvoir atterrir sur les toits des bâtiments.
-- [x] U2 (v128, fait) À faire valider. Quand on vole et qu'on avance, ne plus faire l'animation de marche ou de course en l'air : personnage penché en avant (45° en marchant, 85° en courant), un bras le long du corps et un bras tendu devant (comme un super-héros).
-- [x] U3 (v128, fait : oreilles/cornes/antennes, queue et couleurs propres à chaque compagnon, y compris les 13 animaux du zoo — crinière du lion, trompe de l'éléphant, carapace de la tortue, roue du paon… ; ailes selon le compagnon : papillon avec motifs (Morpho bleu, Monarque, arc-en-ciel), plumes (hibou, phénix, flamant rose), ailes de dragon, ailes de licorne ; le flamant rose vole) À faire valider. Fusion avec le compagnon : un style qui correspond au compagnon (aujourd'hui on ressemble toujours à une fusion avec un chat). Plusieurs styles selon le compagnon : belles ailes de papillon, couleurs différentes selon le compagnon, etc.
-- [x] U4 (v128, fait : pour toutes les façons de voler, licorne comprise : un saut = on reste à 2,6 m, chaque saut en l'air monte de 2,5 m, bouton « ⬇️ Descendre » à maintenir — ou touche C — pour redescendre) À faire valider. Quand on vole, quelle que soit la manière (accessoire, fusion avec le compagnon ou autre) : sauter nous met en l'air à une hauteur stable (on ne redescend pas tout seul) ; sauter plusieurs fois fait monter plus haut ; il faut aussi pouvoir redescendre jusqu'au sol.
-
-## Liste V (10 déc.) — vol et étoiles du ciel (à faire valider)
-- [x] V1 (v132, fait : quand on vole au-dessus de la plate-forme en haut d'un toboggan de la piscine, on s'y pose ; bouton « 🛝 Glisser · … » pour redescendre en glissant, après la question de français comme d'habitude) À faire valider. Lorsque l'on vole, on doit pouvoir se poser en haut des toboggans.
-- [x] V2 (v132, corrigé : la hauteur de beaucoup d'obstacles ne pouvait pas être mesurée — arbres de la forêt, clôtures des terrains, etc. : 884 obstacles sur 2 030 — et ils étaient « infiniment hauts » ; maintenant, en vol, on passe au-dessus de tout obstacle dès qu'on est à 11 m du sol, et au-dessus des autres dès qu'on dépasse leur vraie hauteur. Aussi : en volant au-dessus de la piscine ou de la mer, on ne tombe plus dans l'eau) À faire valider. Parfois en volant, certains éléments au sol (un arbre, une clôture de maison…) ne peuvent pas être survolés.
-- [x] V3 (v132, fait : « Étoile des mots », grosse étoile jaune dans le ciel au-dessus du village (-40, 32 m de haut, -20) ; en volant près d'elle, « Actions » → « ⭐ Jouer : les anneaux des mots » : 3 anneaux de couleur, traverser celui de la bonne réponse, 8 questions, 3 vies, 15 à 35 pts, dans le bonus du jour) À faire valider. Grosse étoile dans le ciel pour un jeu de français : voler dans des anneaux.
-- [x] V4 (v132, fait : « Étoile de la course », grosse étoile bleue (40, 32 m, -20) ; « 🏁 Course d'anneaux avec les copains » : 8 anneaux numérotés autour de l'étoile à des hauteurs différentes, le dernier doré = arrivée ; comme la course de voiliers : 2 joueurs ou plus, « ✅ Prêt », 15 s d'attente, invitation aux copains qui volent, 60/40/25/10 pts) À faire valider à 2 appareils. **L'adulte doit recoller les règles Firebase** (`firebase-regles.json`, nouvelle partie `monde/ciel`) sinon la course d'anneaux en ligne ne marche pas.
-
-## Liste X (10 déc.) — à plusieurs joueurs, fusion, survol
-- [x] X1 (v138, fait : un voilier pris par un copain disparaît du port chez soi — avant, on voyait deux voiliers l'un dans l'autre ; le voilier du copain a sa vraie couleur ; on ne peut plus traverser le voilier d'un copain ; au départ de la course, celui qui rejoint prend tout de suite une autre place) À faire valider à 2 appareils. Course de voiliers à deux joueurs : au départ, les voiliers se superposent.
-- [x] X2 (v138, fait : les copains sont assis dans leur voilier, comme soi) À faire valider. On se voit bien assise sur son voilier, mais on voit les autres joueurs debout sur les leurs.
-- [x] X3 (v138, fait : à pied, on ne traverse plus un autre joueur ni son cheval ; si deux joueurs arrivent au même endroit, chacun s'écarte de son côté) À faire valider à 2 appareils. Partout dans le jeu, les joueurs ne doivent pas pouvoir se passer au travers, même quand ils arrivent au même endroit (ex. : fin de la course de voiliers à deux, un sur l'ordinateur et l'autre sur le téléphone : ils atterrissent au même endroit).
-- [x] X4 (v138, fait : les autres joueurs voient la fusion — oreilles, queue, ailes, pattes, couleurs — en plus de la tenue, coiffure, couleurs et accessoires déjà envoyés ; et aussi la taille géante/mini) À faire valider à 2 appareils (si les vêtements ne s'affichent toujours pas, le dire). À deux joueurs, on voit la Nova d'origine de l'autre : il faut la voir telle qu'elle est (fusion, accessoires, vêtements, coiffure, etc.).
-- [x] X5 (v138, fait) À faire valider. Même fusionnée, le compagnon doit toujours nous suivre, et non disparaître.
-- [x] X6 (v138, fait : en vol, plus de boutons pour ce qui est au sol ni « Prendre » ; seuls restent les jeux du ciel — étoiles, anneaux de la licorne ; une fois posé, tout revient) À faire valider. En survolant des éléments interactifs au sol, le jeu propose de les faire : ne plus le proposer.
-
-## Liste Y (10 déc.) — volley, plan, à plusieurs joueurs, course, téléphone (faite en v139, à faire valider)
-- [x] Y1 (v139, fait : pendant une partie, Nova reste tournée vers le filet ; reculer = marche arrière un peu moins vite, gauche/droite = pas chassés ; en quittant le volley, déplacement normal) À faire valider. Volley : pendant une partie, le personnage reste toujours tourné face au filet ; on se déplace sans tourner (reculer = marche arrière, pas de côté à gauche/droite, avancer vers le filet) ; quand on quitte le volley, on revient au déplacement normal.
-- [x] Y2 (v139, fait : « 🏐 Volley de la plage » dans la liste du plan, téléportation à côté du panneau ; nom du lieu affiché sur le terrain) À faire valider. Le terrain de volley de la plage n'est pas indiqué sur le plan (à ajouter, avec téléportation, via `DESTX`/`ZONEX`).
-- [x] Y3 (v139, corrigé : le corps des copains n'était pas abaissé dans le voilier comme le sien) À faire valider à 2 appareils. Voiliers à plusieurs : les autres joueurs sont bien assis, mais flottent juste au-dessus de leur voilier au lieu d'être dedans (suite de X2).
-- [x] Y4 (v139, fait : les copains envoient leur posture exacte (assis, en vol, actions, objets en main…), leur vraie danse est rejouée au même rythme, leurs ailes/paillettes/traînées/accessoires bougent, et leur compagnon les suit) À faire valider à 2 appareils. Quand on regarde un autre joueur : ses accessoires ne bougent pas (ailes, paillettes…), on ne voit pas sa posture exacte (le salut des Actions marche, mais la danse montrée n'est pas sa danse enregistrée, et beaucoup d'autres postures manquent), et on ne voit pas son compagnon.
-- [x] Y5 (v139, fait : course 4,2 → 8,4 m/s, jambes plus rapides) À faire valider. Quand on court, aller deux fois plus vite.
-- [x] Y6 (v139, fait : le menu ne dépasse plus en haut de l'écran ; s'il est trop grand, il devient moins haut et on le fait défiler ; 4 colonnes sur les grands téléphones en paysage) À faire valider sur le téléphone. Téléphone en paysage et plein écran : le haut du menu « Actions » est coupé (on ne le voit pas).
-
-## Liste Z (10 déc.) — vol (faite en v140, à faire valider)
-- [x] Z1 (v140, fait : le compagnon qui vole — hibou, phénix, papillons, dragon, alicorne… — monte et descend avec toi, en vol, sur un toit ou à cheval ; il redescend quand tu te poses ; pareil pour le compagnon des copains) À faire valider. Les compagnons qui volent (papillons, hibou, phénix, dragon, flamant rose, licorne…) doivent nous suivre en vol, à notre hauteur, et non rester au sol.
-- [x] Z2 (v140, fait : en vol, marche 1,7 → 3,4 m/s et course 8,4 → 16,8 m/s ; licorne ailée en vol aussi 2× plus vite) À faire valider. Quand on vole, aller deux fois plus vite (toutes les façons de voler : ailes, jetpack, compagnon, fusion, licorne ailée).
-
-## Liste AA (10 déc.) — compagnons (faite en v141, à faire valider)
-- [x] AA1 (v141, corrigé : depuis l'ajout des étoiles du ciel (v132), une fonction « étoile » avait le même nom qu'une autre ; les petites étoiles du Lynx astral — et d'autres objets en étoile, accessoires et meubles — devenaient de longues barres) À faire valider. Le chat évolué au maximum a deux étranges grandes barres bleu clair horizontales.
-- [x] AA2 (v141, fait : « Fusion (compagnon) » demande avec quel compagnon fusionner quand on en a plusieurs ; celui qui te suit reste avec toi ; on peut aussi sortir un autre compagnon du sac pendant la fusion ; la fusion est retrouvée en revenant dans le jeu) À faire valider. On doit pouvoir être fusionné avec un compagnon et se balader avec un autre.
-
-## Liste AB (10 déc.) — ordinateur : clavier et image (faite en v142, à faire valider)
-- [x] AB1 (v142, fait : avec les flèches (ou Z Q S D), on court par défaut, et en vol on file 2× plus vite ; maintenir Maj pour marcher doucement) À faire valider. Sur ordinateur, avec les flèches du clavier, on doit pouvoir marcher et voler plus vite (le joystick à la souris marchait déjà).
-- [x] AB2 (v142, corrigé : la caméra rattrapait le personnage avec un retard qui changeait selon la fluidité de l'image ; à grande vitesse (course, vol), le personnage semblait sauter d'avant en arrière ; maintenant la caméra le suit exactement) À faire valider. Parfois l'image du personnage « saute », comme en accéléré (depuis le changement de vitesse de course et de vol).
-
-## Liste W (10 déc.) — lac, plage, train, pose en vol (faite en v137, à faire valider)
-- [x] W1 (v137, fait : à pied ou à la licorne ailée, en vol on passe au-dessus du lac) À faire valider. On doit pouvoir survoler le lac.
-- [x] W2 (v137, fait : on entre dans le lac en marchant, on a pied au bord puis on nage ; on passe sous les ponts à la nage ; en vol, « Descendre » au-dessus de l'eau = on plonge dans le lac) À faire valider. On doit pouvoir nager dans le lac.
-- [x] W3 (v137, fait : ancien filet enlevé ; terrain « 🏐 Volley de la plage » au sud des cahutes, vers (148, -130) ; près du terrain : « 🏐 Volley · 🔵 Bleus » ou « 🔴 Rouges », on peut rejoindre une partie en cours, changer d'équipe, quitter ; on renvoie le ballon en courant sous lui (cercle de couleur au sol) ; une équipe sans joueur est tenue par Coco le crabe ; 7 points pour gagner ; +1 point par renvoi (30 max), +2 par point gagné, +10 pour la victoire) À faire valider à 2 appareils. **L'adulte doit recoller les règles Firebase** (`firebase-regles.json`, nouvelle partie `monde/volley`) sinon le volley en ligne ne marche pas (hors ligne : on joue contre le crabe). Plage : enlever le filet de volley-ball et faire, plus loin des cahutes, un terrain de volley où les joueurs jouent ensemble (1 contre 1 ou en équipes de plusieurs) ; on peut rejoindre une partie en cours.
-- [x] W4 (v137, fait : on se pose sur le toit des wagons et de la locomotive, le train nous emporte, même dans les virages ; plus de « -5 points » quand on est au-dessus du train) À faire valider. Si on atterrit sur le toit du train pendant qu'il roule, on reste dessus.
-- [x] W5 (v137, fait) À faire valider. En vol à l'arrêt : pieds joints et immobiles, pointes des pieds légèrement vers le bas.
-
-## Liste J (8 déc., 18 h 39) — bugs
-- [x] J1 à J13 corrigés le 8 déc. (v52, détail dans HISTORIQUE.md).
-
-## Liste K (8 déc.) — demandes faites le 8 déc. (v53)
-- [x] Vrai parc animalier en plein air (zoo au nord), plage sur tout le côté est, naviguer avec les voiliers, nager dans la mer, sauter les obstacles à cheval (= J16). **Validé le 9 déc.**
-
-- [x] Animalerie fermée : tous les compagnons au Parc animalier (Village des compagnons), animaux du zoo plus beaux et tous adoptables (v54). **Validé le 9 déc.**
-- [x] Un seul « Village des compagnons » (entrée/sortie par la boutique, enclos arrondis avec relief), animaux refaits, évolutions élémentaires (v55). **Validé le 9 déc.**
-
-## Liste J — nouveautés
-- [x] J14 (v114) Lumières de la maison : en sortant avec une lumière allumée → popup « Ton père est électricien ? » + perte de points ; éteindre rapporte des points ; allumer/éteindre 5 fois d'affilée grille l'ampoule (contre les points faciles) ; ampoules à acheter en boutique. Fait : menu Actions dans ses maisons achetées, pièce sombre lumière éteinte, -10 pts en sortant allumé, +3 pts en éteignant (si allumée depuis 30 s), 5 clics très vite = ampoule grillée, ampoule 15 pts à la caisse Déco & Maison des Galeries. **Validé le 9 déc.**
-- [ ] J15 (v121) **Pas OK le 9 déc. ; T2 et T3 corrigés en v128, à revalider.** Licorne ailée « Arc-en-ciel » au Pré de la licorne (à l'est de l'écurie, 1 500 pts) : on vole en sautant en l'air ; jeu « Les anneaux du ciel » (bouton Actions en vol, 3 anneaux de couleur, 20 à 40 pts, dans `BONUSJ`). À faire valider.
-- [x] J17 (v121) Sac → onglet « Vêtements » : tenues, coiffures, accessoires qu'on a, avec Mettre / Enlever (ne prennent pas de place). **Validé le 9 déc.**
-- [x] J18 (v114) Voler avec jetpack, ailes, animal volant : porter « Petites ailes » ou « Jetpack fusée » (Garde-robe → Accessoires, dos), ou avoir un compagnon qui vole → saute puis ressaute en l'air pour monter (flammes du jetpack). **Validé le 9 déc.**
-- [x] J19 (v111) Ponts du lac plus hauts : on doit pouvoir passer dessous en barque. **Validé le 9 déc.**
-- [x] J20 (v121) 5 habitants qui travaillent (Claire trait la vache à l'étable, Hugo brosse les chevaux à l'écurie, Margot la fromagère et Léa la marchande au marché, Tom le forain à la fête) + 4 promeneurs ; « Aider » = une question de français (+12 pts et un objet : seau de lait, fromage, pommes ; 5 fois par jour chacun). **Validé le 9 déc.**
-- [x] J21 (v114) Crottins de cheval de temps en temps ; sur une route ou un chemin, perte de points si on ne les ramasse pas et ne les met pas au compost (bac à compost dans le jardin partagé). Fait : le cheval qu'on monte en fait un toutes les 1 à 2 min ; sur une rue/un chemin, -5 pts s'il n'est pas ramassé en 1 min 30 ; « Ramasser » → sac ; bac « Compost » au jardin partagé : +4 pts par crottin. À faire valider.
-- [x] J22 (v111 + v114) Choisir le nom de son personnage, de son cheval, de son compagnon : cheval acheté → Actions « Donner un nom à … » ; compagnon → Garde-robe → Compagnon « Donner un nom ». Bouton « Reprendre » le nom d'origine. **Validé le 9 déc.**
-- [x] J23 (v121) Travaux de la maison → « ✏️ Dessiner le plan » : on dessine les murs au doigt, les portes, l'escalier, la couleur, étage par étage (Gomme, Annuler, Tout effacer, Valider). Les maisons toutes faites restent. **Validé le 9 déc.**
-- [x] J24 (v121) 3 résidences (les Lilas et les Tilleuls près de la place, les Glycines vers le Quartier des Bâtisseurs) de 3 étages, 2 appartements par palier, 250 pts : hall avec la liste des appartements (Visiter / Acheter / Entrer). **Validé le 9 déc.**
-- [x] J25 (v106, validé le 9 déc.) Toutes les 24 h : bonus points ×2 sur UN jeu de français (tous les jeux existants et futurs), qui change chaque jour, avec une annonce pour que le joueur le sache.
-- [x] J26 (v121) Fusion : mains et pieds en pattes de fourrure (coussinets, doigts), touffes aux poignets, chevilles, cou et joues, museau et moustaches (ou bec), cheveux et yeux de la couleur du compagnon. **Validé le 9 déc.**
-- [x] J27 (v104) Verger : si on vide tous les fruits d'un coup sans en laisser aux autres → perte de points. **Validé le 9 déc.**
-- [x] J28 Compagnons : ajouter les papillons (v61, = L6). **Validé le 9 déc.**
-
-## Liste L (9 déc.) — **validée le 9 déc.** — nouvelles demandes (L1, L2, L5, L6, L9 à L12 faits le 9 déc. en v61 ; L3, L4, L7, L8 faits en v67 : tout est à faire valider)
-- [x] L1 Plan : mieux indiquer où le joueur a laissé son cheval. **Validé le 9 déc.**
-- [x] L2 Fête foraine : regrouper « fête foraine » et « allée des jeux » en UNE seule fête foraine (même musique partout). **Validé le 9 déc.**
-- [x] L3 Autos tamponneuses : on peut vraiment conduire ; piste au moins 5 fois plus grande ; chocs et rebonds comme en vrai ; vibrations du téléphone à chaque choc ; un jeu de français pour jouer. **Validé le 9 déc.**
-- [x] L4 Stand de tir à l'arc : on tire vraiment à l'arc sur les réponses du jeu de français. **Validé le 9 déc.**
-- [x] L5 La gare près du pré aux moutons est posée sur les rails : la déplacer. **Validé le 9 déc.**
-- [x] L6 Compagnons : ajouter les papillons (= J28). **Validé le 9 déc.**
-- [x] L7 Pré aux moutons et aux vaches 3 fois plus grand, avec le jeu du saute-mouton dedans, et une étable plus grande. **Validé le 9 déc.**
-- [x] L8 Tout ce qu'on mange ou boit a un effet (marcher plus vite, sauter plus haut, voler, péter…) ; l'effet est toujours écrit sous le produit, partout où il est vendu. **Validé le 9 déc.**
-- [x] L9 Poubelles dans le centre commercial Les Galeries. **Validé le 9 déc.**
-- [x] L10 Un exercice de français pour pouvoir plonger (qui rapporte des points). **Validé le 9 déc.**
-- [x] L11 Vérifier que TOUS les exercices de français rapportent des points (et corriger ceux qui n'en donnent pas). **Validé le 9 déc.**
-- [x] L12 Il y a deux campings : les regrouper en un seul. **Validé le 9 déc.**
-
-## Liste M (9 déc., faite en v72 : **validée le 9 déc.**)
-- [x] M1 La gare devant le pré aux moutons était encore sur les rails (la ligne faisait un petit ventre sur le quai) : ligne bien droite le long du quai. **Validé le 9 déc.**
-- [x] M2 Bouton « Macarena » renommé « Danse » (seulement le nom). **Validé le 9 déc.**
-- [x] M3 Maison avec toboggan et balançoire (l'école, près de la place) : la poubelle du trottoir était dans la haie → poubelles des trottoirs plus près de la bordure. **Validé le 9 déc.**
-- [x] M4 Chemin gare → Galeries refait : part de la gare, longe le pré, traverse les rails sur un passage en planches, plus d'arbres dessus. **Validé le 9 déc.**
-- [x] M5 Chemin du marché refait : arrive tout droit sous l'arche d'entrée, déplacée au nord du marché. **Validé le 9 déc.**
-
-## Liste N (9 déc., faite en v80 : **validée le 9 déc.**, reste N1 bis)
-- [x] N1 Chemins : l'allée du tour du lac était invisible (surface à l'envers) → refaite en dalles ; raccords propres (plus de gravier ni de bordures blanches par-dessus les dalles, plus de lampadaires au milieu des chemins) ; roseraie : les 3 arches enjambent le chemin du jeu des roses, panneau sur le côté ; chemin de la plage relié à l'allée des écuries et au coin pique-nique du lac (il commençait dans l'herbe, un arbre dessus) ; chemin des Galeries relié au marché ; allée de la halte de l'écurie reliée à l'allée du kiosque ; vieux raccord en biais retiré. **Validé le 9 déc.**
-- [ ] N1 bis : si d'autres chemins semblent encore mal faits, noter OÙ (nom du lieu affiché en haut à gauche) pour les reprendre.
-- [x] N2 Travaux dans les maisons achetées (menu Actions → « Travaux de la maison ») : construire un mur (avec une porte), enlever un mur, ajouter/enlever une porte, déplacer l'escalier, couleur des murs, tout remettre comme avant. **Validé le 9 déc.**
-- [x] N3 Bouton « Faire évoluer le compagnon » dans le menu Actions (partout). **Validé le 9 déc.**
-- [x] N4 Bug : entrer dans un bâtiment à cheval → on descend tout seul, le cheval attend dehors (avant : on restait bloqué en selle). **Validé le 9 déc.**
-- [x] N5 Géant / tout petit : plus de compte à rebours, bouton « Taille normale » pour revenir. **Validé le 9 déc.**
-
-## Liste O (9 déc.) — **validée le 9 déc. sauf O10 (pas OK, voir T4) et O13 (voir T10)**
-- [x] O1 Ce qu'on mange/boit et qui donne des paillettes : au moins 10 fois plus de paillettes. **Validé le 9 déc.**
-- [x] O2 Ce qui rend géant : au moins 5 fois plus grand. **Validé le 9 déc.**
-- [x] O3 (v121) Stand « Autos tamponneuses (libre) » : conduire sans jeu de français ; les copains en ligne sont dans les autres autos. **Validé le 9 déc.**
-- [x] O4 Plan : se téléporter en cliquant n'importe où, pas seulement sur un nom d'endroit. **Validé le 9 déc.**
-- [x] O5 (v114) Voilier : bouton « Jeu des bouées » en naviguant : 3 bouées devant le bateau, aller sur la bonne réponse (20 à 40 pts), 3 vies, 8 questions ; dans `BONUSJ`. **Validé le 9 déc.**
-- [x] O6 (v104) Étable : les murs gênent la vue. **Validé le 9 déc.**
-- [x] O7 Si le train nous passe au travers : -5 points. **Validé le 9 déc.**
-- [x] O8 (v104) Garde-robe → Compagnons : images mal faites (du bleu sur beaucoup d'entre elles, on voit mal les animaux). **Validé le 9 déc.**
-- [x] O9 (v106, validé le 9 déc.) Faire éclater des bulles de savon (transparentes, reflets arc-en-ciel).
-- [ ] O10 (v121) **Pas OK le 9 déc. ; T4 corrigé en v128, à revalider.** Voilier → bouton « 🏁 Course » : 5 bouées puis l'arrivée, contre 4 habitants en voilier et les copains en ligne (ils reçoivent une invitation) ; 60 / 40 / 25 / 10 pts selon la place. À faire valider.
-- [x] O11 (v104) Naviguer sur toute la surface de la mer ; si c'est la limite de la carte, mettre des bouées de limite. **Validé le 9 déc.**
-- [x] O12 (v104) À cheval dans les écuries : les murs gênent la vue. **Validé le 9 déc.**
-- [ ] O13 (voir T10) (v111) Le joueur peut changer le nom de son personnage (Garde-robe → Personnage → « Nom de ton personnage ») (= J22 en partie, reste cheval et compagnon). À faire valider.
-- [x] O14 Petit message en haut quand un joueur se connecte / se déconnecte. **Validé le 9 déc.**
-- [x] O15 Stand de churros et chamboule-tout l'un sur l'autre : les séparer (v89). **Validé le 9 déc.**
-- [x] O16 (v121) À la fin de chaque jeu de stand : podium des 3 meilleurs joueurs (en ligne) et ton record ; près d'un stand : bouton « 🏆 Classement ». **Validé le 9 déc.**
-
-## Liste P (9 déc.) — faite en v89 (avec O15) : **validée le 9 déc.** (remarque sur P4 : voir T5)
-- [x] P1 Enlever le panneau « le camping a déménagé » et les autres panneaux de déménagement (le jeu n'a pas encore été partagé) : camping et animalerie retirés. **Validé le 9 déc.**
-- [x] P2 Croisement des chemins du verger et du tir à l'arc mal fait : vrai carrefour. **Validé le 9 déc.**
-- [x] P3 Quand on a mangé/bu un produit « saute plus haut » (ou « fait voler »), on peut passer par-dessus les obstacles bas (barrières, bancs…). **Validé le 9 déc.**
-- [x] P4 Un peu de tous les animaux du jeu en liberté partout, à apprivoiser en leur donnant à manger (3 repas = moitié du prix d'adoption). **Validé le 9 déc.**
-
-## Liste Q (9 déc.) — faite en v100 : **validée le 9 déc.** (idée en plus sur Q4 : voir T7)
-- [x] Q1 Ce qu'on achète à la crêperie (ou ailleurs) va dans le sac ; dans le sac, « Manger / Boire » joue l'animation. **Validé le 9 déc.**
-- [x] Q2 Chemin devant la carrière de CSO mal fait. **Validé le 9 déc.**
-- [x] Q3 Chemin de la gare « Halte des écuries » mal fait. **Validé le 9 déc.**
-- [x] Q4 Effet « devenir petit » : rendre encore plus petit, et croiser des fourmis géantes. **Validé le 9 déc.**
-- [x] Q5 Plan : écrire « Maison de … » si la maison appartient à quelqu'un. **Validé le 9 déc.**
-
-## Liste R (9 déc.) — R2, R3, R4 faits en v106 (avec J25 et O9) : **tout validé par l'utilisatrice le 9 déc.** (reste R1 à décider)
-- [x] R1 Changer l'adresse « https://adriankell4-bit.github.io/nova/ » : compte GitHub renommé « projet404 » et projet renommé « village-nova » (9 déc.) → **https://projet404.github.io/village-nova/**. Domaine projet404.github.io autorisé dans Firebase (fait le 9 déc.). Les parties sans compte de l'ancienne adresse sont perdues (les comptes en ligne sont gardés).
-- [x] R2 Option pour couper la musique du jeu et/ou les effets sonores.
-- [x] R3 Tir à l'arc : les réponses sont inversées entre les bulles de couleur du haut et les panneaux des réponses (trompeur) ; vérifier que ça n'arrive pas ailleurs dans le jeu. Vérifié : seul le tir à l'arc était inversé ; le chamboule-tout avait des boîtes de couleurs différentes des bulles (corrigé).
-- [x] R4 Quand on quitte le jeu et qu'on revient, on réapparaît sur la place : revenir là où on était, avec le sac comme il était, la taille, etc.
-
-## Liste S (9 déc.) — S2, S3, S4, S7, S9 faits en v109 ; S2, S4, S7, S9 validés le 9 déc. ; sol unique et chemin corrigés en v110 ; S1, S6, S8, S11 faits en v111 (à faire valider)
-- [x] S1 (v111) Déplacer le stand « Roue des homophones » (violet, Allée des jeux) pour le mettre devant l'accès aux autos tamponneuses sans gêner le passage : il est maintenant juste à droite de l'allée pavée qui mène à la porte nord (il était posé au milieu du passage). Vérifié : il rapporte toujours 5 points (questions en fenêtre, comptées dans `BONUSJ` « Questions surprises »). **Validé le 9 déc.**
-- [x] S2 (v109) Stand de lancer d'anneaux posé sur un chemin, et ce chemin ne va pas jusqu'au bout : stand décalé à côté, l'allée centrale va jusqu'à l'Allée des jeux.
-- [x] S3 (v109, repris en v110) Chemin du côté du panneau « Fête foraine – entrée nord » mal fait. v110 : le chemin s'arrête à la porte, il n'entre plus dans la fête. **Validé le 9 déc.**
-- [x] S4 (v109) Enlever le panneau « Fête foraine – jeux » près de la porte d'entrée nord ; garder le panneau « Fête foraine – entrée nord ».
-- [ ] S5 (9 déc. : chez elle, après avoir actualisé la page, tout s'est remis correctement ; elle dira si ça recommence) (pas reproduit le 9 déc. sur ordinateur, même en mode Équilibré : sans doute la carte graphique du téléphone ; à regarder avec elle : est-ce aussi noir dans les boutiques Mode/Coiffeur ? dans ses maisons ? de jour comme de nuit ?) **Bug sur téléphone seulement** : en entrant dans le centre commercial « Les Galeries », beaucoup d'éléments, dont le sol, deviennent noirs ; pareil en ressortant.
-- [x] S6 (v111) Quand le personnage pète, il pète des bulles de savon transparentes arc-en-ciel (derrière lui). Aussi en géant(e) : bulles géantes. On les éclate pareil (5 points par bulle). **Validé le 9 déc.**
-- [x] S7 (v109) Action « Faire des bulles » : chaque bulle éclatée rapporte 5 points.
-- [x] S8 (v111) Un comptoir « Caisse » dans chaque boutique du centre commercial (Mode & Accessoires, Coffre à jouets, Déco & Maison ; l'épicerie et le café avaient déjà le leur) pour ouvrir le menu complet de la boutique. **Validé le 9 déc.**
-- [x] S9 (v109) En géant(e), les bulles ne se voient pas et éclatent tout de suite (on l'entend au son) : sans doute nées dans la tête du personnage. Corriger, et faire des bulles géantes quand on est géant(e).
-- [x] S10 (v110) La fête foraine et l'Allée des jeux n'ont plus qu'un seul sol (les deux sols se mélangeaient et cachaient les pavés de l'allée centrale). **Validé le 9 déc.**
-- [x] S11 (ajouté le 9 déc., fait en v111) La route pavée qui mène aux autos tamponneuses était en partie cachée dans la fête foraine (par le stand « Roue des homophones », posé devant la porte nord, et les pavés s'arrêtaient au milieu de la fête) : stand déplacé (S1), pavés prolongés de l'Allée des jeux jusqu'à la porte nord puis jusqu'au bord de la piste. **Validé le 9 déc.**
-
- (avec l'utilisatrice, pas à pas)
-- [ ] Multijoueur (Firebase, gratuit) — **code fait (v69)**, reste à faire avec l'utilisatrice (voir FIREBASE_GUIDE.md) :
-  - [x] Projet Firebase « nova-jeu » créé et configuré (9 déc. : connexion e-mail/mot de passe, Realtime Database en Belgique + règles, appli web « nova », domaine adriankell4-bit.github.io autorisé, puis projet404.github.io le 9 déc.), configuration dans `FIREBASE_CONFIG` (compte.js), v70 publiée.
-  - [x] **Validé le 9 déc. (test à 2 appareils OK).** Elle crée son compte en premier et devient « l'adulte responsable » (étape 6), puis test à 2 appareils (téléphone + ordinateur).
-  - [x] Comptes pseudo + mot de passe, mot de passe oublié (réinitialisation par l'adulte, partie gardée), changer de mot de passe, plusieurs comptes sur un appareil, jouer sans compte.
-  - [x] Sauvegarde en ligne par compte + 7 copies de secours (une par jour), protection contre les vieilles versions et contre 2 appareils en même temps.
-  - [x] Joueurs visibles (tenue, coiffure, accessoires, nom au-dessus de la tête), coucou/danse visibles, phrases toutes faites en bulles, « Rejoindre » un joueur.
-  - [x] Échanges et cadeaux : objets du sac, meubles, points ; donner rapporte 10 points (3 fois par jour) (= J29 en partie).
-  - [x] (v121) Voir les copains sur le plan (👫), cheval sous un joueur à cheval, voilier et auto tamponneuse des copains, échanger vêtements/coiffures/accessoires/compagnons. **Validé le 9 déc.**
-  - [x] Chat libre : **NON** (décision de l'utilisatrice, 9 déc.) → on garde seulement les phrases toutes faites.
-  - [ ] Plus tard : jeux de français à plusieurs.
-- [x] Courrier entre joueurs (v121) : menu Actions → « 📬 Courrier » : lettres de 1 à 3 phrases toutes faites, Répondre / Jeter ; 15 lettres par jour, +5 pts pour 3 lettres envoyées par jour. **Validé le 9 déc.**
-- [x] (fait le 9 déc.) Recoller les règles `firebase-regles.json` dans la console Firebase (Realtime Database → Règles → Publier), sinon le courrier, la course en ligne et les classements ne marchent pas.
-- [x] J29 Donner ou échanger tout avec les autres joueurs : objets du sac, meubles et points (v69) ; vêtements, coiffures, accessoires, compagnons (v121). **Validé le 9 déc.**
+## Demandes en cours
+(rien pour l'instant : listes T à AB faites, en attente de validation)
 
 ## Cours et questions (10 déc.)
-- [x] Catalogue des jeux de français : `JEUX.md` (fait le 10 déc.).
-- [ ] Banque de questions commune (étape 2, plus tard, jeu par jeu) : ranger les 28 listes par notion et par niveau pour qu'un cours ajouté serve à plusieurs jeux. Sans rien casser : chaque jeu garde ses points et son bonus du jour.
 - [ ] Intégrer les cours de l'utilisatrice (dossier `cours/`) quand elle les envoie (voir JEUX.md, section 5).
+- [ ] Banque de questions commune (plus tard, jeu par jeu) : ranger les 28 listes par notion et par niveau pour qu'un cours ajouté serve à plusieurs jeux. Sans rien casser : chaque jeu garde ses points et son bonus du jour.
+
+## Grands chantiers (pas commencés ou pas finis)
+- [ ] Refonte de la ville : plus de maisons et de boutiques dans le centre, améliorer les anciens bâtiments (façades, toits, portes, enseignes). Déjà faits : Quartier des Galeries, plage et port, grande fête foraine unique, terrains de toutes tailles.
+- [ ] Performances téléphone (Samsung A14), si ça rame encore après la v134 : alléger Nova (~200 dessins avec ses contours), regrouper les morceaux d'objets répétés par matériau (attention mémoire), alléger les contours et arbres lointains. Déjà faits : v71, v90, v93, v94, v134 (voir HISTORIQUE.md).
+- [ ] Multijoueur : jeux de français à plusieurs (plus tard).
+
+## Notes ouvertes
+- N1 bis : si d'autres chemins semblent mal faits, l'utilisatrice note OÙ (nom du lieu en haut à gauche) pour les reprendre.
+- S5 (bug téléphone, pas reproduit sur ordinateur) : sol et objets noirs en entrant/sortant des Galeries ; disparu après actualisation le 9 déc. Elle dira si ça recommence (point aussi sur la page Vérifications).
+- Décision de l'utilisatrice : pas de chat libre entre joueurs (phrases toutes faites seulement, 9 déc.).
 
 ## Petites choses
-
-(Les points « À faire valider » sont aussi listés dans VERIFICATIONS.md, où l'utilisatrice coche ✅ / ❌.)
