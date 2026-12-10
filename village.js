@@ -187,8 +187,11 @@ function serreB(g){const gm=new THREE.MeshBasicMaterial({color:0xcfeef4,transpar
   for(let i=1;i<5;i++)BX(.05,2.6,.05,0xffffff,g,-2.5+i,1.3,1.7,0,false);const rf=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,3),gm);rf.rotation.set(0,PI/2,PI/2);rf.scale.set(5.1,1,1.97);rf.position.y=2.93;g.add(rf);
   for(let r=0;r<2;r++){W(4.4,.4,.8,WOOD(0x8a5a3a),g,0,.2,-.85+r*1.7,0,false);for(let i=0;i<8;i++)FM(SPH(.17,10,8),PLAIN([0x6fb36a,0xff8ac0,0xffd84a,0xe2384a][i%4]),g,[-1.9+i*.55,.55,-.85+r*1.7],null,0)}return {col:[[0,0,2.55,1.75]],door:1.7}}
 /* ---------- ground, plaza, streets ---------- */
+/* AI1 : le sol est fait d'immenses triangles ; sur téléphone (profondeur moins précise) l'herbe passait par moments devant le sable,
+   la place, les terrains posés 1 à 2 cm au-dessus. En mode téléphone (GFX.low) on pousse le sol un tout petit peu en arrière. */
+let GROUNDM=null;function groundOfs(){if(!GROUNDM)return;const o=!!GFX.low;if(GROUNDM.polygonOffset!==o){GROUNDM.polygonOffset=o;GROUNDM.polygonOffsetFactor=o?1:0;GROUNDM.polygonOffsetUnits=o?4:0;GROUNDM.needsUpdate=true}}
 {const gs=new THREE.Shape();gs.moveTo(-260,-260);gs.lineTo(260,-260);gs.lineTo(260,260);gs.lineTo(-260,260);gs.closePath();const hole=new THREE.Path();hole.moveTo(-103,7);hole.lineTo(-77,7);hole.lineTo(-77,-7);hole.lineTo(-103,-7);hole.closePath();gs.holes.push(hole);{const lh=new THREE.Path();for(let i=0;i<120;i++){const [x,z]=LAKE.pt(i/120*TAU,1.08);i?lh.lineTo(x,-z):lh.moveTo(x,-z)}lh.closePath();gs.holes.push(lh)}
- const gg=new THREE.ShapeGeometry(gs);gg.rotateX(-PI/2);wuv(gg,.22);const gm=new THREE.Mesh(gg,tm(0x9fca80,'grass'));gm.receiveShadow=true;S.add(gm);
+ const gg=new THREE.ShapeGeometry(gs);gg.rotateX(-PI/2);wuv(gg,.22);const gm=new THREE.Mesh(gg,tm(0x9fca80,'grass'));gm.receiveShadow=true;S.add(gm);GROUNDM=gm.material;groundOfs();
  const pg=new THREE.CircleGeometry(12.6,64);pg.rotateX(-PI/2);wuv(pg,.45);const pm=new THREE.Mesh(pg,tm(0xfff4e0,'cobble'));pm.position.y=.012;pm.receiveShadow=true;S.add(pm);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(12.6,.14,6,80),tm(0xd8d0c4,'stone'));ring.rotation.x=PI/2;ring.position.y=.03;S.add(ring);
  /* fountain */

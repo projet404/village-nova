@@ -12,7 +12,7 @@ function vbOnline(){return typeof NET!=='undefined'&&NET.on&&typeof RNET!=='unde
 function vbMe(){return vbOnline()?RNET.ME:'moi'}
 /* ---------- décor : sable tassé, lignes, poteaux, filet, panneau ---------- */
 {const g=G(S,[VB.x,0,VB.z]);
- const sand=new THREE.Mesh(new THREE.PlaneGeometry(VB.hx*2+3,VB.hl*2+3).rotateX(-PI/2),PLAIN(0xe9d39a));sand.position.y=.012;sand.receiveShadow=true;g.add(sand);
+ const sand=new THREE.Mesh(new THREE.PlaneGeometry(VB.hx*2+3,VB.hl*2+3).rotateX(-PI/2),PLAIN(0xe9d39a));sand.position.y=.02;/* au-dessus du sable de la plage (.014), sinon les deux se disputaient */sand.receiveShadow=true;g.add(sand);
  const ln=PLAIN(0xffffff),L=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.02,d),ln);m.position.set(x,.025,z);g.add(m)};
  [-1,1].forEach(s=>{L(.08,VB.hl*2,s*VB.hx,0);L(VB.hx*2+.08,.08,0,s*VB.hl)});
  [-1,1].forEach(s=>{FM(CYL(.06,.07,2.6,10),PLAIN(0xffffff),g,[s*(VB.hx+.6),1.3,0],null,.003);FM(SPH(.08,10,8),PLAIN(0xe2384a),g,[s*(VB.hx+.6),2.62,0],null,0);colCirc(VB.x+s*(VB.hx+.6),VB.z,.1)});

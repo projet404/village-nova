@@ -69,7 +69,7 @@ VILLAGE.anim.push(()=>{if(!GFX.low)return;let i=0;const P=pl.position,sc=pl.scal
  const lab=()=>b.textContent='Graphismes : '+NM[GFX.mode]+(GFX.mode==='auto'?' ('+NM[GFX.q].toLowerCase()+')':'');lab();$('moves').appendChild(b);
  const _sa=startAct;startAct=function(id){if(id!=='graphismes')return _sa(id);
    const aa0=GFX.aa,soft0=GFX.soft,sh0=GFX.sh;gfxSet(L[(L.indexOf(GFX.mode)+1)%L.length]);try{localStorage.setItem('nova-gfx',GFX.mode)}catch(e){}lab();
-   C.far=GFX.far;C.updateProjectionMatrix();sky.scale.setScalar(GFX.sky);fogApply();gfxRes();shadowsApply();if(!GFX.low)farShowAll();
+   C.far=GFX.far;C.updateProjectionMatrix();sky.scale.setScalar(GFX.sky);fogApply();gfxRes();shadowsApply();if(!GFX.low)farShowAll();groundOfs();
    const later=aa0!==GFX.aa;
    toast('Graphismes : '+NM[GFX.mode]+' — '+({rapide:'le plus fluide',equilibre:'joli et fluide (conseillé sur téléphone)',beau:'le plus joli (pour ordinateur)'})[GFX.q]+'.'+(later?' Les bords lisses changeront au prochain lancement du jeu.':''))}}
 
