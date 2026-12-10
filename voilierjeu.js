@@ -17,7 +17,7 @@ const QMER=[
  ['Préfixe de « débarquer » :','dé-',['-quer','-barque']],['« Il faut que nous ___ (aller) au port. »','allions',['allons','allassions']],
  ['Passé composé de « partir », ils :','ils sont partis',['ils ont parti','ils sont parti']],['Un récit de voyage en mer plein d’aventures est un récit…','d’aventures',['policier','de science-fiction']]];
 const MJ={on:false,q:null,qi:0,list:[],hearts:3,earned:0,streak:0,buoys:[],wait:0,row:null};
-function mjClear(){MJ.buoys.forEach(b=>S.remove(b.g));MJ.buoys=[];MJ.row=null}
+function mjClear(){MJ.buoys.forEach(b=>freeObj(b.g));MJ.buoys=[];MJ.row=null}
 /* 3 bouées en ligne, devant le bateau ; k=0 à gauche vu du joueur, k=2 à droite */
 function mjPlace(){const bp=SAIL.b.g.position;for(const da of [0,.6,-.6,1.2,-1.2,1.9,-1.9,PI]){const y=SAIL.yaw+da,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);
     for(const dist of [34,26,20]){const cx=bp.x+fx*dist,cz=bp.z+fz*dist,P=[-1,0,1].map(s=>[cx+rx*s*11,cz+rz*s*11]);if(P.every(([x,z])=>sailFree(x,z,SAIL.b)&&sailFree(x+3,z,SAIL.b)&&sailFree(x-3,z,SAIL.b)))return {P,cx,cz,fx,fz}}}return null}

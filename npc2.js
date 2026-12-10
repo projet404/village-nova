@@ -31,7 +31,7 @@ function snapNpc(cfg){const saveCh=SV.ch,L_=SV.lo;const keepFace=lastFace,keepEy
     const J={pel,sp,hg,lh0:legs[0].h,lk0:legs[0].k,lh1:legs[1].h,lk1:legs[1].k,as0:arms[0].sh,ae0:arms[0].e,as1:arms[1].sh,ae1:arms[1].e},P_={};for(const k in J)P_[k]=pathOf(J[k]);
     const c=pl.clone(true);pl.position.copy(pos);pl.rotation.y=rot;
     /* own copies of the materials (the player's skin, hair and face keep changing) */
-    const SH=new Set([U.uAmb,U.uL,U.uTime]);const mats=new Map(),fcan=document.createElement('canvas');fcan.width=fcan.height=1024;fcan.getContext('2d').drawImage(fcv,0,0);const ft=new THREE.CanvasTexture(fcan);ft.anisotropy=4;
+    const SH=new Set([U.uAmb,U.uL,U.uTime]);const mats=new Map(),fcan=document.createElement('canvas'),fq=GFX.low?512:1024;/* mode téléphone : visage des copies en 512 (4 fois moins de mémoire) ; ordinateur : 1024 */fcan.width=fcan.height=fq;fcan.getContext('2d').drawImage(fcv,0,0,fq,fq);const ft=new THREE.CanvasTexture(fcan);ft.anisotropy=4;
     c.traverse(o=>{if(!o.isMesh)return;const m0=o.material;if(Array.isArray(m0))return;let m=mats.get(m0);if(!m){m=m0.clone();if(m.uniforms)for(const u in m.uniforms){if(SH.has(m0.uniforms[u]))m.uniforms[u]=m0.uniforms[u];/* light, ambiance, wind stay shared */const v=m0.uniforms[u]&&m0.uniforms[u].value;if(v===ftex)m.uniforms[u].value=ft}if(m.map===ftex)m.map=ft;mats.set(m0,m)}o.material=m});
     const B={};for(const k in P_)B[k]=P_[k]?atPath(c,P_[k]):null;
     mergeUnder(c,new Set(Object.values(B).filter(Boolean)));c.scale.setScalar(cfg.sc||1);c.userData.B=B;return c}

@@ -137,4 +137,4 @@ function extThumb(key){const [k,a]=key.split(':');const g=G(S,[STUDIO.x,0,STUDIO
   try{if(k==='F'){FURN[+a][3](g);g.rotation.y=-.5}else{BLD[a].b(g);g.rotation.y=-.55}VILLAGE.anim.length=n0;
     g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());THC.fov=30;const dist=Math.max(sz.x,sz.y,sz.z)*1.7+.6;
     THC.position.set(c.x,c.y+dist*.35,c.z+dist);THC.lookAt(c);url=shot(200,200)}catch(e){console.error(e)}
-  S.remove(g);pl.visible=true;return url}
+  freeObj(g);pl.visible=true;return url}

@@ -16,6 +16,19 @@ gfxSet(GFX.mode);
 const R=new THREE.WebGLRenderer({antialias:GFX.aa,powerPreference:'high-performance'});
 R.setPixelRatio(GFX.pr);R.shadowMap.enabled=true;R.shadowMap.type=GFX.soft?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
 stage.prepend(R.domElement);
+/* E : mode téléphone seulement : les grandes pancartes et étiquettes de texte (images en largeur, ≥ 480 px) sont envoyées à la carte graphique
+   en plus petit (×0,5 à ×0,75), mais restent dessinées en grand dans le jeu (le code continue de lire/écrire la vraie image).
+   Images carrées (visages, sols, motifs) jamais touchées. Ordinateur (mode Beau) : aucun changement. Choix fait une fois par image. */
+{let IN=0;const _rd=R.render.bind(R);R.render=(s,c)=>{IN++;try{_rd(s,c)}finally{IN--}};
+ const D=Object.getOwnPropertyDescriptor(THREE.Texture.prototype,'image');
+ Object.defineProperty(THREE.CanvasTexture.prototype,'image',{configurable:true,
+   get(){const src=D.get.call(this);if(!IN||!src||!src.getContext)return src;
+     if(this._lowS==null){const w=src.width,h=src.height,mx=Math.max(w,h);this._lowS=(GFX.low&&w!==h&&mx>=480)?clamp(384/mx,.5,1):1}
+     if(this._lowS>=1)return src;
+     if(!this._low){this._low=document.createElement('canvas');this._low.width=Math.max(1,Math.round(src.width*this._lowS));this._low.height=Math.max(1,Math.round(src.height*this._lowS))}
+     if(this._lowV!==this.version){this._lowV=this.version;const x=this._low.getContext('2d');x.clearRect(0,0,this._low.width,this._low.height);x.imageSmoothingQuality='high';x.drawImage(src,0,0,this._low.width,this._low.height)}
+     return this._low},
+   set(v){D.set.call(this,v)}})}
 const S=new THREE.Scene();
 const C=new THREE.PerspectiveCamera(42,1,.05,GFX.far);
 const SKYU={uA:{value:new THREE.Color(1,.86,.78)},uB:{value:new THREE.Color(.55,.72,.95)},uStars:{value:0},uTime:{value:0}};
@@ -123,6 +136,19 @@ c=b*(1.12+.18*sin(uTime*5.+vW.y*14.));
 #endif
 gl_FragColor=vec4(mix(c*uAmb,uFogC,smoothstep(uFog.x,uFog.y,1./gl_FragCoord.w)),1.);}`;
 const matCache={};
+/* libérer la mémoire graphique d'un objet qu'on retire pour de bon (sinon elle reste prise jusqu'au rechargement : écran noir sur téléphone).
+   On garde ce qui est partagé : caches de matériaux/textures et tout ce que porte Nova (pl). Libérer par erreur un objet encore utilisé
+   ne casse rien : three.js le renvoie simplement à la carte graphique à sa prochaine apparition. */
+function freeObj(root){if(!root)return;const roots=(Array.isArray(root)?root:[root]).filter(Boolean);if(!roots.length)return;try{roots.forEach(r=>{if(r.parent)r.parent.remove(r)});
+  const kM=new Set(),kT=new Set(),kG=new Set(),addV=o=>{if(o)Object.values(o).forEach(v=>{if(v&&v.isTexture)kT.add(v);else if(v&&v.isMaterial)kM.add(v)})};
+  addV(matCache);addV(olCache);addV(typeof TMC!=='undefined'?TMC:null);addV(typeof TEX!=='undefined'?TEX:null);addV(typeof FTX!=='undefined'?FTX:null);addV(typeof TTX!=='undefined'?TTX:null);
+  const texOf=m=>{const L=[];for(const k in m){const v=m[k];if(v&&v.isTexture)L.push(v)}if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)L.push(v)}return L};
+  const keepIn=o=>o&&o.traverse(q=>{if(q.geometry)kG.add(q.geometry);const ms=q.material?(Array.isArray(q.material)?q.material:[q.material]):[];ms.forEach(m=>{kM.add(m);texOf(m).forEach(t=>kT.add(t))})});
+  if(typeof pl!=='undefined')keepIn(pl);if(typeof pet!=='undefined'&&pet&&pet.root)keepIn(pet.root);
+  const dM=new Set(),dT=new Set(),dG=new Set();
+  roots.forEach(r=>r.traverse(o=>{if(o.geometry&&!kG.has(o.geometry))dG.add(o.geometry);const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
+    ms.forEach(m=>{if(!m||kM.has(m))return;dM.add(m);texOf(m).forEach(t=>{if(!kT.has(t))dT.add(t)})})}));
+  dG.forEach(g=>g.dispose());dT.forEach(t=>t.dispose());dM.forEach(m=>m.dispose())}catch(e){console.warn('freeObj',e)}}
 function T(hex,o={}){
   const defs={};(o.defs||[]).forEach(d=>defs[d]=1);if(o.tail)defs.TAIL=1;if(o.face)defs.FACE=1;
   const m=new THREE.ShaderMaterial({uniforms:{uCol:{value:new THREE.Color(hex)},uCol2:{value:new THREE.Color(o.c2!=null?o.c2:hex)},uTint:{value:new THREE.Color(o.tint||0x9a8fc8)},

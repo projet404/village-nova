@@ -133,7 +133,7 @@ function furnishMall(R){const L0=R.L[0],B=R.base,col=(x,z,hx,hz)=>colBox(B.x+x,B
   /* menus at the store fronts */sp.push({x:-13.3,z:-6.2,r:2.4,label:'Mode : toutes les tenues',fn:()=>openSheet('tenues')},{x:-9,z:-6.2,r:1.6,label:'Accessoires',fn:()=>openSheet('acc')},
     {x:0,z:-6.2,r:2.6,label:'Le Coffre à jouets (catalogue)',fn:()=>openSheet2('Jeux')},{x:13.3,z:-6.2,r:2.6,label:'Déco & Maison (catalogue)',fn:()=>openSheet2()})}
 /* frames (depend on the current character): outfits, toys, deco */
-function mallFrames(R){if(typeof SFR!=='undefined')SFR.list=[];if(R.frames)R.frames.parent.remove(R.frames);R.frames=G(R.L[0]);try{mallMannequins(R)}catch(e){console.warn('mannequins',e)}if(typeof frameItems!=='function')return;
+function mallFrames(R){if(typeof SFR!=='undefined')SFR.list=[];if(R.frames)freeObj(R.frames);R.frames=G(R.L[0]);try{mallMannequins(R)}catch(e){console.warn('mannequins',e)}if(typeof frameItems!=='function')return;
   const row=(x0,x1,z,ys)=>{const out=[];for(const y of ys)for(let x=x0;x<=x1+.01;x+=.95)out.push({x,y,z,ry:0});return out};
   const O=OUT.map((o,i)=>i).filter(i=>forChar(OUT[i]));frameItems(R,O.map(i=>'o:'+i),row(-19.2,-7.7,-11.8,[1.3,2.15,3]),k=>({k:'o',i:O[k],tab:'tenues',n:OUT[O[k]].n,fx:OUT[O[k]].f}));
   const A=ACC.map((a,i)=>i).filter(i=>!ACC[i].hide&&forChar(ACC[i])).slice(0,10);frameItems(R,A.map(i=>'a:'+i),[...Array(10)].map((_,k)=>({x:-6.32,y:1.2+(k%2)*.85,z:-11.5+Math.floor(k/2)*.85,ry:PI/2})),k=>({k:'a',i:A[k],tab:'acc',n:ACC[A[k]].n}));
@@ -149,7 +149,7 @@ function galPlan(x,X,Y,k,road){const Z=GAL.streetZ,TZ=GAL.tilZ,M_=GAL.mall;road(
 /* real 3D mannequins: copies of the current character wearing shop outfits, faceless like shop dummies */
 function mannequin(oi){if(typeof snapNpc!=='function')return null;const L_=SV.lo;const c=snapNpc({ch:SV.ch,o:oi,h:L_.h,hc:L_.hc,acc:[],e:'#000',sc:1});
   c.traverse(o=>{if(!o.isMesh||!o.material)return;const u=o.material.uniforms;const t=u&&u.uFace&&u.uFace.value;if(t&&t.image){const x=t.image.getContext('2d');x.clearRect(0,0,t.image.width,t.image.height);t.needsUpdate=true}});return c}
-function mallMannequins(R){if(R.manq)R.manq.forEach(m=>m.parent&&m.parent.remove(m));R.manq=[];const sp=SPOTS.mall;for(let i=sp.length-1;i>=0;i--)if(sp[i].manq)sp.splice(i,1);
+function mallMannequins(R){if(R.manq)R.manq.forEach(m=>freeObj(m));R.manq=[];const sp=SPOTS.mall;for(let i=sp.length-1;i>=0;i--)if(sp[i].manq)sp.splice(i,1);
   const O=OUT.map((o,i)=>i).filter(i=>forChar(OUT[i])&&i!==SV.lo.o);const pick=[...O.filter(i=>OUT[i].c===CH.id),...O.filter(i=>OUT[i].f&&OUT[i].c!==CH.id),...O].filter((v,k,a)=>a.indexOf(v)===k).slice(0,4);
   pick.forEach((oi,k)=>{const x=[-17.6,-15.2,-12.8,-10.4][k],m=mannequin(oi);if(!m)return;m.position.set(x,.22,-8.6);m.rotation.y=.25*(k-1.5)*-1;R.L[0].add(m);R.manq.push(m);
     const tag=priceTag(R.L[0],OUT[oi].n,x,.32,-8.08,0,OUT[oi].f?'#ffe6f0':'#fffaf0');R.manq.push(tag);

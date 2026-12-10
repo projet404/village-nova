@@ -30,7 +30,7 @@ function farBuild(){const L=[],olM=new Set(Object.values(olCache));
       if(!ol&&r>=4)return;L.push({o,r,ol,c:bs.center})})});
   FARC.list=L;FARC.i=0}
 function farShowAll(){FARC.hid.forEach(o=>{if(o.layers.mask===4)o.layers.set(0)});FARC.hid.clear()}
-function farStep(){const L=FARC.list;if(!L.length)return;const n=Math.ceil(L.length/8),k=GFX.q==='rapide'?.8:1,v=FARC.v,cp=C.position;
+function farStep(){const L=FARC.list;if(!L.length)return;const n=Math.ceil(L.length/8),k=GFX.q==='rapide'?.7:.85/* F : petits objets lointains cachés un peu plus tôt en mode téléphone (avant .8 / 1) */,v=FARC.v,cp=C.position;
   for(let j=0;j<n;j++){if(FARC.i>=L.length)FARC.i=0;const e=L[FARC.i++],o=e.o;
     if(e.o.isInstancedMesh)v.copy(e.c);else v.copy(e.c).applyMatrix4(o.matrixWorld);
     const d=v.distanceTo(cp)-e.r,th=(e.th||(e.ol?32:45+e.r*20))*k,m=o.layers.mask;
@@ -72,3 +72,17 @@ VILLAGE.anim.push(()=>{if(!GFX.low)return;let i=0;const P=pl.position,sc=pl.scal
    C.far=GFX.far;C.updateProjectionMatrix();sky.scale.setScalar(GFX.sky);fogApply();gfxRes();shadowsApply();if(!GFX.low)farShowAll();
    const later=aa0!==GFX.aa;
    toast('Graphismes : '+NM[GFX.mode]+' — '+({rapide:'le plus fluide',equilibre:'joli et fluide (conseillé sur téléphone)',beau:'le plus joli (pour ordinateur)'})[GFX.q]+'.'+(later?' Les bords lisses changeront au prochain lancement du jeu.':''))}}
+
+/* ---- D : si le téléphone perd ses images (mémoire graphique pleine → tout devient noir) ----
+   1) « contexte perdu » : message « Un instant… » ; three.js recharge tout seul les images quand le téléphone les rend ;
+      s'il ne les rend pas en 6 s, on sauvegarde et on relance le jeu (comme une réactualisation, on revient au même endroit : retour.js).
+   2) mode téléphone : toutes les 5 s, on demande à la carte graphique si elle manque de mémoire ; si oui, même relance.
+   Jamais deux relances automatiques à moins d'une minute d'écart (pas de boucle). */
+{const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(30,22,48,.82);color:#fff;font:800 20px system-ui,sans-serif;text-align:center;padding:24px';
+ box.textContent='Un instant… le jeu recharge ses images ✨';document.body.appendChild(box);let lostT=null;
+ const relance=why=>{let last=0;try{last=+sessionStorage.getItem('nova-relance')||0}catch(e){}if(Date.now()-last<60e3){box.textContent='Le téléphone manque de mémoire : ferme les autres applis puis réactualise la page.';box.style.display='flex';return}
+   try{sessionStorage.setItem('nova-relance',String(Date.now()))}catch(e){}console.warn('relance automatique :',why);box.textContent='Un instant… le jeu se relance ✨';box.style.display='flex';
+   try{if(typeof retSave==='function')retSave()}catch(e){}try{save()}catch(e){}setTimeout(()=>location.reload(),400)};
+ R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();box.style.display='flex';clearTimeout(lostT);lostT=setTimeout(()=>relance('contexte perdu'),6000)},false);
+ R.domElement.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);box.style.display='none';try{fogScan()}catch(e){}},false);
+ setInterval(()=>{if(!GFX.low||document.hidden)return;try{const gl=R.getContext();if(gl&&!gl.isContextLost()&&gl.getError()===gl.OUT_OF_MEMORY)relance('mémoire graphique pleine')}catch(e){}},5000)}

@@ -50,7 +50,7 @@ const QETM=[
  ['Dans la mythologie, qui porte le ciel sur ses épaules ?','Atlas',['Hercule','Zeus']],['Infinitif de « nous apercevions » :','apercevoir',['apercevir','apercer']],
  ['Mode de « Regarde le ciel ! » :','impératif',['indicatif','subjonctif']],['Temps de « nous aurons vu » :','futur antérieur',['futur simple','passé composé']]];
 const ETM={on:false,q:null,qi:0,list:[],hearts:3,earned:0,streak:0,rings:[],wait:0,row:null,t:0};
-function etmClear(){ETM.rings.forEach(r=>S.remove(r.g));ETM.rings=[];ETM.row=null}
+function etmClear(){ETM.rings.forEach(r=>freeObj(r.g));ETM.rings=[];ETM.row=null}
 /* 3 anneaux alignés devant soi, à sa hauteur ; k=0 à gauche vu du joueur, k=2 à droite (comme les bulles du haut, OPTC[k]) */
 function etmSpawn(opts){etmClear();const f=fpos(),y=f.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);
   const H=clamp(f.y+.5,4,40),cx=clamp(f.x+fx*24,-BOUND+8,BOUND-8),cz=clamp(f.z+fz*24,-BOUND+8,BOUND-8);ETM.row={cx,cz,H};

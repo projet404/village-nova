@@ -31,9 +31,9 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
       else if(car){car.net=null;car.nt=null}}
     /* voilier */if(d.sb&&!d.i&&typeof BEACH!=='undefined'){if(!o.boat)o.boat=boatOf();const b=o.boat,[x,z,y]=d.sb;b.position.x+=(x-b.position.x)*Math.min(1,dt*6);b.position.z+=(z-b.position.z)*Math.min(1,dt*6);
       let dr=(y+PI/2)-b.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));b.rotation.y+=dr*Math.min(1,dt*6);b.visible=g.visible||Math.hypot(x-pl.position.x,z-pl.position.z)<160}
-    else if(o.boat){S.remove(o.boat);o.boat=null}});
+    else if(o.boat){freeObj(o.boat);o.boat=null}});
   /* nettoyage : joueur parti */if(typeof BIGF!=='undefined')BIGF.cars.forEach(k=>{if(k.net&&![...RNET.others.values()].includes(k.net)){k.net=null;k.nt=null}})});
-{const _del=RNET.others.delete.bind(RNET.others);RNET.others.delete=function(k){const o=RNET.others.get(k);if(o&&o.boat){S.remove(o.boat);o.boat=null}return _del(k)}}
+{const _del=RNET.others.delete.bind(RNET.others);RNET.others.delete=function(k){const o=RNET.others.get(k);if(o&&o.boat){freeObj(o.boat);o.boat=null}return _del(k)}}
 /* ---------- 3. les copains sur le plan ---------- */
 DESTX.push(()=>{const a=[];RNET.others.forEach(o=>{const d=o.d||{};if(d.x==null)return;a.push(['👫 '+(d.n||'?'),+d.x+1.2,+d.z+1.2,'#3346c8'])});return a});
 /* ---------- 4. course de voiliers en ligne ---------- */

@@ -94,7 +94,7 @@ function buildPetModel(i,st){
   const D=Object.assign({},PETS[i],st===2?ADULT[i]:st===0?BABY[i]:{}),sc=[.55,.76,1][st]*D.size,hs=[1.5,1.22,1][st],lk=[.6,.82,1][st];
   const root=G(null);const sk=G(root);sk.scale.setScalar(sc);
   const P={D,idx:i,form:FORMS[i][st],st,root,sk,legs:[],wings:[],ears:[],phase:0,spd:0,yaw:0,trick:0,y:0,vy:0,sway:new THREE.Vector2(),swv:new THREE.Vector2(),fx:[],face:'normal',lastFace:''};
-  const fcv=document.createElement('canvas');fcv.width=fcv.height=1024;const fctx=fcv.getContext('2d');const ftex=new THREE.CanvasTexture(fcv);ftex.anisotropy=4;
+  const fcv=document.createElement('canvas'),fq=GFX.low?512:1024;fcv.width=fcv.height=fq;const fctx=fcv.getContext('2d');if(fq<1024)fctx.scale(fq/1024,fq/1024);/* mode téléphone : visage en 512 ; ordinateur : 1024 */const ftex=new THREE.CanvasTexture(fcv);ftex.anisotropy=4;
   P.drawFace=ex=>{if(ex===P.lastFace)return;P.lastFace=ex;(D.k==='bird'?drawBirdFace:drawPetFace)(fctx,D,st,ex);ftex.needsUpdate=true};
   const m=petMats(D);const tailM=c=>T(c,{tint:0xb0a6d6,defs:['TAIL3'],ds:true});
   if(D.k==='quad'){

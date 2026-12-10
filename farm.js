@@ -176,4 +176,4 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||ACCRO.on||RIDE.on)return [];const s=VILL
 function farmThumb(key){const [k,a]=key.split(':'),i=+a;const g=G(S,[STUDIO.x,0,STUDIO.z]);pl.visible=false;let url='';
   try{if(k==='C'){const m=cropModel(i,2);g.add(m);const s=FM(CYL(.3,.32,.12,20),tm(0x6a4a30,'sand'),g,[0,-.04,0],null,0)}else{const m=foodModel(i);m.scale.setScalar(3);g.add(m)}g.rotation.y=-.4;g.updateMatrixWorld(true);
     const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());THC.fov=30;const dist=Math.max(sz.x,sz.y,sz.z)*1.9+.2;THC.position.set(c.x,c.y+dist*.45,c.z+dist);THC.lookAt(c);url=shot(200,200)}catch(e){console.error(e)}
-  S.remove(g);pl.visible=true;return url}
+  freeObj(g);pl.visible=true;return url}

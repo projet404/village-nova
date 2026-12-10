@@ -57,13 +57,29 @@ function makeThumb(key){if(key[0]==='C'||key[0]==='K'){const u=farmThumb(key);TH
     THC.fov=30;aimCam(new V3(STUDIO.x,1.28*CH.h,STUDIO.z),1.75,.32,.08);url=shot(200,240);
     applyChar(cur);applyOutfit(lo.o,lo.oc);hairCol=lo.hc;applyHair(lo.h);SLOTS.forEach(s=>{if(EQ[s])EQ[s].g.visible=true});eye=lo.e;lastFace=''}
   else if(k==='p'){pl.visible=false;const P=buildPetModel(i,+key.split(':')[2]||0);S.add(P.root);P.root.position.copy(STUDIO);P.root.rotation.y=.6;if(P.fly)P.root.position.y=.3;
-    P.root.updateMatrixWorld(true);const bb=P.glb&&typeof sceneBox==='function'?sceneBox(P.root):new THREE.Box3().setFromObject(P.root),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());THC.fov=30;aimCam(c,Math.max(sz.x,sz.y,sz.z)*2.0+.15,0,.08);url=shot(200,200);S.remove(P.root)}
+    P.root.updateMatrixWorld(true);const bb=P.glb&&typeof sceneBox==='function'?sceneBox(P.root):new THREE.Box3().setFromObject(P.root),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());THC.fov=30;aimCam(c,Math.max(sz.x,sz.y,sz.z)*2.0+.15,0,.08);url=shot(200,200);if(P.glb)S.remove(P.root);else freeObj(P.root)}
   }catch(err){console.error(err)}
   if(k==='o')applyOutfit(save_.o,save_.oc);if(k==='h')applyHair(save_.h);if(k==='e'){eye=save_.e;lastFace=''}
   pl.position.copy(save_.pos);pl.rotation.y=save_.rot;pl.visible=save_.vis;THUMB[key]=url||'';return url}
-function thumbTick(){let n=0;const t0=performance.now();while(TQ.length&&performance.now()-t0<28&&n<3){const key=TQ.shift();if(THUMB[key]!=null)continue;if(typeof thumbReady==='function'&&!thumbReady(key)){TQ.push(key);n++;continue}makeThumb(key);n++;
-    document.querySelectorAll(`img[data-k="${key}"]`).forEach(im=>{im.src=THUMB[key];im.classList.add('ok')})}
-  requestAnimationFrame(thumbTick)}
+/* vignettes gardées dans l'appareil (IndexedDB « nova-vignettes », pas le localStorage de la sauvegarde) : on ne les refait plus à chaque lancement.
+   Clé = version du jeu + vignette (+ personnage et couleur de cheveux pour vêtements, coiffures, yeux, accessoires). Les vignettes de compagnons ne sont pas gardées. */
+const THDB={m:new Map(),ready:false,db:null};
+function thumbCK(key){const k=key[0];if(key[1]!==':')return null;const v=typeof NOVA_V!=='undefined'?NOVA_V:0;
+  if('FHCK'.includes(k))return v+'|'+key;if('ohea'.includes(k))return v+'|'+key+'|'+CH.id+'|'+hairCol;return null}
+try{const rq=indexedDB.open('nova-vignettes',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('v');
+  rq.onsuccess=()=>{const db=THDB.db=rq.result;try{const st=db.transaction('v','readwrite').objectStore('v'),cur=st.openCursor(),v=(typeof NOVA_V!=='undefined'?NOVA_V:0)+'|';
+    cur.onsuccess=()=>{const c=cur.result;if(!c){THDB.ready=true;return}if(String(c.key).startsWith(v))THDB.m.set(c.key,c.value);else c.delete();/* anciennes versions effacées */c.continue()};cur.onerror=()=>THDB.ready=true}catch(e){THDB.ready=true}};
+  rq.onerror=()=>THDB.ready=true}catch(e){THDB.ready=true}
+setTimeout(()=>THDB.ready=true,4000);/* si la base ne répond pas, on photographie comme avant */
+function thumbPut(ck,url){THDB.m.set(ck,url);if(!THDB.db)return;try{THDB.db.transaction('v','readwrite').objectStore('v').put(url,ck)}catch(e){}}
+let thFr=0;
+function thumbTick(){requestAnimationFrame(thumbTick);if(!THDB.ready)return;
+  /* mode téléphone : une seule photo toutes les 3 images (le jeu reste fluide) ; ordinateur : comme avant */
+  const lowT=GFX.low;if(lowT&&(++thFr%3))return;
+  let n=0;const t0=performance.now();while(TQ.length&&performance.now()-t0<(lowT?12:28)&&n<(lowT?1:3)){const key=TQ.shift();if(THUMB[key]!=null)continue;
+    const ck=thumbCK(key);if(ck&&THDB.m.has(ck))THUMB[key]=THDB.m.get(ck);/* déjà photographiée lors d'un lancement précédent */
+    else{if(typeof thumbReady==='function'&&!thumbReady(key)){TQ.push(key);n++;continue}makeThumb(key);n++;if(ck&&THUMB[key])thumbPut(ck,THUMB[key])}
+    document.querySelectorAll(`img[data-k="${key}"]`).forEach(im=>{im.src=THUMB[key];im.classList.add('ok')})}}
 requestAnimationFrame(thumbTick);
 const want=key=>{if(THUMB[key]==null&&!TQ.includes(key))TQ.push(key)};
 

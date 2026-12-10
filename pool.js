@@ -57,7 +57,7 @@ const QP=[[['Les élèves','ont rendu','leurs devoirs','au professeur.'],['ont r
 const PG={q:null,got:0,hearts:3,qi:0,list:[],earned:0,streak:0,buoys:[],wait:0};
 function buoyTex(txt){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#fffdf6';x.strokeStyle='#2a6ad8';x.lineWidth=10;x.beginPath();if(x.roundRect)x.roundRect(6,6,500,116,40);else x.rect(6,6,500,116);x.fill();x.stroke();
   let fs=60;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`;while(x.measureText(txt).width>460&&fs>24){fs-=3;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`}x.fillStyle='#1f1a2b';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,68);return new THREE.CanvasTexture(c)}
-function clearBuoys(){PG.buoys.forEach(b=>S.remove(b.g));PG.buoys=[]}
+function clearBuoys(){PG.buoys.forEach(b=>freeObj(b.g));PG.buoys=[]}
 function poolQuestion(){clearBuoys();if(PG.hearts<=0||PG.qi>=PG.list.length){poolEnd();return}PG.q=PG.list[PG.qi++];PG.got=0;
   const words=[...PG.q[0].map((w,i)=>({w,ord:i})),...PG.q[1].map(w=>({w,ord:-1}))].sort(()=>Math.random()-.5);const pos=[];
   words.forEach((o,k)=>{let x,z,tries=0;do{x=rnd(PL0.x0+2,PL0.x1-2);z=rnd(PL0.z0+1.6,PL0.z1-1.6);tries++}while(tries<200&&(pos.some(p=>Math.hypot(p[0]-x,p[1]-z)<4.2)||Math.hypot(pl.position.x-x,pl.position.z-z)<3));pos.push([x,z]);

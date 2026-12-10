@@ -260,8 +260,8 @@ const QFOOT=[
  const st={name:'Tir au but',g,spot:[-.12,0,.62],yaw:faceYaw(g),joy:true,main:'Tirer',gauge:true,unit:'Tir',bank:QFOOT,n:8,win:'Champion du tir au but !',
    cam:[[-.6,2.8,2.7],[0,.95,-8.6]],camP:[[-1,3.4,2.5],[0,.85,-8.6]],fovL:46,fovP:68,hint:'Vise le bon mot avec le joystick, puis tire quand la jauge est dans le vert.',
    start(){ret.visible=true;dots.forEach(d=>d.visible=true);standPose('fhold');act=null},
-   stop(){ret.visible=false;dots.forEach(d=>d.visible=false);FOOT.discs.forEach(d=>g.remove(d.g));FOOT.discs=[];ball.position.set(0,.14,0);FOOT.shot=null},
-   ask(q){FOOT.discs.forEach(d=>g.remove(d.g));FOOT.discs=[];const opts=fshuffle([q[2],...q[3]]);FOOT.opts=opts;
+   stop(){ret.visible=false;dots.forEach(d=>d.visible=false);FOOT.discs.forEach(d=>freeObj(d.g));FOOT.discs=[];ball.position.set(0,.14,0);FOOT.shot=null},
+   ask(q){FOOT.discs.forEach(d=>freeObj(d.g));FOOT.discs=[];const opts=fshuffle([q[2],...q[3]]);FOOT.opts=opts;
      opts.forEach((w,i)=>{const dg=G(g,[SPOTS[i][0],SPOTS[i][1],-8.66]);const col=OPTC[i%5];FM(TOR(.5,.05,TAU,32),SHINY(parseInt(col.slice(1),16)),dg,null,null,.004);
        const p=new THREE.Mesh(new THREE.CircleGeometry(.48,32),new THREE.MeshBasicMaterial({map:discTex(w,col)}));p.position.z=.01;dg.add(p);FOOT.discs.push({g:dg,w,ok:w===q[2],x:SPOTS[i][0],y:SPOTS[i][1]})});
      fairQ(q[1].replace('___','……'),q[0]);fairOpts(opts,false);ball.position.set(0,.14,0);ball.visible=true;FOOT.shot=null;FOOT.ax=0;FOOT.ay=1.15},
@@ -350,8 +350,8 @@ const QCLAW=[
  const st={name:'Grappin',g,spot:[0,0,1.25],yaw:faceYaw(g),joy:true,main:'Descendre',unit:'Capsule',bank:QCLAW,n:6,win:'Reine du grappin !',
    cam:[[0,2.6,2.4],[0,1.2,-.3]],camP:[[0,2.75,2.9],[0,1.18,-.3]],fovL:50,fovP:64,hint:'Déplace la pince avec le joystick, puis « Descendre » sur la bonne orthographe.',
    start(){standPose('fhold');CL.cx=0;CL.cz=0;CL.len=0;CL.open=1;CL.state='move';setClaw()},
-   stop(){CL.caps.forEach(c=>m.remove(c.g));CL.caps=[];CL.held=null;CL.cx=0;CL.cz=0;CL.len=0;CL.state='move';setClaw()},
-   ask(q){CL.caps.forEach(c=>m.remove(c.g));CL.caps=[];const opts=fshuffle([q[1],...q[2]]);const slots=fshuffle(SLOT);
+   stop(){CL.caps.forEach(c=>freeObj(c.g));CL.caps=[];CL.held=null;CL.cx=0;CL.cz=0;CL.len=0;CL.state='move';setClaw()},
+   ask(q){CL.caps.forEach(c=>freeObj(c.g));CL.caps=[];const opts=fshuffle([q[1],...q[2]]);const slots=fshuffle(SLOT);
      opts.forEach((w,i)=>{const cg=capsule(w,i);cg.position.set(slots[i][0],CAPY,slots[i][1]);cg.rotation.y=(Math.random()-.5)*.4;CL.caps.push({g:cg,w,ok:w===q[1],home:cg.position.clone()})});
      fairQ(q[0].replace('___','……'),'Attrape la bonne orthographe');fairOpts(opts,false);CL.state='move';CL.held=null;CL.len=0;CL.open=1},
    mainFn(){if(FGM.phase==='play'&&CL.state==='move'){CL.state='down';CL.t=0}},
@@ -424,8 +424,8 @@ function duckModel(col){const g=new THREE.Group();const y=T(col,{spec:.8});const
  const st={name:'Pêche aux canards',g,spot:[0,0,2.55],yaw:faceYaw(g),joy:false,main:null,unit:'Canard',bank:QDUCK,n:8,win:'Super pêche !',
    cam:[[0,3.3,4.3],[0,.55,-.2]],camP:[[0,3.55,4.25],[0,.35,-.4]],fovL:44,fovP:64,hint:'Touche le canard qui porte la bonne réponse (ou son bouton).',
    start(){standPose('frod');if(EQ.main)EQ.main.g.visible=false;if(rodG.parent)rodG.parent.remove(rodG);AN.handR.add(rodG);rodG.rotation.set(-.9,0,0);line.visible=true;hook.visible=true;DK.catch=null},
-   stop(){if(rodG.parent)rodG.parent.remove(rodG);if(EQ.main)EQ.main.g.visible=true;line.visible=false;hook.visible=false;DK.ducks.forEach(d=>g.remove(d.g));DK.ducks=[];DK.catch=null;FGM.pull=0},
-   ask(q){DK.ducks.forEach(d=>g.remove(d.g));DK.ducks=[];const opts=fshuffle([q[2],...q[3]]);DK.opts=opts;
+   stop(){if(rodG.parent)rodG.parent.remove(rodG);if(EQ.main)EQ.main.g.visible=true;line.visible=false;hook.visible=false;DK.ducks.forEach(d=>freeObj(d.g));DK.ducks=[];DK.catch=null;FGM.pull=0},
+   ask(q){DK.ducks.forEach(d=>freeObj(d.g));DK.ducks=[];const opts=fshuffle([q[2],...q[3]]);DK.opts=opts;
      opts.forEach((w,i)=>{const dg=duckModel(DC[i%5]);g.add(dg);const sp_=new THREE.Sprite(new THREE.SpriteMaterial({map:duckTag(w,i),depthTest:false}));sp_.scale.set(.8,.27,1);sp_.position.y=.62;sp_.renderOrder=8;dg.add(sp_);
        DK.ducks.push({g:dg,w,ok:w===q[2],a:i/opts.length*TAU,ph:Math.random()*TAU,sp:sp_})});
      fairQ(q[0],'Pêche aux canards',q[1]?q[1]:'');fairOpts(opts,true);DK.catch=null},
@@ -519,8 +519,8 @@ const QCHAMB=[
  const ball=FM(ballG,T(0xfff6ea,{spec:.5}),g,[0,0,0],null,.003);ball.visible=false;FDYN.add(ball);CH.ball=ball;
  const st={name:'Chamboule-tout',g,spot:[.2,0,2.05],yaw:faceYaw(g),joy:false,main:null,unit:'Lancer',bank:QCHAMB,n:7,win:'Quel lancer !',
    cam:[[.25,2.35,4.7],[0,1.35,-.75]],camP:[[.2,2.55,5.6],[0,1.3,-.75]],fovL:44,fovP:60,hint:'Touche la pile de l’intrus (ou son bouton) : Nova lance la balle !',
-   start(){standPose('fhold');CH.thr=null},stop(){CH.piles.forEach(p=>g.remove(p.g));CH.piles=[];ball.visible=false;CH.thr=null},
-   ask(q){CH.piles.forEach(p=>g.remove(p.g));CH.piles=[];const opts=fshuffle([q[1],...q[2]]);CH.opts=opts;opts.forEach((w,i)=>CH.piles.push(buildPile(i,w)));fairQ(q[0],'Chamboule-tout');fairOpts(opts,true);CH.thr=null;ball.visible=false},
+   start(){standPose('fhold');CH.thr=null},stop(){CH.piles.forEach(p=>freeObj(p.g));CH.piles=[];ball.visible=false;CH.thr=null},
+   ask(q){CH.piles.forEach(p=>freeObj(p.g));CH.piles=[];const opts=fshuffle([q[1],...q[2]]);CH.opts=opts;opts.forEach((w,i)=>CH.piles.push(buildPile(i,w)));fairQ(q[0],'Chamboule-tout');fairOpts(opts,true);CH.thr=null;ball.visible=false},
    pick(i){if(FGM.phase!=='play'||CH.thr)return;CH.thr={i,t:0};act={id:'fthrow',t:0,dur:.75,lock:true}},
    tap(e){if(FGM.phase!=='play'||CH.thr)return;const r=screenRay(e);const ms=[];CH.piles.forEach(p=>p.g.traverse(o=>{if(o.isMesh){o.userData.pile=p;ms.push(o)}}));const h=r.intersectObjects(ms,false)[0];if(h)st.pick(h.object.userData.pile.i)},
    tick(dt,t){const T_=CH.thr;if(T_){T_.t+=dt;const P_=CH.piles[T_.i];

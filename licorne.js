@@ -87,7 +87,7 @@ const QSKY=[
  ['Une histoire avec des licornes et des fées est un récit…','merveilleux',['policier','historique']],['Accord : « Des licornes ___ » (blanc)','blanches',['blancs','blanche']],
  ['Homophone : « Le vent ___ fort. » (souffler, présent)','souffle',['souffles','soufflent']],['Infinitif de « nous volions » :','voler',['volir','volionner']]];
 const SKY={on:false,q:null,qi:0,list:[],hearts:3,earned:0,streak:0,rings:[],wait:0,row:null};
-function skyClear(){SKY.rings.forEach(r=>S.remove(r.g));SKY.rings=[];SKY.row=null}
+function skyClear(){SKY.rings.forEach(r=>freeObj(r.g));SKY.rings=[];SKY.row=null}
 /* 3 anneaux alignés devant la licorne, en hauteur ; k=0 à gauche vu du joueur, k=2 à droite (comme les bulles du haut) */
 function skySpawn(opts){skyClear();const h=RIDE.h,p=h.root.position,y=h.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);
   const H=clamp(RIDE.y+3,9,LICMAX-4),cx=clamp(p.x+fx*30,-BOUND+8,BOUND-8),cz=clamp(p.z+fz*30,-BOUND+8,BOUND-8);SKY.row={cx,cz,H};

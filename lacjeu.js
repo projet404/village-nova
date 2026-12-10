@@ -12,7 +12,7 @@ const QLAC=[
 const LJ={on:false,q:null,qi:0,list:[],hearts:3,earned:0,streak:0,buoys:[],wait:0};
 function ljBuoyTex(t,col){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#fffdf6';x.strokeStyle=col;x.lineWidth=12;x.beginPath();x.roundRect?x.roundRect(6,6,500,116,40):x.rect(6,6,500,116);x.fill();x.stroke();
   let fs=58;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`;while(x.measureText(t).width>460&&fs>22){fs-=3;x.font=`800 ${fs}px "M PLUS Rounded 1c", system-ui, sans-serif`}x.fillStyle='#1f1a2b';x.textAlign='center';x.textBaseline='middle';x.fillText(t,256,68);return new THREE.CanvasTexture(c)}
-function ljClear(){LJ.buoys.forEach(b=>S.remove(b.g));LJ.buoys=[]}
+function ljClear(){LJ.buoys.forEach(b=>freeObj(b.g));LJ.buoys=[]}
 function ljNext(){ljClear();if(LJ.hearts<=0||LJ.qi>=LJ.list.length){ljEnd();return}const q=LJ.q=LJ.list[LJ.qi++];const opts=fshuffle([q[1],...q[2]]);const bp=BOAT.b.g.position;const cols=['#e2384a','#3a8ae0','#e8a400'];
   opts.forEach((w,k)=>{let x,z,tr=0;do{const [px,pz]=LAKE.pt(Math.random()*TAU,.25+Math.random()*.55);x=px;z=pz;tr++}while(tr<80&&(!boatFree(x,z)||Math.hypot(x-bp.x,z-bp.z)<7||LJ.buoys.some(b=>Math.hypot(b.x-x,b.z-z)<6)));
     const g=G(S,[x,-.05,z]);FM(CYL(.35,.45,.5,14),PLAIN([0xe2384a,0x3a8ae0,0xffc23a][k]),g,[0,.15,0],null,.006);FM(new THREE.ConeGeometry(.3,.5,12),PLAIN(0xffffff),g,[0,.65,0],null,.004);

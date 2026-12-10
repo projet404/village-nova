@@ -122,7 +122,7 @@ const AN={head:G(hg,[0,.228,0]),face:G(hg,[0,.092,0]),neck:G(sp,[0,.335,0]),back
 /* ================= OUTFITS ================= */
 let OF={objs:[],fx:[],trails:[]};
 const oAdd=o=>{OF.objs.push(o);return o},oFx=f=>OF.fx.push(f);
-function clearOutfit(){OF.objs.forEach(o=>o.parent&&o.parent.remove(o));OF.trails.forEach(t=>t.dispose());OF={objs:[],fx:[],trails:[]}}
+function clearOutfit(){freeObj(OF.objs);OF.trails.forEach(t=>t.dispose());OF={objs:[],fx:[],trails:[]}}
 function regMat(spec,main){if(spec==null||spec==='skin')return skinM;let c=spec,o={};if(Array.isArray(spec)){c=spec[0];o=Object.assign({},spec[1]||{})}
   if(c==='M')c=main;if(o.c2==='M')o.c2=main;return TC(c,o)}
 const Mt=(c,o)=>TC(c,o||{});
@@ -283,7 +283,7 @@ function applyOutfit(i,main){clearOutfit();outfitIdx=i;const O=OUT[i];outfitMain
 let HR={objs:[],fx:[]};
 const hairRoot=G(sk),tailRoot=G(hg);
 const hAdd=o=>{HR.objs.push(o);return o},hFx=f=>HR.fx.push(f);
-function clearHair(){HR.objs.forEach(o=>o.parent&&o.parent.remove(o));HR={objs:[],fx:[]}}
+function clearHair(){freeObj(HR.objs);HR={objs:[],fx:[]}}
 let hairCol=0xe4e6f0,hairIdx=0;
 const HC=new V3(0,.1,0);
 const dir=(th,ph,r)=>new V3(Math.sin(th)*Math.sin(ph)*r,.1+Math.cos(th)*r,Math.sin(th)*Math.cos(ph)*r);
