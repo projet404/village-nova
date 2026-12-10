@@ -161,7 +161,7 @@ function raceStep(good){const B=BIGF.race;for(let k=1;k<4;k++)B.pos[k]+=rnd(.06,
       toast('Ton cheval rouge gagne la course ! +40 pts');if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('win')}catch(_){}}else{addPts(5);toast('Le cheval '+['rouge','bleu','jaune','vert'][w]+' gagne… +5 pts pour ta participation. Rejoue !')}
       setTimeout(()=>{B.pos=[0,0,0,0]},2500)},900);return}
   setTimeout(raceAsk,1100)}
-CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];const B=BIGF.race;if(!B||Math.hypot(pl.position.x-B.spot.x,pl.position.z-B.spot.z)>3)return [];
+CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];const B=BIGF.race;if(!B||B.real/* AC6 : vrai jeu dans allee.js */||Math.hypot(pl.position.x-B.spot.x,pl.position.z-B.spot.z)>3)return [];
   if(B.on)return $('qPop').hidden?[{label:'Reprendre la course',prio:8,fn:()=>{B.round--;raceAsk()}}]:[];
   return [{label:'Course de chevaux de bois',prio:8,fn:()=>{pl.position.set(B.spot.x,0,B.spot.z);yaw=PI/2;cy=yaw+PI+.45;cp=.28;cd=5;B.on=true;B.round=0;B.qi=B.qi||Math.floor(Math.random()*QCOURSE.length);B.pos=[0,0,0,0];toast('Réponds juste pour faire avancer ton cheval rouge !');setTimeout(raceAsk,600)}}]});
 addEventListener('load',()=>{const x=$('qpX');if(x)x.addEventListener('click',()=>{if(BIGF.race&&BIGF.race.on){BIGF.race.on=false;BIGF.race.pos=[0,0,0,0];toast('Course abandonnée')}})});

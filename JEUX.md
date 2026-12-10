@@ -24,6 +24,11 @@ Points : « 20 +5 » veut dire 20 points pour une bonne réponse, puis 5 de plus
 | **Pêche aux canards** | Fête foraine | On pêche, dans une phrase, le mot demandé (4 choix) | `QDUCK` (fair.js) | 21 | Classes de mots (verbe, adjectif, adverbe, nom, déterminant, pronom, préposition, conjonction) et fonctions (sujet, COD, COI, compléments circonstanciels, attribut) | 20 +5 |
 | **Roue de la fortune** | Fête foraine | La roue choisit un thème (et un multiplicateur), puis 3 choix | `QWHEEL` (fair.js), 6 thèmes | 34 | Figures de style, Moyen Âge, Molière, Ulysse (Odyssée), vocabulaire, accords | 20 +5, × la roue |
 | **Chamboule-tout** | Fête foraine | On fait tomber l'**intrus** (4 choix) | `QCHAMB` (fair.js) | 20 | Champs lexicaux, familles de mots, groupes de verbes, classes de mots, personnages (Odyssée, Molière), mots du Moyen Âge | 20 +5 |
+| **Chamboule des verbes** (AC6) | Allée des jeux, fête foraine | Un viseur passe d'une pile de boîtes à l'autre : « Lancer » au bon moment (3 choix) | `QCAN` (fair2.js, jeu dans allee.js) | 8 | Conjugaison | 20 par bonne réponse (+5 par série) |
+| **Lancer d'anneaux** (AC6) | Allée des jeux | Viseur sur 3 bouteilles, l'anneau tombe autour de celle visée | `QRING` (fair2.js) | 7 | Pluriels en -aux/-oux | idem |
+| **Cible des synonymes** (AC6) | Allée des jeux | Viseur sur 3 cibles, fléchette | `QARC` (fair2.js) | 7 | Synonymes | idem |
+| **Roue des homophones** (AC6) | Allée des jeux | La roue tourne, « Stop ! » quand la flèche noire est sur la bonne réponse | `QHOM` (fair2.js) | 10 | Homophones grammaticaux | idem |
+| **Course de chevaux de bois** (AC6) | Fête foraine (55,75) | Viseur sur 3 trous du comptoir, on fait rouler la balle ; bonne réponse = le cheval rouge avance | `QCOURSE` (fair3.js) | 14 | Conjugaison, accords, vocabulaire du cheval | 3 par bonne réponse, +40 si on gagne (5 sinon), pas de vies |
 | **Saute-mouton** | Pré aux moutons, près de la gare | On saute le mouton qui porte la bonne réponse | `QSAUTE` (gare.js) | 24 | Révision : classes, fonctions, temps, féminins, pluriels, figures | 20 +5 |
 | **Accrobranche** (3 parcours) | Accrobranche | On prend la tyrolienne/le pont de la bonne réponse ; sinon on tombe | facile `QLAD[0]`+`QSAUTE` · moyen `QF` · difficile `QLAD[2]`+`QF`+`QLAC` (accro.js) | `QF` = 45 | `QF` : passé simple, subjonctif, accords du participe passé, fonctions, figures de style, synonymes, préfixes/suffixes, voix active/passive, types et formes de phrases, propositions | 20 / 30 / 45 selon le parcours, +10 |
 | **Parcours CSO** (à cheval) | Carrière des écuries | On saute l’obstacle dans la bonne partie (A, B ou C, de couleur) | `QC` (stable.js) | 30 | Orthographe des mots, accents, vocabulaire : origine latine/grecque, préfixes, niveaux de langue, sens propre/figuré | 40 +10 |
@@ -41,10 +46,8 @@ Une seule question, 3 choix, dans une fenêtre au milieu de l'écran (`askQ`, po
 
 | Où | Liste (fichier) | Nb | Notions | Points |
 |---|---|---|---|---|
-| Allée des jeux (fête foraine), 4 petits stands | `QCAN` conjugaison · `QRING` pluriels · `QARC` synonymes · `QHOM` homophones (fair2.js) | 8 · 7 · 7 · 10 | Conjugaison, pluriels en -aux/-oux, synonymes, homophones | 5 |
 | Toboggans de la piscine (3 niveaux) | `QLAD` (pool2.js), 3 niveaux | 8 + 8 + 9 | Niveau 1 facile, niveaux 2-3 : conjugaison, accords, figures, Molière, Odyssée | 2 / 4 / 8 |
 | Plongeoir | `QLAD` niveaux 2 et 3 (pool2.js) | 17 | idem | 8 |
-| Course de chevaux de bois (fête foraine) | `QCOURSE` (fair3.js) | 14 | Conjugaison, accords, vocabulaire du cheval | 3 par question, +40 si on gagne (5 sinon) |
 | Papeterie des Galeries (« la dictée ») | `QPAP` (galeries.js) | 12 | Participe passé, conjugaison, orthographe, classes, COD | 6 |
 | Château de sable (plage) | `QSABLE` (plage.js) | 8 | Conjugaison, pluriels, accords | 5 par tour |
 | Pêche aux mots (plage) | `QPECHE` (plage.js) | 8 | Conjugaison, féminins, COD, homophones, pluriels | 6 ou 12 |

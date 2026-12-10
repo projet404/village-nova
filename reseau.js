@@ -152,7 +152,7 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
   /* X3 : on ne passe pas au travers des autres joueurs (même arrivés au même endroit : chacun s'écarte de son côté) */
   if(!meIn&&!RIDE.on&&!FRIDE.on&&!(typeof ACCRO!=='undefined'&&ACCRO.on)){const P=pl.position;RNET.others.forEach(o=>{const d=o.d;if(!o.g.visible||d.i||d.sb||d.bc)return;
     const s=Math.max(1,+d.sc||1),r=(d.hr?1.25:.62)*Math.max(s,pl.scale.y||1);const gp=o.g.position;if(Math.abs(P.y-gp.y)>1.7*s)return;let dx=P.x-gp.x,dz=P.z-gp.z,dd=Math.hypot(dx,dz);if(dd>=r)return;
-    if(dd<1e-3){const a=(ME<o.k?0:PI)+.6;dx=Math.cos(a);dz=Math.sin(a)}else{dx/=dd;dz/=dd}const mv=Math.min(r-dd,Math.max(.02,dt*5));P.x+=dx*mv;P.z+=dz*mv})}
+    if(dd<1e-3){const a=(ME<o.k?0:PI)+.6;dx=Math.cos(a);dz=Math.sin(a)}else{dx/=dd;dz/=dd}/* AD1 : on se met tout de suite au bord (comme contre un mur) ; avant, petits coups à chaque image = l'image sautait dès qu'on s'approchait */const mv=dd<1e-3?Math.min(r,Math.max(.02,dt*5)):r-dd;P.x+=dx*mv;P.z+=dz*mv})}
   if(RNET.myBub){pl.getWorldPosition(wv);RNET.myBub.position.set(wv.x,wv.y+2.0*pl.scale.y,wv.z);if(t>RNET.myBubEnd){dropSprite(RNET.myBub);RNET.myBub=null}}});
 /* T8 : bouton « Interagir » au-dessus de « Actions » : « Échanger avec … » (les joueurs connectés, du plus proche au plus loin) et « Discuter » (phrases toutes faites) */
 {const ib=document.createElement('button');ib.className='rb';ib.id='interBtn';ib.textContent='👫 Interagir';ib.setAttribute('aria-expanded','false');const mb=q('movesBtn');mb.parentNode.insertBefore(ib,mb);

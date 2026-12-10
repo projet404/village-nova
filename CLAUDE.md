@@ -50,6 +50,7 @@ Script : blocs JS évalués dans la page, séparés par `@@wait ms`, `@@shot nom
 - **Ajouts v141** · fusion avec un compagnon autre que celui qui suit : `FUS.pickI` (choix), `FUS.idx`, `SV.fus` (numéro dans `PETS`, -1 = aucun), menu de choix `fuseOwned()` (fusion.js). Les étoiles du ciel utilisent `etoGeo` (etoiles.js) : ne jamais redéfinir une fonction globale existante (`starGeo` d'items.js).
 - **Ajouts v142** · clavier : on court par défaut, Maj = marcher (`kbMove`, game.js). Caméra : `camT` suit exactement le joueur à l'horizontale (seule la hauteur est adoucie).
 - **Ajouts v143** · messages entre joueurs (reseau.js) : `monde/bulles/<uid>` avec `to` (destinataires) et `l` (lieu [nom,x,z]) → fenêtre `#msgPop` chez eux seulement ; lieux = `DEST()` du plan (sans copains ni chevaux). Position envoyée avec la vitesse `vx/vz` (copies prévues). Clavier : Verr. Maj = marcher (`CAPS`, game.js).
+- **Ajouts v148** · **allee** (après fair3) vrais jeux d'adresse de l'Allée des jeux et de la course de chevaux de bois : `ajGame(o)` = stand à viseur réutilisable (3 cibles, « Lancer » au bon moment), à utiliser pour tout nouveau stand de ce genre.
 - Registres (village.js) : `ZONEX` (fonctions (x,z)→nom du lieu affiché) et `DESTX` (fonctions → destination(s) du plan) : les utiliser pour tout nouveau lieu au lieu de modifier camping.js/plan.js.
 
 Chevaux : `h.id` = nom d'origine (clé des sauvegardes), `h.name` = nom affiché (surnom `SV.hn`). Fenêtre de saisie d'un nom : `askName(titre,texte,valeur,nomOrigine,cb)` (shop.js).

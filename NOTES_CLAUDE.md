@@ -44,6 +44,9 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Tests dans le panneau Navigateur caché** : les images ne défilent presque pas (caméra « ailleurs », lancers jamais finis). Afficher le panneau (`show_pane` preview) avant de tester une animation.
+- **Enseigne des stands** (y≈2,6, devant) : elle cache tout ce qui est plus haut que ≈2,3 m au fond du stand ; mettre les mots sous les cibles.
+- **Poussée entre joueurs par petits pas** (X3) = image qui saute dès qu'on se rapproche ; il faut remettre au bord d'un coup (AD1).
 - **Bandes de sol qui se croisent à la même hauteur** (ex. rues des Galeries à y=.017) : scintillement. Mettre la rue secondaire un peu plus haut (y=.027) et l'arrêter au bord de la grande rue (AC5).
 - **Copies des joueurs en ligne qui avancent par bonds** : un simple lerp vers la dernière position reçue reste en retard puis rattrape. On envoie la vitesse (`vx/vz`) et on prévoit la position (AC1, reseau.js).
 - **« Dos au filet » au volley** : vérifier l'angle selon la position réelle, pas seulement l'équipe ; empêcher de changer de camp (AC2).

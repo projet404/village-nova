@@ -21,6 +21,12 @@ const BONUSJ=[
  {n:'Anneaux du ciel',ou:'en licorne ailée (Pré de la licorne, près des écuries)',on:()=>typeof SKY!=='undefined'&&SKY.on},
  {n:'Bouées de la mer',ou:'en mer, en voilier (port de la plage)',on:()=>typeof MJ!=='undefined'&&MJ.on},
  {n:'Anneaux des mots',ou:'dans le ciel, à l’Étoile des mots (il faut voler : ailes, jetpack, licorne…)',on:()=>typeof ETM!=='undefined'&&ETM.on},
+ /* AC6 : les 4 stands de l'Allée des jeux et la course de chevaux de bois (allee.js) */
+ {n:'Chamboule des verbes',ou:'à la fête foraine (Allée des jeux)',on:()=>FGM.st&&FGM.st.name==='Chamboule des verbes'},
+ {n:'Lancer d’anneaux',ou:'à la fête foraine (Allée des jeux)',on:()=>FGM.st&&FGM.st.name==='Lancer d’anneaux'},
+ {n:'Cible des synonymes',ou:'à la fête foraine (Allée des jeux)',on:()=>FGM.st&&FGM.st.name==='Cible des synonymes'},
+ {n:'Roue des homophones',ou:'à la fête foraine (Allée des jeux)',on:()=>FGM.st&&FGM.st.name==='Roue des homophones'},
+ {n:'Course de chevaux de bois',ou:'à la fête foraine (Allée des jeux)',on:()=>FGM.st&&FGM.st.name==='Course de chevaux de bois'},
  {n:'Questions surprises',ou:'toutes les petites questions en fenêtre (plongeoir, soigneur du zoo, échelles…)',on:()=>BONUS.qp>0}];
 const BONUS={qp:0,told:0};
 function bonusDay(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
