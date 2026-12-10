@@ -11,7 +11,7 @@ occ(20,18,64,64);
  for(let i=0;i<P.length;i++){const j=(i+1)%P.length;if(gap.has(i+','+j))continue;const [x0,z0]=P[i],[x1,z1]=P[j],L_=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L_/1.85)),ang=Math.atan2(z1-z0,x1-x0);
    for(let k=0;k<=n;k++){const x=lerp(x0,x1,k/n),z=lerp(z0,z1,k/n);inst('ffp',rbox(.14,1,.14,.03,1),PLAIN(0xfff6ea),S,[x,.5,z]);inst('ffc'+(ci%2),SPH(.1,10,8),PLAIN(ci%2?0xe2384a:0x3a8ae0),S,[x,1.06,z]);ci++
      if(k<n){const cx=lerp(x0,x1,(k+.5)/n),cz=lerp(z0,z1,(k+.5)/n),l=L_/n;[.38,.74].forEach(y=>inst('ffr',new THREE.BoxGeometry(1,.08,.06),PLAIN(0xfff6ea),S,[cx,y,cz],[0,-ang,0],[l,1,1]));inst('ffb'+(ci%3),new THREE.BoxGeometry(1,.26,.03),PLAIN([0xe2384a,0xffd23a,0x3a8ae0][ci%3]),S,[cx,.56,cz],[0,-ang,0],[l*.8,1,1],false)}}
-   colBox((x0+x1)/2,(z0+z1)/2,L_/2,.12,-ang)}
+   colBox((x0+x1)/2,(z0+z1)/2,L_/2,.12,-ang);COL[COL.length-1].ht=1.18/* AI2 : hauteur connue (poteaux + boules) */}
  /* north-west gate: two striped posts + sign, facing the path from the climbing park */
  {const a=G(g,[20.8,0,92],[0,PI/2,0]);[-3.5,3.5].forEach(x=>{FM(CYL(.2,.22,4.6,12),tmap(stripeT('#3a8ae0','#fff6ea',8),[1,3]),a,[x,2.3,0],null,.004);FM(SPH(.3,12,10),SHINY(0xffc83a),a,[x,4.75,0],null,0);colCirc(20.8,92+x,.24)});
    const sm=new THREE.Mesh(new THREE.PlaneGeometry(6.6,1),fsignMat('FÊTE FORAINE · ENTRÉE NORD',{w:1200,h:180,bg:'#3a8ae0'}));sm.position.set(0,4.1,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb)}
