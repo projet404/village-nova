@@ -102,7 +102,7 @@ setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPos
   const xs=JSON.stringify(Object.keys(RNET.ext).map(k=>d[k]));d._x=xs;
   const moved=d.P!==o.P||d.uh!==o.uh||d._x!==o._x||Math.hypot(d.x-(o.x||0),d.z-(o.z||0),d.y-(o.y||0))>.04||Math.abs(d.r-(o.r||0))>.05||Math.hypot(d.vx-(o.vx||0),d.vz-(o.vz||0))>.5||d.a!==o.a||d.i!==o.i||d.m!==o.m;
   if(!moved&&now-RNET.lastSend<5000)return;RNET.lastSend=now;RNET.sent=d;
-  const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS},d);delete up._x;for(const k in RNET.ext)if(up[k]==null)up[k]=null;['P','W','at','uh'].forEach(k=>{if(up[k]==null)up[k]=null});if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
+  const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS,ms:Date.now()/* AG (AB2/AD4) : heure d'envoi, pour rejouer les positions au bon rythme chez les autres */},d);delete up._x;for(const k in RNET.ext)if(up[k]==null)up[k]=null;['P','W','at','uh'].forEach(k=>{if(up[k]==null)up[k]=null});if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
   /* Q5 : mes maisons (pour « Maison de … » sur le plan des autres) */{const hk=JSON.stringify(myHouses());if(hk!==RNET.hk){RNET.hk=hk;up.H=JSON.parse(hk)}}
   meRef.update(up).catch(()=>{})},220);
 
@@ -126,29 +126,40 @@ function upd(k,d){if(k===ME||!d)return;const wasKnown=RNET.others.has(k);if(d.t&
   else{if(d.L==null&&o.d.L)d.L=o.d.L;if(d.H==null&&o.d.H)d.H=o.d.H;if(d.n!==o.d.n){dropSprite(o.tag);o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag)}o.d=d}
   /* Y4 */if(d.P!==(o.pP||null)){o.pP=d.P||null;o.pa=d.P?String(d.P).split(',').map(Number):null}
   if(d.a==='danse'){const t0=performance.now()/1000-(+d.at||0);if(o.dt0==null||o.dA!=='danse'||Math.abs(t0-o.dt0)>.4)o.dt0=t0}o.dA=d.a;
-  o.tgt.set(d.x||0,d.y||0,d.z||0);o.r=d.r||0;/* AC1 */o.vx=+d.vx||0;o.vz=+d.vz||0;o.rt=performance.now()/1000;if(d.L&&JSON.stringify(d.L)!==o.lookK&&!BQ.includes(o)){BQ.push(o);buildNext()}btnCount();if(!wasKnown)renderPan();else panSoon()}
+  o.tgt.set(d.x||0,d.y||0,d.z||0);o.r=d.r||0;/* AC1 */o.vx=+d.vx||0;o.vz=+d.vz||0;o.rt=performance.now()/1000;
+  /* AG (AB2/AD4) : on garde les positions reçues avec leur heure d'envoi (ms), pour les rejouer avec un petit décalage régulier (voir plus bas) */
+  {const ln=o.rt,st=d.ms?d.ms/1000:ln,B=o.buf||(o.buf=[]),O=o.offs||(o.offs=[]),la=B[B.length-1];
+   if(la&&(st<la.st-1||st-la.st>60)){B.length=0;O.length=0}/* téléporté (plan) : plus de 40 m/s → il apparaît directement à l'arrivée */else if(la&&Math.hypot((d.x||0)-la.x,(d.z||0)-la.z,(d.y||0)-la.y)>Math.max(6,40*Math.min(.3,st-la.st)))B.length=0;const lb=B[B.length-1];
+   if(!lb||st>lb.st+1e-3){if(lb&&st-lb.st>.6)B.push({st:st-.22,x:lb.x,y:lb.y,z:lb.z,r:lb.r});/* il était immobile (rien envoyé) : il repart d'où il était, sans glisser pendant des secondes */
+     B.push({st,x:d.x||0,y:d.y||0,z:d.z||0,r:d.r||0});if(B.length>20)B.shift();O.push(ln-st);if(O.length>24)O.shift()}}if(d.L&&JSON.stringify(d.L)!==o.lookK&&!BQ.includes(o)){BQ.push(o);buildNext()}btnCount();if(!wasKnown)renderPan();else panSoon()}
 function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.remove(o.g);if(o.nova){npcFree(o.nova);o.nova=null}dropSprite(o.tag);dropSprite(o.bub);freeObj(o.g);netPop('🔴 '+(o.d.n||'Un joueur')+' s’est déconnecté(e)');btnCount();if(tab==='j')renderPan();
   if(RNET.trade&&RNET.trade.other===k)tradeEnd('Le joueur s’est déconnecté.')}
 const JR=ref('monde/joueurs');JR.on('child_added',s=>upd(s.key,s.val()));JR.on('child_changed',s=>upd(s.key,s.val()));JR.on('child_removed',s=>del(s.key));
 let lastT=0;const _pt=new V3();
 VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const meIn=inside();
   RNET.others.forEach(o=>{const d=o.d,g=o.g;
-    /* AC1 : position prévue = dernière reçue + vitesse × temps écoulé (0,45 s au plus) ; avant, la copie d'un joueur qui court ou vole restait en retard puis sautait */
-    /* AD4 : on devine moins loin (0,25 s au plus, 1,2 m au plus) : quand le copain s'arrête net, sa copie ne revient presque plus en arrière */
-    const age=Math.min(.25,Math.max(0,performance.now()/1000-(o.rt||0)));let lx=(o.vx||0)*age,lz=(o.vz||0)*age;const ll=Math.hypot(lx,lz);if(ll>1.2){lx*=1.2/ll;lz*=1.2/ll}let pt=_pt.set(o.tgt.x+lx,o.tgt.y,o.tgt.z+lz);
-    /* AF (AB2/AD4) : près de moi, on ne devine plus : la copie « prévue » rentrait dans Nova (le copain, lui, était arrêté contre elle chez lui),
-       puis reculait au paquet suivant → image qui saute et course à l'envers. Si la prévision rapproche la copie à moins d'1,3 m de moi, on garde la position reçue. */
-    {const mx_=pl.position.x,mz_=pl.position.z,dP=Math.hypot(pt.x-mx_,pt.z-mz_);if(dP<1.3&&dP<Math.hypot(o.tgt.x-mx_,o.tgt.z-mz_))pt=_pt.copy(o.tgt)}
-    /* sens de la marche d'après la VRAIE direction du copain (o.r) et sa vraie vitesse, pas d'après la copie qui tourne encore :
-       avant, pendant un virage serré, la copie croyait reculer et courait à l'envers. À reculons seulement s'il recule vraiment (volley). */
-    const spR0=Math.hypot(o.vx||0,o.vz||0),fR=spR0>.3?((o.vx||0)*Math.sin(o.r)+(o.vz||0)*Math.cos(o.r))/spR0:1,realBack=fR<-.5;
-    const bx=pt.x-g.position.x,bz=pt.z-g.position.z,bl=Math.hypot(bx,bz),fw=bl>.05?(bx*Math.sin(o.r)+bz*Math.cos(o.r))/bl:1,back=!realBack&&bl<1.6&&fw<-.3;/* petit retour (prévision un peu trop loin) : glisse vite, sans pas */
-    let far=g.position.distanceTo(pt);if(far>25)g.position.copy(pt);else g.position.lerp(pt,1-Math.exp(-dt*(back?18:12)));if(back)far=0;
-    let dr=o.r-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*14));
+    /* AG (AB2/AD4, vraie cause trouvée le 10 déc.) : avant, on « devinait » la position (dernière reçue + vitesse × temps). Les positions arrivent
+       toutes les 0,22 s mais irrégulièrement (réseau) : la copie ralentissait à 2 m/s puis rattrapait à 18 m/s, 4 fois par seconde = copain « perturbé »,
+       et Nova, arrêtée contre cette copie qui saute, sautait aussi (image qui saute). Maintenant on rejoue les positions reçues avec un petit décalage
+       (≈0,3 s, ajusté selon le réseau) en glissant régulièrement de l'une à la suivante : vitesse régulière, plus d'à-coups. */
+    const Bf=o.buf,O=o.offs;let pt=_pt.copy(o.tgt),ivx=0,ivz=0,ir=o.r;
+    if(Bf&&Bf.length&&O&&O.length){let off=Infinity,J=0;for(const v of O)if(v<off)off=v;for(const v of O)J=Math.max(J,v-off);
+      let Gp=0;for(let k=Math.max(1,Bf.length-8);k<Bf.length;k++){const gp=Bf[k].st-Bf[k-1].st;if(gp<.4)Gp=Math.max(Gp,gp)}if(!Gp)Gp=.22;/* écart entre deux envois */const Dw=off+Math.min(.7,Gp+J+.02);/* retard total voulu ; il change en douceur (jamais de retour en arrière) */o.D=o.D==null||Math.abs(Dw-o.D)>3?Dw:o.D+Math.max(-dt*.15,Math.min(dt*.5,Dw-o.D));const rt=performance.now()/1000-o.D;
+      while(Bf.length>2&&Bf[1].st<rt-1)Bf.shift();let i=-1;for(let k=0;k<Bf.length;k++)if(Bf[k].st<=rt)i=k;
+      if(i<0){const b=Bf[0];pt.set(b.x,b.y,b.z);ir=b.r}
+      else if(i===Bf.length-1){const b=Bf[i],a=Bf[i-1],sp=a?b.st-a.st:0;/* pas encore la suivante : on continue un tout petit peu (0,15 s au plus) */
+        if(a&&sp>1e-3&&sp<.6){ivx=(b.x-a.x)/sp;ivz=(b.z-a.z)/sp}const ex=Math.min(rt-b.st,.15);if(rt-b.st>.15){ivx=ivz=0}pt.set(b.x+ivx*ex,b.y,b.z+ivz*ex);ir=b.r}
+      else{const a=Bf[i],b=Bf[i+1],sp=b.st-a.st,u=(rt-a.st)/sp;pt.set(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,a.z+(b.z-a.z)*u);ivx=(b.x-a.x)/sp;ivz=(b.z-a.z)/sp;
+        let da=b.r-a.r;da=Math.atan2(Math.sin(da),Math.cos(da));ir=a.r+da*u}}
+    else{ivx=o.vx||0;ivz=o.vz||0}
+    /* sens de la marche d'après la direction et la vitesse rejouées ; à reculons seulement s'il recule vraiment (volley) */
+    const spR0=Math.hypot(ivx,ivz),fR=spR0>.3?(ivx*Math.sin(ir)+ivz*Math.cos(ir))/spR0:1,realBack=fR<-.5,back=false;
+    g.position.copy(pt);
+    let dr=ir-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*14));
     const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=!meIn&&!d.i&&dd<160;if(!g.visible)return;
     if(o.tag)o.tag.visible=dd<90;if(o.bub){o.bub.visible=dd<40;if(t>o.bubEnd){dropSprite(o.bub);o.bub=null}}
-    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=Math.hypot(o.vx||0,o.vz||0),mv=back?0:far*dt*60>.01||spR>.3?Math.min(1,Math.max(far*2,spR/4)):0;o.ph+=mv*dt*11*(realBack?-1:1);
-    const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,Math.max(spR,far*9)),Math.min(1,dt*5));
+    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=spR0,mv=spR>.3?Math.min(1,Math.max(.3,spR/4)):0;o.ph+=mv*dt*11*(realBack?-1:1);
+    const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,spR),Math.min(1,dt*5));
     const walkLegs=()=>{if(B.lh0){B.lh0.rotation.set(-s*.55,0,0);B.lh1.rotation.set(s*.55,0,0);B.lk0.rotation.x=Math.max(0,s)*.7;B.lk1.rotation.x=Math.max(0,-s)*.7}if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)};
     /* Y4 : la vraie danse enregistrée, rejouée au même moment */
     if(d.a==='danse'&&B.body){poseRest(B);danseApply({AR:{sh:B.as0,e:B.ae0,hd:B.hd0,s:arms[0].s},AL:{sh:B.as1,e:B.ae1,hd:B.hd1,s:arms[1].s},pel:B.pel,sp:B.sp,hg:B.hg,legs:[{h:B.lh0,k:B.lk0},{h:B.lh1,k:B.lk1}],body:B.body},Math.max(0,t-(o.dt0||t))/.38);o.pk=1}

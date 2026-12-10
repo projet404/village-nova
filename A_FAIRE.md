@@ -7,9 +7,7 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AG** ; la prochaine s’appellera **AH** (puis AI…).
 
 ## Liste AG (10 déc., réponses de 15 h 45)
-À corriger :
-- [ ] AB2 (3e fois) « ben non l'image saute toujours » quand on se colle à un copain. Elle demande de prendre le temps de trouver la vraie cause : ça fait longtemps qu'on bute dessus.
-- [ ] AD4 (3e fois) les copains « ne courent plus vraiment à l'envers mais sont perturbés » (déplacement pas naturel). Même chantier qu'AB2.
+Faits en v158 (à valider sur la page Vérifications) : AB2 et AD4 (vraie cause trouvée : copie qui avançait par à-coups).
 Demandes :
 - [ ] AG1 Le style de la fusion doit changer selon l'évolution (forme 1, 2, 3) du compagnon.
 - [ ] AG2 La couronne du canard n'est pas posée sur sa tête.
