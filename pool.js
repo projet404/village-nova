@@ -30,7 +30,7 @@ const SWIM={on:false,game:false};const POOLL=[];
   {const c=G(g,[-90,0,-9.5]);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>FM(CYL(.05,.05,2,6),PLAIN(0xffffff),c,[a*.4,1,b*.3],null,0));FM(rbox(1,.1,.8,.03,1),PLAIN(0xd23b4b),c,[0,2,0],null,.005);FM(rbox(1,.7,.08,.03,1),PLAIN(0xd23b4b),c,[0,2.35,-.38],null,.005);colBox(-90,-9.5,.5,.4)}
   /* pool fence + gate opening facing the street */
   [[-112,-17,-112,17],[-112,17,-68,17],[-112,-17,-68,-17],[-68,-17,-68,-2.5],[-68,2.5,-68,17]].forEach(([x0,z0,x1,z1])=>{const L_=Math.hypot(x1-x0,z1-z0),n=Math.round(L_/1.6);for(let i=0;i<=n;i++)inst('pfp',rbox(.08,1.1,.08,.02,1),PLAIN(0xffffff),S,[lerp(x0,x1,i/n),.55,lerp(z0,z1,i/n)]);
-    [.45,.95].forEach(y=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)+.05||.05,.05,Math.abs(z1-z0)+.05||.05),PLAIN(0xffffff));m.position.set((x0+x1)/2,y,(z0+z1)/2);S.add(m)});colBox((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)/2+.05,Math.abs(z1-z0)/2+.05)});
+    [.45,.95].forEach(y=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)+.05||.05,.05,Math.abs(z1-z0)+.05||.05),PLAIN(0xffffff));m.position.set((x0+x1)/2,y,(z0+z1)/2);S.add(m)});colBox((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)/2+.05,Math.abs(z1-z0)/2+.05);COL[COL.length-1].ht=1.12/* AI2 : hauteur connue */});
   {const p=new THREE.PlaneGeometry(4,2.4);p.rotateX(-PI/2);p.translate(-66,0,0);wuv(p,.45);const m=new THREE.Mesh(p,tm(0xf2e6cc,'cobble'));m.position.y=.013;S.add(m)}
   const sp_=G(S,[-70,0,4]);BX(.08,1.4,.08,0x6b4a34,sp_,0,.7,0,0,false);const sm_=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),new THREE.MeshBasicMaterial({map:signTex('Piscine ›','#2a6ad8','#fff')}));sm_.position.set(0,1.5,.05);sm_.rotation.y=-PI/2;sp_.add(sm_)}
 const inPool=(x,z,m=.1)=>x>PL0.x0+m&&x<PL0.x1-m&&z>PL0.z0+m&&z<PL0.z1-m;

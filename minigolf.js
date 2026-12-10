@@ -10,7 +10,7 @@ const GOLF={holes:[],ball:null,arrow:null,cups:[],bar:null,h:null,a:0,pw:0,gt:0,
 {const W_=2.1,L_=14,turf=new THREE.MeshToonMaterial({color:0x4fbf5a,gradientMap:grad}),rail=WOOD(0xa8733a);
  [-64,-56,-48].forEach((cx,k)=>{const g=G(S,[cx,0,82]);const fl=new THREE.Mesh(new THREE.PlaneGeometry(W_*2,L_).rotateX(-PI/2),turf);fl.position.set(0,.03,L_/2);fl.receiveShadow=true;g.add(fl);
    W(.16,.22,L_+.32,rail,g,-W_-.08,.11,L_/2,0,true);W(.16,.22,L_+.32,rail,g,W_+.08,.11,L_/2,0,true);W(W_*2+.32,.22,.16,rail,g,0,.11,-.08,0,true);W(W_*2+.32,.22,.16,rail,g,0,.11,L_+.08,0,true);
-   colBox(cx-W_-.08,82+L_/2,.08,L_/2+.16);colBox(cx+W_+.08,82+L_/2,.08,L_/2+.16);colBox(cx,82+L_+.08,W_+.16,.08);
+   colBox(cx-W_-.08,82+L_/2,.08,L_/2+.16);colBox(cx+W_+.08,82+L_/2,.08,L_/2+.16);colBox(cx,82+L_+.08,W_+.16,.08);/* AI2 : bordures basses (22 cm) : hauteur connue */COL.slice(-3).forEach(o=>o.ht=.25);
    const tee=new THREE.Mesh(new THREE.CircleGeometry(.3,20).rotateX(-PI/2),PLAIN(0xf6f0e0));tee.position.set(0,.035,1);g.add(tee);
    const H={g,k,cx,obs:[],circ:[],spin:k===2};
    if(k===0){W(1.4,.3,.5,rail,g,0,.15,7,0,true);H.obs.push([-.7,6.75,.7,7.25])}

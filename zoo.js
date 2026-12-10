@@ -10,7 +10,7 @@ const ZOO={x0:0,x1:130,z0:131.5,z1:198,gate:{x:66,z:131.5},shop:{x0:60,x1:72,z0:
 occ(ZOO.x0-1,ZOO.z0-1,ZOO.x1+1,ZOO.z1+2);occ(63.5,52,68.5,131);/* allée d'accès depuis l'écurie */
 /* ---------- fences of the enclosures : collision segments (grid) ---------- */
 function zooSeg(ax,az,bx,bz){const i=ZOO.seg.length;ZOO.seg.push([ax,az,bx,bz]);for(let cx=Math.floor((Math.min(ax,bx)-1)/8);cx<=Math.floor((Math.max(ax,bx)+1)/8);cx++)for(let cz=Math.floor((Math.min(az,bz)-1)/8);cz<=Math.floor((Math.max(az,bz)+1)/8);cz++){const k=cx+','+cz;let a=ZOO.grid.get(k);if(!a)ZOO.grid.set(k,a=[]);a.push(i)}}
-function zooCol(p,r){const a=ZOO.grid.get(Math.floor(p.x/8)+','+Math.floor(p.z/8));if(!a)return;const m=r+.14;
+function zooCol(p,r){const a=ZOO.grid.get(Math.floor(p.x/8)+','+Math.floor(p.z/8));if(!a)return;/* AI2 : au-dessus des clôtures (1,5 m) en vol ou en sautant, on n'est plus repoussé */if(p.y>(typeof outH==='function'?outH(p.x,p.z):0)+1.6)return;const m=r+.14;
   for(const i of a){const [ax,az,bx,bz]=ZOO.seg[i],dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz||1;let t=((p.x-ax)*dx+(p.z-az)*dz)/L;t=t<0?0:t>1?1:t;const qx=ax+dx*t,qz=az+dz*t,ex=p.x-qx,ez=p.z-qz,d=Math.hypot(ex,ez);
     if(d<m&&d>1e-6){p.x=qx+ex/d*m;p.z=qz+ez/d*m}}}
 {const _c=collide;collide=function(p,r,area){_c(p,r,area);if(area==='out'&&p.x>ZOO.x0-3&&p.x<ZOO.x1+3&&p.z>ZOO.z0-3&&p.z<ZOO.z1+3)zooCol(p,r)}}

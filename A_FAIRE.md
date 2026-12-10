@@ -7,7 +7,7 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AI** ; la prochaine s’appellera **AJ** (puis AK…).
 
 ## Liste AI (10 déc., page Vérifications, réponses de 19 h 30 et 19 h 35)
-Fait (à valider sur la page Vérifications) : AI2 (haie/clôture infranchissable en volant près des boutiques Chaussures & Chapeaux et Salon de thé Tilleul) en v167 ; AI2 bis (toits des bâtiments des terrains : Glacier Banquise, autres boutiques, maisons) en v168 ; AI2 ter (survol du pré aux moutons : vaches et moutons ne repoussent plus Nova en vol, clôture du pré) en v169. Si un autre bâtiment bloque encore en vol (immeubles, gare, centre commercial…), noter lequel.
+Fait (à valider sur la page Vérifications) : AI2 (haie/clôture infranchissable en volant près des boutiques Chaussures & Chapeaux et Salon de thé Tilleul) en v167 ; AI2 bis (toits des bâtiments des terrains : Glacier Banquise, autres boutiques, maisons) en v168 ; AI2 ter (survol du pré aux moutons : vaches et moutons ne repoussent plus Nova en vol, clôture du pré) en v169 ; AI2 quater (clôture de la piscine, bordures du mini-golf, clôtures des enclos du parc animalier, obstacles très bas) en v170. Si un autre bâtiment bloque encore en vol (immeubles, gare, centre commercial…), noter lequel.
 Si elle veut encore plus de fluidité (AH2 validé) : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)

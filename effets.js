@@ -49,7 +49,8 @@ SZB.addEventListener('click',e=>{e.stopPropagation();EFF.geant=0;EFF.mini=0;FXS.
  function colTop(o){const pts=[];if(o.t==='c'){pts.push([o.x,o.z]);for(let i=0;i<4;i++){const a=i*PI/2;pts.push([o.x+Math.cos(a)*o.r*.5,o.z+Math.sin(a)*o.r*.5])}}
   else for(const [a,b] of [[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]]){const lx=a*o.hx,lz=b*o.hz;pts.push([o.x+lx*o.c+lz*o.s,o.z-lx*o.s+lz*o.c])}
   const ix=meshIdx();let top=-1e9;RC.far=90;for(const [x,z] of pts){RC.set(O_.set(x,70,z),DN);const ms=[];for(const e of ix){const b=e.b;if(x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z)ms.push(e.m)}const hs=RC.intersectObjects(ms,false);for(const h of hs){if(!ok(h.object))continue;top=Math.max(top,h.point.y);break}}
-  return top<.25?Infinity:top}
+  /* AI2 : seuil abaissé (.25 → .1) : les obstacles très bas (bordures du mini-golf, 22 cm) passaient pour « non mesurables » (→ 11 m) */
+  return top<.1?Infinity:top}
  window.MESHIDX=meshIdx;window.MESHOK=ok;
  COLHOP=(o,p)=>{if(p!==pl.position||AREA!=='out'||o.area!=='out'||!(effOn('saut')||effOn('vol')))return false;if(p.y<.3)return false;
   if(o.ht===undefined){try{o.ht=colTop(o)}catch(_){o.ht=Infinity}}
