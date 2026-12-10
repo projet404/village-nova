@@ -240,3 +240,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. — AF2 : pattes de l'ours (compagnon et zoo) qui sortent du corps (v157).
 - 10 déc. — AE7, AF1, AF2 validés par l'utilisatrice (15 h 45).
 - 10 déc. — AB2 (image qui saute) et AD4 (copains perturbés) : vraie cause trouvée et corrigée (v158), en attente de validation.
+- 10 déc. — AG1 fusion selon la forme, AG2 couronne du canard, AG3 formes achetées pour chaque compagnon, AG4 évoluer sans défusionner (v159), en attente de validation.

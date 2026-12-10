@@ -106,8 +106,8 @@ function renderBody(){let h='';
   else if(tab==='acc'){SLOTS.forEach(s=>{h+=`<h3>${SLOTN[s]}</h3><div class="grid">`+ACC.map((a,i)=>a.s===s&&forChar(a)?card('a',i,a.n,ACCP[i],!!(EQ[s]&&EQ[s].i===i),0,'a:'+i):'').join('')+'</div>'});
     h+='<div class="petbar"><button class="alt" data-clear="1">Tout retirer</button></div>'}
   else if(tab==='pet'){const cur=pet?pet.idx:-1;
-    if(pet){const i=pet.idx,nx=pet.st===2?`Revenir à ${FORMS[i][0]}`:`Évoluer en ${FORMS[i][pet.st+1]}`;h+=`<div class="petbar"><span class="stage-l">${SV.pnm[i]?esc(SV.pnm[i])+' · ':''}${esc(pet.form)} · ${STAGES[pet.st]}</span><button class="alt" data-pnm="1">Donner un nom</button><button data-evo="1">${nx}</button><button class="alt" data-trick="1">Faire un tour</button></div>`;
-      h+=`<div class="evo">${[0,1,2].map(k=>{const key='p:'+i+':'+k;want(key);return `<div class="ev${k===pet.st?' on':''}"><span class="ph"><img data-k="${key}" alt=""${THUMB[key]?` src="${THUMB[key]}" class="ok"`:''}></span><span>${esc(FORMS[i][k])}</span></div>`}).join('<span class="arr">›</span>')}</div>`}
+    if(pet){const i=pet.idx,nx=(pet.st===2?`Revenir à ${FORMS[i][0]}`:`Évoluer en ${FORMS[i][pet.st+1]}`)+(typeof pfOwn==='function'&&!pfOwn(i,(pet.st+1)%3)&&!CHEAT()?` · ${pfPrice(i,(pet.st+1)%3)} pts`:'');h+=`<div class="petbar"><span class="stage-l">${SV.pnm[i]?esc(SV.pnm[i])+' · ':''}${esc(pet.form)} · ${STAGES[pet.st]}</span><button class="alt" data-pnm="1">Donner un nom</button><button data-evo="1">${nx}</button><button class="alt" data-trick="1">Faire un tour</button></div>`;
+      h+=`<div class="evo">${[0,1,2].map(k=>{const key='p:'+i+':'+k;want(key);/* AG3 : chaque forme s'achète une fois pour ce compagnon (evolution.js) */const own=typeof pfOwn!=='function'||pfOwn(i,k)||CHEAT(),pr=own?'':`<em class="pf">${pfPrice(i,k)} pts</em>`;return `<button class="ev${k===pet.st?' on':''}${own?'':' locked'}" data-kind="f" data-i="${i*3+k}"><span class="ph"><img data-k="${key}" alt=""${THUMB[key]?` src="${THUMB[key]}" class="ok"`:''}></span><span>${esc(FORMS[i][k])}</span>${pr}</button>`}).join('<span class="arr">›</span>')}</div>`}
     h+='<h3>Compagnons</h3><div class="grid">'+PETS.map((p,i)=>card('p',i,p.n,PETP[i],i===cur,p.k==='glb'?p.fx:i>=5&&i!==5,'p:'+i+':0')).join('')+'</div><div class="petbar"><button class="alt" data-nopet="1">Aucun compagnon</button></div>'}
   else{h+='<h3>Couleur des yeux</h3><div class="grid">'+EYEC.map((e,i)=>card('e',i,e[1],EYEP[i],eye===e[0],0,'e:'+i)).join('')+'</div>'}
   $('tabBody').innerHTML=h;renderBuy()}
@@ -139,7 +139,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.hc!=null){hairCol=+d.hc;SV.lo.hc=hairCol;applyHair(HAIRS[hairIdx].f&&!pending?hairIdx:hairIdx);save();Object.keys(THUMB).forEach(k=>{if(k[0]==='h')delete THUMB[k]})}
   else if(d.clear){cancelPreview();SLOTS.forEach(unequip);SV.lo.a={};save();if(aiming)setAim(false)}
   else if(d.nopet){cancelPreview();if(pet){S.remove(pet.root);pet=null}SV.lo.p=-1;save()}
-  else if(d.evo){evolvePet();if(pet&&SV.lo.p===pet.idx){SV.lo.ps=pet.st;save()}}
+  else if(d.evo){evolvePet();return}/* AG3 : evolution.js (essai + Acheter si la forme n'est pas à toi) */
   else if(d.trick)petTrick();
   else return;
   renderBody()});

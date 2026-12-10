@@ -69,9 +69,7 @@ VILLAGE.anim.push(t=>{if(!FUS.on||!FUS.parts)return;FUS.parts.forEach((g,i)=>{if
 {const mv=$('moves');const b=document.createElement('button');b.dataset.evo2='1';b.textContent='Faire évoluer le compagnon';mv.appendChild(b);
  b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');
   if(!pet){toast('Il te faut un compagnon (adopte-en un au Village des compagnons)');return}
-  if(typeof FUS!=='undefined'&&FUS.on){toast('Termine d’abord la fusion');return}
-  evolvePet();if(pet&&SV.lo.p===pet.idx){SV.lo.ps=pet.st;save()}
-  toast(pet.st===0?pet.form+' est revenu à sa première forme':'Ton compagnon a évolué : '+pet.form+' !')})}
+  /* AG4 : plus besoin de défusionner ; AG3 : forme à acheter pour chaque compagnon (evolution.js) */evolvePet()})}
 
 /* ===== J26 : fusion « vrai style animal » : en plus des oreilles et de la queue, mains en pattes (fourrure + coussinets),
    pieds en pattes avec orteils, manchettes et collerette de fourrure, truffe, moustaches et touffes de joues,
@@ -169,7 +167,7 @@ function fusWings(name,cc){const g=G(sp,[0,.3,-.15]),st=fusWingStyle(name);
    la fusion, puis on la remet (les mains/pieds en pattes et la couleur des cheveux aussi). */
 {const _sn=snapNpc;snapNpc=function(cfg){const rf=cfg&&cfg.fus&&PETS.some(p=>p.n===cfg.fus)?cfg.fus:null;if(!FUS.on&&!rf)return _sn(cfg);
   /* X4 : un joueur en ligne en fusion : on fabrique sa fusion sur le modèle de Nova juste avant la copie, puis on l'enlève */
-  const tmp=[],kk=FUS.keep;if(rf)cfg=Object.assign({},cfg,{pre:()=>{try{tmp.push(...fuseLook(rf),...fuseBody(rf));if(FUSAB[rf]&&FUSAB[rf].fly){const D=PETS.find(p=>p.n===rf)||{};tmp.push(fusWings(rf,FUSCOL[rf]||[D.fur||0xffffff,D.belly||0xffffff]))}tmp.forEach((o,i)=>{if(o.userData&&o.userData.tail)o.userData.npcAnim=(g,dt,t,st)=>{g.rotation.y=Math.sin(t*3+i)*.25*(1+Math.min(1,st.spd*.3));g.rotation.x=Math.sin(t*2.2+i)*.08}})}catch(e){console.warn('fusion copain',e)}}});const hid=[];(FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{if(o&&o.parent){hid.push([o,o.parent]);o.parent.remove(o)}});
+  const tmp=[],kk=FUS.keep;if(rf)cfg=Object.assign({},cfg,{pre:()=>{try{tmp.push(...fuseLook(rf),...fuseBody(rf));let wg=null;if(FUSAB[rf]&&FUSAB[rf].fly){const D=PETS.find(p=>p.n===rf)||{};wg=fusWings(rf,FUSCOL[rf]||[D.fur||0xffffff,D.belly||0xffffff]);tmp.push(wg)}/* AG1 : style selon la forme du compagnon du copain */if(typeof fusStage==='function')tmp.push(...fusStage(tmp.filter(o=>o!==wg),cfg.fst??1,rf,wg));tmp.forEach((o,i)=>{if(o.userData&&o.userData.tail)o.userData.npcAnim=(g,dt,t,st)=>{g.rotation.y=Math.sin(t*3+i)*.25*(1+Math.min(1,st.spd*.3));g.rotation.x=Math.sin(t*2.2+i)*.08}})}catch(e){console.warn('fusion copain',e)}}});const hid=[];(FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{if(o&&o.parent){hid.push([o,o.parent]);o.parent.remove(o)}});
   const keep={};['hand','foot','sole'].forEach(k=>keep[k]=RG[k].map(m=>m.material));const hc=hairCol,hi=hairIdx;
   try{return _sn(cfg)}finally{tmp.forEach(o=>o.parent&&o.parent.remove(o));FUS.keep=kk;hid.forEach(([o,p])=>p.add(o));['hand','foot','sole'].forEach(k=>RG[k].forEach((m,i)=>m.material=keep[k][i]));hairCol=hc;applyHair(hi);lastFace='';face('normal')}}}
 

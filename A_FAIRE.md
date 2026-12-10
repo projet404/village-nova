@@ -7,12 +7,7 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AG** ; la prochaine s’appellera **AH** (puis AI…).
 
 ## Liste AG (10 déc., réponses de 15 h 45)
-Faits en v158 (à valider sur la page Vérifications) : AB2 et AD4 (vraie cause trouvée : copie qui avançait par à-coups).
-Demandes :
-- [ ] AG1 Le style de la fusion doit changer selon l'évolution (forme 1, 2, 3) du compagnon.
-- [ ] AG2 La couronne du canard n'est pas posée sur sa tête.
-- [ ] AG3 Faire évoluer un compagnon ne fait pas évoluer les autres : on achète l'apparence (skin) pour chaque compagnon ; une fois achetée, on peut lui redonner n'importe quelle apparence déjà achetée sans repayer.
-- [ ] AG4 Plus besoin de défusionner pour faire évoluer un compagnon.
+Faits (à valider sur la page Vérifications) : AB2 et AD4 en v158 (vraie cause trouvée : copie qui avançait par à-coups) ; AG1, AG2, AG3, AG4 en v159 (compagnons).
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
