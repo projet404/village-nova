@@ -88,3 +88,4 @@
 ## Tests dans le navigateur (Windows, app Claude)
 - Serveur : `preview_start` avec le nom « nova » (si le port 8777 est pris par une autre conversation : « nova2 », port 8782) (`.claude/launch.json`, port 8777), puis ouvrir `http://localhost:8777/` (ou `/test-mock.html` pour les comptes, après `bash dev/mocktest.sh .` ; supprimer `test-mock.html` après).
 - `dev/run.py` (Playwright, /tmp) date d'avant le passage sous Windows : préférer le navigateur intégré + `javascript_tool` (globales `pl`, `SV`, `ff(sec)` à définir si besoin).
+- **Python sous Windows** : `open(p,'w')` écrit des fins de ligne CRLF et `sed -i 's/\r$//'` les enlève : vérifier `git diff --stat` (doit être petit) ; écrire avec `newline=''` et garder les fins de ligne d'origine du fichier (HISTORIQUE.md = CRLF, A_FAIRE.md = LF).
