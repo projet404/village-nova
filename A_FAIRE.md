@@ -7,7 +7,7 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AH** ; la prochaine s’appellera **AI** (puis AJ…).
 
 ## Liste AH (10 déc., réponses de 16 h 20 et 16 h 38)
-- [ ] AB2 toujours Pas OK après la v160 (image qui saute, Novas « à l'envers » tant qu'un copain est connecté). Elle demande que Claude voie ce qu'elle voit → v161 : bouton « 🐞 Envoyer un diagnostic » (diag.js). **En attente** : qu'elle recolle les règles Firebase (nouvelle place `diag`), reproduise le problème, appuie sur le bouton ; puis lire avec `python dev/diag.py <dossier>` et corriger d'après les mesures.
+Fait (à valider sur la page Vérifications) : AB2 en v162, vraie cause trouvée grâce au diagnostic v161 (Nova retournée une image sur deux près d'un copain, npc2.js `npcFx`).
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :

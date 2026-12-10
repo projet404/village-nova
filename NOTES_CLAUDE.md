@@ -83,6 +83,8 @@
 
 - **Bug impossible à reproduire chez moi** (AB2, 5 essais) : ne plus deviner. Diagnostic v161 : elle appuie sur Actions → « 🐞 Envoyer un diagnostic » (les deux appareils envoient leurs 20 dernières s), puis `python dev/diag.py <scratchpad>` lit `diag/` en public (images lentes, sauts de Nova/caméra, vitesse et recul des copies, retards des paquets, captures). Colonnes : champ `hd` de chaque envoi.
 
+- **VRAIE cause d'AB2** (v162, trouvée en 1 fois avec le diagnostic après 5 essais à l'aveugle) : remettre un objet en place avec `quaternion.copy(sauvé)` change ses angles (`rotation`) quand y dépasse ±π/2 : (0,2,51,0) devient (π,0,63,π), même orientation. Si un autre code remet ensuite seulement `rotation.y`, l'objet est RETOURNÉ. Pour sauver/remettre un objet dont on modifie ensuite `rotation.y` (Nova `pl`, articulations), toujours sauver `rotation.clone()` et remettre `rotation.copy()`.
+
 ## Tests dans le navigateur (Windows, app Claude)
 - Serveur : `preview_start` avec le nom « nova » (si le port 8777 est pris par une autre conversation : « nova2 », port 8782) (`.claude/launch.json`, port 8777), puis ouvrir `http://localhost:8777/` (ou `/test-mock.html` pour les comptes, après `bash dev/mocktest.sh .` ; supprimer `test-mock.html` après).
 - `dev/run.py` (Playwright, /tmp) date d'avant le passage sous Windows : préférer le navigateur intégré + `javascript_tool` (globales `pl`, `SV`, `ff(sec)` à définir si besoin).

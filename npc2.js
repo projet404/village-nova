@@ -64,11 +64,11 @@ function poseRest(B){['pel','sp','hg','body','lh0','lk0','la0','lh1','lk1','la1'
 const _fxS=[];
 function npcFx(c,dt,t,st){const X=c.userData.fx;if(!X)return;
   X.acc.forEach(a=>{try{a.f(a.g,dt,t,st)}catch(e){}});X.anim.forEach(a=>{try{a.f(a.g,dt,t,st)}catch(e){}});if(!X.fx.length)return;
-  const J=NPJ(),B=c.userData.B,keys=Object.keys(J);const P0=pl.position.clone(),Q0=pl.quaternion.clone(),S0=pl.scale.clone();
-  keys.forEach((k,i)=>{const o=J[k];_fxS[i]=[o.position.clone(),o.quaternion.clone()]});
+  const J=NPJ(),B=c.userData.B,keys=Object.keys(J);const P0=pl.position.clone(),Q0=pl.rotation.clone()/* AB2 (v162) : on garde l'ANGLE (rotation) et non le quaternion : remettre le quaternion recalculait l'angle autrement (x=π, z=π, y=π-y quand on regarde vers le sud), puis game.js remettait seulement y → Nova retournée / à l'envers 1 image sur 2 dès qu'un copain était à moins de 45 m */,S0=pl.scale.clone();
+  keys.forEach((k,i)=>{const o=J[k];_fxS[i]=[o.position.clone(),o.rotation.clone()]});
   try{c.updateMatrixWorld(true);c.matrixWorld.decompose(pl.position,pl.quaternion,pl.scale);keys.forEach(k=>{const b=B[k];if(b){J[k].position.copy(b.position);J[k].quaternion.copy(b.quaternion)}});
     X.fx.forEach(f=>{try{f(dt,t,st)}catch(e){}})}
-  finally{pl.position.copy(P0);pl.quaternion.copy(Q0);pl.scale.copy(S0);keys.forEach((k,i)=>{J[k].position.copy(_fxS[i][0]);J[k].quaternion.copy(_fxS[i][1])});pl.updateMatrixWorld(true)}}
+  finally{pl.position.copy(P0);pl.rotation.copy(Q0);pl.scale.copy(S0);keys.forEach((k,i)=>{J[k].position.copy(_fxS[i][0]);J[k].rotation.copy(_fxS[i][1])});pl.updateMatrixWorld(true)}}
 function npcFree(c){if(!c)return;const X=c.userData.fx;if(X)(X.trails||[]).forEach(tr=>{try{tr.dispose()}catch(e){}});freeObj(c)}
 /* build them one by one after the page has loaded (keeps the start fast) */
 addEventListener('load',()=>{let i=0;const next=()=>{if(i>=NPCS.length)return;const o=NPCS[i++],cfg=NPCSTY[o.n];if(cfg){try{const c=snapNpc(cfg);o.g.add(c);o.nova=c;c.visible=false}catch(e){console.warn('npc2',o.n,e)}}setTimeout(next,120)};setTimeout(next,600)});
