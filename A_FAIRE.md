@@ -6,8 +6,8 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 Codes des listes : liste en cours **AG** ; la prochaine s’appellera **AH** (puis AI…).
 
-## Liste AG (10 déc., réponses de 15 h 45)
-Faits (à valider sur la page Vérifications) : AB2 et AD4 en v158 (vraie cause trouvée : copie qui avançait par à-coups) ; AG1, AG2, AG3, AG4 en v159 (compagnons).
+## À corriger (réponses de 16 h 20)
+- [ ] AB2 (4e retour) Avec un copain connecté : collé ou décollé, l'image saute toujours et les personnages se déplacent à l'envers ; **dès qu'un des deux se déconnecte, tout refonctionne** (piste : quelque chose qui tourne seulement quand un copain est en ligne touche aussi sa propre Nova, pas seulement la copie : collisions `RNET._pp`, envoi de position, `FACELOCK`…).
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
