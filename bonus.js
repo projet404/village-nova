@@ -27,6 +27,8 @@ const BONUSJ=[
  {n:'Cible des synonymes',ou:'à la fête foraine (Allée des jeux)',on:()=>FGM.st&&FGM.st.name==='Cible des synonymes'},
  {n:'Roue des homophones',ou:'à la fête foraine (Allée des jeux)',on:()=>FGM.st&&FGM.st.name==='Roue des homophones'},
  {n:'Course de chevaux de bois',ou:'à la fête foraine (Allée des jeux)',on:()=>FGM.st&&FGM.st.name==='Course de chevaux de bois'},
+ {n:'Course de la plage',ou:'sur la plage, à cheval (départ au sud des cabines)',on:()=>typeof BR!=='undefined'&&BR.on&&BR.mode==='solo'},
+ {n:'Mini-golf',ou:'dans le bois au nord du tir à l’arc',on:()=>FGM.st&&FGM.st.name==='Mini-golf'},
  {n:'Questions surprises',ou:'toutes les petites questions en fenêtre (plongeoir, soigneur du zoo, échelles…)',on:()=>BONUS.qp>0}];
 const BONUS={qp:0,told:0};
 function bonusDay(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}

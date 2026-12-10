@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Grand champ de foire (nuit 5) : la fête foraine et l'Allée des jeux réunies dans une seule grande fête,
    une seule clôture, un sol commun, une allée centrale, autos tamponneuses, course de chevaux de bois, nouveaux kiosques ===== */
-const BIGF={poly:[[30.0,25.8],[35.3,20.5],[50,20.5],[61.8,32.3],[61.8,72],[63,73.2],[63,103.5],[44.5,103.5],[38.5,103.5],[20.8,103.5],[20.8,95.5],[20.8,88.5],[20.8,35.3],[25.8,30.0]],gaps:[[13,0],[10,11],[7,8]],cars:[],race:null};
+const BIGF={poly:[[30.0,25.8],[35.3,20.5],[50,20.5],[61.8,32.3],[61.8,59.5],[61.8,64.5],[61.8,72],[63,73.2],[63,103.5],[44.5,103.5],[38.5,103.5],[20.8,103.5],[20.8,95.5],[20.8,88.5],[20.8,35.3],[25.8,30.0]],gaps:[[15,0],[12,13],[9,10],[4,5]]/* AD10 : [4,5] = entrée est, côté écuries (points ajoutés : les autres numéros ont avancé de 2) */,cars:[],race:null};
 occ(20,18,64,64);
 {const g=G(S);
  /* common sandy ground under everything */

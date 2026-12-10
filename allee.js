@@ -119,3 +119,8 @@ const ajSt=k=>AJ.stands.find(s=>s.kind===k);
   CTXP.push(()=>{if(AREA!=='out'||FGM.st||RIDE.on||aiming)return [];const p=ST.g.localToWorld(new V3(...ST.spot));if(Math.hypot(pl.position.x-p.x,pl.position.z-p.z)<2.3)return [];
     return Math.hypot(pl.position.x-B.spot.x,pl.position.z-B.spot.z)<3?[{label:'Jouer · Course de chevaux',prio:7,fn:()=>fairBegin(ST)}]:[]})}}
 /* bonus du jour : ces 5 jeux sont dans BONUSJ (bonus.js) */
+
+/* ===== AD10 : entrée est de la fête foraine, côté écuries (x 61,8, z 62), reliée à l'allée x=66 qui longe l'écurie ===== */
+{const a=G(S,[61.8,0,62],[0,PI/2,0]);[-2.6,2.6].forEach(x=>{FM(CYL(.2,.22,4.6,12),tmap(stripeT('#2f9a5a','#fff6ea',8),[1,3]),a,[x,2.3,0],null,.004);FM(SPH(.3,12,10),SHINY(0xffc83a),a,[x,4.75,0],null,0);colCirc(61.8,62-x,.24)});
+  const sm=new THREE.Mesh(new THREE.PlaneGeometry(5,.9),fsignMat('FÊTE FORAINE · ENTRÉE DES ÉCURIES',{w:1200,h:200,bg:'#2f9a5a'}));sm.position.set(0,4.1,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb);
+  pathLink([[59.6,62],[62.5,62],[65,62]],3,gravelM)}

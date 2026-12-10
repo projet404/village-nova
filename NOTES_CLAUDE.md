@@ -44,6 +44,9 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Chevaux du club** : bloqués à la carrière (x 62→123, z -18→70) par stable.js ; tout jeu à cheval ailleurs doit demander `ownHorse(h)` (course de la plage).
+- **Écouteur posé sur une fonction** (`addEventListener('click',checkCode)`) : remplacer la fonction globale ne change rien ; passer par un écouteur en capture sur `document` (codes cadeaux).
+- **Ajouter des points à `BIGF.poly`** décale les numéros de `BIGF.gaps` (entrée est, AD10).
 - **Toit caché « quand on est dedans »** : tester aussi la hauteur (`pl.position.y`), sinon le toit disparaît quand on vole au-dessus (AD7). Idem pour `CAMBOX` (champ `h`).
 - **Prévoir la position d'un copain** : limiter l'avance, sinon à l'arrêt la copie revient en arrière avec l'animation de course (« court à l'envers », AD4).
 - **Tests dans le panneau Navigateur caché** : les images ne défilent presque pas (caméra « ailleurs », lancers jamais finis). Afficher le panneau (`show_pane` preview) avant de tester une animation.

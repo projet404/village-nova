@@ -82,11 +82,13 @@ VILLAGE.anim.push(t=>{if(!ETM.on)return;if(!flyAny()||AREA!=='out'){etmStop();to
 /* ---------- 2. course d'anneaux entre joueurs (comme la course de voiliers) ---------- */
 const ECR={on:false,ph:'',ready:false,waitT:0,my:0,myT:0,others:[],plist:null,pinfo:null,online:null,t0:0,marks:[],cps:[]};
 /* le circuit : 8 anneaux autour de l'Étoile de la course, à des hauteurs différentes ; le dernier (doré) = l'arrivée */
-{const e=ETOS[1],R=38,hs=[24,30,20,32,22,28,34,26];for(let i=1;i<=8;i++){const a=i*TAU/8-(i===8?.12:0),x=e.x+Math.sin(a)*R,z=e.z+Math.cos(a)*R,ty=Math.atan2(Math.cos(a),-Math.sin(a));ECR.cps.push([x,hs[i-1],z,ty])}
-  ECR.start=[e.x+Math.sin(.18)*R,26,e.z+Math.cos(.18)*R,Math.atan2(Math.cos(.18),-Math.sin(.18))];
+/* AD3 : circuit beaucoup plus grand (anneaux à 60-75 m les uns des autres, rayon 85 à 125 m autour de l'étoile, hauteur 20 à 46 m), anneaux 2× plus grands */
+{const e=ETOS[1],N=10,Rr=a=>105+20*Math.sin(a*3+.6),hs=[24,34,20,40,28,46,22,36,30,26];const P=a=>[e.x+Math.sin(a)*Rr(a),e.z+Math.cos(a)*Rr(a)];
+  for(let i=1;i<=N;i++){const a=i*TAU/N-(i===N?.06:0),[x,z]=P(a),[x2,z2]=P(a+.01),ty=Math.atan2(x2-x,z2-z);ECR.cps.push([x,hs[i-1],z,ty])}
+  {const a=.12,[x,z]=P(a),[x2,z2]=P(a+.01);ECR.start=[x,26,z,Math.atan2(x2-x,z2-z)]}
   ECR.cps.forEach(([x,y,z,ty],i)=>{const last=i===ECR.cps.length-1,g=G(S,[x,y,z]);g.rotation.y=ty;const m=LIT(last?0xffd84a:0x7ad8ff);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.4,12,44),m);g.add(ring);g.add(new THREE.Mesh(new THREE.TorusGeometry(4.45,.09,6,44),LIT(0xffffff)));
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(last?'ARRIVÉE':String(i+1),last?'#e2384a':'#2a8ad8','#fff',256,128),depthTest:false}));sp.scale.set(last?4:2.4,last?2:1.2,1);sp.position.y=5.6;sp.renderOrder=10;g.add(sp);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(8,.8,12,56),m);g.add(ring);g.add(new THREE.Mesh(new THREE.TorusGeometry(8.9,.18,6,56),LIT(0xffffff)));
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(last?'ARRIVÉE':String(i+1),last?'#e2384a':'#2a8ad8','#fff',256,128),depthTest:false}));sp.scale.set(last?8:4.8,last?4:2.4,1);sp.position.y=11.2;sp.renderOrder=10;g.add(sp);
     g.visible=false;ECR.marks.push({g,ring,sp})})}
 function ecrSlot(k){const [sx,sy,sz,yw]=ECR.start,l=k===0?0:(k%2?-1:1)*Math.ceil(k/2)*4,rx=-Math.cos(yw),rz=Math.sin(yw);return [sx+rx*l-Math.sin(yw)*(k%2)*2,sy,sz+rz*l-Math.cos(yw)*(k%2)*2,yw]}
 function ecrLayout(){const L=ECR.plist||[],me=typeof RNET!=='undefined'&&RNET.ME?L.indexOf(RNET.ME):-1;ECR.myPos=ecrSlot(me>=0?me:0);const [x,y,z,yw]=ECR.myPos;fhold(x,z,y,yw);if(ECR.ph==='lobby')cy=yw+PI}
@@ -106,8 +108,8 @@ function ecrStart(online){if(!flyAny()||ECR.on)return;if(!online&&typeof ecrAnno
 function ecrGo(){if(!ECR.on||ECR.ph!=='lobby')return;ECR.ph='ready';ECR.waitT=0;if(typeof ecrStartedNet==='function')ecrStartedNet();ecrLayout();ECR.t0=performance.now()/1000+3;
   let n=3;toast('3…');const tick=()=>{n--;if(!ECR.on)return;if(n>0){toast(n+'…');setTimeout(tick,1000)}else{ECR.ph='go';toast('Partez ! Traverse les anneaux dans l’ordre.');try{SFX.play('pop')}catch(_){}}};setTimeout(tick,1000)}
 function ecrReady(){if(!ECR.on||ECR.ph!=='lobby'||ECR.ready)return;ECR.ready=true;ecrHud();if(ECR.online&&typeof ecrReadyNet==='function'){ecrReadyNet();toast('Tu es prêt(e) ! On attend les autres joueurs…')}}
-function ecrStop(){if(ECR.on&&typeof ecrLeaveNet==='function')ecrLeaveNet();ECR.on=false;ECR.ph='';ECR.marks.forEach(m=>m.g.visible=false);$('gameHud').hidden=true}
-function ecrFinish(){const t=ECR.myT,rank=ecrRank(),pts=CRSP[Math.min(rank-1,3)];addPts(pts);
+function ecrStop(){if(ECR.on&&typeof ecrLeaveNet==='function')ecrLeaveNet();ECR.on=false;if(typeof ECRA!=='undefined')ECRA.hidden=true;ECR.ph='';ECR.marks.forEach(m=>m.g.visible=false);$('gameHud').hidden=true}
+function ecrFinish(){ECRA.hidden=true;const t=ECR.myT,rank=ecrRank(),pts=CRSP[Math.min(rank-1,3)];addPts(pts);
   const list=[{n:(typeof CHN==='function'?CHN():'Toi')+' (toi)',t}].concat((ECR.others||[]).map(o=>({n:o.n+' 👫',t:o.t})));list.sort((a,b)=>(a.t||1e9)-(b.t||1e9));const med=['🥇','🥈','🥉'];
   setTimeout(()=>{ecrStop();gameEnd(rank===1?'Victoire dans le ciel ! 🏆':rank<=3?'Sur le podium !':'Course terminée',`${rank}e place · +${pts} pts — `+list.slice(0,5).map((e,i)=>`${med[i]||(i+1)+'.'} ${e.n} ${e.t?e.t.toFixed(1)+' s':'…'}`).join(' · '),()=>{if(flyAny())ecrStart()})},1200)}
 /* bouton « ✅ Prêt » (salle d'attente) */
@@ -118,6 +120,15 @@ VILLAGE.anim.push(t=>{{const r=ECR.on&&ECR.ph==='lobby'&&!ECR.ready;if(ECRR.hidd
   const now=performance.now()/1000,n=ECR.cps.length;if(ECR.ph==='lobby'&&ECR.waitT&&now>=ECR.waitT)ecrGo();
   if(ECR.ph!=='go'&&ECR.myPos){const [x,y,z,yw]=ECR.myPos;fhold(x,z,y,yw)}
   ECR.marks.forEach((m,i)=>{const nx=i===ECR.my;m.ring.scale.setScalar(nx?1+.06*Math.sin(t*5):1);m.sp.material.opacity=nx?1:.5});
-  const f=fpos();if(ECR.ph==='go'&&ECR.my<n){const c=ECR.cps[ECR.my];if(Math.hypot(f.x-c[0],f.y-c[1],f.z-c[2])<4.6){ECR.my++;PA.burst(c[0],c[1],c[2],40,2.5,{c:()=>hueC(Math.random()),s:.12,life:1,h:1});try{SFX.play('pop')}catch(_){}
+  const f=fpos();if(ECR.ph==='go'&&ECR.my<n){const c=ECR.cps[ECR.my];if(Math.hypot(f.x-c[0],f.y-c[1],f.z-c[2])<9.2){ECR.my++;PA.burst(c[0],c[1],c[2],40,2.5,{c:()=>hueC(Math.random()),s:.12,life:1,h:1});try{SFX.play('pop')}catch(_){}
     if(ECR.my>=n){ECR.myT=now-ECR.t0;toast('Arrivée ! '+ECR.myT.toFixed(1)+' s');if(typeof ecrSendResult==='function')ecrSendResult(ECR.myT);ecrFinish()}else toast(ECR.my===n-1?'Dernier anneau : l’ARRIVÉE !':'Anneau '+ECR.my+' passé !')}}
-  if(!ECR.myT)ecrHud()});
+  if(!ECR.myT)ecrHud();ecrArrow()});
+/* AD3 : flèche qui montre l'anneau suivant tant qu'on ne le voit pas à l'écran (avec la distance) */
+const ECRA=document.createElement('div');ECRA.id='ecrArrow';ECRA.hidden=true;ECRA.innerHTML='<b>➤</b><span></span>';document.body.appendChild(ECRA);
+{const st=document.createElement('style');st.textContent='#ecrArrow{position:fixed;left:50%;top:50%;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%)}#ecrArrow b{font-size:54px;line-height:1;color:#ffd84a;text-shadow:0 0 6px #1f1a2b,0 2px 0 #1f1a2b}#ecrArrow span{font:800 14px/1.2 system-ui,sans-serif;color:#fff;background:rgba(31,26,43,.75);border-radius:10px;padding:2px 8px;margin-top:2px}';document.head.appendChild(st)}
+const _ecrV=new V3();
+function ecrArrow(){const n=ECR.cps.length;const show=ECR.on&&ECR.ph==='go'&&ECR.my<n;if(!show){if(!ECRA.hidden)ECRA.hidden=true;return}
+  const c=ECR.cps[ECR.my];_ecrV.set(c[0],c[1],c[2]).project(C);let x=_ecrV.x,y=_ecrV.y;const behind=_ecrV.z>1;if(behind){x=-x;y=-y}
+  const vis=!behind&&Math.abs(x)<.9&&Math.abs(y)<.85;if(vis){if(!ECRA.hidden)ECRA.hidden=true;return}
+  const a=Math.atan2(-y,x),R_=Math.min(innerWidth,innerHeight)*.3;ECRA.hidden=false;ECRA.style.left=(innerWidth/2+Math.cos(a)*R_)+'px';ECRA.style.top=(innerHeight/2+Math.sin(a)*R_)+'px';
+  ECRA.firstChild.style.transform='rotate('+a+'rad)';const f=fpos();ECRA.lastChild.textContent=(ECR.my===n-1?'ARRIVÉE · ':'Anneau '+(ECR.my+1)+' · ')+Math.round(Math.hypot(f.x-c[0],f.y-c[1],f.z-c[2]))+' m'}
