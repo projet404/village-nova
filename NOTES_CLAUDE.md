@@ -57,6 +57,7 @@
 - **Cache du navigateur** : sans `NOVA_V` incrémenté, les tests (et les téléphones) gardent les anciens .js.
 - **Surface à l'envers** (N1) : allée du lac invisible → vérifier le sens des faces d'une nouvelle surface plate (ou `side:DoubleSide`).
 - **Fins de ligne** : `HISTORIQUE.md` est en CRLF (Windows), les autres fichiers en LF. Un script qui réécrit un fichier doit garder ses fins de ligne, sinon tout le fichier apparaît modifié dans git (`git diff --stat` pour vérifier).
+- **Page Vérifications ouverte en local** (10 déc.) : `dev/verifications.html` n'est que la source ; ouverte depuis le disque ou GitHub Pages, elle n'a pas de base (`claude.use` absent) → elle renvoie vers https://claude.ai/artifact/DFSZY9HnQrHCZZ5RGh3hRt. Toujours donner ce lien à l'utilisatrice, jamais le chemin du fichier.
 - **Fenêtre trop haute** (I, Y6) : menus et listes doivent défiler et le bouton « Fermer » rester visible ; utiliser `placeMenu`.
 
 ## Tests dans le navigateur (Windows, app Claude)

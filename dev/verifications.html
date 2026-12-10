@@ -192,7 +192,9 @@ const timer=setTimeout(()=>{if(!items.length&&!ready)fail('Impossible de charger
 
 (async()=>{
   try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(_){db=null}
-  if(!db){clearTimeout(timer);fail('Ouvre cette page depuis claude.ai, connectée à ton compte, pour voir et enregistrer tes vérifications.');return}
+  if(!db){clearTimeout(timer);
+    document.querySelector('.meter').hidden=true;$('filt').hidden=true;document.querySelector('.autre').hidden=true;
+    $('list').innerHTML='<div class="card" style="border-color:var(--blue)"><h3 style="margin:0 0 8px">Ici, ce n’est que le fichier de la page</h3><p class="how">Tes points à vérifier et tes réponses sont gardés sur claude.ai. Ouvre la vraie page, connectée à ton compte Claude (sur l’ordinateur ou sur le téléphone) :</p><p><a href="https://claude.ai/artifact/DFSZY9HnQrHCZZ5RGh3hRt" style="display:inline-block;background:var(--blue);color:#fff;font-weight:800;text-decoration:none;border-radius:16px;padding:14px 20px">Ouvrir mes vérifications</a></p><p class="how" style="color:var(--soft)">Adresse : https://claude.ai/artifact/DFSZY9HnQrHCZZ5RGh3hRt</p></div>';return}
   db.collection('items').onSnapshot(s=>{clearTimeout(timer);items=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));renderList()},()=>{clearTimeout(timer);fail('Impossible de lire les points à vérifier. Rouvre la page dans un moment.')});
   db.collection('reponses').onSnapshot(s=>{
     const fresh=!(s.metadata&&s.metadata.fromCache);
