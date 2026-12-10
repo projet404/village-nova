@@ -245,3 +245,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. : AB2 diagnostic (v161, bouton « 🐞 Envoyer un diagnostic ») puis vraie cause corrigée (v162), en attente de validation.
 - 10 déc. — AB2 (Nova qui tremblait gauche-droite / à l'envers près d'un copain) : validé en v162.
 - 10 déc. — AH1 (décalage d'environ 2 s entre les joueurs) : réduit en v163, à valider.
+- 10 déc. — AH1 (décalage entre joueurs) : validé en v163.

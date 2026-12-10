@@ -7,7 +7,8 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AH** ; la prochaine s’appellera **AI** (puis AJ…).
 
 ## Liste AH (10 déc., réponses de 17 h)
-Fait (à valider sur la page Vérifications) : AH1 en v163 (décalage entre joueurs réduit).
+Demandes :
+- [ ] AH2 Téléphone lent (≈ 9 images/s même dans un coin simple, diagnostic 17 h 15) et textures qui « sautent » un peu, seulement sur le téléphone. Téléphone branché en USB (adb OK, débogage `Terrace_devtools_remote` de Samsung Internet).
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
