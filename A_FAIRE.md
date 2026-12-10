@@ -6,8 +6,9 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 Codes des listes : liste en cours **AH** ; la prochaine s’appellera **AI** (puis AJ…).
 
-## Liste AH (10 déc., réponses de 16 h 20 et 16 h 38)
-Fait (à valider sur la page Vérifications) : AB2 en v162, vraie cause trouvée grâce au diagnostic v161 (Nova retournée une image sur deux près d'un copain, npc2.js `npcFx`).
+## Liste AH (10 déc., réponses de 17 h)
+Demandes :
+- [ ] AH1 Décalage d'environ 2 secondes entre ce qu'un joueur fait et ce que l'autre voit (ordinateur et téléphone pareil). À réduire : retard de lecture des copies (`o.D`, visé `Gp + o.Jm`, jusqu'à 1,2 s, reseau.js) + écart entre envois (0,22 s) + délai de Firebase.
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
