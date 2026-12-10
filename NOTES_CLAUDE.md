@@ -15,6 +15,7 @@
 - `node --check` sur chaque .js modifié ; `NOVA_V` +1 (et `?v=` de compte.js si compte.js change) en bas d'`index.html`.
 - `A_FAIRE.md` (cocher, « À faire valider »), une ligne datée dans `HISTORIQUE.md` (version, fichiers, noms de fonctions), `CLAUDE.md` si nouveau fichier/repère/règle.
 - **Ajouter dans `VERIFICATIONS.md`** chaque point fait qui doit être validé par elle, avec « Comment tester » en mots simples (où aller, quoi faire, quoi doit se passer).
+- Jeu ou questions ajoutés/modifiés → mettre à jour `JEUX.md` (tableaux, nombres, index des notions).
 - Noter ici toute nouvelle leçon (section « Erreurs déjà rencontrées »).
 - Commit en français « vNNN : liste X (résumé) » puis `git push origin main` = mise en ligne.
 

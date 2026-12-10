@@ -199,6 +199,11 @@
 - [x] (fait le 9 déc.) Recoller les règles `firebase-regles.json` dans la console Firebase (Realtime Database → Règles → Publier), sinon le courrier, la course en ligne et les classements ne marchent pas.
 - [x] J29 Donner ou échanger tout avec les autres joueurs : objets du sac, meubles et points (v69) ; vêtements, coiffures, accessoires, compagnons (v121). **Validé le 9 déc.**
 
+## Cours et questions (10 déc.)
+- [x] Catalogue des jeux de français : `JEUX.md` (fait le 10 déc.).
+- [ ] Banque de questions commune (étape 2, plus tard, jeu par jeu) : ranger les 28 listes par notion et par niveau pour qu'un cours ajouté serve à plusieurs jeux. Sans rien casser : chaque jeu garde ses points et son bonus du jour.
+- [ ] Intégrer les cours de l'utilisatrice (dossier `cours/`) quand elle les envoie (voir JEUX.md, section 5).
+
 ## Petites choses
 
 (Les points « À faire valider » sont aussi listés dans VERIFICATIONS.md, où l'utilisatrice coche ✅ / ❌.)
