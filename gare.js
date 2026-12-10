@@ -175,9 +175,9 @@ FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='train')return;const c=TR.cars[TR.cars.len
 /* ---------- the meadow inside the loop: pen, barn, hay, scarecrow ---------- */
 /* L7 : pré 3 fois plus grand (avant : x -104→-85, z -98→-58), étable plus grande, saute-mouton dedans */const PEN={x0:-128,x1:-85,z0:-112,z1:-52};occ(PEN.x0-1,PEN.z0-1,PEN.x1+1,PEN.z1+1);const ETB={cd:0};const PENG={open:false,a:0};
 {const g=G(S);const fp=PLAIN(0xfff6ea);const seg=(x0,z0,x1,z1)=>{const L_=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L_/1.6));for(let i=0;i<=n;i++)inst('pnp',rbox(.12,1,.12,.03,1),WOOD(0x8a6a4a),g,[lerp(x0,x1,i/n),.5,lerp(z0,z1,i/n)]);
-   [.38,.78].forEach(y=>inst('pnr',new THREE.BoxGeometry(1,.08,.06),WOOD(0x9a7a5a),g,[(x0+x1)/2,y,(z0+z1)/2],[0,-Math.atan2(z1-z0,x1-x0),0],[L_,1,1]));colBox((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)/2+.06,Math.abs(z1-z0)/2+.06)};
+   [.38,.78].forEach(y=>inst('pnr',new THREE.BoxGeometry(1,.08,.06),WOOD(0x9a7a5a),g,[(x0+x1)/2,y,(z0+z1)/2],[0,-Math.atan2(z1-z0,x1-x0),0],[L_,1,1]));colBox((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)/2+.06,Math.abs(z1-z0)/2+.06);COL[COL.length-1].ht=1.02};
  const P=PEN,gz=-76;seg(P.x0,P.z0,P.x1,P.z0);seg(P.x0,P.z1,P.x1,P.z1);seg(P.x0,P.z0,P.x0,P.z1);seg(P.x1,P.z0,P.x1,gz-1.2);seg(P.x1,gz+1.2,P.x1,P.z1);
- [-1,1].forEach(s=>{inst('pgp',rbox(.2,1.3,.2,.04,1),WOOD(0x6b4a34),g,[P.x1,.65,gz+s*1.2])});const gt=G(g,[P.x1,0,gz+1.2],[0,0,0]);PENG.gt=gt;GR.dyn.add(gt);{const d=W(.05,.07,2.5,WOOD(0x8a6a4a),gt,.02,.6,-1.15,0,false);d.rotation.x=.42;W(.07,1,.09,WOOD(0x9a7a5a),gt,0,.5,-.05,0,false);}PENG.gz=gz;colBox(P.x1,gz,.1,1.2);PENG.col=COL[COL.length-1];for(let i=0;i<3;i++)W(.06,.08,2.3,WOOD(0x9a7a5a),gt,0,.3+i*.3,-1.15,0,false);W(.06,.9,.08,WOOD(0x9a7a5a),gt,0,.5,-2.2,0,false);
+ [-1,1].forEach(s=>{inst('pgp',rbox(.2,1.3,.2,.04,1),WOOD(0x6b4a34),g,[P.x1,.65,gz+s*1.2])});const gt=G(g,[P.x1,0,gz+1.2],[0,0,0]);PENG.gt=gt;GR.dyn.add(gt);{const d=W(.05,.07,2.5,WOOD(0x8a6a4a),gt,.02,.6,-1.15,0,false);d.rotation.x=.42;W(.07,1,.09,WOOD(0x9a7a5a),gt,0,.5,-.05,0,false);}PENG.gz=gz;colBox(P.x1,gz,.1,1.2);PENG.col=COL[COL.length-1];PENG.col.ht=1.32;for(let i=0;i<3;i++)W(.06,.08,2.3,WOOD(0x9a7a5a),gt,0,.3+i*.3,-1.15,0,false);W(.06,.9,.08,WOOD(0x9a7a5a),gt,0,.5,-2.2,0,false);
  /* barn */
  const b=G(S,[-112,0,-60],[0,PI/2,0]);b.updateMatrixWorld(true);const w=10,d=7,H=3.8,dw=2.4,pw=(w-dw)/2,px_=dw/2+pw/2;const wm_=tm(0xc8443a,'siding');/* étable ouverte : on peut entrer */W(w,H,.2,wm_,b,0,H/2,-d/2+.1,0,true,.9);[-1,1].forEach(k=>W(.2,H,d,wm_,b,k*(w/2-.1),H/2,0,0,true,.9));[-1,1].forEach(k=>W(pw,H,.2,wm_,b,k*px_,H/2,d/2-.1,0,true,.9));W(dw,H-2.6,.2,wm_,b,0,2.6+(H-2.6)/2,d/2-.1,0,true,.9);
  /* stalles : cloisons basses, paille, bottes de foin à l'intérieur */[.9,-2.8].forEach(x=>{W(.12,1.1,3.2,WOOD(0x8a6a4a),b,x,.55,-d/2+1.7,0,true,.9)});[[3,-2.6],[3.9,-2.6],[3.45,-2.6,1]].forEach(([x,z,u])=>FM(CYL(.45,.45,.85,14),tm(0xf0d070,'fabric'),b,[x,u?1.25:.45,z],[0,0,PI/2],.006));
@@ -228,7 +228,7 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(GR.t1||t),0,.05);GR.t1=t;const px=pl.pos
         A_.ph+=dt*sp*(A_.hop?4:6);g.position.y=A_.hop?Math.abs(Math.sin(A_.ph))*.25:Math.abs(Math.sin(A_.ph))*.03;g.rotation.z=A_.hop?0:Math.sin(A_.ph)*.04}}})});
 /* ---------- animals are solid: the player (and the companion) walk around them ---------- */
 const ANR={sheep:.62,cow:.85,deer:.6,bunny:.25};
-VILLAGE.anim.push(()=>{if(AREA!=='out'||FRIDE.on||RIDE.on)return;const P=pl.position;const push=(p,r0)=>{for(const A_ of GR.animals){const g=A_.g.position,dx=p.x-g.x,dz=p.z-g.z;if(Math.abs(dx)>2||Math.abs(dz)>2)continue;const r=ANR[A_.kind]+r0,d=Math.hypot(dx,dz);if(d<r&&d>1e-4){p.x=g.x+dx/d*r;p.z=g.z+dz/d*r}}};
+VILLAGE.anim.push(()=>{if(AREA!=='out'||FRIDE.on||RIDE.on)return;const P=pl.position;const push=(p,r0)=>{for(const A_ of GR.animals){const g=A_.g.position,dx=p.x-g.x,dz=p.z-g.z;if(Math.abs(dx)>2||Math.abs(dz)>2)continue;/* AI2 ter : au-dessus de l'animal (vol, saut) on n'est plus poussé */if(p.y>g.y+(A_.kind==='cow'?1.75:1.25))continue;const r=ANR[A_.kind]+r0,d=Math.hypot(dx,dz);if(d<r&&d>1e-4){p.x=g.x+dx/d*r;p.z=g.z+dz/d*r}}};
   push(P,.28);if(pet&&pet.root.visible)push(pet.root.position,.2)});
 /* ---------- meadow: pet the sheep, milk the cows, give hay ---------- */
 const MEAD={cd:{},hay:0};
@@ -259,7 +259,7 @@ const SAUTE={g:G(S,[-121,0,-109]),i:0,jump:0,sheep:[],q:null,opts:null};
 {const g=SAUTE.g;for(let i=0;i<5;i++){const sh=sheepMesh();sh.position.set(0,0,3+i*3.2);sh.rotation.y=PI;g.add(sh);SAUTE.sheep.push(sh)}
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:signTex('Saute-mouton','#2f7a6a','#fff6ea',512,128),side:THREE.DoubleSide}));sg.position.set(1.4,1.6,-.6);sg.rotation.y=PI;g.add(sg);
  FM(CYL(.05,.05,1.6,6),WOOD(0x8a5a3a),g,[.3,.8,-.6],null,0);FM(CYL(.05,.05,1.6,6),WOOD(0x8a5a3a),g,[2.5,.8,-.6],null,0);
- g.updateMatrixWorld(true);SAUTE.sheep.forEach(sh=>{const v=sh.getWorldPosition(new V3());colCirc(v.x,v.z,.5)})}
+ g.updateMatrixWorld(true);SAUTE.sheep.forEach(sh=>{const v=sh.getWorldPosition(new V3());colCirc(v.x,v.z,.5);COL[COL.length-1].ht=1.2})}
 FARMPOSE.fleap=(p,t)=>{const u=SAUTE.jump;const k=Math.sin(Math.min(1,u)*PI);arms.forEach(a=>{a.sh.rotation.set(-1.2-k*.6,0,a.s*(-.3-k*.5));a.e.rotation.set(-.2,0,0)});legs.forEach((l,i)=>{l.h.rotation.set(-.9*k,0,(i?1:-1)*(.2+k*.6));l.k.rotation.x=.4+k*.8});sp.rotation.x=.2*k;return u>0?'happy':'normal'};
 const SAUTST={name:'Saute-mouton',g:SAUTE.g,spot:[0,0,0],yaw:()=>SAUTE.g.rotation.y,joy:false,unit:'Mouton',bank:QSAUTE.map((q,i)=>i),n:10,win:'Champion du saute-mouton !',
   cam:[[-4.4,2.7,0],[0,1,2.5]],camP:[[-5.2,3.3,0],[0,1,2.5]],fovL:46,fovP:62,hint:'Réponds juste pour sauter par-dessus le mouton !',
