@@ -70,7 +70,10 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='Space'){e.preventDefault();aiming?shoot():doJump()}
   else if(e.code==='KeyE')aiming?shoot():useItem();else if(e.code==='KeyF')takeOrThrow();else if(e.code==='KeyC')startAct('roulade');else if(e.code==='KeyX')startAct('salto');
   else if(e.code==='KeyR'&&aiming)reload();else if(e.code==='Escape'){closeShop();if(typeof place!=='undefined'&&place)cancelPlace();else if(aiming)setAim(false);else{closeSheet();if(typeof closeSheet2==='function')closeSheet2()}}else if(e.code==='KeyG'&&!aiming&&nearBooth())setAim(true,true)});
-addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('keyup',e=>{keys[e.code]=false;capsUp(e)});
+/* AC4 : Verr. Maj allumé = marcher, éteint = courir (au clavier, au sol comme en vol) ; maintenir Maj marche toujours aussi */
+let CAPS=false;function capsUp(e){try{if(e&&e.getModifierState)CAPS=!!e.getModifierState('CapsLock')}catch(_){}}
+addEventListener('keydown',capsUp);addEventListener('pointerdown',capsUp);
 const joy=$('joy'),knob=$('knob');let jx=0,jy=0,jid=null;
 function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L_=Math.hypot(dx,dy),mx=48;if(L_>mx){dx*=mx/L_;dy*=mx/L_}
   jx=dx/mx;jy=-dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`}
@@ -230,7 +233,7 @@ function loopIn(now){
   const mag=Math.min(1,Math.hypot(ix,iy)),one=act&&!act.loop?act:null,acro=one&&ACRO.has(one.id);
   /* v142 : au clavier (flèches, ZQSD/WASD), on court par défaut (comme le joystick poussé à fond) ; Maj enfoncée = marcher */
   const kbMove=Math.hypot(jx,jy)<.05&&Math.hypot(ix,iy)>.08,shift_=keys.ShiftLeft||keys.ShiftRight;
-  const running=!aiming&&(kbMove?!shift_:(shift_||Math.hypot(jx,jy)>.8));
+  const running=!aiming&&(kbMove?!(shift_||CAPS):(shift_||Math.hypot(jx,jy)>.8));
   if(RIDE.on){rideTick(dt,t,ix,iy,mag,running);spd=0;vel.set(0,0,0)}
   const sitting=act&&act.id==='assise';
   const target=RIDE.on||FAIRLOCK?0:ACCRO.on?ACCRO.wspd:mag>.08&&!acro&&!(one&&(one.id==='lancer'||one.lock))?(aiming?1.4:SWIM.on?(running?2.8:1.8):running?8.4*SPEEDMUL:1.7*SPEEDMUL)*mag*(aloftNow()?2:1):0;/* Y5 : course 2× plus rapide (4,2 → 8,4) ; Z2 : en vol, 2× plus vite */

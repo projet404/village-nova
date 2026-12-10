@@ -69,7 +69,10 @@ function vbJoin(e){if(FRIDE.on||RIDE.on){toast('Descends d’abord pour jouer au
   if(fresh)setTimeout(()=>vbServe(vbOther(e),{sc:{A:0,B:0},win:null}),300);
   toast('🏐 Tu joues chez les '+VBN[e]+' ! Cours sous le ballon (cercle blanc au sol) pour le renvoyer. '+VB.WIN+' points pour gagner.');vbHud()}
 /* Y1 : pendant la partie, Nova reste face au filet (game.js FACELOCK) : on recule à reculons, on se déplace de côté */
-{const _fl=FACELOCK;FACELOCK=()=>VB.me&&AREA==='out'?(VB.me==='A'?0:PI):(_fl?_fl():null)}
+/* AC2 : face au filet selon le côté où l'on est vraiment (avant : selon l'équipe, donc dos au filet si on passait de l'autre côté) */
+{const _fl=FACELOCK;FACELOCK=()=>VB.me&&AREA==='out'?(pl.position.z<VB.z?0:PI):(_fl?_fl():null)}
+/* AC2 : pendant une partie, on reste dans son camp (on ne traverse plus le filet) */
+VILLAGE.anim.push(()=>{if(!VB.me||AREA!=='out'||Math.abs(pl.position.x-VB.x)>VB.hx+3)return;const s=vbSide(VB.me),lim=.45;if(s<0&&pl.position.z>VB.z-lim)pl.position.z=VB.z-lim;else if(s>0&&pl.position.z<VB.z+lim)pl.position.z=VB.z+lim});
 function vbLeave(msg){if(!VB.me)return;vbWrite({['players/'+vbMe()]:null});VB.me=null;vbHud();if(msg)toast(msg)}
 /* ---------- tableau du score ---------- */
 const VBH=document.createElement('div');VBH.style.cssText='position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(255,250,240,.92);border-radius:14px;padding:5px 14px;font:700 15px system-ui,sans-serif;color:#2a2733;box-shadow:0 2px 8px #0003;pointer-events:none;text-align:center';VBH.hidden=true;document.body.appendChild(VBH);

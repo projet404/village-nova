@@ -44,6 +44,9 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Bandes de sol qui se croisent à la même hauteur** (ex. rues des Galeries à y=.017) : scintillement. Mettre la rue secondaire un peu plus haut (y=.027) et l'arrêter au bord de la grande rue (AC5).
+- **Copies des joueurs en ligne qui avancent par bonds** : un simple lerp vers la dernière position reçue reste en retard puis rattrape. On envoie la vitesse (`vx/vz`) et on prévoit la position (AC1, reseau.js).
+- **« Dos au filet » au volley** : vérifier l'angle selon la position réelle, pas seulement l'équipe ; empêcher de changer de camp (AC2).
 - **Nom global redéfini** (v141, AA1) : etoiles.js a redéfini `starGeo` d'items.js → étoiles du Lynx astral, accessoires et meubles devenus de longues barres. Avant de créer une fonction globale : `grep -n "function nom\|nom=" *.js`.
 - **Fonction d'un fichier chargé plus tard** (v122) : papillon.js utilisait `rod` de fair.js (chargé après) → `rod is not defined`. Ne pas appeler au chargement une fonction d'un fichier plus bas dans `NOVA_START` (faire une copie locale ou attendre).
 - **Objet figé avec le décor** (T3 licorne noire/incomplète, I1 portail) : `mergeCells` (camping.js) fusionne tout ce qui est dans la scène avant lui. Tout objet qui bouge, créé avant camping.js, va dans la liste `dyn`.

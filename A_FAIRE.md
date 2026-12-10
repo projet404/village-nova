@@ -6,15 +6,9 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 Codes des listes : liste en cours **AC** ; la prochaine s'appellera **AD** (puis AE…).
 
-## Liste AC (10 déc.) — retours de la page Vérifications (à faire)
-À corriger (❌, sur la page dans « Claude corrige ») :
-- [ ] AC1 (= AB2) Quand plusieurs joueurs sont connectés et qu'on se met à courir, l'image du personnage « saute » encore (corrigé en v142 seulement quand on est seule). Piste : mise à jour des copies des copains (reseau.js/reseau2.js) dans la même image que la caméra, poussée entre joueurs (X3, reseau.js) qui déplace `pl` après la caméra.
-- [ ] AC2 (= Y1) Volley : les déplacements sont bons, mais Nova est toujours **dos au filet**, quel que soit le côté → angle de `FACELOCK` (volley.js) inversé de 180°.
-- [ ] AC3 (= T8, « tout marche bien » mais à changer) « 💬 Discuter » : choisir un ou plusieurs copains connectés comme destinataires ; plus de phrase en bulle au-dessus de la tête pour les joueurs autour ; chez le destinataire, le message s'affiche en fenêtre (de qui + le message) ; bouton « Allons à… » qui ouvre la liste des lieux du jeu pour envoyer un rendez-vous à un ou plusieurs copains.
-Nouvelles demandes :
-- [ ] AC4 (remarque sur Y5) Clavier de l'ordinateur, au sol et en vol : ne plus avoir à **maintenir** Maj ; marcher ou courir selon que **Verr. Maj** (verrouillage majuscule) est activé ou non (à confirmer : Verr. Maj activé = marcher).
-- [ ] AC5 Croisement des chemins entre le Glacier Banquise et les Galeries mal fait : les chemins pavés se chevauchent et l'image « saute » (scintille) en passant de l'un à l'autre.
-- [ ] AC6 Fête foraine : certains stands ne sont pas de vrais jeux où le personnage fait quelque chose, juste une question avec des réponses à cliquer (sans doute les 4 petits stands de l'Allée des jeux et la course de chevaux de bois, voir JEUX.md section 2) → en faire de vrais jeux (à préciser avec elle : lesquels, quel genre de jeu).
+## Liste AC (10 déc.)
+AC1 à AC5 faits en v143 (sur la page Vérifications). Reste :
+- [ ] AC6 Fête foraine : certains stands ne sont que des questions à cliquer (sans doute les 4 petits stands de l'Allée des jeux et la course de chevaux de bois, voir JEUX.md section 2) → en faire de vrais jeux où le personnage fait quelque chose. **À préciser avec elle avant de commencer** : quels stands, quel genre de jeu.
 
 Pas encore répondu sur la page : V4 (course d'anneaux à 2), J21 (crottins et compost).
 
@@ -30,6 +24,6 @@ Pas encore répondu sur la page : V4 (course d'anneaux à 2), J21 (crottins et c
 
 ## Notes ouvertes
 - N1 bis : si d'autres chemins semblent mal faits, l'utilisatrice note OÙ (nom du lieu en haut à gauche) pour les reprendre.
-- Décision de l'utilisatrice : pas de chat libre entre joueurs (phrases toutes faites seulement, 9 déc.).
+- Décision de l'utilisatrice : pas de chat libre entre joueurs (phrases toutes faites + rendez-vous « Allons à… », envoyés aux copains choisis, 9-10 déc.).
 
 ## Petites choses

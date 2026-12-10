@@ -7,11 +7,12 @@ const GAL={mall:{x:0,z:-166,w:44,d:24},streetZ:-139,tilZ:-182,shops:[],h:null};
 /* reserve the space before the forest is planted */
 occ(-100,-136,100,-142.5);occ(-30,-154,30,-133);occ(-23,-179,23,-153);occ(-100,-185,100,-179);occ(29,-179,35,-142);occ(-35,-179,-29,-142);
 {const g=G(S),M_=GAL.mall,Z=GAL.streetZ,TZ=GAL.tilZ;
- const strip=(x0,z0,x1,z1,w,mat)=>{const L_=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.PlaneGeometry(w,L_).rotateX(-PI/2),mat);wuv(m.geometry,.45);m.position.set((x0+x1)/2,.017,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0);m.receiveShadow=true;g.add(m)};
+ /* AC5 : y = hauteur ; les rues transversales un peu plus haut que les grandes rues, sinon elles scintillent là où elles se croisent (même hauteur) */
+ const strip=(x0,z0,x1,z1,w,mat,y=.017)=>{const L_=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.PlaneGeometry(w,L_).rotateX(-PI/2),mat);wuv(m.geometry,.45);m.position.set((x0+x1)/2,y,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0);m.receiveShadow=true;g.add(m)};
  const cob=tm(0xf2e6cc,'cobble'),pav=tm(0xe8e2d8,'tiles');
- /* streets */strip(-100,Z,100,Z,6,cob);strip(-100,TZ,100,TZ,6,cob);strip(32,Z,32,TZ,5,cob);strip(-32,Z,-32,TZ,5,cob);
+ /* streets */strip(-100,Z,100,Z,6,cob);strip(-100,TZ,100,TZ,6,cob);strip(32,Z-3,32,TZ+3,5,cob,.027);strip(-32,Z-3,-32,TZ+3,5,cob,.027);
  /* level crossing + paths to the market and to the station */
- strip(0,-120,0,Z,4,cob);pathLink([[12.5,-107.2],[9.5,-111.5],[6,-116],[2,-119],[0,-121]],3,cobM);/* v73 : rejoint le marché (finissait dans l'herbe) */
+ strip(0,-120,0,Z+3,4,cob,.027);pathLink([[12.5,-107.2],[9.5,-111.5],[6,-116],[2,-119],[0,-121]],3,cobM);/* v73 : rejoint le marché (finissait dans l'herbe) */
  for(let k=-3;k<=3;k++){const pl_=new THREE.Mesh(new THREE.BoxGeometry(4,.06,.5),WOOD(0x8a6a4a));pl_.position.set(0,.05,-128.6+k*.6);g.add(pl_)}
  [-1,1].forEach(s=>{const b=G(g,[s*3,0,s>0?-124:-133.5]);FM(CYL(.08,.1,1.2,8),PLAIN(0xfff6ea),b,[0,.6,0],null,.003);const arm=G(b,[0,1.1,0],[0,0,s>0?0:0]);FM(rbox(2.4,.12,.08,.03,1),tmap(stripeT('#e2384a','#ffffff',8),[1,1]),arm,[s>0?-1.2:1.2,0,0],null,.003);
    arm.rotation.z=s>0?1.35:-1.35;FM(SPH(.1,8,6),LIT(0xff3a3a),b,[0,1.32,0],null,0);colCirc(s*3,s>0?-124:-133.5,.12)});
