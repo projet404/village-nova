@@ -4,11 +4,12 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AH** ; la prochaine s’appellera **AI** (puis AJ…).
+Codes des listes : liste en cours **AI** ; la prochaine s’appellera **AJ** (puis AK…).
 
-## Liste AH (10 déc., réponses de 17 h)
-Demandes :
-Fait (à valider sur la page Vérifications) : AH2 en v164 (téléphone ~48 % plus rapide : 13 → 19,5 images/s mesuré sur son A14) ; son retour « Pas OK » (en courant sur téléphone on traversait clôtures, haies, murs) corrigé en v165. Si elle veut encore plus : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.
+## Liste AI (10 déc., page Vérifications, réponses de 19 h 30)
+À corriger :
+- [ ] AI1 Sur téléphone seulement, les surfaces beiges (sable de la plage, sol de la carrière, peut-être d'autres) deviennent vertes pendant un très court instant puis reprennent leur couleur, assez régulièrement. Elle a envoyé un diagnostic depuis le téléphone, Nova sur la plage (`python dev/diag.py <dossier>`). Piste : sol vert (herbe) dessous qui passe devant (profondeur moins précise sur téléphone) ou image rechargée/remplacée régulièrement (gfx.js, perf.js chaque minute).
+Si elle veut encore plus de fluidité (AH2 validé) : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
