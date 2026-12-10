@@ -246,3 +246,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. — AB2 (Nova qui tremblait gauche-droite / à l'envers près d'un copain) : validé en v162.
 - 10 déc. — AH1 (décalage d'environ 2 s entre les joueurs) : réduit en v163, à valider.
 - 10 déc. — AH1 (décalage entre joueurs) : validé en v163.
+- 10 déc. — AH2 (téléphone lent) : perf.js en v164, à valider.

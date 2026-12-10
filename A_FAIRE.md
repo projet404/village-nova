@@ -8,7 +8,7 @@ Codes des listes : liste en cours **AH** ; la prochaine s’appellera **AI** (pu
 
 ## Liste AH (10 déc., réponses de 17 h)
 Demandes :
-- [ ] AH2 Téléphone lent (≈ 9-11 images/s, même à la plage) et textures qui « sautent » un peu, seulement sur le téléphone. **Cause mesurée sur son A14 (profileur, 10 déc.)** : ~32 000 objets dans la scène ; à chaque image, `updateMatrixWorld` de three.js les recalcule TOUS (43 % du temps, ~45 ms) et le tri caméra (`projectObject`) les parcourt (20 %) ; pixels, ombres, distance de vue : presque sans effet. Essais ratés : recalcul seulement si l'objet a bougé (plus lent sur le téléphone : champs ajoutés à 32 000 objets) ; cacher les groupes à plus de 120 m (−15 ms seulement). Piste : figer pour de bon le décor qui ne bouge jamais (`matrixAutoUpdate=false`, `S.matrixAutoUpdate=false`, `matrixWorldAutoUpdate=false` sur les groupes immobiles) et fusionner davantage de petits objets ; trouver d'abord QUELS groupes font les 32 000 objets.
+Fait (à valider sur la page Vérifications) : AH2 en v164 (téléphone ~48 % plus rapide : 13 → 19,5 images/s mesuré sur son A14). Si elle veut encore plus : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
