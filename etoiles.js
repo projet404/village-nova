@@ -14,11 +14,11 @@ function fpos(){if(RIDE.on&&RIDE.h){const p=RIDE.h.root.position;return {x:p.x,y
 function fhold(x,z,Y,yw){if(RIDE.on&&RIDE.h&&RIDE.h.ailee){const h=RIDE.h,p=h.root.position;p.x=x;p.z=z;h.yaw=yw;h.root.rotation.y=yw;RIDE.spd=0;RIDE.y=Math.max(RIDE.y,1);RIDE.hh=Y-1.3}
   else{pl.position.x=x;pl.position.z=z;pl.position.y=Y-.9;FLY.h=Y-.9;vy=0;yaw=yw}}
 /* ---------- les deux étoiles : étoile à 5 branches en relief, halo, nom en dessous ---------- */
-function starGeo(R,r,d){const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i*PI/5,q=i%2?r:R;const x=Math.sin(a)*q,y=Math.cos(a)*q;i?sh.lineTo(x,y):sh.moveTo(x,y)}sh.closePath();
+function etoGeo(R,r,d){const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i*PI/5,q=i%2?r:R;const x=Math.sin(a)*q,y=Math.cos(a)*q;i?sh.lineTo(x,y):sh.moveTo(x,y)}sh.closePath();
   const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:d*.35,bevelSize:R*.06,bevelSegments:2});g.translate(0,0,-d/2);return g}
 function glowTex(col){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,col);g.addColorStop(.35,col+'88');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
-ETOS.forEach(e=>{const g=G(S,[e.x,e.y,e.z]);e.g=g;const st=new THREE.Mesh(starGeo(4.2,1.8,1.2),LIT(e.c));g.add(st);e.st=st;
-  const in2=new THREE.Mesh(starGeo(2.2,.95,1.5),LIT(0xffffff));in2.position.z=.05;st.add(in2);
+ETOS.forEach(e=>{const g=G(S,[e.x,e.y,e.z]);e.g=g;const st=new THREE.Mesh(etoGeo(4.2,1.8,1.2),LIT(e.c));g.add(st);e.st=st;
+  const in2=new THREE.Mesh(etoGeo(2.2,.95,1.5),LIT(0xffffff));in2.position.z=.05;st.add(in2);
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(e.k==='mots'?'#ffe680':'#9ae0ff'),transparent:true,depthWrite:false,fog:false}));halo.scale.set(18,18,1);g.add(halo);
   const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(e.n,e.css,'#fff',512,128),depthTest:false}));lb.scale.set(8,2,1);lb.position.y=-6;lb.renderOrder=10;g.add(lb);
   const ic=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(e.k==='mots'?'📚 Jeu des anneaux':'🏁 Course entre joueurs','#ffffff',e.css,512,128),depthTest:false}));ic.scale.set(6.4,1.6,1);ic.position.y=-8;ic.renderOrder=10;g.add(ic)});

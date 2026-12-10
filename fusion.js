@@ -7,15 +7,15 @@ const FUSAB={'Chat':{j:1.9,t:'saute très haut'},'Chien':{s:1.6,t:'court vite'},
 EFFN.fusion='Fusion';
 {const mv=$('moves');const b=document.createElement('button');b.dataset.f='1';b.textContent='Fusion (compagnon)';mv.appendChild(b);
  b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');fuseStart()})}
-function fuseStart(){if(!pet){toast('Il te faut un compagnon pour fusionner (adopte-en un au Village des compagnons)');return}if(FUS.on){toast('Déjà en fusion !');return}if(FRIDE.on||RIDE.on||FGM.st){toast('Termine d’abord ce que tu fais');return}
-  const name=PETS[pet.idx].n,ab=FUSAB[name]||{s:1.4,j:1.4,t:'devient plus fort'};if(!CHEAT()&&!FUS.free){if(SV.pts<FUSP){toast('La fusion coûte '+FUSP+' pts');return}addPts(-FUSP)}
-  FUS.on=true;FUS.ab=ab;FUS.name=name;FUS.until=1e10;EFF.fusion=FUS.until;const v=pet.root.position.clone();
+function fuseStart(){const pi_=FUS.pickI!=null&&PETS[FUS.pickI]?FUS.pickI:pet?pet.idx:-1;if(pi_<0){toast('Il te faut un compagnon pour fusionner (adopte-en un au Village des compagnons)');return}if(FUS.on){toast('Déjà en fusion !');return}if(FRIDE.on||RIDE.on||FGM.st){toast('Termine d’abord ce que tu fais');return}
+  const name=PETS[pi_].n,ab=FUSAB[name]||{s:1.4,j:1.4,t:'devient plus fort'};if(!CHEAT()&&!FUS.free){if(SV.pts<FUSP){toast('La fusion coûte '+FUSP+' pts');return}addPts(-FUSP)}
+  FUS.on=true;FUS.ab=ab;FUS.name=name;FUS.idx=pi_;SV.fus=pi_;FUS.until=1e10;EFF.fusion=FUS.until;const v=(pet?pet.root.position:pl.position).clone();
   for(let i=0;i<40;i++){const a=Math.random()*TAU;PA.emit(v.x,v.y+.4,v.z,Math.cos(a)*2,rnd(1,3),Math.sin(a)*2,{c:hueC(Math.random()),s:.1,life:1,h:1,dr:1.5})}
   /* X5 : le compagnon reste visible et continue de nous suivre pendant la fusion */act={id:'salut',t:0,dur:1.2,fired:1};
   if(ab.fly){const g=G(sp,[0,.32,-.14]);FUS.wings=g;const m=new THREE.MeshBasicMaterial({color:ab.c||0xffffff,transparent:true,opacity:.75,side:THREE.DoubleSide});
     [-1,1].forEach(s=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(s*.5,.35,s*.75,.1);sh.quadraticCurveTo(s*.55,-.05,s*.6,-.3);sh.quadraticCurveTo(s*.3,-.15,0,0);const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),m);w.userData.s=s;g.add(w)})}
   toast(`Fusion avec ${name} ! Nova ${ab.t}.${ab.fly?' Touche « Saut » en l’air pour battre des ailes.':''} Pour redevenir toi-même : « Défusionner ».`)}
-function fuseEnd(){FUS.on=false;EFF.fusion=0;if(FUS.wings){FUS.wings.parent.remove(FUS.wings);FUS.wings=null}if(pet){pet.root.visible=true;pet.root.position.set(pl.position.x+.8,0,pl.position.z)}toast('Fin de la fusion : ton compagnon reprend sa forme.')}
+function fuseEnd(){FUS.on=false;EFF.fusion=0;SV.fus=-1;if(FUS.wings){FUS.wings.parent.remove(FUS.wings);FUS.wings=null}if(pet){pet.root.visible=true;pet.root.position.set(pl.position.x+.8,0,pl.position.z)}toast('Fin de la fusion : ton compagnon reprend sa forme.')}
 {const _e=effTick;effTick=function(t){_e(t);if(!FUS.on)return;const ab=FUS.ab;SPEEDMUL*=ab.s||1;JUMPMUL*=ab.j||1;if(performance.now()/1000>FUS.until)fuseEnd()}}
 {const _j=doJump;doJump=function(){if(FUS.on&&FUS.ab.fly&&!FAIRLOCK&&!RIDE.on&&!SWIM.on&&pl.position.y>groundNow+.05){vy=Math.max(vy,4.2);FUS.flap=1;return}_j()}}
 VILLAGE.anim.push(t=>{if(!FUS.on)return;const ab=FUS.ab,v=pl.position;const air=v.y>groundNow+.05;
@@ -99,8 +99,8 @@ function fuseBody(name){const D=PETS.find(p=>p.n===name)||{},cc=FUSCOL[name]||[D
 {const _fs=fuseStart;fuseStart=function(){const was=FUS.on;_fs();if(!was&&FUS.on){try{FUS.parts=(FUS.parts||[]).concat(fuseBody(FUS.name))}catch(e){console.warn('fusion',e)}}}}
 {const _fe=fuseEnd;fuseEnd=function(){const k=FUS.keep;_fe();FUS.keep=null;applyOutfit(SV.lo.o,SV.lo.oc);if(k){hairCol=SV.lo.hc;applyHair(SV.lo.h);eye=k.eye;lastFace='';face('normal')}}}
 /* retour dans le jeu : si on était en fusion en quittant, on la retrouve (gratuitement) */
-VILLAGE.anim.push(t=>{if(FUS.on||!(EFF.fusion>1e9)||typeof RET==='undefined'||!RET.done)return;if(!pet||FRIDE.on||RIDE.on||FGM.st){if(!pet&&t>(FUS.wt=FUS.wt||t+20))EFF.fusion=0;return}
-  FUS.free=1;try{fuseStart()}finally{FUS.free=0}if(!FUS.on)EFF.fusion=0});
+VILLAGE.anim.push(t=>{if(FUS.on||!(EFF.fusion>1e9)||typeof RET==='undefined'||!RET.done)return;const sv_=SV.fus>=0&&PETS[SV.fus]?SV.fus:null;if((!pet&&sv_==null)||FRIDE.on||RIDE.on||FGM.st){if(!pet&&sv_==null&&t>(FUS.wt=FUS.wt||t+20))EFF.fusion=0;return}
+  FUS.free=1;FUS.pickI=sv_;try{fuseStart()}finally{FUS.free=0;FUS.pickI=null}if(!FUS.on)EFF.fusion=0});
 
 /* ===== U3 (9 déc.) : une fusion qui ressemble VRAIMENT au compagnon (avant, les animaux du zoo et les papillons
    donnaient toujours des oreilles et une queue de chat marron). Chaque compagnon a ses oreilles/cornes/antennes,
@@ -172,3 +172,19 @@ function fusWings(name,cc){const g=G(sp,[0,.3,-.15]),st=fusWingStyle(name);
   const tmp=[],kk=FUS.keep;if(rf)cfg=Object.assign({},cfg,{pre:()=>{try{tmp.push(...fuseLook(rf),...fuseBody(rf));if(FUSAB[rf]&&FUSAB[rf].fly){const D=PETS.find(p=>p.n===rf)||{};tmp.push(fusWings(rf,FUSCOL[rf]||[D.fur||0xffffff,D.belly||0xffffff]))}tmp.forEach((o,i)=>{if(o.userData&&o.userData.tail)o.userData.npcAnim=(g,dt,t,st)=>{g.rotation.y=Math.sin(t*3+i)*.25*(1+Math.min(1,st.spd*.3));g.rotation.x=Math.sin(t*2.2+i)*.08}})}catch(e){console.warn('fusion copain',e)}}});const hid=[];(FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{if(o&&o.parent){hid.push([o,o.parent]);o.parent.remove(o)}});
   const keep={};['hand','foot','sole'].forEach(k=>keep[k]=RG[k].map(m=>m.material));const hc=hairCol,hi=hairIdx;
   try{return _sn(cfg)}finally{tmp.forEach(o=>o.parent&&o.parent.remove(o));FUS.keep=kk;hid.forEach(([o,p])=>p.add(o));['hand','foot','sole'].forEach(k=>RG[k].forEach((m,i)=>m.material=keep[k][i]));hairCol=hc;applyHair(hi);lastFace='';face('normal')}}}
+
+/* ===== v141 : fusionner avec un compagnon et se promener avec un autre =====
+   « Fusion (compagnon) » : si on a plusieurs compagnons, on choisit avec lequel fusionner (il peut être différent de
+   celui qui nous suit). Le compagnon de la fusion est retenu dans SV.fus (numéro dans PETS, -1 = aucun) pour la reprise.
+   Pendant la fusion, on peut sortir un autre compagnon du sac : la fusion ne change pas. */
+SV.fus=SV.fus??-1;
+function fuseOwned(){const o=((SV.own&&SV.own.p)||[]).filter((v,i,a)=>a.indexOf(v)===i&&PETS[v]);if(pet&&!o.includes(pet.idx))o.unshift(pet.idx);return o}
+{const _fs=fuseStart;fuseStart=function(){if(FUS.on||FUS.free||FUS.pickI!=null)return _fs();const own=fuseOwned();
+  if(own.length<2)return _fs();
+  $('snkT').textContent='Fusionner avec quel compagnon ?';
+  $('snkL').innerHTML=own.map(i=>{const D=PETS[i],ab=FUSAB[D.n]||{t:'devient plus fort'},out=pet&&pet.idx===i;
+    return `<button data-fus="${i}"><b class="nm">🐾 ${esc(petNick(i))}${out?' (te suit)':''}</b><span>${esc(ab.t)} · ${CHEAT()?'Gratuit':FUSP+' pts'}</span></button>`}).join('');
+  $('snkMenu').hidden=false}}
+$('snkL').addEventListener('click',e=>{const b=e.target.closest('button[data-fus]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();$('snkMenu').hidden=true;
+  FUS.pickI=+b.dataset.fus;try{fuseStart()}finally{FUS.pickI=null}
+  if(FUS.on&&pet&&pet.idx!==FUS.idx)toast('Fusion avec '+petNick(FUS.idx)+' ! '+petNick(pet.idx)+' continue de te suivre. Pour redevenir toi-même : « Défusionner ».')},true);

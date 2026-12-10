@@ -65,6 +65,10 @@
 - [x] Z1 (v140, fait : le compagnon qui vole — hibou, phénix, papillons, dragon, alicorne… — monte et descend avec toi, en vol, sur un toit ou à cheval ; il redescend quand tu te poses ; pareil pour le compagnon des copains) À faire valider. Les compagnons qui volent (papillons, hibou, phénix, dragon, flamant rose, licorne…) doivent nous suivre en vol, à notre hauteur, et non rester au sol.
 - [x] Z2 (v140, fait : en vol, marche 1,7 → 3,4 m/s et course 8,4 → 16,8 m/s ; licorne ailée en vol aussi 2× plus vite) À faire valider. Quand on vole, aller deux fois plus vite (toutes les façons de voler : ailes, jetpack, compagnon, fusion, licorne ailée).
 
+## Liste AA (10 déc.) — compagnons (faite en v141, à faire valider)
+- [x] AA1 (v141, corrigé : depuis l'ajout des étoiles du ciel (v132), une fonction « étoile » avait le même nom qu'une autre ; les petites étoiles du Lynx astral — et d'autres objets en étoile, accessoires et meubles — devenaient de longues barres) À faire valider. Le chat évolué au maximum a deux étranges grandes barres bleu clair horizontales.
+- [x] AA2 (v141, fait : « Fusion (compagnon) » demande avec quel compagnon fusionner quand on en a plusieurs ; celui qui te suit reste avec toi ; on peut aussi sortir un autre compagnon du sac pendant la fusion ; la fusion est retrouvée en revenant dans le jeu) À faire valider. On doit pouvoir être fusionné avec un compagnon et se balader avec un autre.
+
 ## Liste W (10 déc.) — lac, plage, train, pose en vol (faite en v137, à faire valider)
 - [x] W1 (v137, fait : à pied ou à la licorne ailée, en vol on passe au-dessus du lac) À faire valider. On doit pouvoir survoler le lac.
 - [x] W2 (v137, fait : on entre dans le lac en marchant, on a pied au bord puis on nage ; on passe sous les ponts à la nage ; en vol, « Descendre » au-dessus de l'eau = on plonge dans le lac) À faire valider. On doit pouvoir nager dans le lac.
