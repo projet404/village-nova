@@ -1,13 +1,13 @@
 # Nova — guide pour Claude (à lire en premier, court exprès)
 
-Jeu 3D style anime toon pour téléphone et ordinateur, en **français**, avec des jeux éducatifs de français niveau **5e**.
+Jeu 3D style anime toon pour téléphone et ordinateur, en **français**, avec des jeux éducatifs niveau **5e** : français surtout, et bientôt d'autres matières (cours de l'utilisatrice dans `cours/<matière>/`, voir `cours/LISEZMOI.md`).
 JavaScript sans build : `index.html` charge `compte.js`, qui affiche l'écran de connexion (si Firebase est configuré) puis charge three.js 0.149 (CDN jsdelivr) et tous les fichiers `.js` dans l'ordre de la liste `NOVA_START([...], NOVA_V)` en bas d'index.html. **Nouveau fichier .js = l'ajouter à cette liste.**
 Publication : **GitHub Pages** (dépôt `projet404/village-nova`, branche `main`, racine) → https://projet404.github.io/village-nova/ (compte GitHub renommé le 9 déc. : ancien nom adriankell4-bit). Chaque commit poussé sur `main` met le jeu en ligne.
 Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude.ai/artifact/TRyVwWE8HFo2GjqCBhPcgY
 
 ## ⚠️ Au début de CHAQUE session (sans attendre qu'elle le demande)
 1. `git pull`. 2. Lire **`NOTES_CLAUDE.md`** (routine détaillée, style de code, erreurs déjà rencontrées). 3. Lire ses réponses sur la **page interactive « Vérifications de Nova »** (artifact `6331d447-68e4-45a4-b0a3-2ca261da1273`, outils `db_list`/`db_write`, collection `reponses`) et les reporter (✅ = validé ; ❌ = dans `A_FAIRE.md` « À corriger »). 4. Lire `A_FAIRE.md` (court) et la fin de `HISTORIQUE.md` (`tail -5`).
-À la fin de chaque série de changements : ajouter les points à valider sur la page Vérifications (avec « Comment tester »), et toute nouvelle leçon dans `NOTES_CLAUDE.md`.
+**Mise à jour des fichiers de suivi : TOUJOURS, d'office, sans qu'elle le demande**, à la fin de chaque série de changements (même petite, même sans code) : `A_FAIRE.md` (retirer le fait, ajouter le nouveau ; un point fini sort d'A_FAIRE), `ARCHIVE_A_FAIRE.md` (y ajouter en bas ce qui sort d'A_FAIRE, une ligne datée), page Vérifications (nouveaux points avec « Comment tester » ; reporter ses réponses), `HISTORIQUE.md` (une ligne datée), `NOTES_CLAUDE.md` (leçons), `JEUX.md` et fiches `cours/` (jeux, questions, cours), `CLAUDE.md` (fichiers, repères, règles), mémoire si une préférence change. Le dire en une ligne dans la réponse.
 
 ## Règles
 - Tout le texte du jeu et les réponses à l'utilisatrice en **français** ; elle n'est pas développeuse : explications simples.
@@ -16,9 +16,9 @@ Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude
 - Après chaque modification : `node --check fichier.js`. Pour un gros changement, tester dans le navigateur (voir Tests). Pour une petite correction, un test ciblé suffit.
 - Incrémenter `NOVA_V` (et `?v=` de `compte.js`) en bas d'index.html quand un .js change (cache des téléphones). Les sauvegardes en ligne retiennent la version : un appareil avec une version plus ancienne ne les écrase pas.
 - Firebase (comptes, joueurs en ligne) : voir `FIREBASE_GUIDE.md` (pas à pas pour l'utilisatrice) et `firebase-regles.json` (règles de sécurité à coller dans la console). Formule gratuite Spark uniquement. Projet Firebase : `nova-jeu` (Realtime Database `nova-jeu-default-rtdb`, europe-west1). Si on change `firebase-regles.json`, recoller les règles dans la console (Realtime Database → Règles → Publier).
-- **Toujours** tenir à jour, à chaque série de changements : `A_FAIRE.md` (cocher / retirer / ajouter), une ligne datée dans `HISTORIQUE.md`, la page Vérifications (points à faire valider par elle), `NOTES_CLAUDE.md` (leçons) et ce fichier `CLAUDE.md` (nouveaux fichiers .js, repères sur la carte, règles).
-- **Chaque exercice ou jeu de français doit rapporter des points** (`addPts`), y compris tous ceux qu'on ajoutera, et être ajouté à `BONUSJ` (bonus.js).
-- **`JEUX.md`** = catalogue de tous les jeux de français (lieu, listes de questions, notions, points, formats). Le lire avant d'intégrer un cours (fichiers de l'utilisatrice dans `cours/`) ; le tenir à jour à chaque jeu ou question ajouté/modifié.
+- Fichiers de suivi : voir la règle « Mise à jour des fichiers de suivi » en haut (toujours, sans qu'elle le demande).
+- **Chaque exercice ou jeu éducatif (français ou autre matière) doit rapporter des points** (`addPts`), y compris tous ceux qu'on ajoutera, et être ajouté à `BONUSJ` (bonus.js).
+- **`JEUX.md`** = catalogue de tous les jeux éducatifs, toutes matières (lieu, listes de questions, notions, points, formats). Le lire avant d'intégrer un cours (fichiers de l'utilisatrice dans `cours/<matière>/` : photos, captures, PDF, Word ; marche à suivre dans `cours/LISEZMOI.md` ; documents d'origine jamais publiés sur GitHub, seulement mes fiches .md, sans nom d'élève/prof/établissement) ; le tenir à jour à chaque jeu ou question ajouté/modifié.
 - Réponses affichées dans le décor ET en bulles en haut (`fairOpts`) : même ordre de gauche à droite vu par le joueur, et même couleur (`OPTC[i]`, `tagTex(mot,OPTC[i])`).
 - Pendant les tests dans le navigateur, le cache garde les anciens .js : incrémenter `NOVA_V` pour voir les changements.
 - Tester les comptes sans vrai Firebase : `bash dev/mocktest.sh .` crée `test-mock.html` (faux Firebase `dev/fbmock.js`, ignoré par git, à supprimer après), serveur `.claude/launch.json` « nova » (port 8777), ouvrir `/test-mock.html`. Globales : `NET` (compte), `RNET` (en ligne), `FBMOCK.setAt(chemin,valeur)` pour simuler un autre joueur (`monde/joueurs/<uid>`).

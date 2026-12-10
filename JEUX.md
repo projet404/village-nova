@@ -1,10 +1,12 @@
-# 📚 Catalogue des jeux de français de Nova
+# 📚 Catalogue des jeux éducatifs de Nova (français et autres matières)
 
-Ce fichier dit **où** se trouve chaque jeu de français, **comment** on y répond, **quelles notions** il fait travailler, combien il a de questions et combien de points il rapporte.
+Ce fichier dit **où** se trouve chaque jeu éducatif, **comment** on y répond, **quelles notions** il fait travailler, combien il a de questions et combien de points il rapporte.
 Il sert à décider où placer un nouveau cours : dans un jeu qui existe déjà, ou dans un nouveau jeu.
 
 Inventaire fait le 10 déc. (version v142) : **29 jeux ou endroits avec des questions**, environ **570 questions** réparties dans **28 listes** (dans 18 fichiers .js).
 À tenir à jour par Claude à chaque jeu ou question ajoutés/modifiés.
+
+**Matières aujourd'hui** : français (presque tout) · maths : 1 (horloge de la gare) · autres matières : aucune encore (voir section 6). Les fiches de cours reçues sont dans `cours/<matière>/`.
 
 ---
 
@@ -88,6 +90,8 @@ Une seule question, 3 choix, dans une fenêtre au milieu de l'écran (`askQ`, po
 
 ## 5. Ajouter un cours (marche à suivre)
 
+(Détail complet, photos comprises : `cours/LISEZMOI.md`.)
+
 **Pour toi :** mets tes fichiers de cours dans le dossier `cours/` (ou envoie-les dans la conversation), un fichier par notion ou chapitre si possible. Dis si tu as une idée de jeu.
 
 **Pour Claude :**
@@ -104,3 +108,23 @@ Une seule question, 3 choix, dans une fenêtre au milieu de l'écran (`askQ`, po
 - Pêche aux canards (`QDUCK`) : `['Pêche le COD', 'La phrase entière.', 'le mot à pêcher', ['3 autres mots de la phrase']]`.
 - Piscine (`QP`) : `[['morceau 1','morceau 2','morceau 3','morceau 4'], ['morceau mal écrit 1','morceau mal écrit 2']]`.
 - Roue (`QWHEEL`) : `{ 'Thème': [questions à 3 choix] }` · Toboggans (`QLAD`) : `[[niveau 1],[niveau 2],[niveau 3]]` · Habitants (`METQ`) : `{ métier: [questions à 3 choix] }`.
+
+---
+
+## 6. Autres matières : quels jeux peuvent les accueillir
+
+Presque tous les jeux marchent avec **n'importe quelle question à 3 choix** : il suffit de leur donner une liste de questions d'une autre matière. Rien dans leur code n'est propre au français (seuls quelques panneaux disent « jeu de français » : stand de la Roue « Français 5e » (fair.js), panneaux des autos tamponneuses (fair3.js) ; à renommer si le jeu change de matière).
+
+| Façon de jouer | Jeux qui l'utilisent | Bien pour |
+|---|---|---|
+| 3 choix (bulles de couleur, bouées, anneaux, obstacles) | presque tous | **toutes les matières** : calcul, vocabulaire d'anglais, dates d'histoire, définitions de sciences… |
+| Remettre dans l'ordre (+ éviter les intrus) | Jeu de la piscine (`QP`) | étapes d'un calcul ou d'une démarche, **chronologie** en histoire, phrase en anglais, étapes d'une expérience |
+| Trouver un élément dans une phrase/liste (4 choix) | Pêche aux canards (`QDUCK`) | anglais (pêcher le verbe, le mot pluriel…), sciences (pêcher l'organe, l'unité…) |
+| Trouver l'intrus | Chamboule-tout (`QCHAMB`) | toutes : l'intrus parmi des nombres premiers, des capitales, des mammifères… |
+| Roue à thèmes | Roue de la fortune (`QWHEEL`) | un **thème par matière** sur la même roue (révisions mélangées) |
+| Question inventée à chaque fois par le code | Horloge de la gare | **maths** : calcul mental, conversions, fractions, proportions (questions infinies, jamais les mêmes) |
+| Petite question en fenêtre (`askQ`) | toboggans, zoo, habitants, plage… | une question de n'importe quelle matière liée au lieu (soigneur du zoo = SVT, habitants qui travaillent = maths de la vie courante…) |
+
+**Choix à faire avec l'utilisatrice à la première autre matière** (ne pas décider seul) :
+- mélanger la nouvelle matière dans les jeux existants (révisions variées), **ou** donner à chaque matière ses propres jeux et lieux (un quartier ou un bâtiment par matière : « l'école des maths », « le musée d'histoire »…), **ou** laisser choisir la matière au début d'un jeu ;
+- le bonus du jour (`BONUSJ`) reste valable pour tous les jeux éducatifs, toutes matières.

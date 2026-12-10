@@ -12,8 +12,9 @@ Codes des listes : la prochaine liste de demandes s'appellera **AC** (puis AD, A
 ## Demandes en cours
 (rien pour l'instant : listes T à AB faites, en attente de validation)
 
-## Cours et questions (10 déc.)
-- [ ] Intégrer les cours de l'utilisatrice (dossier `cours/`) quand elle les envoie (voir JEUX.md, section 5).
+## Cours, questions et autres matières (10 déc.)
+- [ ] Intégrer les cours de l'utilisatrice quand elle les envoie (photos, captures, PDF, Word ; dossier `cours/<matière>/`, marche à suivre `cours/LISEZMOI.md`, choix des jeux : JEUX.md sections 5 et 6).
+- [ ] À la première autre matière que le français : décider AVEC elle si on la mélange aux jeux existants, si chaque matière a ses propres jeux/lieux, ou si on choisit la matière au début d'un jeu (JEUX.md section 6).
 - [ ] Banque de questions commune (plus tard, jeu par jeu) : ranger les 28 listes par notion et par niveau pour qu'un cours ajouté serve à plusieurs jeux. Sans rien casser : chaque jeu garde ses points et son bonus du jour.
 
 ## Grands chantiers (pas commencés ou pas finis)

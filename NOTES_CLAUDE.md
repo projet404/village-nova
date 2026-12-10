@@ -16,10 +16,12 @@
 
 ## Routine de fin de série de changements
 - `node --check` sur chaque .js modifié ; `NOVA_V` +1 (et `?v=` de compte.js si compte.js change) en bas d'`index.html`.
-- `A_FAIRE.md` : retirer ce qui est fait (le détail va dans HISTORIQUE.md) ; une ligne datée dans `HISTORIQUE.md` (version, fichiers, noms de fonctions) ; `CLAUDE.md` si nouveau fichier/repère/règle.
+- **D'office, sans qu'elle le demande, même pour une petite série** (le dire en une ligne dans la réponse).
+- `A_FAIRE.md` : retirer ce qui est fait (le détail va dans HISTORIQUE.md) et l'ajouter en bas d'`ARCHIVE_A_FAIRE.md` (une ligne datée par point : code, titre, version) ; une ligne datée dans `HISTORIQUE.md` (version, fichiers, noms de fonctions) ; `CLAUDE.md` si nouveau fichier/repère/règle.
 - **Ajouter sur la page Vérifications** chaque point fait à valider : `db_write` set `items/<code>` avec `{code, titre, test, groupe, deux (2 appareils), ordre (après le plus grand existant), etat:"a_verifier", version:"vNNN", ajoute:"AAAA-MM-JJ"}`. `test` = « Comment tester » en mots simples (où aller, quoi faire, ce qui doit se passer), commence par une majuscule. id du doc = code sans espaces ni « / ».
 - La page elle-même : source `dev/verifications.html` ; la republier avec publish_files (slug ci-dessus) si on la modifie.
-- Jeu ou questions ajoutés/modifiés → mettre à jour `JEUX.md` (tableaux, nombres, index des notions).
+- Jeu ou questions ajoutés/modifiés → mettre à jour `JEUX.md` (tableaux, nombres, index des notions, matières) et la fiche `cours/<matière>/<chapitre>.md` concernée (« Intégré dans »).
+- Cours reçu (photos, captures, PDF, Word) → suivre `cours/LISEZMOI.md` : fiche avec mes mots, jamais de copie de manuel ni de nom d'élève/prof/établissement ; les documents d'origine ne vont pas sur GitHub (`.gitignore`).
 - Noter ici toute nouvelle leçon (section « Erreurs déjà rencontrées »).
 - Commit en français « vNNN : liste X (résumé) » puis `git push origin main` = mise en ligne.
 

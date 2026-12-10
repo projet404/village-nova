@@ -1,2 +1,6 @@
 .claude/
 test-mock.html
+# cours/ : les documents d'origine (photos, PDF, Word…) restent sur l'ordinateur (dépôt public) ; seules les fiches .md écrites par Claude sont publiées
+cours/**
+!cours/**/
+!cours/**/*.md

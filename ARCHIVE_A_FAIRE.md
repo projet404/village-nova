@@ -213,3 +213,8 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 ## Petites choses
 
 (Les points « À faire valider » sont aussi listés dans VERIFICATIONS.md, où l'utilisatrice coche ✅ / ❌.)
+
+---
+
+## Sortis d'A_FAIRE.md depuis l'allègement (une ligne par point : date, code, titre, version)
+- 10 déc. : catalogue des jeux (`JEUX.md`) fait ; préparation des autres matières (dossiers `cours/<matière>/`, `cours/LISEZMOI.md`, JEUX.md section 6).
