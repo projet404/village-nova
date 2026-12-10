@@ -231,7 +231,7 @@ function loopIn(now){
   const running=!aiming&&(keys.ShiftLeft||keys.ShiftRight||Math.hypot(jx,jy)>.8);
   if(RIDE.on){rideTick(dt,t,ix,iy,mag,running);spd=0;vel.set(0,0,0)}
   const sitting=act&&act.id==='assise';
-  const target=RIDE.on||FAIRLOCK?0:ACCRO.on?ACCRO.wspd:mag>.08&&!acro&&!(one&&(one.id==='lancer'||one.lock))?(aiming?1.4:SWIM.on?(running?2.8:1.8):running?8.4*SPEEDMUL:1.7*SPEEDMUL)*mag:0;/* Y5 : course 2× plus rapide (4,2 → 8,4) */
+  const target=RIDE.on||FAIRLOCK?0:ACCRO.on?ACCRO.wspd:mag>.08&&!acro&&!(one&&(one.id==='lancer'||one.lock))?(aiming?1.4:SWIM.on?(running?2.8:1.8):running?8.4*SPEEDMUL:1.7*SPEEDMUL)*mag*(aloftNow()?2:1):0;/* Y5 : course 2× plus rapide (4,2 → 8,4) ; Z2 : en vol, 2× plus vite */
   spd+=(target-spd)*Math.min(1,dt*8);
   const prevYaw=yaw;const flk=FACELOCK&&!RIDE.on&&!SWIM.on&&!aiming&&!ACCRO.on?FACELOCK():null;MVLOC.on=flk!=null;
   const fx_=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy);

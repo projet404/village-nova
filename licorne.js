@@ -66,7 +66,7 @@ const LICMAX=48;
 {const _rt=rideTick,sv=new V3();rideTick=function(dt,t,ix,iy,mag,running){const h=RIDE.h;if(!h||!h.ailee)return _rt.apply(this,arguments);
   const p=h.root.position,ox=p.x,oz=p.z,wasHigh=RIDE.y>5;_rt.apply(this,arguments);
   if(RIDE.y>.3){/* on plane : la gravité est presque annulée, la chute est lente */RIDE.vy+=(Math.abs(RIDE.vy)<2.2?8:12)*dt*.86;if(RIDE.vy<-3.2)RIDE.vy=-3.2;if(RIDE.y>LICMAX&&RIDE.vy>0)RIDE.vy=0;
-    /* plus rapide en vol, et plus d'obstacles en hauteur */const k=1.7;let nx=ox+Math.sin(h.yaw)*RIDE.spd*dt*k,nz=oz+Math.cos(h.yaw)*RIDE.spd*dt*k;
+    /* plus rapide en vol, et plus d'obstacles en hauteur */const k=3.4;/* Z2 : 2× plus vite (1,7 → 3,4) */let nx=ox+Math.sin(h.yaw)*RIDE.spd*dt*k,nz=oz+Math.cos(h.yaw)*RIDE.spd*dt*k;
     if(wasHigh||RIDE.y>5){nx=clamp(nx,-BOUND,BOUND);nz=clamp(nz,-BOUND,BOUND);p.x=nx;p.z=nz}else{p.x+=Math.sin(h.yaw)*RIDE.spd*dt*(k-1);p.z+=Math.cos(h.yaw)*RIDE.spd*dt*(k-1);collide(p,.75,'out')}
     h.sad.updateWorldMatrix(true,false);sv.set(0,.16,0);h.sad.localToWorld(sv);pl.position.set(sv.x,sv.y-.95,sv.z);
     if(!LIC.told){LIC.told=1;toast('Tu voles ! Saute encore pour monter, lâche pour planer.')}}}}

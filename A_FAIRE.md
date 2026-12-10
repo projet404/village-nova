@@ -61,6 +61,10 @@
 - [x] Y5 (v139, fait : course 4,2 → 8,4 m/s, jambes plus rapides) À faire valider. Quand on court, aller deux fois plus vite.
 - [x] Y6 (v139, fait : le menu ne dépasse plus en haut de l'écran ; s'il est trop grand, il devient moins haut et on le fait défiler ; 4 colonnes sur les grands téléphones en paysage) À faire valider sur le téléphone. Téléphone en paysage et plein écran : le haut du menu « Actions » est coupé (on ne le voit pas).
 
+## Liste Z (10 déc.) — vol (faite en v140, à faire valider)
+- [x] Z1 (v140, fait : le compagnon qui vole — hibou, phénix, papillons, dragon, alicorne… — monte et descend avec toi, en vol, sur un toit ou à cheval ; il redescend quand tu te poses ; pareil pour le compagnon des copains) À faire valider. Les compagnons qui volent (papillons, hibou, phénix, dragon, flamant rose, licorne…) doivent nous suivre en vol, à notre hauteur, et non rester au sol.
+- [x] Z2 (v140, fait : en vol, marche 1,7 → 3,4 m/s et course 8,4 → 16,8 m/s ; licorne ailée en vol aussi 2× plus vite) À faire valider. Quand on vole, aller deux fois plus vite (toutes les façons de voler : ailes, jetpack, compagnon, fusion, licorne ailée).
+
 ## Liste W (10 déc.) — lac, plage, train, pose en vol (faite en v137, à faire valider)
 - [x] W1 (v137, fait : à pied ou à la licorne ailée, en vol on passe au-dessus du lac) À faire valider. On doit pouvoir survoler le lac.
 - [x] W2 (v137, fait : on entre dans le lac en marchant, on a pied au bord puis on nage ; on passe sous les ponts à la nage ; en vol, « Descendre » au-dessus de l'eau = on plonge dans le lac) À faire valider. On doit pouvoir nager dans le lac.
