@@ -4,10 +4,10 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AG** ; la prochaine s’appellera **AH** (puis AI…).
+Codes des listes : liste en cours **AH** ; la prochaine s’appellera **AI** (puis AJ…).
 
-## À corriger (réponses de 16 h 20)
-- [ ] AB2 (4e retour) Avec un copain connecté : collé ou décollé, l'image saute toujours et les personnages se déplacent à l'envers ; **dès qu'un des deux se déconnecte, tout refonctionne** (piste : quelque chose qui tourne seulement quand un copain est en ligne touche aussi sa propre Nova, pas seulement la copie : collisions `RNET._pp`, envoi de position, `FACELOCK`…).
+## Liste AH (10 déc., réponses de 16 h 20)
+Fait (à valider sur la page Vérifications) : AB2 en v160 (copie du copain qui reculait d'un coup quand un paquet arrivait en retard).
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :

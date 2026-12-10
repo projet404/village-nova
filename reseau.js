@@ -129,9 +129,9 @@ function upd(k,d){if(k===ME||!d)return;const wasKnown=RNET.others.has(k);if(d.t&
   o.tgt.set(d.x||0,d.y||0,d.z||0);o.r=d.r||0;/* AC1 */o.vx=+d.vx||0;o.vz=+d.vz||0;o.rt=performance.now()/1000;
   /* AG (AB2/AD4) : on garde les positions reçues avec leur heure d'envoi (ms), pour les rejouer avec un petit décalage régulier (voir plus bas) */
   {const ln=o.rt,st=d.ms?d.ms/1000:ln,B=o.buf||(o.buf=[]),O=o.offs||(o.offs=[]),la=B[B.length-1];
-   if(la&&(st<la.st-1||st-la.st>60)){B.length=0;O.length=0}/* téléporté (plan) : plus de 40 m/s → il apparaît directement à l'arrivée */else if(la&&Math.hypot((d.x||0)-la.x,(d.z||0)-la.z,(d.y||0)-la.y)>Math.max(6,40*Math.min(.3,st-la.st)))B.length=0;const lb=B[B.length-1];
-   if(!lb||st>lb.st+1e-3){if(lb&&st-lb.st>.6)B.push({st:st-.22,x:lb.x,y:lb.y,z:lb.z,r:lb.r});/* il était immobile (rien envoyé) : il repart d'où il était, sans glisser pendant des secondes */
-     B.push({st,x:d.x||0,y:d.y||0,z:d.z||0,r:d.r||0});if(B.length>20)B.shift();O.push(ln-st);if(O.length>24)O.shift()}}if(d.L&&JSON.stringify(d.L)!==o.lookK&&!BQ.includes(o)){BQ.push(o);buildNext()}btnCount();if(!wasKnown)renderPan();else panSoon()}
+   if(la&&(st<la.st-1||st-la.st>60)){B.length=0;O.length=0}/* téléporté (plan) : plus de 40 m/s → il apparaît directement à l'arrivée */else if(la&&Math.hypot((d.x||0)-la.x,(d.z||0)-la.z,(d.y||0)-la.y)>Math.max(6,40*Math.min(1.5,st-la.st)))B.length=0;const lb=B[B.length-1];
+   if(!lb||st>lb.st+1e-3){if(lb&&st-lb.st>.6&&Math.hypot(lb.vx,lb.vz)<.5)B.push({st:st-.22,x:lb.x,y:lb.y,z:lb.z,r:lb.r,vx:0,vz:0});/* il était immobile (rien envoyé) : il repart d'où il était, sans glisser pendant des secondes. AH : seulement s'il était vraiment arrêté (sinon des paquets perdus en pleine course le faisaient rattraper à 28 m/s) */
+     B.push({st,x:d.x||0,y:d.y||0,z:d.z||0,r:d.r||0,vx:+d.vx||0,vz:+d.vz||0});if(B.length>20)B.shift();O.push(ln-st);if(O.length>24)O.shift()}}if(d.L&&JSON.stringify(d.L)!==o.lookK&&!BQ.includes(o)){BQ.push(o);buildNext()}btnCount();if(!wasKnown)renderPan();else panSoon()}
 function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.remove(o.g);if(o.nova){npcFree(o.nova);o.nova=null}dropSprite(o.tag);dropSprite(o.bub);freeObj(o.g);netPop('🔴 '+(o.d.n||'Un joueur')+' s’est déconnecté(e)');btnCount();if(tab==='j')renderPan();
   if(RNET.trade&&RNET.trade.other===k)tradeEnd('Le joueur s’est déconnecté.')}
 const JR=ref('monde/joueurs');JR.on('child_added',s=>upd(s.key,s.val()));JR.on('child_changed',s=>upd(s.key,s.val()));JR.on('child_removed',s=>del(s.key));
@@ -144,11 +144,21 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
        (≈0,3 s, ajusté selon le réseau) en glissant régulièrement de l'une à la suivante : vitesse régulière, plus d'à-coups. */
     const Bf=o.buf,O=o.offs;let pt=_pt.copy(o.tgt),ivx=0,ivz=0,ir=o.r;
     if(Bf&&Bf.length&&O&&O.length){let off=Infinity,J=0;for(const v of O)if(v<off)off=v;for(const v of O)J=Math.max(J,v-off);
-      let Gp=0;for(let k=Math.max(1,Bf.length-8);k<Bf.length;k++){const gp=Bf[k].st-Bf[k-1].st;if(gp<.4)Gp=Math.max(Gp,gp)}if(!Gp)Gp=.22;/* écart entre deux envois */const Dw=off+Math.min(.7,Gp+J+.02);/* retard total voulu ; il change en douceur (jamais de retour en arrière) */o.D=o.D==null||Math.abs(Dw-o.D)>3?Dw:o.D+Math.max(-dt*.15,Math.min(dt*.5,Dw-o.D));const rt=performance.now()/1000-o.D;
+      let Gp=0;for(let k=Math.max(1,Bf.length-8);k<Bf.length;k++){const gp=Bf[k].st-Bf[k-1].st;if(gp<.4)Gp=Math.max(Gp,gp)}if(!Gp)Gp=.22;/* écart entre deux envois */
+      /* AH (AB2, 4e retour) : avec un vrai réseau, certains paquets arrivent avec 0,5 à 1 s de retard. Avant, la copie allait alors plus loin que le
+         dernier paquet (« on continue un peu ») puis était ramenée EN ARRIÈRE à l'arrivée du suivant (mesuré : -116 m/s pendant une image) = image
+         qui saute et copain qui recule. Maintenant : une « horloge de lecture » o.pt qui n'avance jamais au-delà du dernier paquet reçu ni ne
+         recule ; elle ralentit ou accélère doucement (×0,7 à ×1,4) pour garder le bon retard, et ce retard se souvient des gros retards du réseau. */
+      o.Jm=Math.max(J,(o.Jm||0)*Math.exp(-dt/20));const Dl=Math.min(1.2,Gp+o.Jm+.06),tgtT=performance.now()/1000-off-Dl;o.D=off+Dl;
+      const last=Bf[Bf.length-1].st;if(o.pt==null||Math.abs(tgtT-o.pt)>2.5)o.pt=Math.min(tgtT,last);
+      else{const err=tgtT-o.pt;o.pt=Math.min(last,Math.max(o.pt,o.pt+dt*Math.max(.7,Math.min(1.4,1+err*1.2))))}
+      /* temps d'arrêt (il ne bougeait pas) : on le saute tout de suite, rien ne change à l'écran */
+      for(let k=0;k<Bf.length-1&&o.pt<tgtT;k++){const a=Bf[k],b=Bf[k+1];if(a.st<=o.pt&&o.pt<b.st&&Math.hypot(b.x-a.x,b.z-a.z,b.y-a.y)<.01)o.pt=Math.min(b.st,tgtT)}
+      const rt=o.pt;o.ws=rt>=last?(o.ws||0)+dt:0;/* depuis combien de temps on attend le paquet suivant */
       while(Bf.length>2&&Bf[1].st<rt-1)Bf.shift();let i=-1;for(let k=0;k<Bf.length;k++)if(Bf[k].st<=rt)i=k;
       if(i<0){const b=Bf[0];pt.set(b.x,b.y,b.z);ir=b.r}
-      else if(i===Bf.length-1){const b=Bf[i],a=Bf[i-1],sp=a?b.st-a.st:0;/* pas encore la suivante : on continue un tout petit peu (0,15 s au plus) */
-        if(a&&sp>1e-3&&sp<.6){ivx=(b.x-a.x)/sp;ivz=(b.z-a.z)/sp}const ex=Math.min(rt-b.st,.15);if(rt-b.st>.15){ivx=ivz=0}pt.set(b.x+ivx*ex,b.y,b.z+ivz*ex);ir=b.r}
+      else if(i===Bf.length-1){const b=Bf[i];/* on attend le paquet suivant, sans aller plus loin (sinon il faudrait reculer ensuite) */pt.set(b.x,b.y,b.z);ir=b.r;
+        const a=Bf[i-1],sp=a?b.st-a.st:0;if(a&&sp>1e-3&&sp<.6&&o.ws<.15){ivx=(b.x-a.x)/sp;ivz=(b.z-a.z)/sp}/* jambes : encore un instant en mouvement (pas d'arrêt net pour un tout petit retard) */}
       else{const a=Bf[i],b=Bf[i+1],sp=b.st-a.st,u=(rt-a.st)/sp;pt.set(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,a.z+(b.z-a.z)*u);ivx=(b.x-a.x)/sp;ivz=(b.z-a.z)/sp;
         let da=b.r-a.r;da=Math.atan2(Math.sin(da),Math.cos(da));ir=a.r+da*u}}
     else{ivx=o.vx||0;ivz=o.vz||0}
