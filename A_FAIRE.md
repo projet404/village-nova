@@ -8,7 +8,7 @@ Codes des listes : liste en cours **AH** ; la prochaine s’appellera **AI** (pu
 
 ## Liste AH (10 déc., réponses de 17 h)
 Demandes :
-Fait (à valider sur la page Vérifications) : AH2 en v164 (téléphone ~48 % plus rapide : 13 → 19,5 images/s mesuré sur son A14). Si elle veut encore plus : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.
+Fait (à valider sur la page Vérifications) : AH2 en v164 (téléphone ~48 % plus rapide : 13 → 19,5 images/s mesuré sur son A14) ; son retour « Pas OK » (en courant sur téléphone on traversait clôtures, haies, murs) corrigé en v165. Si elle veut encore plus : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :

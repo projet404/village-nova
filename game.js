@@ -252,8 +252,12 @@ function loopIn(now){
     else if(one.id==='roue')vel.set(Math.cos(yaw),0,-Math.sin(yaw)).multiplyScalar(2.4*Math.sin(PI*clamp(p,0,1)));
     if(one.t>=one.dur){if(one.done)one.done();act=null}}
   else if(act)act.t+=dt;
-  if(!ACCRO.on&&!RIDE.on)pl.position.addScaledVector(vel,dt);
-  if(AREA==='out'&&!RIDE.on){pl.position.x=clamp(pl.position.x,-BOUND,BOUND);pl.position.z=clamp(pl.position.z,-BOUND,BOUND)}if(!BOOTH.on&&!ACCRO.on&&!RIDE.on)collide(pl.position,.28,AREA);
+  /* AH2 bis (v165) : un pas de plus de 15 cm d'un coup (course à 8,4 m/s sur un téléphone à moins de 30 images/s) faisait passer
+     le centre de Nova de l'autre côté d'un mur fin, d'une clôture ou d'une haie : on découpe le pas et on vérifie les obstacles à chaque morceau */
+  const _mv=!ACCRO.on&&!RIDE.on,_cl=!BOOTH.on&&!ACCRO.on&&!RIDE.on,_ns=_mv&&_cl?Math.min(8,Math.ceil(Math.hypot(vel.x,vel.z)*dt/.15)||1):1;
+  for(let _k=0;_k<_ns;_k++){
+  if(_mv)pl.position.addScaledVector(vel,dt/_ns);
+  if(AREA==='out'&&!RIDE.on){pl.position.x=clamp(pl.position.x,-BOUND,BOUND);pl.position.z=clamp(pl.position.z,-BOUND,BOUND)}if(_cl)collide(pl.position,.28,AREA)}
   onStair=0;let gy=0;if(FRIDE.on==='dive')gy=-9;/* J6 : pendant le plongeon, pas de sol : on entre dans l'eau */else if(inRoom)gy=heightAt(inRoom.room,pl.position.x,pl.position.z,pl.position.y);else if(AREA==='out'&&!RIDE.on&&!ACCRO.on&&FRIDE.on!=='dive'&&!(pl.position.y>1.2&&!SWIM.on)/* en vol au-dessus de l'eau : on ne nage pas */&&(inPool(pl.position.x,pl.position.z)||(typeof inSea==='function'&&inSea(pl.position.x,pl.position.z))||(typeof inLake==='function'&&inLake(pl.position.x,pl.position.z)))){if(!SWIM.on){SWIM.on=true;PN.burst(pl.position.x,PL0.y+.2,pl.position.z,30,2.2,{c:0xffffff,s:.09,life:.7,g:5});act=null;if(carried)throwProp(new V3(0,0,0),.1)}gy=swimGround(spd>.3,dt)}else if(SWIM.on){SWIM.on=false;SWIM.under=0;swimLvl=-1.05}
   if(AREA==='out'&&!inRoom&&!RIDE.on&&!ACCRO.on&&!SWIM.on&&FRIDE.on!=='dive'&&typeof outH==='function'){gy=Math.max(gy,outH(pl.position.x,pl.position.z));/* U1 : toits en vol (vol.js) */if(typeof roofH==='function')gy=Math.max(gy,roofH(pl.position.x,pl.position.z,pl.position.y))}
   /* W2 : au bord du lac, on marche sur le fond qui descend */if(AREA==='out'&&!inRoom&&!RIDE.on&&!SWIM.on&&!FRIDE.on&&gy<.05&&typeof lakeBed==='function'){const b=lakeBed(pl.position.x,pl.position.z);if(b!==null)gy=b}
