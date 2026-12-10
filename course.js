@@ -36,7 +36,7 @@ function crsStart(online){if(FRIDE.on!=='voilier'||!SAIL.b||COURSE.on)return;if(
    les habitants (chacun dans son voilier, avec un équipage visible) prennent les suivantes. */
 function crsSlot(k){const [sx,sz]=COURSE.start,yaw0=Math.atan2(COURSE.cps[0][0]-sx,COURSE.cps[0][1]-sz),l=k===0?0:(k%2?-1:1)*Math.ceil(k/2)*4.5,rx=-Math.cos(yaw0),rz=Math.sin(yaw0);
   return [sx+rx*l-Math.sin(yaw0)*(k%2)*1.5,sz+rz*l-Math.cos(yaw0)*(k%2)*1.5,yaw0]}
-function crsLayout(){const pl_=COURSE.plist||[],me=typeof RNET!=='undefined'&&RNET.ME?pl_.indexOf(RNET.ME):-1,mySlot=me>=0?me:0,nP=Math.max(1,pl_.length);
+function crsLayout(){const pl_=COURSE.plist||[],me=typeof RNET!=='undefined'&&RNET.ME?pl_.indexOf(RNET.ME):-1,mySlot=me>=0?me:(COURSE.online&&typeof RNET!=='undefined'&&COURSE.online.by!==RNET.ME?1:0),/* X1 : celui qui rejoint ne prend pas la place du premier en attendant la liste */nP=Math.max(1,pl_.length);
   const [x,z,y]=crsSlot(mySlot);COURSE.myPos=[x,z];crsPlace(SAIL.b,x,z,y);SAIL.yaw=y;SAIL.spd=0;if(COURSE.ph==='lobby')cy=y+PI;
   /* plus de voiliers d'habitants (demande du 9 déc.) : la course se joue seulement entre les joueurs qui l'ont rejointe */const nAI=0,boats=BEACH.boats.filter(q=>q!==SAIL.b).slice(0,nAI);
   COURSE.ai.forEach(a=>{if(!boats.includes(a.q)){a.q.g.position.copy(a.q.home);a.q.yaw=-PI/2;a.q.g.rotation.y=0;crsCrew(a,false)}});

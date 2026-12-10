@@ -11,7 +11,7 @@ function fuseStart(){if(!pet){toast('Il te faut un compagnon pour fusionner (ado
   const name=PETS[pet.idx].n,ab=FUSAB[name]||{s:1.4,j:1.4,t:'devient plus fort'};if(!CHEAT()&&!FUS.free){if(SV.pts<FUSP){toast('La fusion coûte '+FUSP+' pts');return}addPts(-FUSP)}
   FUS.on=true;FUS.ab=ab;FUS.name=name;FUS.until=1e10;EFF.fusion=FUS.until;const v=pet.root.position.clone();
   for(let i=0;i<40;i++){const a=Math.random()*TAU;PA.emit(v.x,v.y+.4,v.z,Math.cos(a)*2,rnd(1,3),Math.sin(a)*2,{c:hueC(Math.random()),s:.1,life:1,h:1,dr:1.5})}
-  pet.root.visible=false;act={id:'salut',t:0,dur:1.2,fired:1};
+  /* X5 : le compagnon reste visible et continue de nous suivre pendant la fusion */act={id:'salut',t:0,dur:1.2,fired:1};
   if(ab.fly){const g=G(sp,[0,.32,-.14]);FUS.wings=g;const m=new THREE.MeshBasicMaterial({color:ab.c||0xffffff,transparent:true,opacity:.75,side:THREE.DoubleSide});
     [-1,1].forEach(s=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(s*.5,.35,s*.75,.1);sh.quadraticCurveTo(s*.55,-.05,s*.6,-.3);sh.quadraticCurveTo(s*.3,-.15,0,0);const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),m);w.userData.s=s;g.add(w)})}
   toast(`Fusion avec ${name} ! Nova ${ab.t}.${ab.fly?' Touche « Saut » en l’air pour battre des ailes.':''} Pour redevenir toi-même : « Défusionner ».`)}
@@ -167,6 +167,8 @@ function fusWings(name,cc){const g=G(sp,[0,.3,-.15]),st=fusWingStyle(name);
 /* Bug du 9 déc. : les habitants (et les copies des autres joueurs) sont fabriqués en copiant le modèle de Nova ;
    si on était en fusion (ex. papillon), ils copiaient aussi les ailes, antennes, pattes… Pendant la copie, on cache
    la fusion, puis on la remet (les mains/pieds en pattes et la couleur des cheveux aussi). */
-{const _sn=snapNpc;snapNpc=function(cfg){if(!FUS.on)return _sn(cfg);const hid=[];(FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{if(o&&o.parent){hid.push([o,o.parent]);o.parent.remove(o)}});
+{const _sn=snapNpc;snapNpc=function(cfg){const rf=cfg&&cfg.fus&&PETS.some(p=>p.n===cfg.fus)?cfg.fus:null;if(!FUS.on&&!rf)return _sn(cfg);
+  /* X4 : un joueur en ligne en fusion : on fabrique sa fusion sur le modèle de Nova juste avant la copie, puis on l'enlève */
+  const tmp=[],kk=FUS.keep;if(rf)cfg=Object.assign({},cfg,{pre:()=>{try{tmp.push(...fuseLook(rf),...fuseBody(rf));if(FUSAB[rf]&&FUSAB[rf].fly){const D=PETS.find(p=>p.n===rf)||{};tmp.push(fusWings(rf,FUSCOL[rf]||[D.fur||0xffffff,D.belly||0xffffff]))}}catch(e){console.warn('fusion copain',e)}}});const hid=[];(FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{if(o&&o.parent){hid.push([o,o.parent]);o.parent.remove(o)}});
   const keep={};['hand','foot','sole'].forEach(k=>keep[k]=RG[k].map(m=>m.material));const hc=hairCol,hi=hairIdx;
-  try{return _sn(cfg)}finally{hid.forEach(([o,p])=>p.add(o));['hand','foot','sole'].forEach(k=>RG[k].forEach((m,i)=>m.material=keep[k][i]));hairCol=hc;applyHair(hi);lastFace='';face('normal')}}}
+  try{return _sn(cfg)}finally{tmp.forEach(o=>o.parent&&o.parent.remove(o));FUS.keep=kk;hid.forEach(([o,p])=>p.add(o));['hand','foot','sole'].forEach(k=>RG[k].forEach((m,i)=>m.material=keep[k][i]));hairCol=hc;applyHair(hi);lastFace='';face('normal')}}}

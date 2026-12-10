@@ -30,8 +30,8 @@ const etoNear=e=>{const f=fpos();return Math.hypot(f.x-e.x,f.y-e.y,f.z-e.z)<11};
 {const told={};VILLAGE.anim.push(t=>{if(AREA!=='out'||!flyAny())return;ETOS.forEach(e=>{const n=etoNear(e);if(n&&!told[e.k]){told[e.k]=1;toast(e.k==='mots'?'⭐ L’Étoile des mots ! Ouvre « Actions » pour jouer aux anneaux des mots.':'⭐ L’Étoile de la course ! Ouvre « Actions » pour lancer une course d’anneaux avec tes copains.')}if(!n&&told[e.k]&&!etoNearFar(e))told[e.k]=0})})}
 function etoNearFar(e){const f=fpos();return Math.hypot(f.x-e.x,f.y-e.y,f.z-e.z)<40}
 CTXP.push(()=>{if(AREA!=='out'||!flyAny())return [];const out=[];
-  if(ETM.on)out.push({label:'Arrêter les anneaux des mots',prio:9,fn:etmStop});else if(etoNear(ETOS[0])&&!ECR.on)out.push({label:'⭐ Jouer : les anneaux des mots',prio:9,fn:etmStart});
-  if(ECR.on)out.push({label:'Quitter la course d’anneaux',prio:9,fn:()=>{ecrStop();toast('Course quittée.')}});else if(etoNear(ETOS[1])&&!ETM.on)out.push({label:'🏁 Course d’anneaux avec les copains',prio:9,fn:()=>ecrStart()});
+  if(ETM.on)out.push({label:'Arrêter les anneaux des mots',prio:9,air:1,fn:etmStop});else if(etoNear(ETOS[0])&&!ECR.on)out.push({label:'⭐ Jouer : les anneaux des mots',prio:9,air:1,fn:etmStart});
+  if(ECR.on)out.push({label:'Quitter la course d’anneaux',prio:9,air:1,fn:()=>{ecrStop();toast('Course quittée.')}});else if(etoNear(ETOS[1])&&!ETM.on)out.push({label:'🏁 Course d’anneaux avec les copains',prio:9,air:1,fn:()=>ecrStart()});
   return out});
 
 /* ---------- 1. jeu de français : « Les anneaux des mots » (5e) ---------- */

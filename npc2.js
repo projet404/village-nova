@@ -26,7 +26,7 @@ function mergeUnder(root,joints){root.updateMatrixWorld(true);const owner=new Ma
     const mm=new THREE.Mesh(G2,mat);mm.castShadow=true;own.add(mm)})}
 function snapNpc(cfg){const saveCh=SV.ch,L_=SV.lo;const keepFace=lastFace,keepEye=eye;
   try{applyChar(charIdx(cfg.ch));applyOutfit(cfg.o,cfg.oc!=null?cfg.oc:null);/* oc : couleur de tenue (joueurs en ligne) */hairCol=cfg.hc;applyHair(cfg.h);SLOTS.forEach(unequip);(cfg.acc||[]).forEach(n=>{const i=ACC.findIndex(a=>a.n===n);if(i>=0)equip(i)});
-    eye=cfg.e||eye;lastFace='';resetPose();face('normal');
+    eye=cfg.e||eye;lastFace='';resetPose();face('normal');if(cfg.pre)cfg.pre();/* X4 : fusion d'un joueur en ligne (fusion.js) */
     const pos=pl.position.clone(),rot=pl.rotation.y;pl.position.set(0,0,0);pl.rotation.y=0;pl.updateMatrixWorld(true);
     const J={pel,sp,hg,lh0:legs[0].h,lk0:legs[0].k,lh1:legs[1].h,lk1:legs[1].k,as0:arms[0].sh,ae0:arms[0].e,as1:arms[1].sh,ae1:arms[1].e},P_={};for(const k in J)P_[k]=pathOf(J[k]);
     const c=pl.clone(true);pl.position.copy(pos);pl.rotation.y=rot;

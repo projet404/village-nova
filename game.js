@@ -30,6 +30,8 @@ function startAct(id){
 }
 function doJump(){if(FAIRLOCK)return;if(RIDE.on){if(RIDE.y<=.08&&(RIDE.vy||0)<=.5)RIDE.vy=5.2*Math.min(JUMPMUL,1.55);return}if(SWIM.on||(act&&!act.loop&&act.lock))return;if(act&&!act.loop)act=null;if(pl.position.y<=groundNow+.12&&vy<=.5){vy=4.3*Math.sqrt(JUMPMUL);jumped=true;if(act&&act.loop)act=null}}
 let groundNow=0;
+/* X6 : en vol (ailes, jetpack, fusion, licorne ailée) haut au-dessus du sol */
+function aloftNow(){if(AREA!=='out')return false;if(RIDE.on)return !!(RIDE.h&&RIDE.h.ailee&&RIDE.y>1.2);return !FRIDE.on&&typeof flyCan==='function'&&flyCan()&&pl.position.y>groundNow+1.2}
 function useItem(){const it=heldItem();if(!it){toast('Équipe un objet dans la main : Garde-robe, Accessoires');return}
   if(carried){toast('Pose d’abord ce que tu portes');return}
   const u=it.u;if(u==='aim'){setAim(true);return}
@@ -269,10 +271,10 @@ function loopIn(now){
     const near_=assist(d)!==d;cross.classList.toggle('hot',!!(h&&(h.object.userData.target||h.object.userData.balloon||h.object.userData.can||h.object.userData.word))||near_);
     const g=BOOTH.on?RIFLE:EQ.main&&EQ.main.g,mz=g&&g.getObjectByName('muzzle');
     if(h&&mz){laserDot.position.copy(h.point);laserDot.visible=true;const a=new V3();wp(mz,a);laserGeo.attributes.position.array.set([a.x,a.y,a.z,h.point.x,h.point.y,h.point.z]);laserGeo.attributes.position.needsUpdate=true;laserLine.visible=true}else{laserDot.visible=false;laserLine.visible=false}}
-  {const L_=[];CTXP.forEach(f=>{try{L_.push(...f())}catch(e){}});L_.sort((a,b)=>b.prio-a.prio);const k=L_.slice(0,2).map(c=>c.label).join('|');ctxFns=L_.slice(0,2).map(c=>c.fn);
+  {let L_=[];CTXP.forEach(f=>{try{L_.push(...f())}catch(e){}});/* X6 : en vol, on ne propose plus ce qui est au sol (seulement les actions marquées air:1) */if(aloftNow())L_=L_.filter(c=>c.air);L_.sort((a,b)=>b.prio-a.prio);const k=L_.slice(0,2).map(c=>c.label).join('|');ctxFns=L_.slice(0,2).map(c=>c.fn);
     if(k!==ctxKey){ctxKey=k;['ctxA','ctxB'].forEach((id,i)=>{const b=$(id);b.hidden=!L_[i]||aiming||!!FAIRCAM;if(L_[i])b.textContent=L_[i].label})}}
   /* context buttons */
-  if(!aiming&&!FAIRCAM){const it=heldItem();const near=!carried&&nearestProp(pl.position);
+  if(!aiming&&!FAIRCAM){const it=heldItem();const near=!carried&&!aloftNow()&&nearestProp(pl.position);
     const uLab=it?(HOLD.has(it.u)&&useHold===it.u?'Arrêter':USEL[it.u]):'';const tLab=carried?'Lancer':near?'Prendre':'';const k=uLab+'|'+tLab;
     if(k!==uiKey){uiKey=k;const ub=$('useBtn'),tb=$('takeBtn');ub.hidden=!uLab;ub.textContent=uLab;tb.hidden=!tLab;tb.textContent=tLab}}
   R.render(S,C);requestAnimationFrame(loop)}

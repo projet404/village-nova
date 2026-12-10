@@ -78,7 +78,7 @@ function logout(){RNET.dirty=1;upload();ref('monde/joueurs/'+ME).remove().finall
 const meRef=ref('monde/joueurs/'+ME);
 ref('.info/connected').on('value',s=>{RNET.conn=!!s.val();if(RNET.conn){meRef.onDisconnect().remove();RNET.look='';RNET.hk='';RNET.lastSend=0}});
 function myHouses(){return ((SV.own&&SV.own.H)||[]).map(t=>'h:'+t).concat(Object.keys(SV.lots||{}).filter(i=>SV.lots[i]&&SV.lots[i].cfg).map(i=>'l:'+i))}
-function myLook(){const L_=SV.lo||{};return {ch:SV.ch,o:L_.o|0,oc:L_.oc==null?null:L_.oc,h:L_.h|0,hc:L_.hc==null?0xe4e6f0:L_.hc,e:L_.e||'#f0a030',acc:Object.values(L_.a||{}).map(i=>ACC[i]&&ACC[i].n).filter(Boolean)}}
+function myLook(){const L_=SV.lo||{};return {ch:SV.ch,o:L_.o|0,oc:L_.oc==null?null:L_.oc,h:L_.h|0,hc:L_.hc==null?0xe4e6f0:L_.hc,e:L_.e||'#f0a030',acc:Object.values(L_.a||{}).map(i=>ACC[i]&&ACC[i].n).filter(Boolean),f:typeof FUS!=='undefined'&&FUS.on?FUS.name:null}}
 const wv=new V3(),wq=new THREE.Quaternion(),we=new THREE.Euler();
 function inside(){return AREA!=='out'||!!inRoom}
 setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPosition(wv);pl.getWorldQuaternion(wq);we.setFromQuaternion(wq,'YXZ');
@@ -103,7 +103,7 @@ const NPOP=document.createElement('div');NPOP.id='netPop';document.body.appendCh
 function netPop(txt){const d=document.createElement('div');d.textContent=txt;NPOP.appendChild(d);while(NPOP.children.length>3)NPOP.firstChild.remove();requestAnimationFrame(()=>d.classList.add('on'));setTimeout(()=>{d.classList.remove('on');setTimeout(()=>d.remove(),450)},3200)}
 const BQ=[];let building=false;
 function buildNext(){if(building||!BQ.length)return;const sh=q('sheet');if(sh&&!sh.hidden){setTimeout(buildNext,1500);return}
-  building=true;const o=BQ.shift();setTimeout(()=>{try{if(RNET.others.get(o.k)===o&&o.d&&o.d.L){const L_=o.d.L,cfg={ch:L_.ch,o:OUT[L_.o]?L_.o:0,oc:L_.oc,h:HAIRS[L_.h]?L_.h:0,hc:L_.hc,acc:L_.acc||[],e:L_.e,sc:1};
+  building=true;const o=BQ.shift();setTimeout(()=>{try{if(RNET.others.get(o.k)===o&&o.d&&o.d.L){const L_=o.d.L,cfg={ch:L_.ch,o:OUT[L_.o]?L_.o:0,oc:L_.oc,h:HAIRS[L_.h]?L_.h:0,hc:L_.hc,acc:L_.acc||[],e:L_.e,sc:1,fus:L_.f||null};
       const c=snapNpc(cfg);if(o.nova){freeObj(o.nova)}o.nova=c;o.g.add(c);o.lookK=JSON.stringify(L_)}}catch(e){console.warn('joueur',e)}building=false;buildNext()},120)}
 function upd(k,d){if(k===ME||!d)return;const wasKnown=RNET.others.has(k);if(d.t&&Date.now()-d.t>120e3&&!RNET.others.has(k))return;let o=RNET.others.get(k);
   if(!o){o={k,d:{},g:G(S,[d.x||0,d.y||0,d.z||0]),ph:Math.random()*6,tgt:new V3(d.x||0,d.y||0,d.z||0),r:d.r||0};RNET.others.set(k,o);o.d=d;
@@ -126,6 +126,10 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
       else if(wave){B.as0.rotation.set(-.2,0,-.15);B.as1.rotation.set(-.2,0,2.1+Math.sin(t*9)*.35);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.5}
       else{B.as0.rotation.set(s*.45,0,-.12);B.as1.rotation.set(-s*.45,0,.12);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.25}}
     if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)+(dance?Math.abs(Math.sin(t*6))*.08:0)});
+  /* X3 : on ne passe pas au travers des autres joueurs (même arrivés au même endroit : chacun s'écarte de son côté) */
+  if(!meIn&&!RIDE.on&&!FRIDE.on&&!(typeof ACCRO!=='undefined'&&ACCRO.on)){const P=pl.position;RNET.others.forEach(o=>{const d=o.d;if(!o.g.visible||d.i||d.sb||d.bc)return;
+    const s=Math.max(1,+d.sc||1),r=(d.hr?1.25:.62)*Math.max(s,pl.scale.y||1);const gp=o.g.position;if(Math.abs(P.y-gp.y)>1.7*s)return;let dx=P.x-gp.x,dz=P.z-gp.z,dd=Math.hypot(dx,dz);if(dd>=r)return;
+    if(dd<1e-3){const a=(ME<o.k?0:PI)+.6;dx=Math.cos(a);dz=Math.sin(a)}else{dx/=dd;dz/=dd}const mv=Math.min(r-dd,Math.max(.02,dt*5));P.x+=dx*mv;P.z+=dz*mv})}
   if(RNET.myBub){pl.getWorldPosition(wv);RNET.myBub.position.set(wv.x,wv.y+2.0*pl.scale.y,wv.z);if(t>RNET.myBubEnd){dropSprite(RNET.myBub);RNET.myBub=null}}});
 /* T8 : bouton « Interagir » au-dessus de « Actions » : « Échanger avec … » (les joueurs connectés, du plus proche au plus loin) et « Discuter » (phrases toutes faites) */
 {const ib=document.createElement('button');ib.className='rb';ib.id='interBtn';ib.textContent='👫 Interagir';ib.setAttribute('aria-expanded','false');const mb=q('movesBtn');mb.parentNode.insertBefore(ib,mb);

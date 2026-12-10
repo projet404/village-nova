@@ -12,6 +12,7 @@ VILLAGE.anim.push(t=>{if(!SWIM.on||!SEA.on||SWIM.under)return;if(Math.random()<.
 
 /* ---------- voiliers : monter à bord depuis le ponton ou en nageant ---------- */
 const SAIL={on:false,b:null,spd:0,yaw:0,ph:0};
+const SAILX=[];/* X1 : voiliers des copains en ligne (reseau2.js) */
 BEACH.boats.forEach((q,i)=>{q.g=q.hull.parent;q.home=q.g.position.clone();q.sail=q.hull.children.find(o=>o.geometry&&o.geometry.type==='ShapeGeometry');q.yaw=-PI/2;/* avant du bateau = côté -x (le mât est devant la voile) */
   q.g.rotation.y=0;q.i=i});
 const boatYaw=q=>q.g.rotation.y-PI/2;
@@ -26,7 +27,9 @@ SEAL.hill=(x,z,m)=>VILLAGE.hills.some(h=>Math.hypot(x-h.x,z-h.z)<h.r+m);
  put(0);let acc=0;VILLAGE.anim.push(t=>{if(pl.position.x<130||(acc+=1)%3)return;put(t)})}
 function sailFree(x,z,me){if(Math.abs(z)>SEAL.z-2||x>SEAL.x1-2.5)return false;if(x<SEAL.shore(z)+7)return false;if(SEAL.hill(x,z,4))return false;const P=BEACH.pier;
   if(Math.abs(z-P.z)<P.w/2+2.2&&x<P.x1+2.5)return false;if(Math.hypot(x-(P.x1+2.5),z-P.z)<4.2)return false;
-  for(const q of BEACH.boats)if(q!==me&&Math.hypot(x-q.g.position.x,z-q.g.position.z)<4.2)return false;return true}
+  for(const q of BEACH.boats)if(q!==me&&!q.taken&&Math.hypot(x-q.g.position.x,z-q.g.position.z)<4.2)return false;
+  /* X1 : on ne traverse pas le voilier d'un copain (mais on peut toujours s'en éloigner) */const mp=me&&me.g&&me.g.position;
+  for(const b of SAILX){const d1=Math.hypot(x-b.position.x,z-b.position.z);if(d1<4.2&&(!mp||d1<Math.hypot(mp.x-b.position.x,mp.z-b.position.z)))return false}return true}
 function sailBegin(q){if(FRIDE.on||FGM.st||RIDE.on)return;closeSheet();if(aiming)setAim(false);if(carried)throwProp(new V3(0,0,0),.1);
   if(SWIM.on){SWIM.on=false;SWIM.under=0;swimLvl=-1.05}
   SAIL.on=true;SAIL.b=q;SAIL.spd=0;SAIL.yaw=boatYaw(q);FRIDE.on='voilier';FAIRLOCK=true;ctxKey='';uiKey='';useHold=null;act={id:'fsail',t:0,dur:1e9,lock:true};
@@ -54,7 +57,7 @@ FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='voilier'||!SAIL.b)return;const q=SAIL.b,g
   if(SAIL.spd>1&&Math.random()<.7){const bx=g.position.x-Math.sin(SAIL.yaw)*2.2,bz=g.position.z-Math.cos(SAIL.yaw)*2.2;PN.emit(bx+rnd(-.4,.4),SEA.y+.02,bz+rnd(-.4,.4),0,.1,0,{c:0xffffff,s:.14,life:1.2,gr:1.5})}
   g.updateMatrixWorld(true);const v=q.hull.localToWorld(new V3(1.45,.76,.32));pl.position.set(v.x,v.y,v.z);yaw=SAIL.yaw;vy=0;if(!act||act.id!=='fsail')act={id:'fsail',t:0,dur:1e9,lock:true}});
 CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||RIDE.on||FGM.st||typeof BEACH==='undefined')return [];const x=pl.position.x,z=pl.position.z;if(x<150)return [];
-  const near=BEACH.boats.filter(q=>Math.hypot(x-q.g.position.x,z-q.g.position.z)<(SWIM.on?3.6:9.5)).sort((a,b)=>Math.hypot(x-a.g.position.x,z-a.g.position.z)-Math.hypot(x-b.g.position.x,z-b.g.position.z))[0];
+  const near=BEACH.boats.filter(q=>!q.taken&&Math.hypot(x-q.g.position.x,z-q.g.position.z)<(SWIM.on?3.6:9.5)).sort((a,b)=>Math.hypot(x-a.g.position.x,z-a.g.position.z)-Math.hypot(x-b.g.position.x,z-b.g.position.z))[0];
   if(!near||!(SWIM.on||onPier(x,z)))return [];return [{label:'Naviguer · voilier',prio:7,fn:()=>sailBegin(near)}]});
 
 /* ---------- à cheval : sauter par-dessus les obstacles bas (bancs, clôtures, barrières, haies…) ---------- */

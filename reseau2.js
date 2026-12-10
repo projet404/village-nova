@@ -11,12 +11,13 @@ const ref=RNET.ref,ME=RNET.ME,TS=RNET.TS,modal=RNET.modal;
 /* ---------- 1. ce que j'envoie ---------- */
 RNET.ext.hr=()=>RIDE.on&&RIDE.h?RIDE.h.id:null;
 RNET.ext.bc=()=>{const D=typeof BIGF!=='undefined'&&BIGF.drv;if(!D||!D.on||!D.me)return null;const p=D.me.g.position;return [+p.x.toFixed(2),+p.z.toFixed(2),+D.me.h.toFixed(2)]};
-RNET.ext.sb=()=>FRIDE.on==='voilier'&&SAIL.b?[+SAIL.b.g.position.x.toFixed(1),+SAIL.b.g.position.z.toFixed(1),+SAIL.yaw.toFixed(2)]:null;
+RNET.ext.sb=()=>FRIDE.on==='voilier'&&SAIL.b?[+SAIL.b.g.position.x.toFixed(1),+SAIL.b.g.position.z.toFixed(1),+SAIL.yaw.toFixed(2),SAIL.b.i|0]:null;
+/* X4 : taille (effets géant / mini) */RNET.ext.sc=()=>Math.abs(pl.scale.y-1)>.04?+pl.scale.y.toFixed(2):null;
 /* ---------- 2. chevaux, autos, voiliers des autres ---------- */
 function horseOf(id){let h;if(id==='Arc-en-ciel'&&typeof licWings==='function'){h=buildHorse(0xffffff,0xff00fe,id,0xfff4fb);const mm=h.tl.children.find(o=>o.isMesh).material;let k=0;
     h.root.traverse(o=>{if(o.isMesh&&o.material===mm){o.material=T(RAINB[k%6],{tint:0xb8a8d8,ds:true,c2:0xffffff});k++}});h.ailee=true;h.uni=licWings(h)}
   else{const d=HDEF.find(x=>x[0]===id)||HDEF[0];h=buildHorse(d[1],d[2],d[0],d[3])}h.root.parent&&h.root.parent.remove(h.root);return h}
-function boatOf(){const src=BEACH.boats[0].g,g=src.clone(true);g.position.set(0,src.position.y,0);g.rotation.set(0,0,0);S.add(g);return g}
+function boatOf(i){const src=(BEACH.boats[i]||BEACH.boats[0]).g,g=src.clone(true);g.visible=true;g.position.set(0,src.position.y,0);g.rotation.set(0,0,0);S.add(g);return g}
 let lt=0;
 VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
   RNET.others.forEach(o=>{const d=o.d||{},g=o.g;
@@ -24,14 +25,21 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
       const p=g.position,lp=o._hp||(o._hp=p.clone());const v=Math.hypot(p.x-lp.x,p.z-lp.z)/Math.max(dt,1e-3);lp.copy(p);const h=o.horse;h.spd=lerp(h.spd||0,v,Math.min(1,dt*4));h.y=0;
       if(g.visible&&Math.hypot(p.x-pl.position.x,p.z-pl.position.z)<70)horseAnim(h,dt,t)}
     else if(o.horse){g.remove(o.horse.root);o.horse=null}
-    /* assis (cheval ou auto tamponneuse) */const c=o.nova;if(c&&c.visible&&(d.hr||d.bc)){const B=c.userData.B;if(B.lh0){B.lh0.rotation.set(-1.35,0,-.35);B.lh1.rotation.set(-1.35,0,.35);B.lk0.rotation.x=1.3;B.lk1.rotation.x=1.3}
+    /* X4 : taille du copain (géant / mini) */const c=o.nova;{const s=+d.sc||1;if(c&&Math.abs(c.scale.y-s)>.001)c.scale.setScalar(s);if(o.tag)o.tag.position.y=1.98*Math.max(1,s)}
+    /* X2 : assis dans son voilier (jambes allongées, mains sur la barre et l'écoute, comme chez soi) */if(c&&c.visible&&!d.hr&&!d.bc&&(d.sb||d.a==='fsail')){const B=c.userData.B;
+      if(B.lh0){B.lh0.rotation.set(-1.45,0,-.14);B.lh1.rotation.set(-1.45,0,.14);B.lk0.rotation.x=.5;B.lk1.rotation.x=.5}
+      if(B.as0){B.as0.rotation.set(-1.1+Math.sin(t*.8)*.08,0,-.25);B.as1.rotation.set(-.35,0,.55);B.ae0.rotation.x=-.6;B.ae1.rotation.x=-.9}if(B.pel)B.pel.position.y=.96}
+    /* assis (cheval ou auto tamponneuse) */if(c&&c.visible&&(d.hr||d.bc)){const B=c.userData.B;if(B.lh0){B.lh0.rotation.set(-1.35,0,-.35);B.lh1.rotation.set(-1.35,0,.35);B.lk0.rotation.x=1.3;B.lk1.rotation.x=1.3}
       if(B.as0){B.as0.rotation.set(-.8,0,-.1);B.as1.rotation.set(-.8,0,.1);B.ae0.rotation.x=-.5;B.ae1.rotation.x=-.5}}
     /* auto tamponneuse */if(typeof BIGF!=='undefined'){const cars=BIGF.cars;let car=cars.find(k=>k.net===o);
       if(d.bc&&!d.i){if(!car){car=cars.find(k=>k.ai&&!k.net&&!k.word&&k!==BIGF.drv.me);if(car)car.net=o}if(car){const [x,z,hh]=d.bc;car.nt={x,z,h:hh}}}
       else if(car){car.net=null;car.nt=null}}
-    /* voilier */if(d.sb&&!d.i&&typeof BEACH!=='undefined'){if(!o.boat)o.boat=boatOf();const b=o.boat,[x,z,y]=d.sb;b.position.x+=(x-b.position.x)*Math.min(1,dt*6);b.position.z+=(z-b.position.z)*Math.min(1,dt*6);
+    /* voilier (X1 : même voilier que le copain, et celui du port est caché chez moi) */if(d.sb&&!d.i&&typeof BEACH!=='undefined'){const bi=d.sb[3]|0;if(o.boat&&o.boatI!==bi){freeObj(o.boat);o.boat=null}if(!o.boat){o.boat=boatOf(bi);o.boatI=bi;o.boat.position.x=d.sb[0];o.boat.position.z=d.sb[1]}const b=o.boat,[x,z,y]=d.sb;b.position.x+=(x-b.position.x)*Math.min(1,dt*6);b.position.z+=(z-b.position.z)*Math.min(1,dt*6);
       let dr=(y+PI/2)-b.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));b.rotation.y+=dr*Math.min(1,dt*6);b.visible=g.visible||Math.hypot(x-pl.position.x,z-pl.position.z)<160}
     else if(o.boat){freeObj(o.boat);o.boat=null}});
+  /* X1 : un voilier pris par un copain n'est plus au port chez moi (sinon deux voiliers l'un dans l'autre) ; les voiliers des copains sont des obstacles */
+  if(typeof BEACH!=='undefined'&&typeof SAILX!=='undefined'){SAILX.length=0;const used=new Set();RNET.others.forEach(o=>{if(o.boat){used.add(o.boatI);SAILX.push(o.boat)}});
+    BEACH.boats.forEach(q=>{const tk=used.has(q.i)&&q!==SAIL.b;if(tk!==!!q.taken){q.taken=tk;q.g.visible=!tk;if(tk){q.g.position.copy(q.home);q.g.rotation.set(0,0,0)}}})}
   /* nettoyage : joueur parti */if(typeof BIGF!=='undefined')BIGF.cars.forEach(k=>{if(k.net&&![...RNET.others.values()].includes(k.net)){k.net=null;k.nt=null}})});
 {const _del=RNET.others.delete.bind(RNET.others);RNET.others.delete=function(k){const o=RNET.others.get(k);if(o&&o.boat){freeObj(o.boat);o.boat=null}return _del(k)}}
 /* ---------- 3. les copains sur le plan ---------- */

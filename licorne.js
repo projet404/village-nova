@@ -70,7 +70,7 @@ const LICMAX=48;
     if(wasHigh||RIDE.y>5){nx=clamp(nx,-BOUND,BOUND);nz=clamp(nz,-BOUND,BOUND);p.x=nx;p.z=nz}else{p.x+=Math.sin(h.yaw)*RIDE.spd*dt*(k-1);p.z+=Math.cos(h.yaw)*RIDE.spd*dt*(k-1);collide(p,.75,'out')}
     h.sad.updateWorldMatrix(true,false);sv.set(0,.16,0);h.sad.localToWorld(sv);pl.position.set(sv.x,sv.y-.95,sv.z);
     if(!LIC.told){LIC.told=1;toast('Tu voles ! Saute encore pour monter, lâche pour planer.')}}}}
-CTXP.push(()=>{if(AREA!=='out'||!RIDE.on||!RIDE.h||!RIDE.h.ailee)return [];return SKY.on?[{label:'Arrêter les anneaux du ciel',prio:1,fn:skyStop}]:[{label:'Jeu des anneaux du ciel',prio:6,fn:skyStart}]});
+CTXP.push(()=>{if(AREA!=='out'||!RIDE.on||!RIDE.h||!RIDE.h.ailee)return [];return SKY.on?[{label:'Arrêter les anneaux du ciel',prio:1,air:1,fn:skyStop}]:[{label:'Jeu des anneaux du ciel',prio:6,air:1,fn:skyStart}]});
 /* ---------- jeu de français : « Les anneaux du ciel » (5e) ---------- */
 const QSKY=[
  ['Pégase ___ (s’envoler, passé simple) vers l’Olympe.','s’envola',['s’envolait','s’envolat']],['Demain, nous ___ (voler, futur) au-dessus des nuages.','volerons',['volerions','volons']],
