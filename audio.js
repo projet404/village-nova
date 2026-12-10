@@ -11,7 +11,7 @@ const SFX=(()=>{
    loadSamples();noiseBuf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const now=()=>ctx.currentTime;
  /* J12 : vrais enregistrements (domaine public, Wikimedia Commons « Wiehern.ogg ») ; la synthèse reste en secours */
- const SMP={};function loadSamples(){[['neigh','sons/hennissement.mp3']].forEach(([k,u])=>{fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>ctx.decodeAudioData(b,ok,ko))).then(buf=>{SMP[k]=buf}).catch(()=>{})})}
+ const SMP={};function loadSamples(){[['neigh','sons/hennissement.mp3'],['sabots','sons/sabots.mp3']/* AE8 bis : 4 vrais coups de sabot ferré, 1 tous les 0,25 s (CC BY 4.0, voir sons/CREDITS.md) */].forEach(([k,u])=>{fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>ctx.decodeAudioData(b,ok,ko))).then(buf=>{SMP[k]=buf}).catch(()=>{})})}
  function sample(k,t,v=1,rate=1){const b=SMP[k];if(!b)return false;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(sfxG);s.start(t);return true}
  /* --- building blocks --- */
  function tone(f,t,dur,o={}){const os=ctx.createOscillator(),g=ctx.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+(o.glide||dur));
@@ -31,6 +31,10 @@ const SFX=(()=>{
   /* AE8 : vrai bruit de sabot : « clac » du fer (sol dur) ou « toc » sourd (herbe, sable), un léger coup sourd du poids du cheval.
      o = {v volume, g allure 'walk'|'trot'|'canter'|'gallop', s sol 'hard'|'soft'|'sand'} */
   hoof2(t,o){const r=.9+Math.random()*.2,v=o.v||1,hard=o.s==='hard',sand=o.s==='sand',heavy=o.g==='gallop'||o.g==='canter';
+    /* AE8 bis : vrai enregistrement (un des 4 coups au hasard) ; sur l'herbe et le sable il est filtré (plus sourd) */
+    if(SMP.sabots){const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=SMP.sabots;const rt=(hard?1:sand?.78:.88)*r;src.playbackRate.value=rt;
+      f.type='lowpass';f.frequency.value=hard?14000:sand?650:1400;g.gain.value=.55*v*(hard?1:sand?1.7:1.4);src.connect(f);f.connect(g);g.connect(sfxG);src.start(t,(Math.random()*4|0)*.25,.245);
+      if(heavy||!hard)tone((heavy?70:85)*r,t,heavy?.16:.1,{v:(heavy?.16:.07)*v,to:42});return}
     if(hard){noise(t,.025,{f:3200*r,q:4,v:.16*v});tone(420*r,t,.045,{type:'triangle',v:.1*v,to:240});noise(t+.012,.05,{f:1100*r,q:1.4,v:.07*v})}
     else if(sand){noise(t,.09,{ft:'lowpass',f:900*r,fto:300,v:.16*v});tone(95*r,t,.08,{v:.08*v,to:55})}
     else{noise(t,.06,{f:700*r,q:1.1,v:.12*v});tone(160*r,t,.06,{type:'triangle',v:.07*v,to:90});noise(t+.01,.08,{f:2600*r,q:.6,v:.025*v})}
@@ -119,7 +123,7 @@ const DMUS=(()=>{let a=null,bad=false,on=false;
  const allOff=()=>SFX.muted||(SFX.musOff&&SFX.fxOff);
  const upd=()=>{b.innerHTML=ico(allOff());b.setAttribute('aria-label','Son : musique et bruitages');b.title=b.getAttribute('aria-label');
    const row=(k,txt,on)=>`<button data-k="${k}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;background:${on?'#d9f5e4':'#f6dde2'};color:#2a1a3a">${txt}<b style="color:${on?'#1f8a4a':'#c02a4a'}">${on?'oui':'non'}</b></button>`;
-   pan.innerHTML=row('mus','🎵 Musique',!SFX.muted&&!SFX.musOff)+row('fx','🔔 Bruitages',!SFX.muted&&!SFX.fxOff)+`<button data-k="all" style="border:0;border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;background:#3a2a4a;color:#fff">${allOff()?'🔊 Tout remettre':'🔇 Tout couper'}</button>`};upd();
+   pan.innerHTML=row('mus','🎵 Musique',!SFX.muted&&!SFX.musOff)+row('fx','🔔 Bruitages',!SFX.muted&&!SFX.fxOff)+`<button data-k="all" style="border:0;border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;background:#3a2a4a;color:#fff">${allOff()?'🔊 Tout remettre':'🔇 Tout couper'}</button><small style="font:600 10px system-ui,sans-serif;opacity:.6;max-width:210px;line-height:1.25">Sabots : Work With Sounds / Museum of Municipal Engineering (Wikimedia Commons, CC BY 4.0)</small>`};upd();/* AE8 bis : crédit obligatoire de l'enregistrement */
  const place=()=>{const r=b.getBoundingClientRect();pan.style.top=(r.bottom+6)+'px';pan.style.left=Math.max(6,Math.min(innerWidth-226,r.left))+'px'};
  b.addEventListener('click',e=>{e.stopPropagation();SFX.start();upd();place();pan.hidden=!pan.hidden});
  pan.addEventListener('click',e=>{e.stopPropagation();const k=e.target.closest('button')&&e.target.closest('button').dataset.k;if(!k)return;SFX.start();

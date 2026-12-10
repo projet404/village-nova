@@ -7,10 +7,10 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AE** ; la prochaine s'appellera **AF** (puis AG…).
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
-Faits en v155 (à valider sur la page Vérifications) : AE1 à AE8. Reste :
+Faits en v155-v156 (à valider sur la page Vérifications) : AE1 à AE8. Reste :
 - [ ] AE3 bis : « vole à l'envers après le 1er anneau » pas reproduit seule ; si ça revient, préciser : est-ce TA Nova ou la copie du copain ? à pied, ailes ou licorne ?
 - [ ] AE9 Textures de nouveau noires sur son téléphone : deux fuites de mémoire corrigées (crottins, chevaux des copains) ; si ça revient, noter après combien de temps et où.
-- [ ] AE8 bis (si elle veut) : vrais enregistrements de sabots (domaine public, comme le hennissement) à la place des sons fabriqués.
+- [ ] Si elle veut encore mieux : un vrai galop d'UN seul cheval (aucun enregistrement libre trouvé sur Wikimedia Commons ; seulement un galop de 6 chevaux mélangés).
 
 ## Liste AD (10 déc., page Vérifications, réponses de 14 h 30)
 - [ ] **À faire par l'utilisatrice** : recoller les règles Firebase (`firebase-regles.json` → console Firebase → Realtime Database → Règles → Publier) : nouvelles places `codes` (codes cadeaux) et `monde/plage` (course de la plage à plusieurs).

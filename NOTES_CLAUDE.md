@@ -50,6 +50,7 @@
 - **Toit caché « quand on est dedans »** : tester aussi la hauteur (`pl.position.y`), sinon le toit disparaît quand on vole au-dessus (AD7). Idem pour `CAMBOX` (champ `h`).
 - **Collision entre joueurs sur deux appareils** (AE1) : si chacun pousse l'autre sur son écran, ça fait du ping-pong (image qui saute, copies qui reculent). Ne pousser personne : annuler seulement la partie du pas de celui qui avance vers l'autre.
 - **`sed -i` sous Git Bash** enlève les CR des fichiers CRLF (reseau2.js) : vérifier `git diff --stat` et remettre les CRLF.
+- **Sons enregistrés** : chercher sur Wikimedia Commons (API, `list=categorymembers` « Audio files about horses », licences via `prop=imageinfo&iiprop=extmetadata`) ; CC0 / domaine public de préférence ; CC BY = crédit dans `sons/CREDITS.md` + menu du son. Découper les coups avec numpy + ffmpeg (scratchpad), un seul petit MP3 « planche » lu par tranches (`src.start(t,offset,durée)`).
 - **Roue / viseur « Stop »** (AE2) : décider la réponse au moment du clic (la case devant la flèche) ; une roue qui continue après le clic donne « la réponse d'après ».
 - **Prévoir la position d'un copain** : limiter l'avance, sinon à l'arrêt la copie revient en arrière avec l'animation de course (« court à l'envers », AD4).
 - **Tests dans le panneau Navigateur caché** : les images ne défilent presque pas (caméra « ailleurs », lancers jamais finis). Afficher le panneau (`show_pane` preview) avant de tester une animation.

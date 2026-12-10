@@ -232,3 +232,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. — AE6 (AD11) course de la plage d'un bout à l'autre (z -190 → 190), portes espacées (v155).
 - 10 déc. — AE7 (AD9) codes cadeaux : nom choisi par l'adulte (v155).
 - 10 déc. — AE8 sons de sabots synchronisés avec les pattes (pas, trot, galop, sol dur/herbe/sable) (v155).
+- 10 déc. — AE8 bis : vrais coups de sabot enregistrés (sons/sabots.mp3, CC BY 4.0, crédits dans sons/CREDITS.md et le menu du son) (v156).
