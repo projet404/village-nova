@@ -200,3 +200,5 @@
 - [x] J29 Donner ou échanger tout avec les autres joueurs : objets du sac, meubles et points (v69) ; vêtements, coiffures, accessoires, compagnons (v121). **Validé le 9 déc.**
 
 ## Petites choses
+
+(Les points « À faire valider » sont aussi listés dans VERIFICATIONS.md, où l'utilisatrice coche ✅ / ❌.)

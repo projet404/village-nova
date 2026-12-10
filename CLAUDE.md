@@ -5,6 +5,10 @@ JavaScript sans build : `index.html` charge `compte.js`, qui affiche l'écran de
 Publication : **GitHub Pages** (dépôt `projet404/village-nova`, branche `main`, racine) → https://projet404.github.io/village-nova/ (compte GitHub renommé le 9 déc. : ancien nom adriankell4-bit). Chaque commit poussé sur `main` met le jeu en ligne.
 Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude.ai/artifact/TRyVwWE8HFo2GjqCBhPcgY
 
+## ⚠️ Au début de CHAQUE session (sans attendre qu'elle le demande)
+1. `git pull`. 2. Lire **`NOTES_CLAUDE.md`** (routine, style de code, erreurs déjà rencontrées). 3. Lire **`VERIFICATIONS.md`** (ses cases ✅/❌ et explications) et reporter ses réponses dans `A_FAIRE.md` (✅ = « Validé le … » et rangé ; ❌ = à corriger). 4. Lire `A_FAIRE.md` et la fin de `HISTORIQUE.md` (`tail -15`).
+À la fin de chaque série de changements : ajouter les points à valider dans `VERIFICATIONS.md` (avec « Comment tester »), et toute nouvelle leçon dans `NOTES_CLAUDE.md`.
+
 ## Règles
 - Tout le texte du jeu et les réponses à l'utilisatrice en **français** ; elle n'est pas développeuse : explications simples.
 - **Ne jamais casser les sauvegardes** : `SV` dans localStorage `nova-save-v1`, ET copie en ligne de chaque joueur (Firebase `saves/<pseudo>`, texte JSON de `SV`). Ne jamais renuméroter ni retirer d'éléments de `FURN`, `PETS`, `OUT`, `HAIRS`, `ACC`, `CROPS` : on ajoute à la fin. Ne jamais renommer ni supprimer un champ de `SV` ; un nouveau champ = valeur par défaut au chargement (`SV.x=SV.x||…`). Les noms d'objets du sac (`SV.bag`) servent aussi dans les échanges entre joueurs : ne pas les renommer.
@@ -12,7 +16,7 @@ Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude
 - Après chaque modification : `node --check fichier.js`. Pour un gros changement, tester dans le navigateur (voir Tests). Pour une petite correction, un test ciblé suffit.
 - Incrémenter `NOVA_V` (et `?v=` de `compte.js`) en bas d'index.html quand un .js change (cache des téléphones). Les sauvegardes en ligne retiennent la version : un appareil avec une version plus ancienne ne les écrase pas.
 - Firebase (comptes, joueurs en ligne) : voir `FIREBASE_GUIDE.md` (pas à pas pour l'utilisatrice) et `firebase-regles.json` (règles de sécurité à coller dans la console). Formule gratuite Spark uniquement. Projet Firebase : `nova-jeu` (Realtime Database `nova-jeu-default-rtdb`, europe-west1). Si on change `firebase-regles.json`, recoller les règles dans la console (Realtime Database → Règles → Publier).
-- **Toujours** tenir à jour, à chaque série de changements : `A_FAIRE.md` (cocher / retirer / ajouter), une ligne datée dans `HISTORIQUE.md`, et ce fichier `CLAUDE.md` (nouveaux fichiers .js, repères sur la carte, règles).
+- **Toujours** tenir à jour, à chaque série de changements : `A_FAIRE.md` (cocher / retirer / ajouter), une ligne datée dans `HISTORIQUE.md`, `VERIFICATIONS.md` (points à faire valider par elle), `NOTES_CLAUDE.md` (leçons) et ce fichier `CLAUDE.md` (nouveaux fichiers .js, repères sur la carte, règles).
 - **Chaque exercice ou jeu de français doit rapporter des points** (`addPts`), y compris tous ceux qu'on ajoutera, et être ajouté à `BONUSJ` (bonus.js).
 - Réponses affichées dans le décor ET en bulles en haut (`fairOpts`) : même ordre de gauche à droite vu par le joueur, et même couleur (`OPTC[i]`, `tagTex(mot,OPTC[i])`).
 - Pendant les tests dans le navigateur, le cache garde les anciens .js : incrémenter `NOVA_V` pour voir les changements.
