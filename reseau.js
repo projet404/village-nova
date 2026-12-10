@@ -136,22 +136,26 @@ function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.
   if(RNET.trade&&RNET.trade.other===k)tradeEnd('Le joueur s’est déconnecté.')}
 const JR=ref('monde/joueurs');JR.on('child_added',s=>upd(s.key,s.val()));JR.on('child_changed',s=>upd(s.key,s.val()));JR.on('child_removed',s=>del(s.key));
 let lastT=0;const _pt=new V3();
-VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const meIn=inside();
+VILLAGE.anim.push(t=>{const dtR=Math.min(1,Math.max(0,t-lastT)),dt=Math.min(.1,dtR);lastT=t;const meIn=inside();
   RNET.others.forEach(o=>{const d=o.d,g=o.g;
     /* AG (AB2/AD4, vraie cause trouvée le 10 déc.) : avant, on « devinait » la position (dernière reçue + vitesse × temps). Les positions arrivent
        toutes les 0,22 s mais irrégulièrement (réseau) : la copie ralentissait à 2 m/s puis rattrapait à 18 m/s, 4 fois par seconde = copain « perturbé »,
        et Nova, arrêtée contre cette copie qui saute, sautait aussi (image qui saute). Maintenant on rejoue les positions reçues avec un petit décalage
        (≈0,3 s, ajusté selon le réseau) en glissant régulièrement de l'une à la suivante : vitesse régulière, plus d'à-coups. */
     const Bf=o.buf,O=o.offs;let pt=_pt.copy(o.tgt),ivx=0,ivz=0,ir=o.r;
-    if(Bf&&Bf.length&&O&&O.length){let off=Infinity,J=0;for(const v of O)if(v<off)off=v;for(const v of O)J=Math.max(J,v-off);
+    if(Bf&&Bf.length&&O&&O.length){let off=Infinity,J=0;for(const v of O)if(v<off)off=v;
+      /* AH1 (décalage de 2 s) : avant, J = le PLUS GROS retard des 24 derniers paquets, gardé ~20 s : un seul paquet en retard (fréquent depuis le
+         téléphone, mesuré jusqu'à 7 s) bloquait l'attente au maximum (1,2 s) + le trajet = ~2 s. Maintenant : retard « habituel » (3 paquets sur 4
+         arrivent plus tôt), oublié en ~3 s, attente 0,8 s au plus ; un paquet très en retard = la copie attend un instant puis rattrape. */
+      {const js=O.map(v=>v-off).sort((x,y)=>x-y);J=js[Math.min(js.length-1,Math.floor(js.length*.75))]}
       let Gp=0;for(let k=Math.max(1,Bf.length-8);k<Bf.length;k++){const gp=Bf[k].st-Bf[k-1].st;if(gp<.4)Gp=Math.max(Gp,gp)}if(!Gp)Gp=.22;/* écart entre deux envois */
       /* AH (AB2, 4e retour) : avec un vrai réseau, certains paquets arrivent avec 0,5 à 1 s de retard. Avant, la copie allait alors plus loin que le
          dernier paquet (« on continue un peu ») puis était ramenée EN ARRIÈRE à l'arrivée du suivant (mesuré : -116 m/s pendant une image) = image
          qui saute et copain qui recule. Maintenant : une « horloge de lecture » o.pt qui n'avance jamais au-delà du dernier paquet reçu ni ne
          recule ; elle ralentit ou accélère doucement (×0,7 à ×1,4) pour garder le bon retard, et ce retard se souvient des gros retards du réseau. */
-      o.Jm=Math.max(J,(o.Jm||0)*Math.exp(-dt/20));const Dl=Math.min(1.2,Gp+o.Jm+.06),tgtT=performance.now()/1000-off-Dl;o.D=off+Dl;
+      o.Jm=Math.max(J,(o.Jm||0)*Math.exp(-dtR/3));const Dl=Math.min(.8,Gp+o.Jm+.04),tgtT=performance.now()/1000-off-Dl;o.D=off+Dl;
       const last=Bf[Bf.length-1].st;if(o.pt==null||Math.abs(tgtT-o.pt)>2.5)o.pt=Math.min(tgtT,last);
-      else{const err=tgtT-o.pt;o.pt=Math.min(last,Math.max(o.pt,o.pt+dt*Math.max(.7,Math.min(1.4,1+err*1.2))))}
+      else{const err=tgtT-o.pt;o.pt=Math.min(last,Math.max(o.pt,o.pt+dtR*Math.max(.7,Math.min(1.6,1+err*1.5))))}/* AH1 : temps VRAI (dtR) : sur un téléphone lent (4 à 10 images/s), dt plafonné à 0,1 s faisait prendre du retard au copain */
       /* temps d'arrêt (il ne bougeait pas) : on le saute tout de suite, rien ne change à l'écran */
       for(let k=0;k<Bf.length-1&&o.pt<tgtT;k++){const a=Bf[k],b=Bf[k+1];if(a.st<=o.pt&&o.pt<b.st&&Math.hypot(b.x-a.x,b.z-a.z,b.y-a.y)<.01)o.pt=Math.min(b.st,tgtT)}
       const rt=o.pt;o.ws=rt>=last?(o.ws||0)+dt:0;/* depuis combien de temps on attend le paquet suivant */
