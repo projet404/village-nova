@@ -248,7 +248,9 @@ function placeLot(street,along,side,type,o={}){const [ux,uz]=ST[street].u,vx=-uz
 function lotAt(cx,cz,ry,type,o={}){const spec=o.spec||BLD[type];const lw=spec.lw,ld=spec.ld;
   const P=G(S,[cx,0,cz],[0,ry,0]);(VILLAGE.lots||(VILLAGE.lots=[])).push(P);P.updateMatrixWorld(true);const bz=-ld/2+spec.bd/2+1.3;const bg=G(P,[0,0,bz]);
   lotFrame(P,lw,ld,o);const info=(o.build||spec.b)(bg,o.c);P.updateMatrixWorld(true);const W2=(lx,lz)=>P.localToWorld(new V3(lx,0,lz));
-  info.col.forEach(([x,z,hx,hz])=>{const w=W2(x,z+bz);colBox(w.x,w.z,hx,hz,ry)});
+  /* AI2 bis : hauteur du bâtiment connue d'avance (haut du toit, cheminée, enseigne) : en vol on passe au-dessus du toit sans la mesurer (la mesure ratait parfois → 11 m) */
+  let topY;try{topY=new THREE.Box3().setFromObject(bg).max.y}catch(_){}if(!(topY>.3&&topY<40))topY=undefined;
+  info.col.forEach(([x,z,hx,hz])=>{const w=W2(x,z+bz);colBox(w.x,w.z,hx,hz,ry);if(topY!==undefined)COL[COL.length-1].ht=topY});
   const dz=bz+info.door;for(let z=ld/2-.4;z>dz+.3;z-=.75)inst('stp',G_stone,tm(0xe0d8cc,'stone'),P,[((z*7)%2)*.06,.04,z],null,null,false);
   lotDeco(P,lw,ld,o);(VILLAGE.lotInfo||(VILLAGE.lotInfo=[])).push({cx,cz,ry,lw,ld,bz,bw:spec.bd});const c=Math.abs(Math.cos(ry)),s=Math.abs(Math.sin(ry)),ex=(lw*c+ld*s)/2,ez=(lw*s+ld*c)/2;occ(cx-ex,cz-ez,cx+ex,cz+ez);
   return {P,ry,door:W2(0,dz+1.1),doorRot:ry,W2,bz,lw,ld}}
