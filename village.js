@@ -232,7 +232,8 @@ function lotFrame(P,lw,ld,o){const lawn=new THREE.Mesh(wuv(new THREE.PlaneGeomet
   const seg=(x0,z0,x1,z1)=>{const L_=Math.hypot(x1-x0,z1-z0);if(L_<.2)return;const cx=(x0+x1)/2,cz=(z0+z1)/2,ang=Math.atan2(z1-z0,x1-x0);
     if(hedge)inst('hedge',G_hedge,PLAIN(0x4f9a52),P,[cx,.5,cz],[0,-ang,0],[L_,1,.7]);
     else{const n=Math.max(1,Math.round(L_/1.4));for(let i=0;i<=n;i++){const t=i/n;inst('post',G_post,fenceM,P,[lerp(x0,x1,t),.47,lerp(z0,z1,t)])}[.35,.72].forEach(y=>inst('rail',G_rail,fenceM,P,[cx,y,cz],[0,-ang,0],[L_,1,1]))}
-    const w=W2(cx,cz),vert=Math.abs(x1-x0)<.01;colBox(w.x,w.z,vert?.1:L_/2,vert?L_/2:.1,P.rotation.y)};
+    /* AI2 : hauteur connue (haie 1 m, clôture 0,95 m) : en vol ou en sautant haut on passe au-dessus sans la mesurer (la mesure ratait parfois → 11 m) */
+    const w=W2(cx,cz),vert=Math.abs(x1-x0)<.01;colBox(w.x,w.z,vert?.1:L_/2,vert?L_/2:.1,P.rotation.y);COL[COL.length-1].ht=hedge?1.02:.97};
   seg(-lw/2,ld/2,-gate,ld/2);seg(gate,ld/2,lw/2,ld/2);seg(-lw/2,-ld/2,lw/2,-ld/2);seg(-lw/2,-ld/2,-lw/2,ld/2);seg(lw/2,-ld/2,lw/2,ld/2);
   if(!hedge)[-1,1].forEach(s=>{inst('gp',rbox(.2,1.2,.2,.04,1),fenceM,P,[s*gate,.6,ld/2]);inst('gpc',SPH(.11,8,6),fenceM,P,[s*gate,1.24,ld/2])})}
 function lotDeco(P,lw,ld,o){if(o.veg){const px=-lw/2+2.4,pz=ld/2-2.6;inst('vb',rbox(1,1,1,.06,1),WOOD(0x8a5a3a),P,[px,.12,pz],null,[3.4,.24,2.8]);inst('vs',new THREE.BoxGeometry(1,1,1),PLAIN(0x6a4a30),P,[px,.25,pz],null,[3.1,.04,2.5],false);
