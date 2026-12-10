@@ -228,7 +228,9 @@ function loopIn(now){
   let ix=jx+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);
   let iy=jy+((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0);
   const mag=Math.min(1,Math.hypot(ix,iy)),one=act&&!act.loop?act:null,acro=one&&ACRO.has(one.id);
-  const running=!aiming&&(keys.ShiftLeft||keys.ShiftRight||Math.hypot(jx,jy)>.8);
+  /* v142 : au clavier (flèches, ZQSD/WASD), on court par défaut (comme le joystick poussé à fond) ; Maj enfoncée = marcher */
+  const kbMove=Math.hypot(jx,jy)<.05&&Math.hypot(ix,iy)>.08,shift_=keys.ShiftLeft||keys.ShiftRight;
+  const running=!aiming&&(kbMove?!shift_:(shift_||Math.hypot(jx,jy)>.8));
   if(RIDE.on){rideTick(dt,t,ix,iy,mag,running);spd=0;vel.set(0,0,0)}
   const sitting=act&&act.id==='assise';
   const target=RIDE.on||FAIRLOCK?0:ACCRO.on?ACCRO.wspd:mag>.08&&!acro&&!(one&&(one.id==='lancer'||one.lock))?(aiming?1.4:SWIM.on?(running?2.8:1.8):running?8.4*SPEEDMUL:1.7*SPEEDMUL)*mag*(aloftNow()?2:1):0;/* Y5 : course 2× plus rapide (4,2 → 8,4) ; Z2 : en vol, 2× plus vite */
@@ -274,7 +276,9 @@ function loopIn(now){
   if(FAIRCAM)FAIRCAM(dt,t);
   else if(aiming){const head=new V3(pl.position.x,pl.position.y+1.48,pl.position.z),rv=new V3(-Math.cos(yaw),0,Math.sin(yaw)),f=new V3(Math.sin(yaw)*Math.cos(aimP),Math.sin(aimP),Math.cos(yaw)*Math.cos(aimP));
     if(BOOTH.on)C.position.copy(head).addScaledVector(rv,C.aspect<.8?.6:.32).addScaledVector(f,C.aspect<.8?-3.3:-2.3).add(new V3(0,C.aspect<.8?.45:.3,0));else C.position.copy(head).addScaledVector(rv,C.aspect<.8?.42:.62).addScaledVector(f,C.aspect<.8?-1.9:-1.7).add(new V3(0,.16+kick*.01,0));C.lookAt(C.position.clone().add(f));updateScore()}
-  else{const _g0=Math.max(0,groundNow),ty=(ACCRO.on||inRoom||RIDE.on||effOn('vol')?pl.position.y:_g0+(pl.position.y-_g0)*.6)/* T2 : en vol, la caméra suit toute la hauteur ; sur un toit, elle suit le toit */+(sitting?.7:RIDE.on?1.5:1.15)*(pl.scale.x>1.02||pl.scale.x<.98?pl.scale.x:1);camT.lerp(new V3(pl.position.x,ty,pl.position.z),Math.min(1,dt*(act&&ACRO.has(act.id)?6:14)));
+  else{const _g0=Math.max(0,groundNow),ty=(ACCRO.on||inRoom||RIDE.on||effOn('vol')?pl.position.y:_g0+(pl.position.y-_g0)*.6)/* T2 : en vol, la caméra suit toute la hauteur ; sur un toit, elle suit le toit */+(sitting?.7:RIDE.on?1.5:1.15)*(pl.scale.x>1.02||pl.scale.x<.98?pl.scale.x:1);/* v142 : la caméra suit exactement le joueur à l'horizontale (avant, elle le rattrapait avec un retard qui changeait selon
+       la fluidité de l'image : à grande vitesse — course, vol — le personnage semblait « sauter » d'avant en arrière) ;
+       la hauteur reste adoucie */camT.x=pl.position.x;camT.z=pl.position.z;camT.y+=(ty-camT.y)*(1-Math.exp(-Math.max(0,dt)*(act&&ACRO.has(act.id)?6:14)));
     {const cdk=cd*(pl.scale.x>1.02?pl.scale.x:pl.scale.x<.98?Math.max(.32,pl.scale.x*1.5):1);/* Q4 : tout petit, caméra plus proche */C.position.set(camT.x+Math.sin(cy)*Math.cos(cp)*cdk,camT.y+Math.sin(cp)*cdk,camT.z+Math.cos(cy)*Math.cos(cp)*cdk);camBoxClamp()}if(C.position.y<.2)C.position.y=.2;C.lookAt(camT)}
   {const tf=FAIRCAM&&FAIRCAM.fov?FAIRCAM.fov():aiming?(BOOTH.on?(C.aspect<.8?60:40):34):baseFov;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*8);C.updateProjectionMatrix()}}
   C.updateMatrixWorld();sky.position.copy(C.position);

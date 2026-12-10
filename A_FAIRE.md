@@ -69,6 +69,10 @@
 - [x] AA1 (v141, corrigé : depuis l'ajout des étoiles du ciel (v132), une fonction « étoile » avait le même nom qu'une autre ; les petites étoiles du Lynx astral — et d'autres objets en étoile, accessoires et meubles — devenaient de longues barres) À faire valider. Le chat évolué au maximum a deux étranges grandes barres bleu clair horizontales.
 - [x] AA2 (v141, fait : « Fusion (compagnon) » demande avec quel compagnon fusionner quand on en a plusieurs ; celui qui te suit reste avec toi ; on peut aussi sortir un autre compagnon du sac pendant la fusion ; la fusion est retrouvée en revenant dans le jeu) À faire valider. On doit pouvoir être fusionné avec un compagnon et se balader avec un autre.
 
+## Liste AB (10 déc.) — ordinateur : clavier et image (faite en v142, à faire valider)
+- [x] AB1 (v142, fait : avec les flèches (ou Z Q S D), on court par défaut, et en vol on file 2× plus vite ; maintenir Maj pour marcher doucement) À faire valider. Sur ordinateur, avec les flèches du clavier, on doit pouvoir marcher et voler plus vite (le joystick à la souris marchait déjà).
+- [x] AB2 (v142, corrigé : la caméra rattrapait le personnage avec un retard qui changeait selon la fluidité de l'image ; à grande vitesse (course, vol), le personnage semblait sauter d'avant en arrière ; maintenant la caméra le suit exactement) À faire valider. Parfois l'image du personnage « saute », comme en accéléré (depuis le changement de vitesse de course et de vol).
+
 ## Liste W (10 déc.) — lac, plage, train, pose en vol (faite en v137, à faire valider)
 - [x] W1 (v137, fait : à pied ou à la licorne ailée, en vol on passe au-dessus du lac) À faire valider. On doit pouvoir survoler le lac.
 - [x] W2 (v137, fait : on entre dans le lac en marchant, on a pied au bord puis on nage ; on passe sous les ponts à la nage ; en vol, « Descendre » au-dessus de l'eau = on plonge dans le lac) À faire valider. On doit pouvoir nager dans le lac.
