@@ -234,3 +234,7 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. — AE8 sons de sabots synchronisés avec les pattes (pas, trot, galop, sol dur/herbe/sable) (v155).
 - 10 déc. — AE8 bis : vrais coups de sabot enregistrés (sons/sabots.mp3, CC BY 4.0, crédits dans sons/CREDITS.md et le menu du son) (v156).
 - 10 déc. — Validés sur la page Vérifications : AC6a (Allée des jeux), AD3 (course d'anneaux du ciel), AD8 (mini-golf), AE5 (chemin entrée écuries), AE6 (course de la plage), AE8 (vrais sabots). Pas OK : AB2, AD4, AE7 → « À corriger » d'A_FAIRE.
+- 10 déc. — AB2 / AD4 / AE3 bis : à plusieurs, images qui sautent et course à l'envers près d'un copain (prévision coupée près de soi, sens de marche d'après la vraie direction, collision contre la copie visible) (v157).
+- 10 déc. — AE7 : « Code secret » avec le clavier complet (lettres + chiffres) sur téléphone (v157).
+- 10 déc. — AF1 (remarque AE6) : colline qui cachait l'arrivée de la course de la plage, collines des coins repoussées hors du terrain (v157).
+- 10 déc. — AF2 : pattes de l'ours (compagnon et zoo) qui sortent du corps (v157).

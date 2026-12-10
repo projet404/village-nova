@@ -301,7 +301,11 @@ const BOUND=200;/* ville agrandie au-delà des rails */occ(62,-24,124,71);occ(26
     else{inst('bl',blossG,PLAIN(0xffb7d0),S,[x,2.4*sc,z],null,[sc,sc,sc]);inst('bl2',blossG,PLAIN(0xffd0e0),S,[x+.5*sc,2.9*sc,z],null,[sc*.7,sc*.7,sc*.7])}colCirc(x,z,.3*sc)};
   VILLAGE.free=free;
   window.plantForest=()=>{let n=0;for(let k=0;k<9000&&n<560;k++){const x=(rr()*2-1)*BOUND,z=(rr()*2-1)*BOUND;if(!free(x,z))continue;n++;treeAt(x,z,.8+rr()*.55,rr()<.35?0:rr()<.85?1:2)}
-  for(let i=0;i<28;i++){const a=i/28*TAU+rr()*.15,r_=34+rr()*26,d=r_+BOUND+8+rr()*40;/* collines toujours au-delà du circuit du train */const h=new THREE.Mesh(new THREE.SphereGeometry(r_,16,10),tm([0x9cc47e,0x8cbc72,0xa8cf88][i%3],'grass'));h.scale.y=.35+rr()*.2;h.position.set(Math.cos(a)*d,-4,Math.sin(a)*d);if(h.position.x>175)continue;/* O11 : pas de collines dans la mer (on y navigue) */S.add(h);VILLAGE.hills.push({x:h.position.x,z:h.position.z,r:r_})}}}
+  for(let i=0;i<28;i++){const a=i/28*TAU+rr()*.15,r_=34+rr()*26,d=r_+BOUND+8+rr()*40;/* collines toujours au-delà du circuit du train */const h=new THREE.Mesh(new THREE.SphereGeometry(r_,16,10),tm([0x9cc47e,0x8cbc72,0xa8cf88][i%3],'grass'));h.scale.y=.35+rr()*.2;
+    /* AF (AE6) : les collines sont en cercle mais le terrain est carré : dans les coins (bout nord de la plage, arrivée de la course) elles débordaient sur le terrain de jeu.
+       On les recule le long du même rayon jusqu'à ce qu'elles soient hors du carré (mêmes tirages rr(), rien d'autre ne change). */
+    let d2=d;for(let it=0;it<6;it++){const hx=Math.cos(a)*d2,hz=Math.sin(a)*d2,gap=Math.hypot(Math.max(0,Math.abs(hx)-BOUND-6),Math.max(0,Math.abs(hz)-BOUND-6));if(gap>=r_)break;d2+=r_-gap+1}
+    h.position.set(Math.cos(a)*d2,-4,Math.sin(a)*d2);if(h.position.x>175)continue;/* O11 : pas de collines dans la mer (on y navigue) */S.add(h);VILLAGE.hills.push({x:h.position.x,z:h.position.z,r:r_})}}}
 /* merge all meshes of a small static group that share one material (used for clouds) */
 function mergeStaticLite(g){const byM=new Map();g.children.slice().forEach(m=>{if(!m.isMesh)return;(byM.get(m.material)||byM.set(m.material,[]).get(m.material)).push(m)});
   byM.forEach((ms,mat)=>{if(ms.length<2)return;const P_=[],N_=[];ms.forEach(m=>{m.updateMatrix();const q=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone());q.applyMatrix4(m.matrix);const p=q.attributes.position,n=q.attributes.normal;

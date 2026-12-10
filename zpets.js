@@ -116,7 +116,8 @@ const ZB={
    return {g,legs,head:hd,hd,top,back,tail:tl,spd:.7,amp:.35,scale:1,lazy:1,u:.4,mt:{w,k}}},
  ours:()=>{const g=G(null),m=PLAIN(0x7a5236),mz=PLAIN(0xc8a07a);
    zSw(g,m,[[0,.86,-.92],[0,1.02,-.56],[0,1.12,0],[0,1.24,.38],[0,1.1,.76]],[[.24,.24],[.58,.55],[.64,.6],[.62,.62],[.38,.38]],{m:16});
-   const legs=[[-.36,.56,0,0],[.36,.56,PI,0],[-.36,-.6,PI,1],[.36,-.6,0,1]].map(([x,z,ph,b])=>{const L=zLeg(g,x,.78,z,.78,.16,m,'paw',ph,{back:b,bend:.03});for(let c=0;c<3;c++)FM(new THREE.ConeGeometry(.018,.06,5),PLAIN(0xf0e6d0),L.p,[(c-1)*.06,-.74,.3],[PI/2,0,0],0);return L});
+   /* AF : pattes qui partent de l'intérieur du corps (avant : le haut plat des pattes dépassait sous le ventre, « mal intégrées ») ; plus épaisses, un peu rentrées */
+   const legs=[[-.27,.5,0,0],[.27,.5,PI,0],[-.27,-.58,PI,1],[.27,-.58,0,1]].map(([x,z,ph,b])=>{const L=zLeg(g,x,1.12,z,1.12,.19,m,'paw',ph,{back:b,bend:.03,thick:1.45});for(let c=0;c<3;c++)FM(new THREE.ConeGeometry(.02,.065,5),PLAIN(0xf0e6d0),L.p,[(c-1)*.07,-1.08,.33],[PI/2,0,0],0);return L});
    const hd=G(g,[0,1.32,1.0]);zSw(hd,m,[[0,.05,-.2],[0,.06,.02],[0,-.03,.24],[0,-.08,.4]],[[.24,.24],[.36,.33],[.22,.19],[.13,.11]],{m:14});zEllip(hd,mz,[0,-.08,.32],[.15,.11,.12],0);FM(SPH(.06,8,6),PLAIN(0x1f1c24),hd,[0,-.03,.45],null,0).scale.set(1.2,.8,.9);
    [-1,1].forEach(s=>{FM(SPH(.1,8,6),m,hd,[s*.26,.27,-.06],null,.002).scale.z=.6;FM(SPH(.06,6,5),mz,hd,[s*.26,.27,-.02],null,0).scale.z=.5;zEye(hd,s*.15,.11,.26,.05,s*.3);zBlush(hd,s*.24,-.03,.24,.05,s*.6)});
    const top=G(hd,[0,.36,-.02]);const tl=G(g,[0,1.05,-.95]);zEllip(tl,m,[0,0,0],[.08,.08,.06],0);tl.userData.tip=tl;const back=G(g,[0,1.82,.1]);

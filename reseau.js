@@ -135,14 +135,19 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
   RNET.others.forEach(o=>{const d=o.d,g=o.g;
     /* AC1 : position prévue = dernière reçue + vitesse × temps écoulé (0,45 s au plus) ; avant, la copie d'un joueur qui court ou vole restait en retard puis sautait */
     /* AD4 : on devine moins loin (0,25 s au plus, 1,2 m au plus) : quand le copain s'arrête net, sa copie ne revient presque plus en arrière */
-    const age=Math.min(.25,Math.max(0,performance.now()/1000-(o.rt||0)));let lx=(o.vx||0)*age,lz=(o.vz||0)*age;const ll=Math.hypot(lx,lz);if(ll>1.2){lx*=1.2/ll;lz*=1.2/ll}const pt=_pt.set(o.tgt.x+lx,o.tgt.y,o.tgt.z+lz);
-    /* AD4 : si la copie doit reculer (cible derrière elle), elle glisse vite sans faire de pas : plus de « course à l'envers » */
-    const bx=pt.x-g.position.x,bz=pt.z-g.position.z,bl=Math.hypot(bx,bz),fw=bl>.05?(bx*Math.sin(g.rotation.y)+bz*Math.cos(g.rotation.y))/bl:1,back=bl<1.6&&fw<-.3;/* AE1 : seuls les petits retours (prévision un peu trop loin) glissent ; un vrai recul marche à reculons (jambes dans le bon sens) */
+    const age=Math.min(.25,Math.max(0,performance.now()/1000-(o.rt||0)));let lx=(o.vx||0)*age,lz=(o.vz||0)*age;const ll=Math.hypot(lx,lz);if(ll>1.2){lx*=1.2/ll;lz*=1.2/ll}let pt=_pt.set(o.tgt.x+lx,o.tgt.y,o.tgt.z+lz);
+    /* AF (AB2/AD4) : près de moi, on ne devine plus : la copie « prévue » rentrait dans Nova (le copain, lui, était arrêté contre elle chez lui),
+       puis reculait au paquet suivant → image qui saute et course à l'envers. Si la prévision rapproche la copie à moins d'1,3 m de moi, on garde la position reçue. */
+    {const mx_=pl.position.x,mz_=pl.position.z,dP=Math.hypot(pt.x-mx_,pt.z-mz_);if(dP<1.3&&dP<Math.hypot(o.tgt.x-mx_,o.tgt.z-mz_))pt=_pt.copy(o.tgt)}
+    /* sens de la marche d'après la VRAIE direction du copain (o.r) et sa vraie vitesse, pas d'après la copie qui tourne encore :
+       avant, pendant un virage serré, la copie croyait reculer et courait à l'envers. À reculons seulement s'il recule vraiment (volley). */
+    const spR0=Math.hypot(o.vx||0,o.vz||0),fR=spR0>.3?((o.vx||0)*Math.sin(o.r)+(o.vz||0)*Math.cos(o.r))/spR0:1,realBack=fR<-.5;
+    const bx=pt.x-g.position.x,bz=pt.z-g.position.z,bl=Math.hypot(bx,bz),fw=bl>.05?(bx*Math.sin(o.r)+bz*Math.cos(o.r))/bl:1,back=!realBack&&bl<1.6&&fw<-.3;/* petit retour (prévision un peu trop loin) : glisse vite, sans pas */
     let far=g.position.distanceTo(pt);if(far>25)g.position.copy(pt);else g.position.lerp(pt,1-Math.exp(-dt*(back?18:12)));if(back)far=0;
-    let dr=o.r-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*10));
+    let dr=o.r-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*14));
     const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=!meIn&&!d.i&&dd<160;if(!g.visible)return;
     if(o.tag)o.tag.visible=dd<90;if(o.bub){o.bub.visible=dd<40;if(t>o.bubEnd){dropSprite(o.bub);o.bub=null}}
-    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=Math.hypot(o.vx||0,o.vz||0),mv=back?0:far*dt*60>.01||spR>.3?Math.min(1,Math.max(far*2,spR/4)):0;o.ph+=mv*dt*11*(fw<-.3?-1:1);
+    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=Math.hypot(o.vx||0,o.vz||0),mv=back?0:far*dt*60>.01||spR>.3?Math.min(1,Math.max(far*2,spR/4)):0;o.ph+=mv*dt*11*(realBack?-1:1);
     const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,Math.max(spR,far*9)),Math.min(1,dt*5));
     const walkLegs=()=>{if(B.lh0){B.lh0.rotation.set(-s*.55,0,0);B.lh1.rotation.set(s*.55,0,0);B.lk0.rotation.x=Math.max(0,s)*.7;B.lk1.rotation.x=Math.max(0,-s)*.7}if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)};
     /* Y4 : la vraie danse enregistrée, rejouée au même moment */
@@ -157,7 +162,7 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
      Avant, chacun poussait l'autre sur son propre écran → ping-pong entre les deux appareils = image qui saute, puis copies qui reculent. */
   {const P=pl.position,pp=RNET._pp||(RNET._pp=P.clone());
    if(!meIn&&!RIDE.on&&!FRIDE.on&&!(typeof ACCRO!=='undefined'&&ACCRO.on)&&P.distanceTo(pp)<3){const mx=P.x-pp.x,mz=P.z-pp.z;RNET.others.forEach(o=>{const d=o.d;if(!o.g.visible||d.i||d.sb||d.bc)return;
-    const s=Math.max(1,+d.sc||1),r=(d.hr?1.25:.62)*Math.max(s,pl.scale.y||1);const gp=o.tgt;if(Math.abs(P.y-gp.y)>1.7*s)return;let dx=P.x-gp.x,dz=P.z-gp.z,dd=Math.hypot(dx,dz);if(dd>=r)return;
+    const s=Math.max(1,+d.sc||1),r=(d.hr?1.25:.62)*Math.max(s,pl.scale.y||1);const gp=o.g.position;/* AF : contre la copie qu'on VOIT (adoucie), pas contre la dernière position reçue qui saute tous les 0,22 s */if(Math.abs(P.y-gp.y)>1.7*s)return;let dx=P.x-gp.x,dz=P.z-gp.z,dd=Math.hypot(dx,dz);if(dd>=r)return;
     if(dd<1e-3){const a=(ME<o.k?0:PI)+.6;dx=Math.cos(a);dz=Math.sin(a)}else{dx/=dd;dz/=dd}
     const inw=mx*dx+mz*dz;if(inw<0){P.x-=dx*inw;P.z-=dz*inw}
     /* arrivés pile au même endroit (fin de course, téléportation) : on s'écarte doucement, sans à-coup */

@@ -4,17 +4,13 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AE** ; la prochaine s'appellera **AF** (puis AG…).
+Codes des listes : liste en cours **AF** ; la prochaine s’appellera **AG** (puis AH…).
 
-## À corriger (page Vérifications, réponses de 15 h 30, 10 déc.)
-- [ ] AB2 (Pas OK) : à plusieurs, « dès qu'on se rapproche les images sautent, et on marche à l'envers un peu plus tard ».
-- [ ] AD4 (Pas OK) : course à l'envers « ni pour les copains ni pour mon propre personnage, c'est aléatoire » → ça arrive aussi à SA Nova, pas seulement aux copies. Lien probable avec AB2 et AD3 (« le problème vient de la proximité avec les autres utilisateurs ») : chercher du côté de la collision entre joueurs (`RNET._pp`, reseau.js) qui touche la direction de Nova.
-- [ ] AE7 (Pas OK) : « Code secret » (Actions) n'ouvre que le clavier des chiffres sur le téléphone → impossible de taper un code cadeau en lettres. Mettre un clavier normal (lettres + chiffres).
-- [ ] AE6 (validé, remarque) : course de la plage : l'arrivée est cachée derrière une colline qu'on traverse, et la colline disparaît quand on passe l'arrivée → aplanir / déplacer la colline ou l'arrivée.
+## Liste AF (10 déc., réponses de 15 h 30 + demande ours)
+Faits en v157 (à valider sur la page Vérifications) : AB2, AD4 (avec AE3 bis), AE7, AF1 (colline de la plage), AF2 (pattes de l'ours).
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
-- [ ] AE3 bis : « vole à l'envers après le 1er anneau » : d'après elle (AD3), ça vient de la proximité avec les autres joueurs → à traiter avec AB2/AD4 ci-dessus.
 - [ ] AE9 Textures de nouveau noires sur son téléphone : deux fuites de mémoire corrigées (crottins, chevaux des copains) ; si ça revient, noter après combien de temps et où.
 - [ ] Si elle veut encore mieux : un vrai galop d'UN seul cheval (aucun enregistrement libre trouvé sur Wikimedia Commons ; seulement un galop de 6 chevaux mélangés).
 
