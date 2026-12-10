@@ -53,6 +53,14 @@
 - [x] X5 (v138, fait) À faire valider. Même fusionnée, le compagnon doit toujours nous suivre, et non disparaître.
 - [x] X6 (v138, fait : en vol, plus de boutons pour ce qui est au sol ni « Prendre » ; seuls restent les jeux du ciel — étoiles, anneaux de la licorne ; une fois posé, tout revient) À faire valider. En survolant des éléments interactifs au sol, le jeu propose de les faire : ne plus le proposer.
 
+## Liste Y (10 déc.) — volley, plan, à plusieurs joueurs, course, téléphone (à faire)
+- [ ] Y1 Volley : pendant une partie, le personnage reste toujours tourné face au filet ; on se déplace sans tourner (reculer = marche arrière, pas de côté à gauche/droite, avancer vers le filet) ; quand on quitte le volley, on revient au déplacement normal.
+- [ ] Y2 Le terrain de volley de la plage n'est pas indiqué sur le plan (à ajouter, avec téléportation, via `DESTX`/`ZONEX`).
+- [ ] Y3 Voiliers à plusieurs : les autres joueurs sont bien assis, mais flottent juste au-dessus de leur voilier au lieu d'être dedans (suite de X2).
+- [ ] Y4 Quand on regarde un autre joueur : ses accessoires ne bougent pas (ailes, paillettes…), on ne voit pas sa posture exacte (le salut des Actions marche, mais la danse montrée n'est pas sa danse enregistrée, et beaucoup d'autres postures manquent), et on ne voit pas son compagnon.
+- [ ] Y5 Quand on court, aller deux fois plus vite.
+- [ ] Y6 Téléphone en paysage et plein écran : le haut du menu « Actions » est coupé (on ne le voit pas).
+
 ## Liste W (10 déc.) — lac, plage, train, pose en vol (faite en v137, à faire valider)
 - [x] W1 (v137, fait : à pied ou à la licorne ailée, en vol on passe au-dessus du lac) À faire valider. On doit pouvoir survoler le lac.
 - [x] W2 (v137, fait : on entre dans le lac en marchant, on a pied au bord puis on nage ; on passe sous les ponts à la nage ; en vol, « Descendre » au-dessus de l'eau = on plonge dans le lac) À faire valider. On doit pouvoir nager dans le lac.
