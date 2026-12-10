@@ -68,6 +68,8 @@ function vbJoin(e){if(FRIDE.on||RIDE.on){toast('Descends d’abord pour jouer au
   pl.position.set(VB.x+rnd(-1,1),0,VB.z+vbSide(e)*4);yaw=e==='A'?0:PI;cy=yaw+PI;vy=0;
   if(fresh)setTimeout(()=>vbServe(vbOther(e),{sc:{A:0,B:0},win:null}),300);
   toast('🏐 Tu joues chez les '+VBN[e]+' ! Cours sous le ballon (cercle blanc au sol) pour le renvoyer. '+VB.WIN+' points pour gagner.');vbHud()}
+/* Y1 : pendant la partie, Nova reste face au filet (game.js FACELOCK) : on recule à reculons, on se déplace de côté */
+{const _fl=FACELOCK;FACELOCK=()=>VB.me&&AREA==='out'?(VB.me==='A'?0:PI):(_fl?_fl():null)}
 function vbLeave(msg){if(!VB.me)return;vbWrite({['players/'+vbMe()]:null});VB.me=null;vbHud();if(msg)toast(msg)}
 /* ---------- tableau du score ---------- */
 const VBH=document.createElement('div');VBH.style.cssText='position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(255,250,240,.92);border-radius:14px;padding:5px 14px;font:700 15px system-ui,sans-serif;color:#2a2733;box-shadow:0 2px 8px #0003;pointer-events:none;text-align:center';VBH.hidden=true;document.body.appendChild(VBH);
@@ -101,6 +103,9 @@ VILLAGE.anim.push(t=>{const now=performance.now()/1000,dt=clamp(now-(VB.tt||now)
   if(bp.u>=1){if(VB.landK!==b.k){VB.landK=b.k;VB.landT=now;PN.burst(b.x1,.15,b.z1,12,1.2,{c:0xe9d39a,s:.07,life:.5,g:5})}
     const rec=vbTeam(b.s),writer=rec[0]||vbHost();
     if((writer===me&&now-VB.landT>.6&&VB.wrote!==b.k)||(me===vbHost()&&now-VB.landT>4&&VB.wrote!==b.k)){VB.wrote=b.k;vbPoint()}}});
+/* Y2 : le terrain sur le plan (téléportation à côté du panneau) et son nom de lieu */
+DESTX.push(()=>['🏐 Volley de la plage',VB.x-VB.hx-3.4,VB.z+1.5,'#ff8a3a']);
+ZONEX.push((x,z)=>Math.abs(x-VB.x)<VB.hx+2&&Math.abs(z-VB.z)<VB.hl+2?'Volley de la plage':null);
 /* ---------- actions près du terrain ---------- */
 CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||RIDE.on)return [];const x=pl.position.x,z=pl.position.z;if(Math.abs(x-VB.x)>VB.hx+4||Math.abs(z-VB.z)>VB.hl+4)return [];vbSub();
   if(VB.me)return [{label:'🔄 Changer d’équipe ('+VBN[vbOther(VB.me)]+')',prio:5,fn:()=>{const e=vbOther(VB.me);VB.me=e;vbWrite({['players/'+vbMe()+'/e']:e});toast('Tu joues maintenant chez les '+VBN[e]+' !')}},{label:'🚪 Quitter le volley',prio:6,fn:()=>vbLeave('À bientôt sur le terrain !')}];

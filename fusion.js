@@ -143,7 +143,7 @@ Object.assign(FUSAB,{'Girafe':{s:1.6,t:'court sur ses longues jambes'},'Zèbre':
 /* ailes : une forme différente selon le compagnon */
 function fusWingStyle(name){if(/Morpho|Monarque|Papillon/.test(name))return 'pap';if(/Dragon/.test(name))return 'dragon';if(name==='Licorne')return 'licorne';return 'plumes'}
 function fusWings(name,cc){const g=G(sp,[0,.3,-.15]),st=fusWingStyle(name);
-  [-1,1].forEach(s=>{const w=G(g);w.userData.s=s;
+  [-1,1].forEach(s=>{const w=G(g);w.userData.s=s;/* Y4 : battement sur les copies des joueurs en ligne */w.userData.npcAnim=(w_,dt,t,st)=>{const f=st.air?Math.sin(t*9)*.6:Math.sin(t*2)*.15;w_.rotation.y=w_.userData.s*(.3+f)};
     const shp=(pts,sc=1)=>{const sh=new THREE.Shape();sh.moveTo(0,0);let i=0;for(;i+3<pts.length;i+=4)sh.quadraticCurveTo(s*pts[i]*sc,pts[i+1]*sc,s*pts[i+2]*sc,pts[i+3]*sc);if(i+1<pts.length)sh.quadraticCurveTo(s*pts[i]*sc,pts[i+1]*sc,0,0);return new THREE.ShapeGeometry(sh,14)};
     /* couches d'une aile : toutes dans le même plan, l'ordre est donné par polygonOffset (visible des deux côtés) */const PO=(z)=>{const k=Math.round(z*1000)+5;return {polygonOffset:true,polygonOffsetFactor:-k,polygonOffsetUnits:-k*4}};
     const mesh=(geo,c,z,op=1)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial(Object.assign({color:c,side:THREE.DoubleSide,transparent:op<1,opacity:op},PO(z))));w.add(m);return m};
@@ -169,6 +169,6 @@ function fusWings(name,cc){const g=G(sp,[0,.3,-.15]),st=fusWingStyle(name);
    la fusion, puis on la remet (les mains/pieds en pattes et la couleur des cheveux aussi). */
 {const _sn=snapNpc;snapNpc=function(cfg){const rf=cfg&&cfg.fus&&PETS.some(p=>p.n===cfg.fus)?cfg.fus:null;if(!FUS.on&&!rf)return _sn(cfg);
   /* X4 : un joueur en ligne en fusion : on fabrique sa fusion sur le modèle de Nova juste avant la copie, puis on l'enlève */
-  const tmp=[],kk=FUS.keep;if(rf)cfg=Object.assign({},cfg,{pre:()=>{try{tmp.push(...fuseLook(rf),...fuseBody(rf));if(FUSAB[rf]&&FUSAB[rf].fly){const D=PETS.find(p=>p.n===rf)||{};tmp.push(fusWings(rf,FUSCOL[rf]||[D.fur||0xffffff,D.belly||0xffffff]))}}catch(e){console.warn('fusion copain',e)}}});const hid=[];(FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{if(o&&o.parent){hid.push([o,o.parent]);o.parent.remove(o)}});
+  const tmp=[],kk=FUS.keep;if(rf)cfg=Object.assign({},cfg,{pre:()=>{try{tmp.push(...fuseLook(rf),...fuseBody(rf));if(FUSAB[rf]&&FUSAB[rf].fly){const D=PETS.find(p=>p.n===rf)||{};tmp.push(fusWings(rf,FUSCOL[rf]||[D.fur||0xffffff,D.belly||0xffffff]))}tmp.forEach((o,i)=>{if(o.userData&&o.userData.tail)o.userData.npcAnim=(g,dt,t,st)=>{g.rotation.y=Math.sin(t*3+i)*.25*(1+Math.min(1,st.spd*.3));g.rotation.x=Math.sin(t*2.2+i)*.08}})}catch(e){console.warn('fusion copain',e)}}});const hid=[];(FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{if(o&&o.parent){hid.push([o,o.parent]);o.parent.remove(o)}});
   const keep={};['hand','foot','sole'].forEach(k=>keep[k]=RG[k].map(m=>m.material));const hc=hairCol,hi=hairIdx;
   try{return _sn(cfg)}finally{tmp.forEach(o=>o.parent&&o.parent.remove(o));FUS.keep=kk;hid.forEach(([o,p])=>p.add(o));['hand','foot','sole'].forEach(k=>RG[k].forEach((m,i)=>m.material=keep[k][i]));hairCol=hc;applyHair(hi);lastFace='';face('normal')}}}

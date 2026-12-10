@@ -53,13 +53,13 @@
 - [x] X5 (v138, fait) À faire valider. Même fusionnée, le compagnon doit toujours nous suivre, et non disparaître.
 - [x] X6 (v138, fait : en vol, plus de boutons pour ce qui est au sol ni « Prendre » ; seuls restent les jeux du ciel — étoiles, anneaux de la licorne ; une fois posé, tout revient) À faire valider. En survolant des éléments interactifs au sol, le jeu propose de les faire : ne plus le proposer.
 
-## Liste Y (10 déc.) — volley, plan, à plusieurs joueurs, course, téléphone (à faire)
-- [ ] Y1 Volley : pendant une partie, le personnage reste toujours tourné face au filet ; on se déplace sans tourner (reculer = marche arrière, pas de côté à gauche/droite, avancer vers le filet) ; quand on quitte le volley, on revient au déplacement normal.
-- [ ] Y2 Le terrain de volley de la plage n'est pas indiqué sur le plan (à ajouter, avec téléportation, via `DESTX`/`ZONEX`).
-- [ ] Y3 Voiliers à plusieurs : les autres joueurs sont bien assis, mais flottent juste au-dessus de leur voilier au lieu d'être dedans (suite de X2).
-- [ ] Y4 Quand on regarde un autre joueur : ses accessoires ne bougent pas (ailes, paillettes…), on ne voit pas sa posture exacte (le salut des Actions marche, mais la danse montrée n'est pas sa danse enregistrée, et beaucoup d'autres postures manquent), et on ne voit pas son compagnon.
-- [ ] Y5 Quand on court, aller deux fois plus vite.
-- [ ] Y6 Téléphone en paysage et plein écran : le haut du menu « Actions » est coupé (on ne le voit pas).
+## Liste Y (10 déc.) — volley, plan, à plusieurs joueurs, course, téléphone (faite en v139, à faire valider)
+- [x] Y1 (v139, fait : pendant une partie, Nova reste tournée vers le filet ; reculer = marche arrière un peu moins vite, gauche/droite = pas chassés ; en quittant le volley, déplacement normal) À faire valider. Volley : pendant une partie, le personnage reste toujours tourné face au filet ; on se déplace sans tourner (reculer = marche arrière, pas de côté à gauche/droite, avancer vers le filet) ; quand on quitte le volley, on revient au déplacement normal.
+- [x] Y2 (v139, fait : « 🏐 Volley de la plage » dans la liste du plan, téléportation à côté du panneau ; nom du lieu affiché sur le terrain) À faire valider. Le terrain de volley de la plage n'est pas indiqué sur le plan (à ajouter, avec téléportation, via `DESTX`/`ZONEX`).
+- [x] Y3 (v139, corrigé : le corps des copains n'était pas abaissé dans le voilier comme le sien) À faire valider à 2 appareils. Voiliers à plusieurs : les autres joueurs sont bien assis, mais flottent juste au-dessus de leur voilier au lieu d'être dedans (suite de X2).
+- [x] Y4 (v139, fait : les copains envoient leur posture exacte (assis, en vol, actions, objets en main…), leur vraie danse est rejouée au même rythme, leurs ailes/paillettes/traînées/accessoires bougent, et leur compagnon les suit) À faire valider à 2 appareils. Quand on regarde un autre joueur : ses accessoires ne bougent pas (ailes, paillettes…), on ne voit pas sa posture exacte (le salut des Actions marche, mais la danse montrée n'est pas sa danse enregistrée, et beaucoup d'autres postures manquent), et on ne voit pas son compagnon.
+- [x] Y5 (v139, fait : course 4,2 → 8,4 m/s, jambes plus rapides) À faire valider. Quand on court, aller deux fois plus vite.
+- [x] Y6 (v139, fait : le menu ne dépasse plus en haut de l'écran ; s'il est trop grand, il devient moins haut et on le fait défiler ; 4 colonnes sur les grands téléphones en paysage) À faire valider sur le téléphone. Téléphone en paysage et plein écran : le haut du menu « Actions » est coupé (on ne le voit pas).
 
 ## Liste W (10 déc.) — lac, plage, train, pose en vol (faite en v137, à faire valider)
 - [x] W1 (v137, fait : à pied ou à la licorne ailée, en vol on passe au-dessus du lac) À faire valider. On doit pouvoir survoler le lac.

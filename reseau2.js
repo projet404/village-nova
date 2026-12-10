@@ -12,6 +12,7 @@ const ref=RNET.ref,ME=RNET.ME,TS=RNET.TS,modal=RNET.modal;
 RNET.ext.hr=()=>RIDE.on&&RIDE.h?RIDE.h.id:null;
 RNET.ext.bc=()=>{const D=typeof BIGF!=='undefined'&&BIGF.drv;if(!D||!D.on||!D.me)return null;const p=D.me.g.position;return [+p.x.toFixed(2),+p.z.toFixed(2),+D.me.h.toFixed(2)]};
 RNET.ext.sb=()=>FRIDE.on==='voilier'&&SAIL.b?[+SAIL.b.g.position.x.toFixed(1),+SAIL.b.g.position.z.toFixed(1),+SAIL.yaw.toFixed(2),SAIL.b.i|0]:null;
+/* Y4 : compagnon sorti [numéro, forme] */RNET.ext.pt=()=>typeof pet!=='undefined'&&pet&&pet.root&&pet.root.parent&&pet.root.visible!==false&&pet.idx!=null?[pet.idx|0,pet.st|0]:null;
 /* X4 : taille (effets géant / mini) */RNET.ext.sc=()=>Math.abs(pl.scale.y-1)>.04?+pl.scale.y.toFixed(2):null;
 /* ---------- 2. chevaux, autos, voiliers des autres ---------- */
 function horseOf(id){let h;if(id==='Arc-en-ciel'&&typeof licWings==='function'){h=buildHorse(0xffffff,0xff00fe,id,0xfff4fb);const mm=h.tl.children.find(o=>o.isMesh).material;let k=0;
@@ -27,7 +28,7 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
     else if(o.horse){g.remove(o.horse.root);o.horse=null}
     /* X4 : taille du copain (géant / mini) */const c=o.nova;{const s=+d.sc||1;if(c&&Math.abs(c.scale.y-s)>.001)c.scale.setScalar(s);if(o.tag)o.tag.position.y=1.98*Math.max(1,s)}
     /* X2 : assis dans son voilier (jambes allongées, mains sur la barre et l'écoute, comme chez soi) */if(c&&c.visible&&!d.hr&&!d.bc&&(d.sb||d.a==='fsail')){const B=c.userData.B;
-      if(B.lh0){B.lh0.rotation.set(-1.45,0,-.14);B.lh1.rotation.set(-1.45,0,.14);B.lk0.rotation.x=.5;B.lk1.rotation.x=.5}
+      if(B.lh0){B.lh0.rotation.set(-1.45,0,-.14);B.lh1.rotation.set(-1.45,0,.14);B.lk0.rotation.x=.5;B.lk1.rotation.x=.5}/* Y3 : assis DANS le voilier (le corps descend comme chez soi) */if(B.body)B.body.position.y=.01;
       if(B.as0){B.as0.rotation.set(-1.1+Math.sin(t*.8)*.08,0,-.25);B.as1.rotation.set(-.35,0,.55);B.ae0.rotation.x=-.6;B.ae1.rotation.x=-.9}if(B.pel)B.pel.position.y=.96}
     /* assis (cheval ou auto tamponneuse) */if(c&&c.visible&&(d.hr||d.bc)){const B=c.userData.B;if(B.lh0){B.lh0.rotation.set(-1.35,0,-.35);B.lh1.rotation.set(-1.35,0,.35);B.lk0.rotation.x=1.3;B.lk1.rotation.x=1.3}
       if(B.as0){B.as0.rotation.set(-.8,0,-.1);B.as1.rotation.set(-.8,0,.1);B.ae0.rotation.x=-.5;B.ae1.rotation.x=-.5}}
@@ -36,12 +37,16 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
       else if(car){car.net=null;car.nt=null}}
     /* voilier (X1 : même voilier que le copain, et celui du port est caché chez moi) */if(d.sb&&!d.i&&typeof BEACH!=='undefined'){const bi=d.sb[3]|0;if(o.boat&&o.boatI!==bi){freeObj(o.boat);o.boat=null}if(!o.boat){o.boat=boatOf(bi);o.boatI=bi;o.boat.position.x=d.sb[0];o.boat.position.z=d.sb[1]}const b=o.boat,[x,z,y]=d.sb;b.position.x+=(x-b.position.x)*Math.min(1,dt*6);b.position.z+=(z-b.position.z)*Math.min(1,dt*6);
       let dr=(y+PI/2)-b.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));b.rotation.y+=dr*Math.min(1,dt*6);b.visible=g.visible||Math.hypot(x-pl.position.x,z-pl.position.z)<160}
-    else if(o.boat){freeObj(o.boat);o.boat=null}});
+    else if(o.boat){freeObj(o.boat);o.boat=null}
+    /* Y4 : le compagnon du copain le suit */{const pk=d.pt&&!d.i&&Array.isArray(d.pt)?d.pt.join(':'):null;
+      if(o.petK!==pk){if(o.pet){freeObj(o.pet.root);o.pet=null}o.petK=pk;if(pk){try{o.pet=buildPetModel(d.pt[0]|0,d.pt[1]|0);S.add(o.pet.root);o.pet.root.position.set(g.position.x+.8,0,g.position.z-.6)}catch(e){console.warn('compagnon copain',e);o.pet=null}}}
+      if(o.pet){const P=o.pet,vis=g.visible&&Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z)<70;P.root.visible=vis;
+        if(vis){const keep=pet,sw=U.uSway3.value.clone();pet=P;try{updatePet(dt,t,{pos:g.position,yaw:g.rotation.y,spd:o.vs||0,act:d.a||null,jumped:false})}catch(e){}finally{pet=keep;U.uSway3.value.copy(sw)}if(!P.fly)collide(P.root.position,.2,'out')}}}});
   /* X1 : un voilier pris par un copain n'est plus au port chez moi (sinon deux voiliers l'un dans l'autre) ; les voiliers des copains sont des obstacles */
   if(typeof BEACH!=='undefined'&&typeof SAILX!=='undefined'){SAILX.length=0;const used=new Set();RNET.others.forEach(o=>{if(o.boat){used.add(o.boatI);SAILX.push(o.boat)}});
     BEACH.boats.forEach(q=>{const tk=used.has(q.i)&&q!==SAIL.b;if(tk!==!!q.taken){q.taken=tk;q.g.visible=!tk;if(tk){q.g.position.copy(q.home);q.g.rotation.set(0,0,0)}}})}
   /* nettoyage : joueur parti */if(typeof BIGF!=='undefined')BIGF.cars.forEach(k=>{if(k.net&&![...RNET.others.values()].includes(k.net)){k.net=null;k.nt=null}})});
-{const _del=RNET.others.delete.bind(RNET.others);RNET.others.delete=function(k){const o=RNET.others.get(k);if(o&&o.boat){freeObj(o.boat);o.boat=null}return _del(k)}}
+{const _del=RNET.others.delete.bind(RNET.others);RNET.others.delete=function(k){const o=RNET.others.get(k);if(o&&o.boat){freeObj(o.boat);o.boat=null}if(o&&o.pet){freeObj(o.pet.root);o.pet=null}return _del(k)}}
 /* ---------- 3. les copains sur le plan ---------- */
 DESTX.push(()=>{const a=[];RNET.others.forEach(o=>{const d=o.d||{};if(d.x==null)return;a.push(['👫 '+(d.n||'?'),+d.x+1.2,+d.z+1.2,'#3346c8'])});return a});
 /* ---------- 4. course de voiliers en ligne ---------- */

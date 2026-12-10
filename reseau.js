@@ -84,10 +84,14 @@ function inside(){return AREA!=='out'||!!inRoom}
 setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPosition(wv);pl.getWorldQuaternion(wq);we.setFromQuaternion(wq,'YXZ');
   const d={x:+wv.x.toFixed(2),y:+wv.y.toFixed(2),z:+wv.z.toFixed(2),r:+we.y.toFixed(2),a:act&&act.id||'',i:inside()?1:0,m:RIDE.on?'r':(typeof SWIM!=='undefined'&&SWIM.on?'s':'')},o=RNET.sent;
   /* champs ajoutés par d'autres fichiers (reseau2.js : cheval, auto tamponneuse, voilier…) */for(const k in RNET.ext){let v=null;try{v=RNET.ext[k]()}catch(e){}if(v!=null)d[k]=v}
+  /* Y4 : posture exacte (sauf marche simple, refaite chez les autres) ; la danse est rejouée chez eux à partir de son temps */
+  try{if(act&&act.id==='danse')d.at=+act.t.toFixed(1);else{const air=pl.position.y>groundNow+.05,walk=spd>.4&&!air;
+    const simple=!act&&!useHold&&!carried&&!aiming&&!air&&!SWIM.on&&!RIDE.on&&!FRIDE.on&&!(typeof heldItem==='function'&&heldItem())&&!(typeof ANTR!=='undefined'&&ANTR.a);
+    if(!simple){d.P=poseEnc();if(walk)d.W=1}}if(useHold)d.uh=String(useHold)}catch(e){}
   const xs=JSON.stringify(Object.keys(RNET.ext).map(k=>d[k]));d._x=xs;
-  const moved=d._x!==o._x||Math.hypot(d.x-(o.x||0),d.z-(o.z||0),d.y-(o.y||0))>.04||Math.abs(d.r-(o.r||0))>.05||d.a!==o.a||d.i!==o.i||d.m!==o.m;
+  const moved=d.P!==o.P||d.uh!==o.uh||d._x!==o._x||Math.hypot(d.x-(o.x||0),d.z-(o.z||0),d.y-(o.y||0))>.04||Math.abs(d.r-(o.r||0))>.05||d.a!==o.a||d.i!==o.i||d.m!==o.m;
   if(!moved&&now-RNET.lastSend<5000)return;RNET.lastSend=now;RNET.sent=d;
-  const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS},d);delete up._x;for(const k in RNET.ext)if(up[k]==null)up[k]=null;if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
+  const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS},d);delete up._x;for(const k in RNET.ext)if(up[k]==null)up[k]=null;['P','W','at','uh'].forEach(k=>{if(up[k]==null)up[k]=null});if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
   /* Q5 : mes maisons (pour « Maison de … » sur le plan des autres) */{const hk=JSON.stringify(myHouses());if(hk!==RNET.hk){RNET.hk=hk;up.H=JSON.parse(hk)}}
   meRef.update(up).catch(()=>{})},220);
 
@@ -104,13 +108,15 @@ function netPop(txt){const d=document.createElement('div');d.textContent=txt;NPO
 const BQ=[];let building=false;
 function buildNext(){if(building||!BQ.length)return;const sh=q('sheet');if(sh&&!sh.hidden){setTimeout(buildNext,1500);return}
   building=true;const o=BQ.shift();setTimeout(()=>{try{if(RNET.others.get(o.k)===o&&o.d&&o.d.L){const L_=o.d.L,cfg={ch:L_.ch,o:OUT[L_.o]?L_.o:0,oc:L_.oc,h:HAIRS[L_.h]?L_.h:0,hc:L_.hc,acc:L_.acc||[],e:L_.e,sc:1,fus:L_.f||null};
-      const c=snapNpc(cfg);if(o.nova){freeObj(o.nova)}o.nova=c;o.g.add(c);o.lookK=JSON.stringify(L_)}}catch(e){console.warn('joueur',e)}building=false;buildNext()},120)}
+      cfg.full=1;/* Y4 : copie complète (posture exacte, pièces animées) */const c=snapNpc(cfg);if(o.nova){npcFree(o.nova)}o.nova=c;o.g.add(c);o.lookK=JSON.stringify(L_)}}catch(e){console.warn('joueur',e)}building=false;buildNext()},120)}
 function upd(k,d){if(k===ME||!d)return;const wasKnown=RNET.others.has(k);if(d.t&&Date.now()-d.t>120e3&&!RNET.others.has(k))return;let o=RNET.others.get(k);
   if(!o){o={k,d:{},g:G(S,[d.x||0,d.y||0,d.z||0]),ph:Math.random()*6,tgt:new V3(d.x||0,d.y||0,d.z||0),r:d.r||0};RNET.others.set(k,o);o.d=d;
     o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag);netPop('🟢 '+(d.n||'Un joueur')+' est connecté(e)')}
   else{if(d.L==null&&o.d.L)d.L=o.d.L;if(d.H==null&&o.d.H)d.H=o.d.H;if(d.n!==o.d.n){dropSprite(o.tag);o.tag=label(d.n||'?','rgba(51,70,200,.88)','#fff');o.tag.position.y=1.98;o.g.add(o.tag)}o.d=d}
+  /* Y4 */if(d.P!==(o.pP||null)){o.pP=d.P||null;o.pa=d.P?String(d.P).split(',').map(Number):null}
+  if(d.a==='danse'){const t0=performance.now()/1000-(+d.at||0);if(o.dt0==null||o.dA!=='danse'||Math.abs(t0-o.dt0)>.4)o.dt0=t0}o.dA=d.a;
   o.tgt.set(d.x||0,d.y||0,d.z||0);o.r=d.r||0;if(d.L&&JSON.stringify(d.L)!==o.lookK&&!BQ.includes(o)){BQ.push(o);buildNext()}btnCount();if(!wasKnown)renderPan();else panSoon()}
-function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.remove(o.g);dropSprite(o.tag);dropSprite(o.bub);freeObj(o.g);netPop('🔴 '+(o.d.n||'Un joueur')+' s’est déconnecté(e)');btnCount();if(tab==='j')renderPan();
+function del(k){const o=RNET.others.get(k);if(!o)return;RNET.others.delete(k);S.remove(o.g);if(o.nova){npcFree(o.nova);o.nova=null}dropSprite(o.tag);dropSprite(o.bub);freeObj(o.g);netPop('🔴 '+(o.d.n||'Un joueur')+' s’est déconnecté(e)');btnCount();if(tab==='j')renderPan();
   if(RNET.trade&&RNET.trade.other===k)tradeEnd('Le joueur s’est déconnecté.')}
 const JR=ref('monde/joueurs');JR.on('child_added',s=>upd(s.key,s.val()));JR.on('child_changed',s=>upd(s.key,s.val()));JR.on('child_removed',s=>del(s.key));
 let lastT=0;
@@ -120,12 +126,15 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
     const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=!meIn&&!d.i&&dd<160;if(!g.visible)return;
     if(o.tag)o.tag.visible=dd<90;if(o.bub){o.bub.visible=dd<40;if(t>o.bubEnd){dropSprite(o.bub);o.bub=null}}
     const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const mv=far*dt*60>.01?Math.min(1,far*2):0;o.ph+=mv*dt*11;
-    const s=mv?Math.sin(o.ph):0,wave=d.a==='salut',dance=d.a==='danse'||d.a==='dab';
-    if(B.lh0){B.lh0.rotation.set(-s*.55,0,0);B.lh1.rotation.set(s*.55,0,0);B.lk0.rotation.x=Math.max(0,s)*.7;B.lk1.rotation.x=Math.max(0,-s)*.7}
-    if(B.as0){if(dance){B.as0.rotation.set(-2.4+Math.sin(t*8)*.4,0,-.3);B.as1.rotation.set(-2.4-Math.sin(t*8)*.4,0,.3);B.ae0.rotation.x=-.4;B.ae1.rotation.x=-.4}
-      else if(wave){B.as0.rotation.set(-.2,0,-.15);B.as1.rotation.set(-.2,0,2.1+Math.sin(t*9)*.35);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.5}
-      else{B.as0.rotation.set(s*.45,0,-.12);B.as1.rotation.set(-s*.45,0,.12);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.25}}
-    if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)+(dance?Math.abs(Math.sin(t*6))*.08:0)});
+    const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,far*9),Math.min(1,dt*5));
+    const walkLegs=()=>{if(B.lh0){B.lh0.rotation.set(-s*.55,0,0);B.lh1.rotation.set(s*.55,0,0);B.lk0.rotation.x=Math.max(0,s)*.7;B.lk1.rotation.x=Math.max(0,-s)*.7}if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)};
+    /* Y4 : la vraie danse enregistrée, rejouée au même moment */
+    if(d.a==='danse'&&B.body){poseRest(B);danseApply({AR:{sh:B.as0,e:B.ae0,hd:B.hd0,s:arms[0].s},AL:{sh:B.as1,e:B.ae1,hd:B.hd1,s:arms[1].s},pel:B.pel,sp:B.sp,hg:B.hg,legs:[{h:B.lh0,k:B.lk0},{h:B.lh1,k:B.lk1}],body:B.body},Math.max(0,t-(o.dt0||t))/.38);o.pk=1}
+    /* Y4 : posture exacte envoyée par le joueur (assis, en vol, actions, objets en main…) */
+    else if(o.pa&&B.body){poseDec(B,o.pa,o.pk?1-Math.exp(-dt*14):1);o.pk=1;if(d.W)walkLegs()}
+    else{if(o.pk){poseRest(B);o.pk=0}walkLegs();if(B.as0){B.as0.rotation.set(s*.45,0,-.12);B.as1.rotation.set(-s*.45,0,.12);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.25}}
+    if(wave&&B.as0){B.as0.rotation.set(-.2,0,-.15);B.as1.rotation.set(-.2,0,2.1+Math.sin(t*9)*.35);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.5}
+    /* Y4 : ailes, paillettes, traînées… de la copie */if(dd<45&&c.userData.fx){const gy=typeof outH==='function'?outH(g.position.x,g.position.z):0;npcFx(c,dt,t,{spd:o.vs,air:!d.sb&&!d.hr&&!d.bc&&g.position.y>gy+.3,useHold:d.uh||null,boost:1})}});
   /* X3 : on ne passe pas au travers des autres joueurs (même arrivés au même endroit : chacun s'écarte de son côté) */
   if(!meIn&&!RIDE.on&&!FRIDE.on&&!(typeof ACCRO!=='undefined'&&ACCRO.on)){const P=pl.position;RNET.others.forEach(o=>{const d=o.d;if(!o.g.visible||d.i||d.sb||d.bc)return;
     const s=Math.max(1,+d.sc||1),r=(d.hr?1.25:.62)*Math.max(s,pl.scale.y||1);const gp=o.g.position;if(Math.abs(P.y-gp.y)>1.7*s)return;let dx=P.x-gp.x,dz=P.z-gp.z,dd=Math.hypot(dx,dz);if(dd>=r)return;

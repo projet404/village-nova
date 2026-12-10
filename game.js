@@ -2,7 +2,7 @@
 /* ===== game: input, wardrobe UI, actions, poses, aiming, loop ===== */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let SPEEDMUL=1,JUMPMUL=1;const CTXP=[];
+let SPEEDMUL=1,JUMPMUL=1;/* Y1 : FACELOCK() → angle à garder (ex. volley : face au filet) ou null ; MVLOC = direction du pas vue par Nova (f avant/arrière, s côté) */let FACELOCK=null;const MVLOC={f:1,s:0,on:false},LMV={x:0,z:0};const CTXP=[];
 const toastEl=$('toast');let toastT=0;
 function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.style.opacity=0,2000)}
 
@@ -107,7 +107,15 @@ $('movesBtn').addEventListener('click',()=>{const m=$('moves');m.hidden=!m.hidde
 /* T9 : quand un menu (.moves) est ouvert, body.menuOpen cache les boutons contextuels qui le recouvraient */
 new MutationObserver(()=>{const m=document.querySelector('.moves:not([hidden])'),o=!!m;if(document.body.classList.contains('menuOpen')!==o)document.body.classList.toggle('menuOpen',o);
   /* le menu se place juste au-dessus des boutons qui restent (Interagir, Actions) s'il les chevauche */
-  if(m){m.style.bottom='';const st=$('acts').querySelector('.stack').getBoundingClientRect(),r=m.getBoundingClientRect();if(r.bottom>st.top-6&&r.right>st.left&&r.left<st.right)m.style.bottom=(innerHeight-st.top+8)+'px'}}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
+  if(m)placeMenu(m)}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
+/* Y6 : le menu ne dépasse jamais en haut de l'écran (téléphone en paysage, plein écran) : sinon il devient moins haut et on le fait défiler */
+function placeMenu(m){const S_=m.style;S_.bottom='';S_.maxHeight='';S_.right='';S_.width='';S_.gridTemplateColumns='';const st=$('acts').querySelector('.stack').getBoundingClientRect();let r=m.getBoundingClientRect();
+  const top=8+(parseFloat(getComputedStyle(document.body).getPropertyValue('--sat'))||0);
+  if(r.bottom>st.top-6&&r.right>st.left&&r.left<st.right){/* place au-dessus des boutons s'il y en a assez, sinon (paysage) à gauche des boutons */
+    if(st.top-8-top>=Math.min(m.scrollHeight,innerHeight*.55))S_.bottom=(innerHeight-st.top+8)+'px';
+    else{const w=Math.max(150,st.left-16);S_.right=(innerWidth-st.left+8)+'px';S_.width=Math.min(w,m.scrollWidth)+'px';S_.gridTemplateColumns='repeat(auto-fill,minmax(128px,1fr))'}}
+  r=m.getBoundingClientRect();if(r.top<top){S_.maxHeight=Math.max(120,r.bottom-top)+'px';if(m.getBoundingClientRect().top<top-1)S_.bottom=Math.max(4,innerHeight-top-m.getBoundingClientRect().height)+'px'}}
+addEventListener('resize',()=>{const m=document.querySelector('.moves:not([hidden])');if(m)placeMenu(m)});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;startAct(b.dataset.m);$('moves').hidden=true;$('movesBtn').setAttribute('aria-expanded','false')});
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;baseFov=w/h<.8?52:42;C.fov=baseFov;C.updateProjectionMatrix()}
@@ -122,24 +130,8 @@ function resetPose(){body.position.set(0,.8,0);body.rotation.set(0,0,0);pel.posi
   legs.forEach(l=>{l.h.rotation.set(0,0,0);l.k.rotation.set(0,0,0);l.a.rotation.set(0,0,0)});
   ARM_R.sh.rotation.set(0,0,-.13);ARM_L.sh.rotation.set(0,0,.13);arms.forEach(a=>{a.e.rotation.set(-.15,0,0);a.hd.rotation.set(0,0,0)})}
 const tipV=new V3();
-function pose(t,dt,air){
-  resetPose();let ex='normal';if(RIDE.on)return ridePose(t);if(SWIM.on)return swimPose(t,spd>.3);
-  const w=clamp(spd/1.7,0,1),r=clamp((spd-1.7)/2.5,0,1);
-  phase+=dt*(5.5+3.5*r)*(w>.01?1:0);
-  sp.scale.y=1+.01*Math.sin(t*1.8)*(1-w);hg.rotation.z=.04*Math.sin(t*.8)*(1-w);
-  const one=act&&!act.loop?act:null,p=one?act.t/act.dur:0;
-  if(w>.01&&!(one&&ACRO.has(one.id))){const Am=(.42+.43*r)*w,K=(.6+.8*r)*w;
-    legs.forEach((l,i)=>{const q=phase+i*PI;l.h.rotation.x=-Am*Math.sin(q);l.k.rotation.x=.08*w+K*Math.max(0,Math.cos(q))});
-    if(onStair)legs.forEach((l,i)=>{const q=phase+i*PI,up=Math.max(0,Math.sin(q+.4));l.h.rotation.x-=.75*up*w;l.k.rotation.x+=1.25*up*w;l.a.rotation.x=-.25*up*w});
-    arms.forEach((a,i)=>{const q=phase+i*PI;a.sh.rotation.x=Am*.8*Math.sin(q);a.e.rotation.x=-.15-(.15+1.15*r)*w});
-    ARM_R.sh.rotation.z=-.13-.2*r;ARM_L.sh.rotation.z=.13+.2*r;
-    pel.position.y=.95+(.02+.04*r)*w*Math.abs(Math.cos(phase))-.04*r;pel.rotation.y=.08*w*Math.sin(phase);sp.rotation.y=-.12*w*Math.sin(phase);
-    sp.rotation.x=.22*r;hg.rotation.x=-.13*r;
-  }else if(act&&act.loop){const id=act.id;
-    if(id==='salut'){ARM_L.sh.rotation.z=2.1;ARM_L.sh.rotation.x=-.2;ARM_L.e.rotation.set(0,0,.5+.45*Math.sin(t*9));hg.rotation.z=-.12;pel.rotation.z=-.04;ex='happy'}
-    else if(id==='pose'){ARM_R.sh.rotation.set(-1.25,0,-.35);ARM_R.e.rotation.set(-1.9,0,0);ARM_L.sh.rotation.set(.15,0,.85);ARM_L.e.rotation.set(0,0,-1.9);
-      pel.rotation.z=.07;sp.rotation.z=-.1;hg.rotation.set(-.05,.15,.15);legs[0].k.rotation.x=.2;legs[0].h.rotation.set(-.12,0,.05);ex='wink'}
-    else if(id==='danse'){const BT=.38,tb=act.t/BT,b=Math.floor(tb)%16,cyc=Math.floor(tb/16),u=tb%1;
+/* danse enregistrée (MAC), aussi rejouée sur les copies des joueurs en ligne (Y4) : R = os à animer */
+function danseApply(R,tb){const ARM_R=R.AR,ARM_L=R.AL,pel=R.pel,sp=R.sp,hg=R.hg,legs=R.legs,body=R.body;const b=Math.floor(tb)%16,cyc=Math.floor(tb/16),u=tb%1;
       const apply=(arm,mv,k)=>{const R0=[0,0,arm.s*-.13,-.15,0],P0=mv.prev||R0,P1=mv.cur;arm.sh.rotation.set(lerp(P0[0],P1[0],k),lerp(P0[1],P1[1],k),lerp(P0[2],P1[2],k));arm.e.rotation.set(lerp(P0[3],P1[3],k),0,0);arm.hd.rotation.y=lerp(P0[4],P1[4],k)};
       [ARM_R,ARM_L].forEach((arm,ai)=>{const own=MAC.map((m,i)=>i).filter(i=>i%2===ai);let m=-1;own.forEach(i=>{if(i<=b)m=i});let prevPose,cur,k=1;
         if(b>=12){cur=MAC[own[own.length-1]];prevPose=MAC[own[own.length-2]];k=1}
@@ -149,7 +141,27 @@ function pose(t,dt,air){
       const beat=Math.sin(PI*tb);pel.position.y=.95-.025*Math.abs(beat);legs.forEach((l,i)=>{l.k.rotation.x=.12+.1*Math.max(0,i?beat:-beat)});
       if(b>=12&&b<15){const w_=tb*PI;pel.rotation.z=.16*Math.sin(w_);pel.rotation.x=.08*Math.cos(w_);sp.rotation.z=-.14*Math.sin(w_);hg.rotation.z=.08*Math.sin(w_)}else{pel.rotation.z=.05*Math.sin(PI*tb);hg.rotation.z=.04*Math.sin(PI*tb)}
       let turn=cyc*PI/2;if(b===15){turn+=sm(u)*PI/2;body.position.y=.8+.22*Math.sin(PI*u);legs.forEach(l=>{l.h.rotation.x=-.5*Math.sin(PI*u);l.k.rotation.x=1*Math.sin(PI*u)})}
-      body.rotation.y=-turn;ex=b%4===3?'wink':'happy'}
+      body.rotation.y=-turn;return b}
+const DR0={AR:ARM_R,AL:ARM_L,pel,sp,hg,legs,body};
+function pose(t,dt,air){
+  resetPose();let ex='normal';if(RIDE.on)return ridePose(t);if(SWIM.on)return swimPose(t,spd>.3);
+  const w=clamp(spd/1.7,0,1),r=clamp((spd-1.7)/2.5,0,1);
+  phase+=dt*(5.5+3.5*r+5*clamp((spd-4.2)/4.2,0,1))*(w>.01?1:0)*(MVLOC.on&&MVLOC.f<-.3?-1:1);
+  sp.scale.y=1+.01*Math.sin(t*1.8)*(1-w);hg.rotation.z=.04*Math.sin(t*.8)*(1-w);
+  const one=act&&!act.loop?act:null,p=one?act.t/act.dur:0;
+  if(w>.01&&!(one&&ACRO.has(one.id))){const Am=(.42+.43*r)*w,K=(.6+.8*r)*w;
+    legs.forEach((l,i)=>{const q=phase+i*PI;l.h.rotation.x=-Am*Math.sin(q);l.k.rotation.x=.08*w+K*Math.max(0,Math.cos(q))});
+    if(onStair)legs.forEach((l,i)=>{const q=phase+i*PI,up=Math.max(0,Math.sin(q+.4));l.h.rotation.x-=.75*up*w;l.k.rotation.x+=1.25*up*w;l.a.rotation.x=-.25*up*w});
+    arms.forEach((a,i)=>{const q=phase+i*PI;a.sh.rotation.x=Am*.8*Math.sin(q);a.e.rotation.x=-.15-(.15+1.15*r)*w});
+    ARM_R.sh.rotation.z=-.13-.2*r;ARM_L.sh.rotation.z=.13+.2*r;
+    pel.position.y=.95+(.02+.04*r)*w*Math.abs(Math.cos(phase))-.04*r;pel.rotation.y=.08*w*Math.sin(phase);sp.rotation.y=-.12*w*Math.sin(phase);
+    sp.rotation.x=.22*r;hg.rotation.x=-.13*r;
+    /* Y1 : pas chassés de côté (volley) */if(MVLOC.on){const sd=clamp(Math.abs(MVLOC.s)*1.3-.3,0,1);if(sd>0)legs.forEach((l,i)=>{const q=phase+i*PI;l.h.rotation.x*=1-sd*.75;l.h.rotation.z=(i?1:-1)*sd*.32*Math.max(0,Math.sin(q));l.k.rotation.x*=1-sd*.4});if(MVLOC.f<-.3){sp.rotation.x=-.06;hg.rotation.x=.05}}
+  }else if(act&&act.loop){const id=act.id;
+    if(id==='salut'){ARM_L.sh.rotation.z=2.1;ARM_L.sh.rotation.x=-.2;ARM_L.e.rotation.set(0,0,.5+.45*Math.sin(t*9));hg.rotation.z=-.12;pel.rotation.z=-.04;ex='happy'}
+    else if(id==='pose'){ARM_R.sh.rotation.set(-1.25,0,-.35);ARM_R.e.rotation.set(-1.9,0,0);ARM_L.sh.rotation.set(.15,0,.85);ARM_L.e.rotation.set(0,0,-1.9);
+      pel.rotation.z=.07;sp.rotation.z=-.1;hg.rotation.set(-.05,.15,.15);legs[0].k.rotation.x=.2;legs[0].h.rotation.set(-.12,0,.05);ex='wink'}
+    else if(id==='danse'){const b=danseApply(DR0,act.t/.38);ex=b%4===3?'wink':'happy'}
     else if(id==='assise'){body.position.y=FLOORY;legs.forEach((l,i)=>{l.h.rotation.set(-1.5,0,(i?1:-1)*.12);l.k.rotation.x=.12+.05*Math.sin(t+i)});
       sp.rotation.x=-.04;arms.forEach(a=>{a.sh.rotation.set(-.35,0,0);a.e.rotation.set(-.7,0,0);a.hd.rotation.set(.25,0,0)});hg.rotation.z=.08*Math.sin(t*.7);if(Math.sin(t*.5)>.6)ex='happy'}
   }else{pel.rotation.z=.03;sp.rotation.z=-.03;legs[1].k.rotation.x=.14;legs[1].h.rotation.x=-.06;pel.position.y=.947}
@@ -219,15 +231,17 @@ function loopIn(now){
   const running=!aiming&&(keys.ShiftLeft||keys.ShiftRight||Math.hypot(jx,jy)>.8);
   if(RIDE.on){rideTick(dt,t,ix,iy,mag,running);spd=0;vel.set(0,0,0)}
   const sitting=act&&act.id==='assise';
-  const target=RIDE.on||FAIRLOCK?0:ACCRO.on?ACCRO.wspd:mag>.08&&!acro&&!(one&&(one.id==='lancer'||one.lock))?(aiming?1.4:SWIM.on?(running?2.8:1.8):running?4.2*SPEEDMUL:1.7*SPEEDMUL)*mag:0;
+  const target=RIDE.on||FAIRLOCK?0:ACCRO.on?ACCRO.wspd:mag>.08&&!acro&&!(one&&(one.id==='lancer'||one.lock))?(aiming?1.4:SWIM.on?(running?2.8:1.8):running?8.4*SPEEDMUL:1.7*SPEEDMUL)*mag:0;/* Y5 : course 2× plus rapide (4,2 → 8,4) */
   spd+=(target-spd)*Math.min(1,dt*8);
-  const prevYaw=yaw;
+  const prevYaw=yaw;const flk=FACELOCK&&!RIDE.on&&!SWIM.on&&!aiming&&!ACCRO.on?FACELOCK():null;MVLOC.on=flk!=null;
   const fx_=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy);
   let mvx=0,mvz=0;
   if(mag>.08&&!acro&&!ACCRO.on&&!RIDE.on&&!FAIRLOCK&&!(one&&one.lock)){mvx=fx_*iy+rx*ix;mvz=fz*iy+rz*ix;const L_=Math.hypot(mvx,mvz)||1;mvx/=L_;mvz/=L_;
     if(act&&act.loop)act=null;if(useHold==='read'||useHold==='hug')useHold=null;
-    if(!aiming){const ty=Math.atan2(mvx,mvz);let d=ty-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*10);if(!drag)cy+=Math.atan2(Math.sin(yaw+PI-cy),Math.cos(yaw+PI-cy))*dt*.9}}
-  if(aiming){const sk_=1-Math.exp(-dt*20);cy+=(cyT-cy)*sk_;aimP+=(aimPT-aimP)*sk_;yaw=cy+PI;vel.set(mvx*spd,0,mvz*spd);if(BOOTH.on){vel.set(0,0,0);const p=boothFront();pl.position.set(p.x,0,p.z)}}else vel.set(Math.sin(yaw)*spd,0,Math.cos(yaw)*spd);
+    LMV.x=mvx;LMV.z=mvz;if(!aiming&&flk==null){const ty=Math.atan2(mvx,mvz);let d=ty-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*10);if(!drag)cy+=Math.atan2(Math.sin(yaw+PI-cy),Math.cos(yaw+PI-cy))*dt*.9}}
+  if(flk!=null){let d=flk-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*10);if(!drag)cy+=Math.atan2(Math.sin(yaw+PI-cy),Math.cos(yaw+PI-cy))*Math.min(1,dt*3);
+    /* pas en avant / en arrière / de côté sans tourner ; à reculons un peu moins vite */const f_=LMV.x*Math.sin(yaw)+LMV.z*Math.cos(yaw),s_=LMV.x*Math.cos(yaw)-LMV.z*Math.sin(yaw);MVLOC.f=f_;MVLOC.s=s_;const bk=f_<-.3?.6:1;vel.set(LMV.x*spd*bk,0,LMV.z*spd*bk)}
+  else if(aiming){const sk_=1-Math.exp(-dt*20);cy+=(cyT-cy)*sk_;aimP+=(aimPT-aimP)*sk_;yaw=cy+PI;vel.set(mvx*spd,0,mvz*spd);if(BOOTH.on){vel.set(0,0,0);const p=boothFront();pl.position.set(p.x,0,p.z)}}else vel.set(Math.sin(yaw)*spd,0,Math.cos(yaw)*spd);
   if(one){one.t+=dt;const p=one.t/one.dur;
     if(one.id==='roulade')vel.set(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(3.4*Math.sin(PI*clamp(p,0,1)));
     else if(one.id==='roue')vel.set(Math.cos(yaw),0,-Math.sin(yaw)).multiplyScalar(2.4*Math.sin(PI*clamp(p,0,1)));
@@ -244,7 +258,7 @@ function loopIn(now){
   kick=Math.max(0,kick-dt*6);
   let ex=pose(t,dt,air);
   /* hair spring */
-  const tx=clamp(-angV*.035,-.25,.25)+.012*Math.sin(t*1.3),tz=-(Math.hypot(vel.x,vel.z)/4.2)*.22-clamp(vy*.03,-.12,.12)+.01*Math.sin(t*1.7)+(act&&ACRO.has(act.id)?-.15:0);
+  const tx=clamp(-angV*.035,-.25,.25)+.012*Math.sin(t*1.3),tz=-Math.min(1.3,Math.hypot(vel.x,vel.z)/4.2)*.22-clamp(vy*.03,-.12,.12)+.01*Math.sin(t*1.7)+(act&&ACRO.has(act.id)?-.15:0);
   swv.x+=((tx-sw2.x)*55-swv.x*7)*dt;swv.y+=((tz-sw2.y)*55-swv.y*7)*dt;sw2.addScaledVector(swv,dt);U.uSway.value.copy(sw2);U.uSway2.value.set(-sw2.x*.8,sw2.y);
   if(t>nextBlink){if(ex==='normal')ex='blink';if(t>nextBlink+.13)nextBlink=t+2.2+Math.random()*2.5}
   face(ex);
