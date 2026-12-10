@@ -1,10 +1,11 @@
 'use strict';
-/* ===== AD11 : course de chevaux sur la plage (le long de l'eau, du sud z -95 au nord z 40), à cheval seulement.
+/* ===== AD11 : course de chevaux sur la plage (le long de l'eau, du sud z -190 au nord z 190, AE6), à cheval seulement.
    - Seul, avec questions : 6 portes de 3 arches ; passer sous l'arche de la bonne réponse (+6 pts, le cheval accélère ; mauvaise = il ralentit),
      +20 pts à l'arrivée, +20 de plus si tout est juste. Questions : QCOURSE (fair3.js) + QSABLE (plage.js).
    - À plusieurs, sans questions : salle d'attente « Prêt » partagée (Firebase monde/plage), départ ensemble, points selon la place (CRSP).
    Arches de réponses : de gauche à droite vu par le cavalier (il regarde vers le nord, +z) = x qui diminue ; mêmes couleurs que les bulles (OPTC). ===== */
-const BR={on:false,mode:'',ph:'',zS:-95,zE:40,gates:[],gi:0,good:0,earned:0,t0:0,goT:0,pz:0,slot:null,net:null,ready:false,myT:0};
+/* AE6 : d'un bout à l'autre de la plage (z -190 → 190) */
+const BR={on:false,mode:'',ph:'',zS:-190,zE:190,gates:[],gi:0,good:0,earned:0,t0:0,goT:0,pz:0,slot:null,net:null,ready:false,myT:0};
 SV.brBest=SV.brBest||0;
 BR.lx=(i,z)=>BEACH.shore(z)+2.6-i*3.2;
 /* arches de départ et d'arrivée */
@@ -32,7 +33,7 @@ function brBegin(mode){const h=RIDE.h;if(!RIDE.on||!h){toast('Monte d’abord su
 function brCount(){BR.ph='ready';BR.goT=performance.now()/1000+3;let n=3;toast('3…');const tick=()=>{n--;if(!BR.on)return;if(n>0){toast(n+'…');setTimeout(tick,1000)}else{toast('Partez ! 🏇');try{SFX.play('neigh')}catch(e){}}};setTimeout(tick,1000)}
 /* seul, avec questions */
 function brSolo(){if(!brBegin('solo'))return;const L=fshuffle(QCOURSE.concat(typeof QSABLE!=='undefined'?QSABLE:[])).slice(0,6);
-  L.forEach((q,k)=>{const z=BR.zS+20+k*20,opts=fshuffle([q[1],...q[2]]),g=G(S);
+  L.forEach((q,k)=>{const z=BR.zS+(k+1)*(BR.zE-BR.zS)/(L.length+1)/* AE6 : portes espacées sur toute la plage (≈ 54 m) */,opts=fshuffle([q[1],...q[2]]),g=G(S);
     opts.forEach((w,i)=>{const x=BR.lx(i,z),a=G(g,[x,0,z]),col=parseInt(OPTC[i].slice(1),16);[-1.35,1.35].forEach(dx=>FM(CYL(.09,.1,2.9,8),PLAIN(col),a,[dx,1.45,0],null,.003));FM(rbox(2.9,.24,.24,.06,1),PLAIN(col),a,[0,2.95,0],null,.003);
       const t=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1),new THREE.MeshBasicMaterial({map:tagTex(w,OPTC[i]),transparent:true}));t.position.set(0,3.75,0);t.rotation.y=PI;a.add(t);
       const n=new THREE.Mesh(new THREE.CircleGeometry(.22,20),new THREE.MeshBasicMaterial({map:discTex(String(i+1),OPTC[i]),transparent:true}));n.position.set(1.3,3.75,-.01);n.rotation.y=PI;a.add(n)});

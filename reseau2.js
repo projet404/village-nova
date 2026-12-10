@@ -22,10 +22,10 @@ function boatOf(i){const src=(BEACH.boats[i]||BEACH.boats[0]).g,g=src.clone(true
 let lt=0;
 VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
   RNET.others.forEach(o=>{const d=o.d||{},g=o.g;
-    /* cheval */if(d.hr&&!d.i){if(!o.horse||o.horse.id!==d.hr){if(o.horse)g.remove(o.horse.root);o.horse=horseOf(d.hr);o.horse.root.position.set(0,-.69,0);g.add(o.horse.root)}
+    /* cheval */if(d.hr&&!d.i){if(!o.horse||o.horse.id!==d.hr){if(o.horse)freeObj(o.horse.root)/* AE9 */;o.horse=horseOf(d.hr);o.horse.root.position.set(0,-.69,0);g.add(o.horse.root)}
       const p=g.position,lp=o._hp||(o._hp=p.clone());const v=Math.hypot(p.x-lp.x,p.z-lp.z)/Math.max(dt,1e-3);lp.copy(p);const h=o.horse;h.spd=lerp(h.spd||0,v,Math.min(1,dt*4));h.y=0;
       if(g.visible&&Math.hypot(p.x-pl.position.x,p.z-pl.position.z)<70)horseAnim(h,dt,t)}
-    else if(o.horse){g.remove(o.horse.root);o.horse=null}
+    else if(o.horse){freeObj(o.horse.root);o.horse=null}
     /* X4 : taille du copain (géant / mini) */const c=o.nova;{const s=+d.sc||1;if(c&&Math.abs(c.scale.y-s)>.001)c.scale.setScalar(s);if(o.tag)o.tag.position.y=1.98*Math.max(1,s)}
     /* X2 : assis dans son voilier (jambes allongées, mains sur la barre et l'écoute, comme chez soi) */if(c&&c.visible&&!d.hr&&!d.bc&&(d.sb||d.a==='fsail')){const B=c.userData.B;
       if(B.lh0){B.lh0.rotation.set(-1.45,0,-.14);B.lh1.rotation.set(-1.45,0,.14);B.lk0.rotation.x=.5;B.lk1.rotation.x=.5}/* Y3 : assis DANS le voilier (le corps descend comme chez soi) */if(B.body)B.body.position.y=.01;
@@ -113,7 +113,8 @@ if(typeof ECR!=='undefined'){const EC=ref('monde/ciel');let ecSeen=0,ecAsk=null,
 window.ecrAnnounce=()=>{const id=Date.now();ECR.online={id,by:ME};ECR.others=[];EC.set({id,by:ME,n:NET.nom,t:TS,res:null,players:{[ME]:{n:NET.nom,r:false}}}).catch(()=>{});try{ref('monde/ciel/players/'+ME).onDisconnect().remove()}catch(_){}};
 const ecJoin=()=>{const P=ref('monde/ciel/players/'+ME);P.set({n:NET.nom,r:false}).catch(()=>{});try{P.onDisconnect().remove()}catch(_){}};
 window.ecrReadyNet=()=>{ref('monde/ciel/players/'+ME+'/r').set(true).catch(()=>{})};
-window.ecrLeaveNet=()=>{if(ECR.online&&ECR.ph==='lobby')ref('monde/ciel/players/'+ME).remove().catch(()=>{})};
+window.ecrLeaveNet=()=>{if(!ECR.online)return;if(ECR.ph==='lobby')ref('monde/ciel/players/'+ME).remove().catch(()=>{});
+  /* AE3 : quitter pendant la course = abandon visible par les autres */else if(!ECR.myT)ref('monde/ciel/res/'+ME).set({n:NET.nom,ab:1,id:ECR.online.id}).catch(()=>{})};
 window.ecrSendResult=tm=>{if(!ECR.online)return;ref('monde/ciel/res/'+ME).set({n:NET.nom,t:+tm.toFixed(2),id:ECR.online.id}).catch(()=>{})};
 window.ecrStartedNet=()=>{if(ECR.online)ref('monde/ciel/st').set('go').catch(()=>{})};
 const ecOpen=v=>v&&v.id&&v.by!==ME&&v.st!=='go'&&Date.now()-v.id<300000&&!(ECR.on&&ECR.online&&ECR.online.id===v.id);
@@ -122,7 +123,11 @@ function ecInvite(v){if(!ecOpen(v)||ecAsked.has(v.id)||ECR.on||!flyAny())return;
   ecAsk.querySelector('#ecY').onclick=()=>{ecAsk.remove();ecAsk=null;const w=ecLast;if(flyAny()&&!ECR.on&&ecOpen(w)&&w.id===v.id){if(typeof ETM!=='undefined'&&ETM.on)etmStop();ecrStart({id:v.id,by:v.by});ECR.online={id:v.id,by:v.by};ecJoin()}else toast('Trop tard : la course est déjà partie !')};
   ecAsk.querySelector('#ecN').onclick=()=>{ecAsk.remove();ecAsk=null}}
 EC.on('value',s=>{const v=s.val();ecLast=v;if(!v||!v.id)return;
-  if(ECR.on&&ECR.online&&ECR.online.id===v.id){const R=v.res||{};ECR.others=Object.keys(R).filter(k=>k!==ME&&R[k].id===v.id).map(k=>({n:String(R[k].n||'?').slice(0,16),t:+R[k].t||0}));
+  if(ECR.on&&ECR.online&&ECR.online.id===v.id){const R=v.res||{};ECR.others=Object.keys(R).filter(k=>k!==ME&&R[k].id===v.id).map(k=>({n:String(R[k].n||'?').slice(0,16),t:+R[k].t||0,ab:!!R[k].ab}));
+    /* AE3 : un copain a quitté pendant la course ; si tous les autres ont quitté, la course s'arrête (plus de bouton « Quitter » qui reste) */
+    if(ECR.ph!=='lobby'&&!ECR.myT){const ab=Object.keys(R).filter(k=>k!==ME&&R[k].id===v.id&&R[k].ab);ECR.abSeen=ECR.abSeen||new Set();
+      ab.forEach(k=>{if(!ECR.abSeen.has(k)){ECR.abSeen.add(k);RNET.netPop('🚪 '+String(R[k].n||'Un copain').slice(0,16)+' a quitté la course d’anneaux.')}});
+      const rivals=(ECR.plist||[]).filter(k=>k!==ME);if(rivals.length&&rivals.every(k=>R[k]&&R[k].id===v.id&&R[k].ab)){ecrStop();toast('Tous les autres joueurs ont quitté : la course d’anneaux s’arrête.')}}
     if(ECR.ph==='lobby'){const P=v.players||{},L=Object.keys(P).sort();ECR.pinfo=P;const was=(ECR.plist||[]).join();ECR.plist=L;if(L.join()!==was)ecrLayout();
       const ok=L.length>=2&&L.includes(ME)&&L.every(k=>P[k]&&P[k].r);if(!ok)ECR.waitT=0;else if(!ECR.waitT)ECR.waitT=performance.now()/1000+CRSWAIT;
       if(v.st==='go'&&ok)ecrGo()}}

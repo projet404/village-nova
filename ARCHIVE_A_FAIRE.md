@@ -224,3 +224,11 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. : v148 faits (à vérifier) : AC6 (vrais jeux d'adresse : 4 stands de l'Allée des jeux + course de chevaux de bois, allee.js), AD1 (poussée entre joueurs sans à-coups).
 - 10 déc. : v149 faits (à vérifier) : AD2 (crottins plus vite et plus gros), AD4 (copies des copains qui ne courent plus à l'envers), AD7 (toits qui restent quand on vole au-dessus : écurie, étable, boutique du zoo ; caméra libre au-dessus des bâtiments CAMBOX).
 - 10 déc. : v153 faits (à vérifier) : AD3 (anneaux du ciel 2× plus grands, circuit ~700 m, flèche), AD6 (Partager le jeu : SMS, autres applis, copier), AD8 (mini-golf 3 pistes avec questions), AD9 (codes cadeaux par courrier, ACHATS.md), AD10 (entrée de la fête côté écuries), AD11 (course de chevaux sur la plage, seul avec questions ou à plusieurs).
+- 10 déc. — AE1 (AB2+AD4) copains : plus de poussée entre joueurs, on arrête seulement celui qui avance (v155).
+- 10 déc. — AE2 (AC6a) roue des homophones juste + plus lente, viseurs 2× plus lents, chamboule à viser soi-même (v155).
+- 10 déc. — AE3 (AD3) course d'anneaux : abandon d'un joueur visible, course arrêtée si tous les autres partent (v155).
+- 10 déc. — AE4 (AD8) mini-golf : flèche par-dessus Nova, zoom ＋/－ (v155).
+- 10 déc. — AE5 (AD10) chemin de l'entrée côté écuries raccourci (v155).
+- 10 déc. — AE6 (AD11) course de la plage d'un bout à l'autre (z -190 → 190), portes espacées (v155).
+- 10 déc. — AE7 (AD9) codes cadeaux : nom choisi par l'adulte (v155).
+- 10 déc. — AE8 sons de sabots synchronisés avec les pattes (pas, trot, galop, sol dur/herbe/sable) (v155).

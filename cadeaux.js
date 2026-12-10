@@ -45,7 +45,7 @@ function giftApply(r,code){const got=[];if(r.p>0){addPts(r.p);got.push(r.p+' pts
 
 /* code tapé dans « Code secret » : un code cadeau à 6 chiffres est vérifié en ligne (le code 314159 reste celui du mode test) */
 {const P=$('codeBox')&&$('codeBox').querySelector('p');if(P)P.textContent='Entre ton code (code cadeau reçu au courrier, ou code de test).';
- const tryGift=e=>{const v=($('codeIn').value||'').trim();if(!/^\d{6}$/.test(v)||v==='314159')return;e.stopPropagation();e.preventDefault();const msg=t=>$('codeMsg').textContent=t;
+ const tryGift=e=>{const raw=($('codeIn').value||'').trim();if(raw==='314159')return;const v=giftNorm(raw);/* AE7 : codes à 6 chiffres OU nom choisi par l'adulte (lettres, chiffres, tiret) */if(!/^[A-Z0-9-]{3,20}$/.test(v))return;e.stopPropagation();e.preventDefault();const msg=t=>$('codeMsg').textContent=t;
    if(!(NET&&NET.on&&typeof RNET!=='undefined'&&RNET.ref)){msg('Les codes cadeaux marchent seulement connecté(e) à ton compte.');return}
    if(SV.gifts.includes(v)){msg('Tu as déjà utilisé ce code 🙂');return}msg('Vérification…');
    const ME=RNET.ME;RNET.ref('codes/'+v).get().then(s=>{const c=s.val();if(!c||!(c.all||(c.to&&c.to[ME]))){msg('Code incorrect');return}if(c.used&&c.used[ME]){msg('Tu as déjà utilisé ce code 🙂');return}
@@ -58,7 +58,9 @@ function giftApply(r,code){const got=[];if(r.p>0){addPts(r.p);got.push(r.p+' pts
 {const b=document.createElement('button');b.dataset.m='giftnew';b.textContent='🎁 Créer un code cadeau';b.hidden=true;$('moves').appendChild(b);
  $('movesBtn').addEventListener('click',()=>{b.hidden=!(typeof NET!=='undefined'&&NET.on&&NET.admin&&typeof RNET!=='undefined'&&RNET.ref)},true);
  const _sa=startAct;startAct=function(id){if(id==='giftnew'){giftNew();return}return _sa(id)}}
-function giftNew(){if(!(NET.admin&&RNET.ref))return;const C=giftCats(),r={p:0},to=new Set();let all=false,cat='o',P=[];
+/* AE7 : nom de code choisi : sans accents, en majuscules, lettres/chiffres/tiret seulement (même règle quand le joueur le tape) */
+function giftNorm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20)}
+function giftNew(){if(!(NET.admin&&RNET.ref))return;const C=giftCats(),r={p:0},to=new Set();let all=false,cat='o',P=[],nm='';
   const d=cdxBox('<h2>🎁 Créer un code cadeau</h2><p>Chargement des joueurs…</p>','#9a5cff');
   const draw=()=>{const c=C[cat];d.firstChild.innerHTML=`<h2>🎁 Créer un code cadeau</h2>
     <p style="text-align:left;margin:4px 0"><b>1. Le cadeau</b></p>
@@ -69,10 +71,12 @@ function giftNew(){if(!(NET.admin&&RNET.ref))return;const C=giftCats(),r={p:0},t
     <p style="text-align:left;margin:8px 0 4px">Dans le cadeau : <b>${cdxEsc(giftLabel(r))}</b> ${giftLabel(r)!=='(rien)'?'<button class="alt" data-clr="1" style="padding:2px 8px;min-height:28px">Vider</button>':''}</p>
     <p style="text-align:left;margin:10px 0 4px"><b>2. Pour qui ?</b></p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:22vh;overflow:auto"><button class="${all?'':'alt'}" data-all="1">👥 Tout le monde</button>${P.map(p=>`<button class="${!all&&to.has(p.uid)?'':'alt'}" data-to="${cdxEsc(p.uid)}">${cdxEsc(p.nom)}</button>`).join('')}</div>
+    <p style="text-align:left;margin:10px 0 4px"><b>3. Nom du code</b> <small style="opacity:.7">(facultatif : sinon 6 chiffres au hasard)</small></p>
+    <input id="gfN" maxlength="20" placeholder="ex. NOEL2026" value="${cdxEsc(nm)}" style="width:100%;box-sizing:border-box;min-height:38px;text-transform:uppercase">
     <div class="row" style="margin-top:12px"><button data-go="1" style="background:#9a5cff">Créer et envoyer au courrier</button><button class="alt" data-x="1">Fermer</button></div>`};
   RNET.ref('pseudos').get().then(s=>{const v=s.val()||{};P=Object.keys(v).map(k=>({uid:v[k]&&v[k].uid,nom:String(v[k]&&v[k].nom||k).slice(0,16)})).filter(p=>p.uid).sort((a,b)=>a.nom.localeCompare(b.nom));draw()}).catch(()=>draw());
   d.addEventListener('change',e=>{if(e.target.id==='gfP')r.p=Math.max(0,Math.min(100000,Math.round(+e.target.value||0)))});
-  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const gp=d.querySelector('#gfP');if(gp)r.p=Math.max(0,Math.min(100000,Math.round(+gp.value||0)));
+  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const gp=d.querySelector('#gfP');if(gp)r.p=Math.max(0,Math.min(100000,Math.round(+gp.value||0)));const gn=d.querySelector('#gfN');if(gn)nm=gn.value;
     if(b.dataset.x){d.remove();return}
     if(b.dataset.cat){cat=b.dataset.cat;draw();return}
     if(b.dataset.add){const sel=d.querySelector('#gfI');if(!sel)return;const c=C[cat];const raw=sel.value,i=cat==='b'?raw:+raw;
@@ -81,10 +85,13 @@ function giftNew(){if(!(NET.admin&&RNET.ref))return;const C=giftCats(),r={p:0},t
     if(b.dataset.all){all=!all;draw();return}
     if(b.dataset.to){all=false;if(to.has(b.dataset.to))to.delete(b.dataset.to);else to.add(b.dataset.to);draw();return}
     if(b.dataset.go){const lab=giftLabel(r);if(lab==='(rien)'){toast('Ajoute d’abord des points ou un objet au cadeau');return}const dest=all?P:P.filter(p=>to.has(p.uid));if(!dest.length){toast('Choisis à qui envoyer le code');return}
-      b.disabled=true;giftCreate(r,all,dest,lab).then(code=>{d.firstChild.innerHTML=`<h2>🎁 Code créé !</h2><p>Code <b style="font-size:26px;letter-spacing:3px">${code}</b><br>${cdxEsc(lab)}<br>envoyé au courrier de ${all?'tout le monde':dest.length+' joueur'+(dest.length>1?'s':'')}.</p><button data-x="1">Fermer</button>`})
+      const cn=giftNorm(nm);if(nm.trim()&&(cn.length<3||cn==='314159')){toast('Nom du code : au moins 3 lettres ou chiffres (sans espace)');return}
+      b.disabled=true;giftCreate(r,all,dest,lab,cn).then(code=>{d.firstChild.innerHTML=`<h2>🎁 Code créé !</h2><p>Code <b style="font-size:26px;letter-spacing:3px">${code}</b><br>${cdxEsc(lab)}<br>envoyé au courrier de ${all?'tout le monde':dest.length+' joueur'+(dest.length>1?'s':'')}.</p><button data-x="1">Fermer</button>`})
         .catch(err=>{b.disabled=false;toast('Code pas créé : '+((err&&err.code)||'erreur')+' (règles Firebase à mettre à jour ?)')})}})}
-function giftCreate(r,all,dest,lab){const ref=RNET.ref,ME=RNET.ME;const pick=()=>{let c;do{c=String(100000+Math.floor(Math.random()*900000))}while(c==='314159');return c};
+function giftCreate(r,all,dest,lab,want){const ref=RNET.ref,ME=RNET.ME;const pick=()=>{let c;do{c=String(100000+Math.floor(Math.random()*900000))}while(c==='314159');return c};
   const tryC=n=>{const c=pick();return ref('codes/'+c).get().then(s=>s.exists()&&n>0?tryC(n-1):c)};
-  return tryC(5).then(c=>{const R={p:r.p||0};['o','h','a','pe'].forEach(k=>{if(r[k]&&r[k].length)R[k]=r[k]});['f','b'].forEach(k=>{if(r[k]&&Object.keys(r[k]).length)R[k]=r[k]});
+  /* AE7 : nom choisi : refusé s'il existe déjà */
+  const first=want?ref('codes/'+want).get().then(s=>{if(s.exists())throw {code:'ce nom de code existe déjà, choisis-en un autre'};return want}):tryC(5);
+  return first.then(c=>{const R={p:r.p||0};['o','h','a','pe'].forEach(k=>{if(r[k]&&r[k].length)R[k]=r[k]});['f','b'].forEach(k=>{if(r[k]&&Object.keys(r[k]).length)R[k]=r[k]});
     const doc={r:R,n:lab.slice(0,200),de:ME,t:RNET.TS};if(all)doc.all=true;else{doc.to={};dest.forEach(p=>doc.to[p.uid]=true)}
     return ref('codes/'+c).set(doc).then(()=>Promise.all(dest.map(p=>ref('courrier/'+p.uid).push({de:ME,n:String(NET.nom||'Nova').slice(0,16),m:(`🎁 Code cadeau : ${c} (${lab.slice(0,200)}). Pour l’avoir : Actions → Code secret, tape ${c}.`).slice(0,400),t:RNET.TS}).catch(()=>{})))).then(()=>c)})}

@@ -137,12 +137,12 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
     /* AD4 : on devine moins loin (0,25 s au plus, 1,2 m au plus) : quand le copain s'arrête net, sa copie ne revient presque plus en arrière */
     const age=Math.min(.25,Math.max(0,performance.now()/1000-(o.rt||0)));let lx=(o.vx||0)*age,lz=(o.vz||0)*age;const ll=Math.hypot(lx,lz);if(ll>1.2){lx*=1.2/ll;lz*=1.2/ll}const pt=_pt.set(o.tgt.x+lx,o.tgt.y,o.tgt.z+lz);
     /* AD4 : si la copie doit reculer (cible derrière elle), elle glisse vite sans faire de pas : plus de « course à l'envers » */
-    const bx=pt.x-g.position.x,bz=pt.z-g.position.z,bl=Math.hypot(bx,bz),back=bl>.05&&(bx*Math.sin(g.rotation.y)+bz*Math.cos(g.rotation.y))/bl<-.3;
+    const bx=pt.x-g.position.x,bz=pt.z-g.position.z,bl=Math.hypot(bx,bz),fw=bl>.05?(bx*Math.sin(g.rotation.y)+bz*Math.cos(g.rotation.y))/bl:1,back=bl<1.6&&fw<-.3;/* AE1 : seuls les petits retours (prévision un peu trop loin) glissent ; un vrai recul marche à reculons (jambes dans le bon sens) */
     let far=g.position.distanceTo(pt);if(far>25)g.position.copy(pt);else g.position.lerp(pt,1-Math.exp(-dt*(back?18:12)));if(back)far=0;
     let dr=o.r-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*10));
     const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=!meIn&&!d.i&&dd<160;if(!g.visible)return;
     if(o.tag)o.tag.visible=dd<90;if(o.bub){o.bub.visible=dd<40;if(t>o.bubEnd){dropSprite(o.bub);o.bub=null}}
-    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=Math.hypot(o.vx||0,o.vz||0),mv=back?0:far*dt*60>.01||spR>.3?Math.min(1,Math.max(far*2,spR/4)):0;o.ph+=mv*dt*11;
+    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=Math.hypot(o.vx||0,o.vz||0),mv=back?0:far*dt*60>.01||spR>.3?Math.min(1,Math.max(far*2,spR/4)):0;o.ph+=mv*dt*11*(fw<-.3?-1:1);
     const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,Math.max(spR,far*9)),Math.min(1,dt*5));
     const walkLegs=()=>{if(B.lh0){B.lh0.rotation.set(-s*.55,0,0);B.lh1.rotation.set(s*.55,0,0);B.lk0.rotation.x=Math.max(0,s)*.7;B.lk1.rotation.x=Math.max(0,-s)*.7}if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)};
     /* Y4 : la vraie danse enregistrée, rejouée au même moment */
@@ -152,10 +152,17 @@ VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const me
     else{if(o.pk){poseRest(B);o.pk=0}walkLegs();if(B.as0){B.as0.rotation.set(s*.45,0,-.12);B.as1.rotation.set(-s*.45,0,.12);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.25}}
     if(wave&&B.as0){B.as0.rotation.set(-.2,0,-.15);B.as1.rotation.set(-.2,0,2.1+Math.sin(t*9)*.35);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.5}
     /* Y4 : ailes, paillettes, traînées… de la copie */if(dd<45&&c.userData.fx){const gy=typeof outH==='function'?outH(g.position.x,g.position.z):0;npcFx(c,dt,t,{spd:o.vs,air:!d.sb&&!d.hr&&!d.bc&&g.position.y>gy+.3,useHold:d.uh||null,boost:1})}});
-  /* X3 : on ne passe pas au travers des autres joueurs (même arrivés au même endroit : chacun s'écarte de son côté) */
-  if(!meIn&&!RIDE.on&&!FRIDE.on&&!(typeof ACCRO!=='undefined'&&ACCRO.on)){const P=pl.position;RNET.others.forEach(o=>{const d=o.d;if(!o.g.visible||d.i||d.sb||d.bc)return;
-    const s=Math.max(1,+d.sc||1),r=(d.hr?1.25:.62)*Math.max(s,pl.scale.y||1);const gp=o.g.position;if(Math.abs(P.y-gp.y)>1.7*s)return;let dx=P.x-gp.x,dz=P.z-gp.z,dd=Math.hypot(dx,dz);if(dd>=r)return;
-    if(dd<1e-3){const a=(ME<o.k?0:PI)+.6;dx=Math.cos(a);dz=Math.sin(a)}else{dx/=dd;dz/=dd}/* AD1 : on se met tout de suite au bord (comme contre un mur) ; avant, petits coups à chaque image = l'image sautait dès qu'on s'approchait */const mv=dd<1e-3?Math.min(r,Math.max(.02,dt*5)):r-dd;P.x+=dx*mv;P.z+=dz*mv})}
+  /* X3 : on ne passe pas au travers des autres joueurs.
+     AE1 : on ne POUSSE plus personne : seul celui qui avance vers l'autre est arrêté (la partie de son pas qui rentre dans l'autre est annulée).
+     Avant, chacun poussait l'autre sur son propre écran → ping-pong entre les deux appareils = image qui saute, puis copies qui reculent. */
+  {const P=pl.position,pp=RNET._pp||(RNET._pp=P.clone());
+   if(!meIn&&!RIDE.on&&!FRIDE.on&&!(typeof ACCRO!=='undefined'&&ACCRO.on)&&P.distanceTo(pp)<3){const mx=P.x-pp.x,mz=P.z-pp.z;RNET.others.forEach(o=>{const d=o.d;if(!o.g.visible||d.i||d.sb||d.bc)return;
+    const s=Math.max(1,+d.sc||1),r=(d.hr?1.25:.62)*Math.max(s,pl.scale.y||1);const gp=o.tgt;if(Math.abs(P.y-gp.y)>1.7*s)return;let dx=P.x-gp.x,dz=P.z-gp.z,dd=Math.hypot(dx,dz);if(dd>=r)return;
+    if(dd<1e-3){const a=(ME<o.k?0:PI)+.6;dx=Math.cos(a);dz=Math.sin(a)}else{dx/=dd;dz/=dd}
+    const inw=mx*dx+mz*dz;if(inw<0){P.x-=dx*inw;P.z-=dz*inw}
+    /* arrivés pile au même endroit (fin de course, téléportation) : on s'écarte doucement, sans à-coup */
+    if(dd<r*.5){const k=Math.min(r*.5-dd,dt*1.2);P.x+=dx*k;P.z+=dz*k}})}
+   pp.copy(P)}
   if(RNET.myBub){pl.getWorldPosition(wv);RNET.myBub.position.set(wv.x,wv.y+2.0*pl.scale.y,wv.z);if(t>RNET.myBubEnd){dropSprite(RNET.myBub);RNET.myBub=null}}});
 /* T8 : bouton « Interagir » au-dessus de « Actions » : « Échanger avec … » (les joueurs connectés, du plus proche au plus loin) et « Discuter » (phrases toutes faites) */
 {const ib=document.createElement('button');ib.className='rb';ib.id='interBtn';ib.textContent='👫 Interagir';ib.setAttribute('aria-expanded','false');const mb=q('movesBtn');mb.parentNode.insertBefore(ib,mb);

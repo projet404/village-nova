@@ -101,7 +101,7 @@ function ecrHud(){const n=ECR.cps.length,el=Math.max(0,performance.now()/1000-EC
   $('ghS').innerHTML=`<span>⏱ ${el.toFixed(1)} s</span><span style="color:#ffd84a">${ecrRank()}e place</span>`;$('ghO').innerHTML=''}
 function ecrStart(online){if(!flyAny()||ECR.on)return;if(!online&&typeof ecrAnnounce!=='function'){toast('La course d’anneaux se joue à 2 joueurs ou plus : connecte-toi avec ton compte pour défier tes copains !');return}
   if(ETM.on)etmStop();if(typeof SKY!=='undefined'&&SKY.on)skyStop();
-  ECR.on=true;ECR.ph='lobby';ECR.ready=false;ECR.waitT=0;ECR.my=0;ECR.myT=0;ECR.others=[];ECR.plist=null;ECR.online=online||null;ECR.marks.forEach(m=>m.g.visible=true);
+  ECR.on=true;ECR.ph='lobby';ECR.ready=false;ECR.waitT=0;ECR.my=0;ECR.myT=0;ECR.others=[];ECR.abSeen=null;ECR.plist=null;ECR.online=online||null;ECR.marks.forEach(m=>m.g.visible=true);
   ecrLayout();ECR.t0=performance.now()/1000+1e6;$('gameHud').hidden=false;$('gameHud').dataset.k='anneaux';ecrHud();
   if(!online&&typeof ecrAnnounce==='function')ecrAnnounce();
   toast(online?'Clique « ✅ Prêt » quand tu es prêt(e) !':'Course annoncée aux copains ! Elle part quand au moins 2 joueurs l’ont rejointe et que tous sont prêts.')}
@@ -110,8 +110,8 @@ function ecrGo(){if(!ECR.on||ECR.ph!=='lobby')return;ECR.ph='ready';ECR.waitT=0;
 function ecrReady(){if(!ECR.on||ECR.ph!=='lobby'||ECR.ready)return;ECR.ready=true;ecrHud();if(ECR.online&&typeof ecrReadyNet==='function'){ecrReadyNet();toast('Tu es prêt(e) ! On attend les autres joueurs…')}}
 function ecrStop(){if(ECR.on&&typeof ecrLeaveNet==='function')ecrLeaveNet();ECR.on=false;if(typeof ECRA!=='undefined')ECRA.hidden=true;ECR.ph='';ECR.marks.forEach(m=>m.g.visible=false);$('gameHud').hidden=true}
 function ecrFinish(){ECRA.hidden=true;const t=ECR.myT,rank=ecrRank(),pts=CRSP[Math.min(rank-1,3)];addPts(pts);
-  const list=[{n:(typeof CHN==='function'?CHN():'Toi')+' (toi)',t}].concat((ECR.others||[]).map(o=>({n:o.n+' 👫',t:o.t})));list.sort((a,b)=>(a.t||1e9)-(b.t||1e9));const med=['🥇','🥈','🥉'];
-  setTimeout(()=>{ecrStop();gameEnd(rank===1?'Victoire dans le ciel ! 🏆':rank<=3?'Sur le podium !':'Course terminée',`${rank}e place · +${pts} pts — `+list.slice(0,5).map((e,i)=>`${med[i]||(i+1)+'.'} ${e.n} ${e.t?e.t.toFixed(1)+' s':'…'}`).join(' · '),()=>{if(flyAny())ecrStart()})},1200)}
+  const list=[{n:(typeof CHN==='function'?CHN():'Toi')+' (toi)',t}].concat((ECR.others||[]).map(o=>({n:o.n+' 👫',t:o.t,ab:o.ab})));list.sort((a,b)=>(a.t||1e9)-(b.t||1e9));const med=['🥇','🥈','🥉'];
+  setTimeout(()=>{ecrStop();gameEnd(rank===1?'Victoire dans le ciel ! 🏆':rank<=3?'Sur le podium !':'Course terminée',`${rank}e place · +${pts} pts — `+list.slice(0,5).map((e,i)=>`${med[i]||(i+1)+'.'} ${e.n} ${e.t?e.t.toFixed(1)+' s':e.ab?'a quitté':'…'}`).join(' · '),()=>{if(flyAny())ecrStart()})},1200)}
 /* bouton « ✅ Prêt » (salle d'attente) */
 const ECRR=document.createElement('button');ECRR.className='rb ctx';ECRR.id='ecrR';ECRR.hidden=true;ECRR.textContent='✅ Prêt';ECRR.style.background='#2f9a5a';ECRR.style.color='#fff';$('acts').querySelector('.stack').prepend(ECRR);
 ECRR.addEventListener('click',e=>{e.stopPropagation();ecrReady()});

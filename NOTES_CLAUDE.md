@@ -48,6 +48,9 @@
 - **Écouteur posé sur une fonction** (`addEventListener('click',checkCode)`) : remplacer la fonction globale ne change rien ; passer par un écouteur en capture sur `document` (codes cadeaux).
 - **Ajouter des points à `BIGF.poly`** décale les numéros de `BIGF.gaps` (entrée est, AD10).
 - **Toit caché « quand on est dedans »** : tester aussi la hauteur (`pl.position.y`), sinon le toit disparaît quand on vole au-dessus (AD7). Idem pour `CAMBOX` (champ `h`).
+- **Collision entre joueurs sur deux appareils** (AE1) : si chacun pousse l'autre sur son écran, ça fait du ping-pong (image qui saute, copies qui reculent). Ne pousser personne : annuler seulement la partie du pas de celui qui avance vers l'autre.
+- **`sed -i` sous Git Bash** enlève les CR des fichiers CRLF (reseau2.js) : vérifier `git diff --stat` et remettre les CRLF.
+- **Roue / viseur « Stop »** (AE2) : décider la réponse au moment du clic (la case devant la flèche) ; une roue qui continue après le clic donne « la réponse d'après ».
 - **Prévoir la position d'un copain** : limiter l'avance, sinon à l'arrêt la copie revient en arrière avec l'animation de course (« court à l'envers », AD4).
 - **Tests dans le panneau Navigateur caché** : les images ne défilent presque pas (caméra « ailleurs », lancers jamais finis). Afficher le panneau (`show_pane` preview) avant de tester une animation.
 - **Enseigne des stands** (y≈2,6, devant) : elle cache tout ce qui est plus haut que ≈2,3 m au fond du stand ; mettre les mots sous les cibles.

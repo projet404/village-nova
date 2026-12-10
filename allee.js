@@ -14,16 +14,19 @@ function ajNum(i){const n=new THREE.Mesh(new THREE.CircleGeometry(.09,20),new TH
 const ajCol=i=>parseInt(OPTC[i%5].slice(1),16);
 /* jeu « viseur » commun : o = {name, lab, g, bank, X (positions des cibles), ay/az (hauteur/profondeur du point visé), target(i,mot), proj(), hit(M,i,ok), answer (facultatif)} */
 function ajGame(o){const g=o.g,X=o.X||[-1.1,0,1.1],zone=o.zone||.4,M={tg:[],aim:null,pr:null,thr:null,ph:Math.random()};
-  const st={name:o.name,lab:o.lab,g,spot:o.spot||[0,0,1.75],yaw:faceYaw(g),joy:false,main:'🎯 Lancer',unit:o.unit||'Lancer',bank:o.bank,n:o.n||7,win:o.win||'Bravo !',
+  const st={name:o.name,lab:o.lab,g,spot:o.spot||[0,0,1.75],yaw:faceYaw(g),joy:!!o.manual,main:'🎯 Lancer',unit:o.unit||'Lancer',bank:o.bank,n:o.n||7,win:o.win||'Bravo !',
     cam:o.cam||[[0,2.75,4.3],[0,1.3,-.6]],camP:o.camP||[[0,3,5.6],[0,1.3,-.6]],fovL:44,fovP:60,
-    hint:'Le viseur passe d’une réponse à l’autre : « Lancer » (ou Espace, ou touche l’écran) quand il est sur la bonne réponse !',
+    hint:o.manual?'Vise toi-même : joystick, flèches ← →, ou glisse le doigt. Puis « Lancer » (ou Espace, ou touche l’écran) !':'Le viseur passe d’une réponse à l’autre : « Lancer » (ou Espace, ou touche l’écran) quand il est sur la bonne réponse !',
     start(){standPose('fhold');M.aim=ajAim();g.add(M.aim);M.pr=o.proj();M.pr.visible=false;g.add(M.pr);M.thr=null;if(o.start)o.start(M)},
     stop(){M.tg.forEach(t=>freeObj(t));M.tg=[];if(M.aim){freeObj(M.aim);M.aim=null}if(M.pr){freeObj(M.pr);M.pr=null}M.thr=null;if(o.stop)o.stop(M)},
     ask(q){M.tg.forEach(t=>freeObj(t));M.tg=[];const opts=fshuffle([q[1],...q[2]]);M.opts=opts;
-      opts.forEach((w,i)=>{const t=o.target(i,w);t.position.x=X[i];g.add(t);M.tg.push(t)});fairQ(q[0],o.lab);fairOpts(opts,false);M.thr=null;M.pr.visible=false;if(o.reset)o.reset(M)},
+      opts.forEach((w,i)=>{const t=o.target(i,w);t.position.x=X[i];g.add(t);M.tg.push(t)});fairQ(q[0],o.lab);fairOpts(opts,false);M.thr=null;M.pr.visible=false;if(o.manual)M.ax=0;if(o.reset)o.reset(M)},
+    /* AE2 : visée libre (chamboule-tout), comme au tir au pistolet */
+    drag(dx){if(o.manual&&!M.thr&&FGM.phase==='play')M.ax=clamp((M.ax||0)+dx*.006,-(X[2]+.45),X[2]+.45)},
     mainFn(){if(FGM.phase!=='play'||M.thr||!M.aim)return;M.thr={x:M.ax,t:0};act={id:'fthrow',t:0,dur:.75,lock:true};try{if(typeof SFX!=='undefined'&&SFX.play)SFX.play('click')}catch(e){}},
     tap(){st.mainFn()},
-    tick(dt,t){if(M.aim){if(!M.thr&&FGM.phase==='play')M.ph+=dt*(.3+.06*Math.min(4,FGM.streak));const tri=1-4*Math.abs((M.ph%1)-.5);M.ax=tri*(X[2]+.45);
+    tick(dt,t){if(M.aim){const lim=X[2]+.45;if(o.manual){if(!M.thr&&FGM.phase==='play')M.ax=clamp((M.ax||0)+(jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0))*dt*1.6,-lim,lim)}
+        /* AE2 : viseur deux fois plus lent */else{if(!M.thr&&FGM.phase==='play')M.ph+=dt*(.15+.03*Math.min(4,FGM.streak));const tri=1-4*Math.abs((M.ph%1)-.5);M.ax=tri*lim}
         M.aim.position.set(M.thr?M.thr.x:M.ax,o.ay,o.az+.08);if(o.aimRot)M.aim.rotation.x=o.aimRot;M.aim.visible=FGM.phase==='play'}
       const T_=M.thr;if(T_){T_.t+=dt;
         if(T_.t>.38&&T_.fly==null){T_.fly=0;const a=new V3();AN.handR.getWorldPosition(a);T_.from=g.worldToLocal(a);T_.to=new V3(T_.x,o.ay,o.az);M.pr.visible=true;M.pr.position.copy(T_.from)}
@@ -40,7 +43,7 @@ const ajSt=k=>AJ.stands.find(s=>s.kind===k);
 
 /* --- Chamboule des verbes (conjugaison) : 3 petites piles de boîtes, la balle fait tomber celle qu'on vise --- */
 {const S_=ajSt('cans');if(S_){const canG=CYL(.07,.07,.17,14);
-  ajGame({name:'Chamboule des verbes',lab:'Chamboule des verbes',g:S_.g,bank:QCAN,n:7,win:'Quel lancer !',unit:'Lancer',ay:1.3,az:-.1,
+  ajGame({name:'Chamboule des verbes',lab:'Chamboule des verbes',g:S_.g,bank:QCAN,n:7,win:'Quel lancer !',unit:'Lancer',manual:1,ay:1.3,az:-.1,
     target(i,w){const t=G(null,[0,1.08,-.1]);const mt=T(ajCol(i),{spec:.6});[[-.075,0],[.075,0],[0,1]].forEach(([x,r])=>{const c=FM(canG,mt,t,[x,.085+r*.17,0],null,.003);c.userData={home:c.position.clone(),vel:new V3(),spin:new V3()}});
       const tg=ajTag(w,i);tg.position.set(0,.62,0);t.add(tg);const n=ajNum(i);n.position.set(-.33,.62,.01);t.add(n);return t},
     proj(){const p=G(null);FM(SPH(.08,12,9),T(0xfff6ea,{spec:.5}),p,[0,0,0],null,.003);return p},
@@ -84,13 +87,14 @@ const ajSt=k=>AJ.stands.find(s=>s.kind===k);
     ask(q){if(M.w)freeObj(M.w);const opts=fshuffle([q[1],...q[2]]);M.opts=opts;const w=G(g,[0,1.78,-1.3]);M.w=w;
       for(let k=0;k<N;k++){const i=k%3,a0=k*SEC;const m=new THREE.Mesh(new THREE.CircleGeometry(.8,14,a0,SEC),PLAIN(ajCol(i)));w.add(m);
         const tg=ajTag(opts[i],i,.46);const am=a0+SEC/2;tg.position.set(Math.cos(am)*.5,Math.sin(am)*.5,.01);tg.rotation.z=am;w.add(tg)}
-      FM(CYL(.09,.09,.06,16).rotateX(PI/2),SHINY(0xffd23a),w,[0,0,.03],null,0);w.rotation.z=Math.random()*TAU;M.stop=null;M.spd=1.7+.35*Math.min(4,FGM.streak);
+      FM(CYL(.09,.09,.06,16).rotateX(PI/2),SHINY(0xffd23a),w,[0,0,.03],null,0);w.rotation.z=Math.random()*TAU;M.stop=null;M.spd=.8+.12*Math.min(4,FGM.streak);/* AE2 : roue plus lente */
       fairQ(q[0],'Roue des homophones');fairOpts(opts,false)},
-    mainFn(){if(FGM.phase!=='play'||M.stop||!M.w)return;M.stop={a0:M.w.rotation.z,t:0,len:.45+M.spd*.12};act={id:'salut',t:0,dur:.8};AJ.spin=0;try{if(typeof SFX!=='undefined'&&SFX.play)SFX.play('click')}catch(e){}},
+    mainFn(){if(FGM.phase!=='play'||M.stop||!M.w)return;/* AE2 : la roue s'arrête sur la case qui est devant la flèche AU MOMENT du clic (avant elle continuait et donnait la réponse d'après) */
+      const r0=M.w.rotation.z;let a=(-r0)%TAU;if(a<0)a+=TAU;const k=Math.floor(a/SEC)%N,dc=a-(k*SEC+SEC/2);M.stop={a0:r0,t:0,len:dc};act={id:'salut',t:0,dur:.8};AJ.spin=0;try{if(typeof SFX!=='undefined'&&SFX.play)SFX.play('click')}catch(e){}},
     tap(){st.mainFn()},
     tick(dt){if(!M.w)return;const S2=M.stop;
       if(!S2){if(FGM.phase==='play')M.w.rotation.z+=dt*M.spd}
-      else if(S2.t<.6){S2.t+=dt;const u=Math.min(1,S2.t/.6);M.w.rotation.z=S2.a0+S2.len*(1-(1-u)*(1-u));
+      else if(S2.t<.6){S2.t+=dt*2;const u=Math.min(1,S2.t/.6);M.w.rotation.z=S2.a0+S2.len*(1-(1-u)*(1-u));
         if(u>=1){S2.t=9;let a=(-M.w.rotation.z)%TAU;if(a<0)a+=TAU;const k=Math.floor(a/SEC)%N,i=k%3,ok=M.opts[i]===FGM.q[1];const w=g.localToWorld(new V3(.9,2.1,-1.2));
           fairAnswer(ok,w,FGM.q[1]);[...$('fOpts').children].forEach((b,j)=>b.classList.add(M.opts[j]===FGM.q[1]?'ok':'no'))}}
       if(M.ptr)M.ptr.position.x=.98+(M.stop?0:Math.sin(performance.now()/120)*.02);if(!(act&&act.id==='salut'))standPose('fhold')},
@@ -123,4 +127,4 @@ const ajSt=k=>AJ.stands.find(s=>s.kind===k);
 /* ===== AD10 : entrée est de la fête foraine, côté écuries (x 61,8, z 62), reliée à l'allée x=66 qui longe l'écurie ===== */
 {const a=G(S,[61.8,0,62],[0,PI/2,0]);[-2.6,2.6].forEach(x=>{FM(CYL(.2,.22,4.6,12),tmap(stripeT('#2f9a5a','#fff6ea',8),[1,3]),a,[x,2.3,0],null,.004);FM(SPH(.3,12,10),SHINY(0xffc83a),a,[x,4.75,0],null,0);colCirc(61.8,62-x,.24)});
   const sm=new THREE.Mesh(new THREE.PlaneGeometry(5,.9),fsignMat('FÊTE FORAINE · ENTRÉE DES ÉCURIES',{w:1200,h:200,bg:'#2f9a5a'}));sm.position.set(0,4.1,0);a.add(sm);const sb=sm.clone();sb.rotation.y=PI;sb.position.z=-.02;a.add(sb);
-  pathLink([[59.6,62],[62.5,62],[65,62]],3,gravelM)}
+  pathLink([[61.6,62],[63.3,62],[65,62]],3,gravelM)/* AE5 : le chemin s’arrête à la porte (il débordait dans la fête) */}

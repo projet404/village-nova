@@ -28,6 +28,15 @@ const SFX=(()=>{
   splash(t){noise(t,.6,{ft:'lowpass',f:3500,fto:400,v:.35});for(let i=0;i<5;i++)tone(600+Math.random()*900,t+.05+i*.05,.08,{v:.05,to:300})},
   stroke(t){noise(t,.25,{ft:'lowpass',f:1800,fto:500,v:.14})},
   hoof(t,v=1){const r=.85+Math.random()*.3;tone(85*r,t,.1,{v:.2*v,to:50});noise(t,.04,{f:1600*r,q:2,v:.08*v})},
+  /* AE8 : vrai bruit de sabot : « clac » du fer (sol dur) ou « toc » sourd (herbe, sable), un léger coup sourd du poids du cheval.
+     o = {v volume, g allure 'walk'|'trot'|'canter'|'gallop', s sol 'hard'|'soft'|'sand'} */
+  hoof2(t,o){const r=.9+Math.random()*.2,v=o.v||1,hard=o.s==='hard',sand=o.s==='sand',heavy=o.g==='gallop'||o.g==='canter';
+    if(hard){noise(t,.025,{f:3200*r,q:4,v:.16*v});tone(420*r,t,.045,{type:'triangle',v:.1*v,to:240});noise(t+.012,.05,{f:1100*r,q:1.4,v:.07*v})}
+    else if(sand){noise(t,.09,{ft:'lowpass',f:900*r,fto:300,v:.16*v});tone(95*r,t,.08,{v:.08*v,to:55})}
+    else{noise(t,.06,{f:700*r,q:1.1,v:.12*v});tone(160*r,t,.06,{type:'triangle',v:.07*v,to:90});noise(t+.01,.08,{f:2600*r,q:.6,v:.025*v})}
+    tone((heavy?70:85)*r,t,heavy?.16:.11,{v:(heavy?.22:.12)*v,to:42})},
+  /* souffle du cheval au galop (un par foulée) */
+  huff(t,v=1){noise(t,.22,{ft:'bandpass',f:520,fto:360,q:.9,v:.07*v,a:.04})},
   neigh(t){if(sample('neigh',t,.9,.94+Math.random()*.12))return;/* secours : hennissement de synthèse */S.neighSynth(t)},
   neighSynth(t){/* J12 : hennissement réaliste (synthèse) : deux voix qui chantent en même temps (comme un vrai cheval), formants de la gorge,
      montée aiguë puis long « hi-hi-hi-hi » qui tremble en descendant, souffle et petit ébrouement à la fin */
@@ -129,7 +138,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
 {const watch=el=>{if(!el)return;new MutationObserver(()=>{if(el.style.opacity==='1'){SFX.play(el.classList.contains('good')?'success':el.classList.contains('bad')?'error':'pop')}}).observe(el,{attributes:true,attributeFilter:['style','class']})};
  ['bfb','fFb'].forEach(id=>watch($(id)));
  ['bend','accroEnd','gameEnd'].forEach(id=>{const el=$(id);if(el)new MutationObserver(()=>{if(!el.hidden)SFX.play('fanfare')}).observe(el,{attributes:true,attributeFilter:['hidden']})})}
-{let tPrev=0,neighT=6,lastRide=false,lastPh=0,lastVy=0,wasAir=false,wasSwim=false,strokeT=0,hoofPh=0,birdT=3,duckT=8,pianoT=0,lastAct=null;
+{let tPrev=0,neighT=6,lastRide=false,lastPh=0,lastVy=0,wasAir=false,wasSwim=false,strokeT=0,hoofPh=null,birdT=3,duckT=8,pianoT=0,lastAct=null;
  const tick=(tm)=>{requestAnimationFrame(tick);const c=SFX.ctx;const dt=clamp(((tm||0)-tPrev)/1000,0,.1);tPrev=tm||0;if(!c||SFX.muted)return;
    /* music choice */
    {const d=act&&act.id==='danse';const ok=d&&DMUS.want(true);if(!d)DMUS.want(false);SFX.setSong(d?(ok?null:SFX.DAN):(AREA==='out'&&!inRoom&&(typeof inBigFair==='function'?inBigFair(pl.position.x,pl.position.z):Math.hypot(pl.position.x-FAIRC.x,pl.position.z-FAIRC.z)<23))?SFX.FAI:SFX.VIL)}
@@ -141,8 +150,11 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
    if(SWIM.on!==wasSwim){wasSwim=SWIM.on;SFX.play('splash')}if(SWIM.on&&spd>.3){strokeT-=dt;if(strokeT<0){strokeT=.7;SFX.play('stroke')}}
    if(RIDE.on!==lastRide){lastRide=RIDE.on;if(RIDE.on)SFX.play('neigh')}
    if(RIDE.on){const air=RIDE.y>.05||Math.abs(RIDE.vy||0)>.3;neighT-=dt;if(neighT<0){neighT=9+Math.random()*14;SFX.play(Math.random()<.5?'snort':'neigh')}
-     if(!air&&Math.abs(RIDE.spd)>.3){const s=Math.abs(RIDE.spd),gal=s>4,tro=s>2;const rate=gal?1.7:tro?1.35:.95,beats=gal?[0,.11,.22,.34]:tro?[0,.5]:[0,.25,.5,.75];const prev=hoofPh%1;hoofPh+=dt*rate;const ph=hoofPh%1;
-       beats.forEach(b=>{if((prev<b&&ph>=b)||(prev>ph&&b===0))SFX.play('hoof',gal?1:tro?.85:.6)})}}
+     /* AE8 : un bruit à chaque fois qu'un sabot du cheval (animé dans stable.js) touche le sol : pas = 4 temps, trot = 2 (pieds par deux), galop = 3 ou 4 temps */
+     {const h=RIDE.h;if(h&&!air&&Math.abs(h.spd||0)>.3&&typeof GAIT!=='undefined'){const sp=Math.abs(h.spd),kind=sp<2.6?'walk':sp<5.5?'trot':sp<7.4?'canter':'gallop',G_=GAIT[kind],ph=h.ph||0;
+       if(hoofPh!==null&&ph>hoofPh&&ph-hoofPh<3){const P_=h.root.position,inA=P_.x>62&&P_.x<123&&P_.z>-18&&P_.z<50,sand=inA||P_.x>136,hard=!sand&&((typeof onPathStrip==='function'&&onPathStrip(P_.x,P_.z))||/Place|Rue|Gare|Galeries|Marché|Port/.test(($('sub')||{}).textContent||''));
+         const seen=new Set();G_.forEach((o,i)=>{const a=Math.floor((hoofPh+o)/TAU),b=Math.floor((ph+o)/TAU);if(b>a&&!seen.has(o)){seen.add(o);SFX.play('hoof2',{v:kind==='walk'?.55:kind==='trot'?.8:1,g:kind,s:sand?'sand':hard?'hard':'soft'});if(i===0&&(kind==='gallop'||kind==='canter'))SFX.play('huff',.9)}})}
+       hoofPh=ph}else hoofPh=null}}
    if(act&&act.id==='fpiano'){pianoT-=dt;if(pianoT<0){pianoT=.18+Math.random()*.25;SFX.play('piano')}}
    if(AREA==='out'){birdT-=dt;if(birdT<0){birdT=2+Math.random()*6;if(!AMB||AMB.cur.st<.5)SFX.play('bird')}
      if(/Lac/.test($('sub').textContent)){duckT-=dt;if(duckT<0){duckT=5+Math.random()*9;SFX.play('duck')}}}};

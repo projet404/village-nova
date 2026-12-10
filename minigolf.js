@@ -25,14 +25,16 @@ DESTX.push(()=>['⛳ Mini-golf',-56,78.5,'#2f9a5a']);
 ZONEX.push((x,z)=>x>-70&&x<-42&&z>77&&z<102?'Mini-golf':null);
 const GCX=[1.2,0,-1.2]/* trou i : x local (i=0 = le plus à gauche vu du départ) */,GCZ=13;
 function golfDir(){return [Math.sin(GOLF.a),Math.cos(GOLF.a)]}
-function golfSpot(){const b=GOLF.ball.position,[dx,dz]=golfDir();GST.spot=[b.x-dx*.55+dz*.25,0,b.z-dz*.55-dx*.25]}
+function golfSpot(){const b=GOLF.ball.position,[dx,dz]=golfDir();GST.spot=[b.x-dx*.35+dz*.5,0,b.z-dz*.35-dx*.5]}/* AE4 : Nova un peu plus sur le côté */
 function golfClear(){GOLF.cups.forEach(c=>freeObj(c));GOLF.cups=[];if(GOLF.bar){freeObj(GOLF.bar);GOLF.bar=null}}
 const GST={name:'Mini-golf',lab:'Mini-golf',g:null,spot:[0,0,0],yaw:()=>GOLF.a,freeYaw:true,joy:true,main:'⛳ Taper',gauge:true,unit:'Piste',bank:QGOLF,n:6,win:'Champion(ne) du mini-golf !',
   cam:[[0,6.2,-4.2],[0,0,8.2]],camP:[[0,9.5,-6.5],[0,0,8]],fovL:46,fovP:62,
   hint:'Vise le trou de la bonne réponse (joystick, flèches ou glisse le doigt), puis « Taper » : la jauge règle la force.',
   start(){const p=G(null);FM(SPH(.07,14,10),T(0xffffff,{spec:.6}),p,[0,0,0],null,.003);GOLF.ball=p;
-    const ar=G(null);FM(rbox(.04,.02,.9,.01,1),PLAIN(0xffd84a),ar,[0,0,.55],null,0);FM(new THREE.ConeGeometry(.08,.2,10).rotateX(PI/2),PLAIN(0xffd84a),ar,[0,0,1.05],null,0);GOLF.arrow=ar;standPose('fhold')},
-  stop(){golfClear();if(GOLF.ball){freeObj(GOLF.ball);GOLF.ball=null}if(GOLF.arrow){freeObj(GOLF.arrow);GOLF.arrow=null}GOLF.moving=false},
+    const ar=G(null);FM(rbox(.05,.02,1.1,.01,1),PLAIN(0xffd84a),ar,[0,0,.65],null,0);FM(new THREE.ConeGeometry(.11,.26,10).rotateX(PI/2),PLAIN(0xffd84a),ar,[0,0,1.3],null,0);GOLF.arrow=ar;
+    /* AE4 : la flèche se dessine par-dessus tout (Nova ne la cache plus) */ar.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.depthTest=false;m.material.transparent=true;m.material.opacity=.95;m.renderOrder=20}});
+    GOLF.zoom=1;golfZB.hidden=false;standPose('fhold')},
+  stop(){golfZB.hidden=true;golfClear();if(GOLF.ball){freeObj(GOLF.ball);GOLF.ball=null}if(GOLF.arrow){freeObj(GOLF.arrow);GOLF.arrow=null}GOLF.moving=false},
   ask(q){golfClear();const H=GOLF.holes[(FGM.qi-1)%3];GOLF.h=H;GST.g=H.g;H.g.add(GOLF.ball);H.g.add(GOLF.arrow);
     const opts=fshuffle([q[1],...q[2]]);GOLF.opts=opts;
     opts.forEach((w,i)=>{const c=G(H.g,[GCX[i],0,GCZ]);const hole=new THREE.Mesh(new THREE.CircleGeometry(.16,20).rotateX(-PI/2),PLAIN(0x1f1a2b));hole.position.y=.04;c.add(hole);
@@ -44,6 +46,10 @@ const GST={name:'Mini-golf',lab:'Mini-golf',g:null,spot:[0,0,0],yaw:()=>GOLF.a,f
   drag(dx){if(!GOLF.moving)GOLF.a-=dx*.008},
   mainFn(){if(FGM.phase!=='play'||GOLF.moving||GOLF.done)return;const [dx,dz]=golfDir(),s=1.6+GOLF.pw*8.4;GOLF.v=[dx*s,dz*s];GOLF.moving=true;GOLF.shots++;act={id:'salut',t:0,dur:.5};try{SFX.play('click')}catch(e){}fairHud()},
   tick(dt,t){const B=GOLF.ball;if(!B)return;const H=GOLF.h;
+    /* AE4 : caméra avec zoom (boutons ＋ －, molette) : en zoomant, elle se rapproche de la balle */
+    if(FAIRCAM&&!FAIRCAM.golf&&H){const fv=FAIRCAM.fov,f=(dt)=>{const k=C.aspect<.8,cm=k?GST.camP:GST.cam,z=GOLF.zoom||1,g=(GOLF.h||H).g,L0=new V3(...cm[1]),P0=new V3(...cm[0]),bp=GOLF.ball?GOLF.ball.position:L0;
+        const u=clamp(z,0,1),L=new V3(lerp(bp.x,L0.x,u),0,lerp(bp.z,L0.z,u)),P=L.clone().add(P0.sub(new V3(...cm[1])).multiplyScalar(z));
+        C.position.lerp(g.localToWorld(P),Math.min(1,dt*5));camT.lerp(g.localToWorld(L),Math.min(1,dt*5));C.lookAt(camT)};f.golf=1;f.fov=fv;FAIRCAM=f}
     if(GOLF.bar)GOLF.bar.rotation.y=t*1.4;
     if(FGM.phase==='play'&&!GOLF.moving&&!GOLF.done){GOLF.a-=(jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0))*dt*1.6}
     GOLF.gt+=dt;GOLF.pw=(1-Math.cos(GOLF.gt*2.4))/2;$('fGI').style.height=(GOLF.pw*100)+'%';$('fGB').style.bottom=(GOLF.pw*100)+'%';
@@ -66,3 +72,10 @@ function golfIn(i){GOLF.moving=false;GOLF.done=true;const B=GOLF.ball;B.position
 function golfStopped(){if(GOLF.shots>=6&&!GOLF.done){GOLF.done=true;fairAnswer(false,GOLF.h.g.localToWorld(new V3(0,.8,GCZ)),FGM.q[1]);fairFeedback('6 coups : trop tard ! Il fallait « '+FGM.q[1]+' »',false)}else if(!GOLF.done)fairHud()}
 CTXP.push(()=>{if(AREA!=='out'||FGM.st||RIDE.on||aiming)return [];const x=pl.position.x,z=pl.position.z;if(x<-69||x>-43||z<77.5||z>84)return [];
   return [{label:'⛳ Jouer au mini-golf',prio:7,fn:()=>{GST.g=GOLF.holes[0].g;GST.spot=[0,0,.4];fairBegin(GST)}}]});
+
+/* AE4 : boutons de zoom du mini-golf (+ molette de la souris) */
+const golfZB=document.createElement('div');golfZB.hidden=true;golfZB.style.cssText='position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:8px';
+golfZB.innerHTML='<button data-z="-1" aria-label="Zoomer">＋</button><button data-z="1" aria-label="Dézoomer">－</button>';golfZB.querySelectorAll('button').forEach(b=>b.style.cssText='width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 2px 0 rgba(31,26,43,.25);font:800 22px/1 system-ui,sans-serif;color:#1f1a2b;cursor:pointer');document.body.appendChild(golfZB);
+golfZB.addEventListener('pointerdown',e=>e.stopPropagation());
+golfZB.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;GOLF.zoom=clamp((GOLF.zoom||1)*(+b.dataset.z>0?1.25:.8),.3,1.6)});
+cv.addEventListener('wheel',e=>{if(FGM.st!==GST)return;e.preventDefault();GOLF.zoom=clamp((GOLF.zoom||1)*(e.deltaY>0?1.1:.91),.3,1.6)},{passive:false});
