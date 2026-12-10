@@ -63,6 +63,8 @@ function roofH(x,z,y){if(AREA!=='out'||inRoom||RIDE.on||SWIM.on||typeof MESHIDX!
     if(ms.length){FLY.rc.set(new V3(x,top,z),new V3(0,-1,0));FLY.rc.far=top-base;const hs=FLY.rc.intersectObjects(ms,false);
       for(const q of hs){if(!MESHOK(q.object))continue;const o=q.object;if(o.material&&(o.material.transparent&&o.material.opacity<.5))continue;if(q.point.y>base+.4)h=q.point.y;break}}}
   FLY.roof=h>-Infinity;FLY.rh=h;return h}
+/* W4 : on peut aussi se poser sur le toit du train (gare.js), même quand il roule */
+{const _rh=roofH;roofH=function(x,z,y){const h=_rh(x,z,y);const t=typeof trRoofAt==='function'?trRoofAt(x,z,y):-Infinity;if(t>h){FLY.roof=true;return t}return h}}
 /* sur un toit, les obstacles du bâtiment ne repoussent plus (on est au-dessus) */
 {const _ch=COLHOP;COLHOP=(o,p)=>{if(_ch&&_ch(o,p))return true;return p===pl.position&&FLY.roof&&o.area==='out'&&p.y>FLY.rh-.1&&p.y>.6}}
 /* U2 : pose de super-héros (appelée par pose() dans game.js quand on est en l'air) */
@@ -70,8 +72,8 @@ function flyPose(dt,w,r){if(!(effOn('vol')&&!carried&&!aiming&&pl.position.y>gro
   const want=w>.05?(.785+(1.484-.785)*r)*Math.min(1,w*1.4):0;FLY.tilt+=(want-FLY.tilt)*Math.min(1,dt*4);
   const k=clamp(FLY.tilt/.785,0,1),tt=performance.now()/1000;
   body.rotation.x=FLY.tilt;body.position.y=.8;pel.position.y=.95;sp.rotation.set(0,0,0);hg.rotation.x=-FLY.tilt*.75;
-  /* jambes : tendues ensemble quand on file, qui pendent et se balancent quand on fait du sur-place */
-  legs.forEach((l,i)=>{l.h.rotation.x=lerp(-.15+.12*Math.sin(tt*2+i*2),.06*(i?1:-1),k);l.k.rotation.x=lerp(.35+.1*Math.sin(tt*2+i*2),.12,k);l.h.rotation.z=0});
+  /* jambes : tendues ensemble quand on file ; W5 : sur place, pieds joints et immobiles, pointes des pieds un peu vers le bas */
+  legs.forEach((l,i)=>{l.h.rotation.x=lerp(.04,.06*(i?1:-1),k);l.k.rotation.x=lerp(.06,.12,k);l.h.rotation.z=lerp(-l.s*.035,0,k);l.a.rotation.x=lerp(.45,.3,k)});
   /* bras : sur place, écartés ; en avançant, le bras droit tendu devant (au-dessus de la tête dans le sens du vol), le gauche le long du corps */
   ARM_R.sh.rotation.set(lerp(-.1,-2.95,k),0,lerp(-.55,-.1,k));ARM_R.e.rotation.set(lerp(-.3,0,k),0,0);
   ARM_L.sh.rotation.set(lerp(-.1,.15,k),0,lerp(.55,.12,k));ARM_L.e.rotation.set(lerp(-.3,-.05,k),0,0);

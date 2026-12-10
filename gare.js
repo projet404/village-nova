@@ -145,9 +145,19 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(TR.t0||t),0,.05);TR.t0=t;const VM=8,AC=1
   else{const st=TR.st[TR.next];let d=trAhead(st.s);const vt=Math.min(VM,Math.sqrt(2*AC*Math.max(0,d-.02))+.2);TR.v=TR.v<vt?Math.min(vt,TR.v+AC*dt):vt;TR.s+=TR.v*dt;
     d=trAhead(st.s);if(d<.08||d>TR.len-.5){TR.s=st.s;TR.v=0;TR.wait=9;TR.at=TR.next;trToot();TR.next=(TR.next+1)%TR.st.length;
       if(TR.ride&&TR.exitNext)setTimeout(()=>{if(FRIDE.on==='train')rideEnd()},400);else if(TR.ride)toast('Arrêt : '+st.n+' ! « Descendre » ou reste à bord.')}}
+  const _rf=trOnRoof(t);/* W4 : posé(e) sur le toit d'un wagon : le train nous emporte */
   TR.cars.forEach((c,i)=>{const u=trainPos(TR.s,c.off),u2=trainPos(TR.s,c.off-.8),u0=trainPos(TR.s,c.off+.8);const p=TR.cv.getPointAt(u),pa=TR.cv.getPointAt(u2),pb=TR.cv.getPointAt(u0);
     c.g.position.set(p.x,0,p.z);c.g.rotation.y=Math.atan2(pa.x-pb.x,pa.z-pb.z);c.g.userData.wheels.forEach(w=>w.rotation.x-=TR.v*dt/.35);c.g.userData.body.position.y=TR.v>.2?Math.abs(Math.sin(t*14+i))*.012:0});
-  const lg=TR.cars[0].g;if(Math.random()<(TR.v>.2?.5:.12)){const v=lg.localToWorld(new V3(0,2.8,1.35));PN.emit(v.x,v.y,v.z,rnd(-.2,.2),1.2+rnd(0,.5),rnd(-.2,.2),{c:0xf4f2fa,s:.32,life:2.2,gr:2.2,dr:.6})}});
+  const lg=TR.cars[0].g;if(Math.random()<(TR.v>.2?.5:.12)){const v=lg.localToWorld(new V3(0,2.8,1.35));PN.emit(v.x,v.y,v.z,rnd(-.2,.2),1.2+rnd(0,.5),rnd(-.2,.2),{c:0xf4f2fa,s:.32,life:2.2,gr:2.2,dr:.6})}
+  if(_rf){const g=_rf.c.g;g.updateMatrixWorld(true);const w=g.localToWorld(_rf.l);pl.position.x=w.x;pl.position.z=w.z;let dr=g.rotation.y-_rf.ry;dr=Math.atan2(Math.sin(dr),Math.cos(dr));yaw+=dr;cy+=dr}});
+/* W4 : toits du train (hauteur du toit sous (x,z) ; seulement si on arrive par au-dessus) */
+function trRoofTop(i,l){if(i>0)return Math.abs(l.x)<.86&&Math.abs(l.z)<1.74?2.63:null;
+  if(Math.abs(l.x)<.86&&l.z>-1.78&&l.z<-.12)return 2.49;if(Math.abs(l.x)<.5&&l.z>-.12&&l.z<1.85)return 1.85;return null}
+function trRoofAt(x,z,y){if(AREA!=='out'||inRoom||RIDE.on||FRIDE.on||TR.ride||SWIM.on)return -Infinity;let h=-Infinity;const P=new V3(x,y,z);
+  TR.cars.forEach((c,i)=>{const g=c.g;if(Math.abs(g.position.x-x)>3||Math.abs(g.position.z-z)>3)return;g.updateMatrixWorld(true);const l=g.worldToLocal(P.clone());const top=trRoofTop(i,l);if(top!=null&&y>top-.45&&top>h)h=top});return h}
+function trOnRoof(t){if(AREA!=='out'||inRoom||RIDE.on||FRIDE.on||TR.ride||SWIM.on)return null;const P=pl.position;if(P.y<1.6||P.y>3)return null;
+  for(let i=0;i<TR.cars.length;i++){const c=TR.cars[i],g=c.g;if(Math.abs(g.position.x-P.x)>3||Math.abs(g.position.z-P.z)>3)continue;g.updateMatrixWorld(true);const l=g.worldToLocal(P.clone());const top=trRoofTop(i,l);
+    if(top!=null&&Math.abs(P.y-top)<.1){TR.roofT=t;return {c,l,ry:g.rotation.y}}}return null}
 /* the station whose platform the player stands on */
 function trStationAt(x,z){for(let i=0;i<TR.st.length;i++){const st=TR.st[i],[px,pz,ry]=st.plat;const dx=x-px,dz=z-pz,lx=Math.abs(dx*Math.cos(ry)-dz*Math.sin(ry)),lz=Math.abs(dx*Math.sin(ry)+dz*Math.cos(ry));if(lx<2.2&&lz<(st.n==='Gare du Village'?14:8.5))return i}return -1}
 function trETA(i){let tsum=TR.wait>0?TR.wait:0,s=TR.s,k=TR.wait>0?TR.next:TR.next;for(let n=0;n<TR.st.length;n++){const st=TR.st[k];const d=((st.s-s)%TR.len+TR.len)%TR.len;tsum+=d/6.5;if(k===i)return tsum;tsum+=9;s=st.s;k=(k+1)%TR.st.length}return tsum}
@@ -343,8 +353,8 @@ CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||!ETB.b)return [];const lx=ETB.b.worldT
   return out});
 VILLAGE.anim.push(t=>{if(act&&act.id==='fmilk'&&ETB.milk){ETB.milk.position.y=.05+Math.min(1,act.t/act.dur)*.22;if(Math.random()<.3){const v=ETB.pail.getWorldPosition(new V3());PN.emit(v.x+rnd(-.05,.05),.5,v.z+rnd(-.05,.05),0,-.5,0,{c:0xffffff,s:.03,life:.3,g:4})}}});
 /* O7 : si le train nous passe au travers (il roule, on n'est pas dedans) → -5 points, et on est poussé sur le côté */
-VILLAGE.anim.push(t=>{if(TR.ride||FRIDE.on||AREA!=='out'||TR.v<1||t<(TR.hitT||0))return;const P=pl.position;if(P.y>4)return;
+VILLAGE.anim.push(t=>{if(TR.ride||FRIDE.on||AREA!=='out'||TR.v<1||t<(TR.hitT||0)||t-(TR.roofT||-9)<1)return;const P=pl.position;if(P.y>4)return;
   for(const c of TR.cars){const g=c.g;if(Math.abs(g.position.x-P.x)>4||Math.abs(g.position.z-P.z)>4)continue;const l=g.worldToLocal(P.clone());
-    if(Math.abs(l.x)<1.1&&Math.abs(l.z)<2.1){TR.hitT=t+5;addPts(-5);toast('🚂 Aïe ! Le train t’est passé au travers : -5 points. Attention aux rails !');
+    if(Math.abs(l.x)<1.1&&Math.abs(l.z)<2.1){if(P.y>2)continue;/* W4 : au-dessus du wagon (on peut s'y poser) */TR.hitT=t+5;addPts(-5);toast('🚂 Aïe ! Le train t’est passé au travers : -5 points. Attention aux rails !');
       const sd=l.x>=0?1:-1,dx=Math.cos(g.rotation.y)*sd,dz=-Math.sin(g.rotation.y)*sd;P.x+=dx*2;P.z+=dz*2;try{SFX.play('toot')}catch(_){}
       if(navigator.vibrate)try{navigator.vibrate(200)}catch(_){}PA.burst(P.x,P.y+1,P.z,20,1.5,{c:0xffffff,s:.08,life:.6});break}}});

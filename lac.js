@@ -118,12 +118,23 @@ function rowBoat(c){const g=G(null);const hull=lathe([[0,-.32],[.38,-.3],[.62,-.
 const BOATS=[];{[[DOCK.x1-1.6,1],[DOCK.x1-4.4,1],[DOCK.x1-3,-1]].forEach(([x,s],i)=>{const b=rowBoat([0xffffff,0xe2384a,0x3a8ae0][i]);b.position.set(x,.1,DOCK.z+s*(DOCK.w/2+.9));b.rotation.y=PI/2+(i-1)*.08;S.add(b);BOATS.push({g:b,home:b.position.clone(),hy:b.rotation.y,ph:i*1.7})})}
 /* ---------- lake blocking + ground heights ---------- */
 VILLAGE.block.push((p,r)=>{if(Math.abs(p.x-LAKE.x)>LAKE.rx*1.3+2||Math.abs(p.z-LAKE.z)>LAKE.rz*1.3+2)return;
+  /* W1/W2 : à pied (ou en vol), le joueur peut entrer dans le lac pour y nager, et le survoler ; licorne ailée en l'air aussi */
+  if(p===pl.position&&!RIDE.on&&!FRIDE.on){if(!SWIM.on&&p.y>1.2&&onBridge(p.x,p.z,.6)&&p.y<bridgeH(p.z)+1.5&&p.z<BRG.z0+.2&&p.z>BRG2.z0-.2)p.x=clamp(p.x,BRG.x-BRG.w/2+r+.05,BRG.x+BRG.w/2-r-.05);return}
+  if(RIDE.on&&RIDE.h&&p===RIDE.h.root.position&&RIDE.y>1.2)return;
   if(onBridge(p.x,p.z,.6)&&p.z<BRG.z0+.2&&p.z>BRG2.z0-.2){p.x=clamp(p.x,BRG.x-BRG.w/2+r+.05,BRG.x+BRG.w/2-r-.05);return}
   if(onDock(p.x,p.z,.5)&&p.x>DOCK.x0+.4){p.z=clamp(p.z,DOCK.z-DOCK.w/2+r,DOCK.z+DOCK.w/2-r);p.x=Math.min(p.x,DOCK.x1-r);return}
   const di=Math.hypot(p.x-ISL.x,p.z-ISL.z);if(di<ISL.r+2.2){if(di>ISL.r-.45){p.x=ISL.x+(p.x-ISL.x)/di*(ISL.r-.45);p.z=ISL.z+(p.z-ISL.z)/di*(ISL.r-.45)}return}
   const k=LAKE.k(p.x,p.z),lim=1.0+r/16;if(k<lim){const s=lim/Math.max(k,.01);p.x=LAKE.x+(p.x-LAKE.x)*s;p.z=LAKE.z+(p.z-LAKE.z)*s}});
 VILLAGE.ground.push((x,z)=>{if(Math.abs(x-LAKE.x)>LAKE.rx*1.3||Math.abs(z-LAKE.z)>LAKE.rz*1.3)return 0;
   if(onBridge(x,z,.2)){onStair=onStair||0;return bridgeH(z)+.12}if(onDock(x,z))return DOCK.y+.04;const di=Math.hypot(x-ISL.x,z-ISL.z);if(di<ISL.r)return di<ISL.r-.35?.31:lerp(.31,.05,(di-ISL.r+.35)/.35);return 0});
+/* W2 : nager dans le lac (game.js appelle inLake comme inPool/inSea) ; au bord, on a pied : le fond descend en pente douce (lakeBed) */
+const LKBED=[[1.08,0],[1.0,-.16],[.93,-.5],[.82,-.95],[.6,-1.35],[.3,-1.55],[0,-1.6]];
+function lakeBed(x,z){if(Math.abs(x-LAKE.x)>LAKE.rx*1.3||Math.abs(z-LAKE.z)>LAKE.rz*1.3)return null;const k=LAKE.k(x,z);if(k>=1.0)return null;
+  if(Math.hypot(x-ISL.x,z-ISL.z)<ISL.r+.2||onBridge(x,z,.2)||onDock(x,z))return null;
+  for(let i=1;i<LKBED.length;i++){const [k0,y0]=LKBED[i-1],[k1,y1]=LKBED[i];if(k>=k1)return lerp(y1,y0,(k-k1)/(k0-k1))}return -1.6}
+function inLake(x,z){if(RIDE.on||FRIDE.on)return false;if(Math.abs(x-LAKE.x)>LAKE.rx*1.3||Math.abs(z-LAKE.z)>LAKE.rz*1.3)return false;
+  if(LAKE.k(x,z)>=(SWIM.on?.9:.86))return false;if(Math.hypot(x-ISL.x,z-ISL.z)<ISL.r+.3)return false;if(!SWIM.on&&onDock(x,z,.1)&&pl.position.y>.1)return false;return true}
+VILLAGE.anim.push(t=>{if(!SWIM.on||SWIM.under||!inLake(pl.position.x,pl.position.z))return;if(Math.random()<.12)PN.emit(pl.position.x+rnd(-.5,.5),-.07,pl.position.z+rnd(-.5,.5),0,.15,0,{c:0xffffff,s:.1,life:.8,gr:1})});
 /* ---------- park paths: loop around the lake, kiosque alley, gate from the avenue ---------- */
 {const N=160,k1=1.22,k2=1.34,pos=[],idx=[];for(let i=0;i<=N;i++){const a=i/N*TAU,[x1,z1]=LAKE.pt(a,k1),[x2,z2]=LAKE.pt(a,k2);pos.push(x1,.02,z1,x2,.02,z2);if(i<N){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}/* v73 : faces tournées vers le haut (la promenade était invisible) */
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wuv(g,.45);const m=new THREE.Mesh(g,pathMat(cobM,0));/* v73 : dalles */ /* J13 : la promenade du lac passe au-dessus de la pelouse */m.receiveShadow=true;S.add(m);

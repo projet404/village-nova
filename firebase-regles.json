@@ -49,6 +49,9 @@
       },
       "ciel": {
         ".write": "auth != null"
+      },
+      "volley": {
+        ".write": "auth != null"
       }
     },
     "courrier": {

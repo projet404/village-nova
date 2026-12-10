@@ -34,8 +34,7 @@ occ(132,-204,204,204);
    W(2.6,.12,.9,WOOD(0xc8935a),h,0,.06,1.5,0,false);colBox(145.5,z,1.2,1.2)}
  /* lifeguard tower */{const t=G(g,[154,0,10]);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>FM(CYL(.08,.1,3,8),PLAIN(0xffffff),t,[a*.8,1.5,b*.8],null,.003));W(2.2,.15,2.2,WOOD(0xc8935a),t,0,3,0,0,true);W(2,1.2,2,PLAIN(0xe2384a),t,0,3.7,0,0,true);
    const rf=new THREE.Mesh(new THREE.ConeGeometry(1.7,.7,4),PLAIN(0xffffff));rf.rotation.y=PI/4;rf.position.y=4.65;t.add(rf);FM(CYL(.03,.03,2,6),PLAIN(0xffffff),t,[.9,5,.9],null,0);const fl=new THREE.Mesh(new THREE.PlaneGeometry(.8,.5),PLAIN(0x2fbf8a));fl.position.set(1.3,5.7,.9);t.add(fl);colBox(154,10,1,1)}
- /* volley net */{const v=G(g,[150,0,-34]);[-4,4].forEach(z=>{FM(CYL(.05,.05,2.5,8),PLAIN(0xffffff),v,[0,1.25,z],null,.003);colCirc(150,-34+z,.08)});const net=new THREE.Mesh(new THREE.PlaneGeometry(8,.9,16,2),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true}));net.rotation.y=PI/2;net.position.y=2;v.add(net);
-   FM(SPH(.12,12,10),PLAIN(0xffd23a),v,[2,.12,1.5],null,.002)}
+ /* W3 : l'ancien filet de volley a été enlevé : vrai terrain plus au sud (volley.js) */
 }
 /* ---------- parasols + towels (lie down) ---------- */
 BEACH.towels=[];
@@ -85,6 +84,6 @@ CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];const x=pl.position.x,z=pl.po
   if(Math.hypot(x-BEACH.kiosk.x,z-BEACH.kiosk.z)<2.4)out.push({label:'Acheter · Glaces de la plage',prio:6,fn:()=>snackMenu('Glaces de la plage',['glace','soda','jus'])});
   for(const t of BEACH.towels)if(Math.hypot(x-t.x,z-t.z)<1.6){out.push({label:'S’allonger sur la serviette',prio:6,fn:()=>seatBegin('flie',()=>new V3(t.x,.12,t.z),()=>PI/2,{x:t.x-1.2,y:0,z:t.z},null,{cp:.6,cd:4})});break}
   const P=BEACH.pier;if(Math.abs(z-P.z)<P.w/2+.2&&x>P.x1-6)out.push({label:'Pêcher (question)',prio:7,fn:fishGo});
-  if(x>142&&x<BEACH.shore(z)-1&&Math.abs(z-P.z)>4)out.push({label:'Construire un château de sable',prio:4,fn:castleBuild});
+  if(x>142&&x<BEACH.shore(z)-1&&Math.abs(z-P.z)>4&&!(typeof VB!=='undefined'&&Math.abs(x-VB.x)<VB.hx+3&&Math.abs(z-VB.z)<VB.hl+3))out.push({label:'Construire un château de sable',prio:4,fn:castleBuild});
   if(x>BEACH.shore(z)+.5&&Math.random()<.02){const v=pl.position;PA.burst(v.x,.3,v.z,6,1,{c:0xdff6ff,s:.06,life:.4,h:4})}
   return out});
