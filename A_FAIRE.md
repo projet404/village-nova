@@ -4,10 +4,17 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AF** ; la prochaine s’appellera **AG** (puis AH…).
+Codes des listes : liste en cours **AG** ; la prochaine s’appellera **AH** (puis AI…).
 
-## Liste AF (10 déc., réponses de 15 h 30 + demande ours)
-Faits en v157 (à valider sur la page Vérifications) : AB2, AD4 (avec AE3 bis), AE7, AF1 (colline de la plage), AF2 (pattes de l'ours).
+## Liste AG (10 déc., réponses de 15 h 45)
+À corriger :
+- [ ] AB2 (3e fois) « ben non l'image saute toujours » quand on se colle à un copain. Elle demande de prendre le temps de trouver la vraie cause : ça fait longtemps qu'on bute dessus.
+- [ ] AD4 (3e fois) les copains « ne courent plus vraiment à l'envers mais sont perturbés » (déplacement pas naturel). Même chantier qu'AB2.
+Demandes :
+- [ ] AG1 Le style de la fusion doit changer selon l'évolution (forme 1, 2, 3) du compagnon.
+- [ ] AG2 La couronne du canard n'est pas posée sur sa tête.
+- [ ] AG3 Faire évoluer un compagnon ne fait pas évoluer les autres : on achète l'apparence (skin) pour chaque compagnon ; une fois achetée, on peut lui redonner n'importe quelle apparence déjà achetée sans repayer.
+- [ ] AG4 Plus besoin de défusionner pour faire évoluer un compagnon.
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :

@@ -238,3 +238,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. — AE7 : « Code secret » avec le clavier complet (lettres + chiffres) sur téléphone (v157).
 - 10 déc. — AF1 (remarque AE6) : colline qui cachait l'arrivée de la course de la plage, collines des coins repoussées hors du terrain (v157).
 - 10 déc. — AF2 : pattes de l'ours (compagnon et zoo) qui sortent du corps (v157).
+- 10 déc. — AE7, AF1, AF2 validés par l'utilisatrice (15 h 45).
