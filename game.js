@@ -220,7 +220,7 @@ let last=performance.now()/1000,uiKey='',ctxKey='',ctxFns=[];
 ['ctxA','ctxB'].forEach((id,i)=>$(id).addEventListener('click',()=>{const f=ctxFns[i];ctxKey='';if(f)f()}));
 function gameEnd(title,sub,again){$('geT').textContent=title;$('geS').textContent=sub;$('gameEnd').hidden=false;$('geA').onclick=()=>{$('gameEnd').hidden=true;again()};$('geQ').onclick=()=>{$('gameEnd').hidden=true}}
 /* O6/O12 : bâtiments où la caméra reste dedans quand on y est (écurie, étable) : {x0,x1,z0,z1} */const CAMBOX=[];
-function camBoxClamp(){if(inRoom)return;const q=pl.position;for(const b of CAMBOX){if(q.x<b.x0||q.x>b.x1||q.z<b.z0||q.z>b.z1)continue;const m=.4,dx=C.position.x-camT.x,dz=C.position.z-camT.z;let t=1;
+function camBoxClamp(){if(inRoom)return;const q=pl.position;for(const b of CAMBOX){if(q.x<b.x0||q.x>b.x1||q.z<b.z0||q.z>b.z1||q.y>(b.h||3.4))continue;/* AD7 : en vol au-dessus, caméra libre */const m=.4,dx=C.position.x-camT.x,dz=C.position.z-camT.z;let t=1;
   if(dx>1e-4)t=Math.min(t,(b.x1-m-camT.x)/dx);else if(dx<-1e-4)t=Math.min(t,(b.x0+m-camT.x)/dx);if(dz>1e-4)t=Math.min(t,(b.z1-m-camT.z)/dz);else if(dz<-1e-4)t=Math.min(t,(b.z0+m-camT.z)/dz);
   t=Math.max(.15,t);if(t<1){const dy=C.position.y-camT.y;C.position.set(camT.x+dx*t,camT.y+dy*Math.max(t,.6),camT.z+dz*t)}return}}
 const sw2=new THREE.Vector2(),swv=new THREE.Vector2(),vel=new V3(),camT=new V3(),stx={spd:0,air:false,useHold:null,boost:1};

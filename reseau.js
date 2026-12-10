@@ -134,12 +134,15 @@ let lastT=0;const _pt=new V3();
 VILLAGE.anim.push(t=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;const meIn=inside();
   RNET.others.forEach(o=>{const d=o.d,g=o.g;
     /* AC1 : position prévue = dernière reçue + vitesse × temps écoulé (0,45 s au plus) ; avant, la copie d'un joueur qui court ou vole restait en retard puis sautait */
-    const age=Math.min(.45,Math.max(0,performance.now()/1000-(o.rt||0))),pt=_pt.set(o.tgt.x+(o.vx||0)*age,o.tgt.y,o.tgt.z+(o.vz||0)*age);
-    const far=g.position.distanceTo(pt);if(far>25)g.position.copy(pt);else g.position.lerp(pt,1-Math.exp(-dt*12));
+    /* AD4 : on devine moins loin (0,25 s au plus, 1,2 m au plus) : quand le copain s'arrête net, sa copie ne revient presque plus en arrière */
+    const age=Math.min(.25,Math.max(0,performance.now()/1000-(o.rt||0)));let lx=(o.vx||0)*age,lz=(o.vz||0)*age;const ll=Math.hypot(lx,lz);if(ll>1.2){lx*=1.2/ll;lz*=1.2/ll}const pt=_pt.set(o.tgt.x+lx,o.tgt.y,o.tgt.z+lz);
+    /* AD4 : si la copie doit reculer (cible derrière elle), elle glisse vite sans faire de pas : plus de « course à l'envers » */
+    const bx=pt.x-g.position.x,bz=pt.z-g.position.z,bl=Math.hypot(bx,bz),back=bl>.05&&(bx*Math.sin(g.rotation.y)+bz*Math.cos(g.rotation.y))/bl<-.3;
+    let far=g.position.distanceTo(pt);if(far>25)g.position.copy(pt);else g.position.lerp(pt,1-Math.exp(-dt*(back?18:12)));if(back)far=0;
     let dr=o.r-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*10));
     const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=!meIn&&!d.i&&dd<160;if(!g.visible)return;
     if(o.tag)o.tag.visible=dd<90;if(o.bub){o.bub.visible=dd<40;if(t>o.bubEnd){dropSprite(o.bub);o.bub=null}}
-    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=Math.hypot(o.vx||0,o.vz||0),mv=far*dt*60>.01||spR>.3?Math.min(1,Math.max(far*2,spR/4)):0;o.ph+=mv*dt*11;
+    const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=Math.hypot(o.vx||0,o.vz||0),mv=back?0:far*dt*60>.01||spR>.3?Math.min(1,Math.max(far*2,spR/4)):0;o.ph+=mv*dt*11;
     const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,Math.max(spR,far*9)),Math.min(1,dt*5));
     const walkLegs=()=>{if(B.lh0){B.lh0.rotation.set(-s*.55,0,0);B.lh1.rotation.set(s*.55,0,0);B.lk0.rotation.x=Math.max(0,s)*.7;B.lk1.rotation.x=Math.max(0,-s)*.7}if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)};
     /* Y4 : la vraie danse enregistrée, rejouée au même moment */

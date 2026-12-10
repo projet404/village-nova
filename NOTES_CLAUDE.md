@@ -44,6 +44,8 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Toit caché « quand on est dedans »** : tester aussi la hauteur (`pl.position.y`), sinon le toit disparaît quand on vole au-dessus (AD7). Idem pour `CAMBOX` (champ `h`).
+- **Prévoir la position d'un copain** : limiter l'avance, sinon à l'arrêt la copie revient en arrière avec l'animation de course (« court à l'envers », AD4).
 - **Tests dans le panneau Navigateur caché** : les images ne défilent presque pas (caméra « ailleurs », lancers jamais finis). Afficher le panneau (`show_pane` preview) avant de tester une animation.
 - **Enseigne des stands** (y≈2,6, devant) : elle cache tout ce qui est plus haut que ≈2,3 m au fond du stand ; mettre les mots sous les cibles.
 - **Poussée entre joueurs par petits pas** (X3) = image qui saute dès qu'on se rapproche ; il faut remettre au bord d'un coup (AD1).

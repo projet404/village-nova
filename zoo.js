@@ -206,7 +206,7 @@ VILLAGE.anim.push(()=>{if(!ZOO.todo.length||AREA!=='out')return;const px=pl.posi
 /* ---------- life : wander inside the shape, over the hills ---------- */
 VILLAGE.anim.push(t=>{const dt=clamp(t-(ZOO.t||t),0,.05);ZOO.t=t;if(AREA!=='out')return;const px=pl.position.x,pz=pl.position.z,near=pz>ZOO.z0-45&&px>ZOO.x0-40&&px<ZOO.x1+40;
   ZOO.dyn.forEach(gr=>gr.visible=near);ZOO.keep.forEach(gr=>gr.visible=near);if(!near||!dt)return;
-  /* shop : cut-away view when you are inside */const S_=ZOO.shop,inShop=px>S_.x0&&px<S_.x1&&pz>S_.z0&&pz<S_.z1;ZOO.shell.visible=!inShop;
+  /* shop : cut-away view when you are inside */const S_=ZOO.shop,inShop=px>S_.x0&&px<S_.x1&&pz>S_.z0&&pz<S_.z1&&pl.position.y<3.4/* AD7 */;ZOO.shell.visible=!inShop;
   if(inShop!==ZOO.inShop){if(inShop)toast(pz<(S_.z0+S_.z1)/2&&ZOO.inShop!=null?'Bienvenue à la boutique du Village des compagnons !':'Boutique du Village des compagnons');else if(ZOO.inShop&&pz<S_.z0)toast('À bientôt au Village des compagnons !');ZOO.inShop=inShop}
   for(const A of ZOO.animals){const g=A.g,p=g.position,far=Math.abs(p.x-px)>48||Math.abs(p.z-pz)>42;g.visible=!far;if(far)continue;const e=A.e;
     if(A.perch){A.head.rotation.y=Math.sin(t*.7+A.ph)*.6;g.rotation.y=A.yaw+Math.sin(t*.2+A.ph)*.4;A.tail&&(A.tail.rotation.z=Math.sin(t*1.5+A.ph)*.3);continue}

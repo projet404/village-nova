@@ -7,14 +7,10 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AD** ; la prochaine s'appellera **AE** (puis AF…).
 
 ## Liste AD (10 déc., page Vérifications, réponses de 14 h 30)
-À corriger (❌) :
-- [ ] AD2 (= J21) « Resté un moment à cheval, jamais vu de crottins » (crottins.js).
 Demandes :
 - [ ] AD3 (V4 validé) Course d'anneaux du ciel : anneaux beaucoup plus éloignés (circuit bien plus grand), anneaux 2× plus grands, flèche qui guide vers l'anneau suivant tant qu'on ne le voit pas.
-- [ ] AD4 Parfois les mouvements des personnages se dérèglent : ils courent « à l'envers » (à préciser : copains en ligne ? habitants ?).
 - [ ] AD5 Mode développeur, seulement pour son compte (« le big boss ») : bouton dans Actions qui partage l'écran (Vérifications à gauche, jeu à droite) ; si possible deux comptes dans la même fenêtre ; dans Vérifications, boutons « me localiser », « capture d'écran », petit enregistrement de quelques secondes. Elle demande si c'est coûteux pour Claude → répondre avant de faire.
 - [ ] AD6 Pour tous les comptes : « Partager le jeu » dans Actions, envoi du lien par SMS sur téléphone, texte pré-rempli « Rejoins-moi sur Nova ».
-- [ ] AD7 En survolant certains toits (dont l'étable), les toits disparaissent : elle ne le veut pas.
 - [ ] AD8 Mini-golf avec exercices dans l'espace boisé à côté du tir à l'arc (quand elle donnera les exercices/leçons).
 - [ ] AD9 Codes secrets créés par elle seule (via le courrier) : points, accessoires, tout ce qui s'achète (choisi avec le code), pour un ou plusieurs joueurs (tous en un clic) ; le code arrive au courrier même hors ligne, le bonus quand le joueur le tape. Idée : fichier tenu à jour de tout ce qui s'achète dans le jeu.
 - [ ] AD10 Entrée de la fête foraine côté écuries.
