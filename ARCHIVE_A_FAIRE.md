@@ -218,3 +218,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 
 ## Sortis d'A_FAIRE.md depuis l'allègement (une ligne par point : date, code, titre, version)
 - 10 déc. : catalogue des jeux (`JEUX.md`) fait ; préparation des autres matières (dossiers `cours/<matière>/`, `cours/LISEZMOI.md`, JEUX.md section 6).
+- 10 déc. : **validés sur la page Vérifications** (36) : AA1, AA2, AB1, J15 (licorne ailée), O10/T4 (course de voiliers), O13 (nom du personnage), S5 (Galeries noires sur téléphone : plus de souci), T1, T5, T7, T9, U1, U2, U3, U4, V1, V2, V3, W1, W2, W3, W4, W5, X1, X3, X4, X5, X6, Y2, Y3, Y4, Y5, Y6, Z1, Z2, v134 (téléphone fluide, plus d'écran noir). Pas OK → liste AC : AB2, T8, Y1.
