@@ -6,8 +6,8 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 Codes des listes : liste en cours **AH** ; la prochaine s’appellera **AI** (puis AJ…).
 
-## Liste AH (10 déc., réponses de 16 h 20)
-Fait (à valider sur la page Vérifications) : AB2 en v160 (copie du copain qui reculait d'un coup quand un paquet arrivait en retard).
+## Liste AH (10 déc., réponses de 16 h 20 et 16 h 38)
+- [ ] AB2 toujours Pas OK après la v160 (image qui saute, Novas « à l'envers » tant qu'un copain est connecté). Elle demande que Claude voie ce qu'elle voit → v161 : bouton « 🐞 Envoyer un diagnostic » (diag.js). **En attente** : qu'elle recolle les règles Firebase (nouvelle place `diag`), reproduise le problème, appuie sur le bouton ; puis lire avec `python dev/diag.py <dossier>` et corriger d'après les mesures.
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
@@ -15,7 +15,7 @@ Reste :
 - [ ] Si elle veut encore mieux : un vrai galop d'UN seul cheval (aucun enregistrement libre trouvé sur Wikimedia Commons ; seulement un galop de 6 chevaux mélangés).
 
 ## Liste AD (10 déc., page Vérifications, réponses de 14 h 30)
-- [ ] **À faire par l'utilisatrice** : recoller les règles Firebase (`firebase-regles.json` → console Firebase → Realtime Database → Règles → Publier) : nouvelles places `codes` (codes cadeaux) et `monde/plage` (course de la plage à plusieurs).
+- [ ] **À faire par l'utilisatrice** : recoller les règles Firebase (`firebase-regles.json` → console Firebase → Realtime Database → Règles → Publier) : nouvelles places `codes` (codes cadeaux), `monde/plage` (course de la plage à plusieurs) et `diag` (diagnostics, v161).
 Demandes :
 - [ ] AD5 Mode développeur, seulement pour son compte (« le big boss ») : bouton dans Actions qui partage l'écran (Vérifications à gauche, jeu à droite) ; si possible deux comptes dans la même fenêtre ; dans Vérifications, boutons « me localiser », « capture d'écran », petit enregistrement de quelques secondes. Elle demande si c'est coûteux pour Claude → répondre avant de faire.
 

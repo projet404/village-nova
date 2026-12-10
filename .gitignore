@@ -4,3 +4,4 @@ test-mock.html
 cours/**
 !cours/**/
 !cours/**/*.md
+dev/__pycache__/

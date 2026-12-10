@@ -81,6 +81,8 @@
 - **Page Vérifications ouverte en local** (10 déc.) : `dev/verifications.html` n'est que la source ; ouverte depuis le disque ou GitHub Pages, elle n'a pas de base (`claude.use` absent) → elle renvoie vers https://claude.ai/artifact/DFSZY9HnQrHCZZ5RGh3hRt. Toujours donner ce lien à l'utilisatrice, jamais le chemin du fichier.
 - **Fenêtre trop haute** (I, Y6) : menus et listes doivent défiler et le bouton « Fermer » rester visible ; utiliser `placeMenu`.
 
+- **Bug impossible à reproduire chez moi** (AB2, 5 essais) : ne plus deviner. Diagnostic v161 : elle appuie sur Actions → « 🐞 Envoyer un diagnostic » (les deux appareils envoient leurs 20 dernières s), puis `python dev/diag.py <scratchpad>` lit `diag/` en public (images lentes, sauts de Nova/caméra, vitesse et recul des copies, retards des paquets, captures). Colonnes : champ `hd` de chaque envoi.
+
 ## Tests dans le navigateur (Windows, app Claude)
-- Serveur : `preview_start` avec le nom « nova » (`.claude/launch.json`, port 8777), puis ouvrir `http://localhost:8777/` (ou `/test-mock.html` pour les comptes, après `bash dev/mocktest.sh .` ; supprimer `test-mock.html` après).
+- Serveur : `preview_start` avec le nom « nova » (si le port 8777 est pris par une autre conversation : « nova2 », port 8782) (`.claude/launch.json`, port 8777), puis ouvrir `http://localhost:8777/` (ou `/test-mock.html` pour les comptes, après `bash dev/mocktest.sh .` ; supprimer `test-mock.html` après).
 - `dev/run.py` (Playwright, /tmp) date d'avant le passage sous Windows : préférer le navigateur intégré + `javascript_tool` (globales `pl`, `SV`, `ff(sec)` à définir si besoin).
