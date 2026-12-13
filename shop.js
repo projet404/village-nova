@@ -101,11 +101,11 @@ function renderBody(){let h='';
   else if(tab==='tenues'){h+=`<h3>Tenues de ${esc(CH.n)}</h3><div class="grid g2">`+OUT.map((o,i)=>o.c===CH.id||(CH.id==='nova'&&i===0)?card('o',i,o.n,OUTP[i],i===outfitIdx,o.f,'o:'+i,1):'').join('')+'</div>';
     h+='<h3>Classiques</h3><div class="grid g2">'+OUT.map((o,i)=>o.f||o.c||!forChar(o)||(CH.id==='nova'&&i===0)?'':card('o',i,o.n,OUTP[i],i===outfitIdx,0,'o:'+i,1)).join('')+'</div>';
     h+='<h3>Incroyables</h3><div class="grid g2">'+OUT.map((o,i)=>o.f&&!o.c&&forChar(o)?card('o',i,o.n,OUTP[i],i===outfitIdx,1,'o:'+i,1):'').join('')+'</div>';
-    h+='<h3>Couleur principale</h3>'+sw('oc',MAINC,outfitMain)+hslUI('oc',outfitMain)+'<p class="note">Fais glisser les curseurs pour choisir n’importe quelle couleur.</p>'}
+    h+='<h3>Couleur principale</h3>'+sw('oc',MAINC,outfitMain)+hslUI('oc',outfitMain)+'<p class="note">Touche « 🎨 Toutes les couleurs » pour choisir n’importe quelle couleur.</p>'}
   else if(tab==='chaus'){/* AN4 : chaussures (garde.js SHOES) */h+='<h3>Chaussures</h3><div class="grid">'+SHOES.map((o,i)=>card('s',i,o.n,o.p,SV.lo.sh===i,o.fx,'s:'+i)).join('')+'</div><div class="petbar"><button class="alt" data-shd="1">Chaussures de la tenue</button></div>'}
   else if(tab==='coiffures'){h+='<h3>Normales</h3><div class="grid">'+HAIRS.map((o,i)=>o.f||!forChar(o)?'':card('h',i,o.n,HAIRP[i],i===hairIdx,0,'h:'+i)).join('')+'</div>';
     h+='<h3>Incroyables</h3><div class="grid">'+HAIRS.map((o,i)=>o.f&&forChar(o)?card('h',i,o.n,HAIRP[i],i===hairIdx,1,'h:'+i):'').join('')+'</div>';
-    h+='<h3>Couleur des cheveux</h3>'+sw('hc',HAIRC,hairCol)+'<p class="note">La couleur s’applique aux coiffures normales.</p>'}
+    h+='<h3>Couleur des cheveux</h3>'+sw('hc',HAIRC,hairCol)+'<button type="button" class="cpBtn" data-cph="1">🎨 Toutes les couleurs</button>'+'<p class="note">La couleur s’applique aux coiffures normales.</p>'}
   else if(tab==='acc'){SLOTS.forEach(s=>{h+=`<h3>${SLOTN[s]}</h3><div class="grid">`+ACC.map((a,i)=>a.s===s&&forChar(a)?card('a',i,a.n,ACCP[i],!!(EQ[s]&&EQ[s].i===i),0,'a:'+i):'').join('')+'</div>'});
     h+='<div class="petbar"><button class="alt" data-clear="1">Tout retirer</button></div>'}
   else if(tab==='pet'){const cur=pet?pet.idx:-1;

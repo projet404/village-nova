@@ -257,3 +257,5 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 13 déc. — AO (compagnon licorne au modèle du pré, girafe et girafe cosmique refaites, lampadaire des Tilleuls n°1, licornes séparées des chevaux) → fait en v178, à valider (AO1 à AO4).
 - 13 déc. — AP (journal des connexions pour l’adulte responsable) → fait en v179, à valider (AP1).
 - 13 déc. — AR (nouvelle musique de la danse) → fait en v182, à valider (AR1).
+- 13 déc. — Validés sur la page Vérifications (réponses de 17 h 50) : AI2, AJ1-3, AK1-2, AK4-5, AK7-20, AL1, AM1-2, AM4, AN1-4, AO1-4, AP1, AQ1-2, AR1 (listes AJ à AR terminées, sauf les « reste possible » gardés dans A_FAIRE).
+- 13 déc. — AS (AK3 murs et sols un par un, AK6 panneau de couleurs, AM3 jeux à deux, AS4 danse 9,30 s, AS5 bouton 🏠 et 💡, AS6 ailes cachées aux stands, AS7 licorne marche/vole, AS8 portes partagées, AS9 sortes d'escaliers, AS10 terrasse du toit plat, AS11 assise des canapés, AS12 canapé d'angle, AS13 « Maison de » en double) → fait en v183, à valider.

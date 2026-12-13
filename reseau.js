@@ -211,7 +211,7 @@ VILLAGE.anim.push(t=>{const dtR=Math.min(1,Math.max(0,t-lastT)),dt=Math.min(.1,d
     const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,spR),Math.min(1,dt*5));
     const walkLegs=()=>{if(B.lh0){B.lh0.rotation.set(-s*.55,0,0);B.lh1.rotation.set(s*.55,0,0);B.lk0.rotation.x=Math.max(0,s)*.7;B.lk1.rotation.x=Math.max(0,-s)*.7}if(B.pel)B.pel.position.y=.95+(mv?Math.abs(Math.cos(o.ph))*.025:0)};
     /* Y4 : la vraie danse enregistrée, rejouée au même moment */
-    if(d.a==='danse'&&B.body){poseRest(B);danseApply({AR:{sh:B.as0,e:B.ae0,hd:B.hd0,s:arms[0].s},AL:{sh:B.as1,e:B.ae1,hd:B.hd1,s:arms[1].s},pel:B.pel,sp:B.sp,hg:B.hg,legs:[{h:B.lh0,k:B.lk0},{h:B.lh1,k:B.lk1}],body:B.body},Math.max(0,t-(o.dt0||t))/.38);o.pk=1}
+    if(d.a==='danse'&&B.body){poseRest(B);danseApply({AR:{sh:B.as0,e:B.ae0,hd:B.hd0,s:arms[0].s},AL:{sh:B.as1,e:B.ae1,hd:B.hd1,s:arms[1].s},pel:B.pel,sp:B.sp,hg:B.hg,legs:[{h:B.lh0,k:B.lk0},{h:B.lh1,k:B.lk1}],body:B.body},Math.max(0,t-(o.dt0||t))/DANSEB);o.pk=1}
     /* Y4 : posture exacte envoyée par le joueur (assis, en vol, actions, objets en main…) */
     else if(o.pa&&B.body){poseDec(B,o.pa,o.pk?1-Math.exp(-dt*14):1);o.pk=1;if(d.W)walkLegs()}
     else{if(o.pk){poseRest(B);o.pk=0}walkLegs();if(B.as0){B.as0.rotation.set(s*.45,0,-.12);B.as1.rotation.set(-s*.45,0,.12);B.ae0.rotation.x=-.25;B.ae1.rotation.x=-.25}}

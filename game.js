@@ -150,6 +150,7 @@ function danseApply(R,tb){const ARM_R=R.AR,ARM_L=R.AL,pel=R.pel,sp=R.sp,hg=R.hg,
       if(b>=12&&b<15){const w_=tb*PI;pel.rotation.z=.16*Math.sin(w_);pel.rotation.x=.08*Math.cos(w_);sp.rotation.z=-.14*Math.sin(w_);hg.rotation.z=.08*Math.sin(w_)}else{pel.rotation.z=.05*Math.sin(PI*tb);hg.rotation.z=.04*Math.sin(PI*tb)}
       let turn=cyc*PI/2;if(b===15){turn+=sm(u)*PI/2;body.position.y=.8+.22*Math.sin(PI*u);legs.forEach(l=>{l.h.rotation.x=-.5*Math.sin(PI*u);l.k.rotation.x=1*Math.sin(PI*u)})}
       body.rotation.y=-turn;return b}
+const DANSEB=9.3/16; /* AS4 : saut + quart de tour toutes les 9,30 s (16 temps) */
 const DR0={AR:ARM_R,AL:ARM_L,pel,sp,hg,legs,body};
 function pose(t,dt,air){
   resetPose();let ex='normal';if(RIDE.on)return ridePose(t);if(SWIM.on)return swimPose(t,spd>.3);
@@ -169,7 +170,7 @@ function pose(t,dt,air){
     if(id==='salut'){ARM_L.sh.rotation.z=2.1;ARM_L.sh.rotation.x=-.2;ARM_L.e.rotation.set(0,0,.5+.45*Math.sin(t*9));hg.rotation.z=-.12;pel.rotation.z=-.04;ex='happy'}
     else if(id==='pose'){ARM_R.sh.rotation.set(-1.25,0,-.35);ARM_R.e.rotation.set(-1.9,0,0);ARM_L.sh.rotation.set(.15,0,.85);ARM_L.e.rotation.set(0,0,-1.9);
       pel.rotation.z=.07;sp.rotation.z=-.1;hg.rotation.set(-.05,.15,.15);legs[0].k.rotation.x=.2;legs[0].h.rotation.set(-.12,0,.05);ex='wink'}
-    else if(id==='danse'){const b=danseApply(DR0,act.t/.38);ex=b%4===3?'wink':'happy'}
+    else if(id==='danse'){const b=danseApply(DR0,act.t/DANSEB);ex=b%4===3?'wink':'happy'}
     else if(id==='assise'){body.position.y=FLOORY;legs.forEach((l,i)=>{l.h.rotation.set(-1.5,0,(i?1:-1)*.12);l.k.rotation.x=.12+.05*Math.sin(t+i)});
       sp.rotation.x=-.04;arms.forEach(a=>{a.sh.rotation.set(-.35,0,0);a.e.rotation.set(-.7,0,0);a.hd.rotation.set(.25,0,0)});hg.rotation.z=.08*Math.sin(t*.7);if(Math.sin(t*.5)>.6)ex='happy'}
   }else{pel.rotation.z=.03;sp.rotation.z=-.03;legs[1].k.rotation.x=.14;legs[1].h.rotation.x=-.06;pel.position.y=.947}

@@ -18,7 +18,7 @@ setInterval(()=>{let ch=0;[[SV.bagF,SV.bag],[SV.invF,SV.inv]].forEach(([F,B])=>{
   +'#m2B button{font:inherit;font-weight:700;font-size:14px;border:2px solid #e4e0ee;background:#fff;border-radius:12px;min-height:40px;padding:0 11px;cursor:pointer;color:#1f1a2b}#m2B button[aria-pressed="true"]{border-color:#3346c8;background:#eef0ff}'
   +'#m2B button.sw{width:40px;padding:0}#m2B button.sw i{display:block;width:24px;height:24px;border-radius:50%;margin:auto;border:1px solid rgba(0,0,0,.18)}#m2B button.go{background:#3346c8;color:#fff;border-color:#3346c8}#m2B button.red{background:#e2384a;color:#fff;border-color:#e2384a}#m2B button:disabled{opacity:.45}'
   +'#m2B p{font-size:14px;margin:0 0 10px;color:#3a3450}#m2B .pot{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;border:2px solid #eee;border-radius:14px;padding:6px 8px;margin:0 0 6px}#m2B .pot i{font-style:normal;font-size:26px}#m2B .pot span{display:block;font-size:12.5px;color:#6a6480}#m2B .ok{color:#2f9a5a}#m2B .no{color:#e2384a}'
-  +'#houseBar{flex-wrap:wrap;justify-content:center}#houseBar>span{flex:1 1 100%;text-align:center}@media(max-width:700px){#houseBar{gap:6px;padding:6px 8px}#houseBar button{min-height:36px;padding:0 10px;font-size:13.5px}}';document.head.appendChild(st);
+  +'#houseBar.hbMini{left:auto;right:12px;transform:none;padding:4px;border-radius:50%}#houseBar.hbMini button{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-size:24px;background:#fff}#houseBar{flex-wrap:wrap;justify-content:center}#houseBar>span{flex:1 1 100%;text-align:center}@media(max-width:700px){#houseBar{gap:6px;padding:6px 8px}#houseBar button{min-height:36px;padding:0 10px;font-size:13.5px}}';document.head.appendChild(st);
  $('m2X').addEventListener('click',()=>{d.hidden=true;M2.cb=null})}
 const M2={cb:null};
 function m2Open(t,html,cb){$('m2T').textContent=t;$('m2B').innerHTML=html;M2.cb=cb||null;$('m2Box').hidden=false}
@@ -53,24 +53,67 @@ CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||typeof LOTS==='undefined'||(typeof LUI
   const t=document.createElement('button');t.id='hbTrav';t.textContent='Travaux de la maison';t.style.background='#c8843a';b.appendChild(t);
   t.onclick=e=>{e.stopPropagation();if(!TRM.hidden){TRM.hidden=true;return}travMenu();toast('Place-toi où tu veux le mur, la porte ou l’escalier, puis choisis.')}}}
 /* dans le menu Travaux : vendre */
-{const _tm=travMenu;travMenu=function(){_tm();if(TRM.hidden||!inRoom)return;const h=inRoom.h;if(!SV.own.H.includes(h.type))return;const x=TRM.querySelector('[data-t="x"]');const b=document.createElement('button');b.dataset.t='sell';
-  b.textContent=(h.lot!=null?'💰 Vendre maison et terrain':'💰 Vendre la maison')+' (+'+m2Refund(h)+' pts)';TRM.insertBefore(b,x)}}
+/* AS5 : « Vendre » est maintenant dans la fenêtre de la maison (plus dans Travaux) ; la fenêtre est repliée en un bouton 🏠 */
+const HBX={open:false};
+{const _e=enterHouse;enterHouse=function(){HBX.open=false;return _e.apply(this,arguments)}}
+{const _uh=updateHouseBar;updateHouseBar=function(){_uh();const b=$('houseBar');b.classList.remove('hbMini');if(b.hidden||!(inRoom&&!inRoom.h.shop&&ownsHouse(inRoom.h.type))||!$('hbObj'))return;const h=inRoom.h;
+  if(!HBX.open){b.innerHTML='';b.classList.add('hbMini');const o=document.createElement('button');o.textContent='🏠';o.title='Ma maison';o.setAttribute('aria-label','Ma maison : placer un objet, penderie, travaux, vendre');o.onclick=e=>{e.stopPropagation();HBX.open=true;updateHouseBar()};b.appendChild(o);return}
+  if(SV.own.H.includes(h.type)){const s_=document.createElement('button');s_.id='hbSell';s_.textContent=(h.lot!=null?'💰 Vendre maison et terrain':'💰 Vendre la maison')+' (+'+m2Refund(h)+' pts)';s_.style.background='#2f9a5a';s_.onclick=e=>{e.stopPropagation();m2Sell(h)};b.appendChild(s_)}
+  const x=document.createElement('button');x.textContent='✕ Fermer';x.style.background='#7a7690';x.onclick=e=>{e.stopPropagation();HBX.open=false;if(typeof TRM!=='undefined')TRM.hidden=true;updateHouseBar()};b.appendChild(x)}}
 TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="sell"]');if(!b)return;e.stopImmediatePropagation();TRM.hidden=true;if(inRoom)m2Sell(inRoom.h)},true);
+
+/* AS9 : Travaux → Escalier : on choisit la sorte d'escalier, il monte dans le sens où Nova regarde, « ↻ Tourner » le fait pivoter */
+const M2SK=[['droit','🪜','Droit'],['large','🪜','Large'],['maj','👑','Majestueux'],['meunier','🪜','Échelle de meunier (raide, petite place)'],['coli','🌀','Colimaçon'],['demi','↩️','Demi-palier (en U)'],['angle','↪️','D’angle (en L)']];
+function m2Stairs(h){if(!inRoom||inRoom.h!==h)return;const R=h.room,lv=curLv(),p=travStart(h),cur=p.sts&&p.sts[lv];
+  const html=`<p>Choisis un escalier : il est construit <b>là où tu es</b> et <b>monte dans le sens où tu regardes</b>.</p><div class="ch">${M2SK.map(([k,i,n])=>`<button data-sk="${k}" aria-pressed="${!!cur&&(cur.k||'droit')===k}">${i} ${n}</button>`).join('')}</div>`
+    +(cur?`<div class="ch" style="margin-top:10px"><button data-rot="1">↻ Tourner l’escalier</button><button data-ok="1">✔ C’est bon</button></div>`:'');
+  m2Open('Escalier',html,a=>{if(a.ok){m2Close();return}const q=travStart(h),c=q.sts&&q.sts[curLv()];let r_='';
+    if(a.sk){const f=[Math.sin(yaw),Math.cos(yaw)],D=[[0,-1],[1,0],[0,1],[-1,0]];let r=0,bd=-9;D.forEach((d,i)=>{const v=d[0]*f[0]+d[1]*f[1];if(v>bd){bd=v;r=i}});TSEL.k=a.sk;TSEL.r=r;r_=travStair(h)}
+    else if(a.rot&&c){TSEL.k=c.k||'droit';TSEL.r=(((c.r|0)+1)&3);const L=curLv();r_=travStairAt(h,q,L,c.x,(c.zb+c.zt)/2);if(!r_)travRebuild(h)}else return;
+    TSEL.k=null;TSEL.r=null;if(r_){toast(r_);return}toast('Escalier installé !');m2Stairs(h)})}
+TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="st"]');if(!b)return;e.stopImmediatePropagation();TRM.hidden=true;if(inRoom)m2Stairs(inRoom.h)},true);
 
 /* ---------- 3. murs et sols : couleurs + textures ---------- */
 const M2WT=[['Peinture','plaster'],['Rayures','stripes'],['Pois','dotsw'],['Briques','brick'],['Lambris','siding'],['Carrelage','tiles'],['Pierre','stone'],['Bois','wood']];
 const M2FT=[['Parquet','planks'],['Bois','wood'],['Carrelage','tiles'],['Pierre','stone'],['Pavés','cobble'],['Moquette','fabric'],['Sable','sand']];
 const M2WC=TRAV.cols.concat([0xf4c8c0,0xcfe0c9,0xc8d8f0,0xf6e6a0,0x9ad0c0,0xd8a0c0,0x8a7ab8,0x6a8ab8,0xc8935a,0x8a8a96,0x4a4a5a]);
 const M2FC=[0xc8935a,0xa8733a,0x8a5a3a,0x6b4a34,0xe8d8c0,0xffffff,0xd8d8e0,0x9a9aa6,0x4a4a5a,0xf4c8c0,0xc8d8f0,0xcfe0c9,0xffd6e0,0xeadcff,0x5a4a7a,0x2f7a6a];
-function m2Deco(h,tab){if(!inRoom||inRoom.h!==h)return;const p=travStart(h),lv=curLv(),R=h.room,fl=R.fl||1;tab=tab||M2.decoTab||'m';M2.decoTab=tab;
-  const wc=p.wc[lv]!=null?p.wc[lv]:p.wc[0],wt=(p.wt&&p.wt[lv])||'',fc=p.fc&&p.fc[lv]!=null?p.fc[lv]:null,ft=(p.ft&&p.ft[lv])||'planks';
-  const lvN=['rez-de-chaussée','1er étage','2e étage','3e étage','4e étage'][lv]||'étage';
-  let html=`<div class="ch" style="margin:0 0 10px"><button data-tab="m" aria-pressed="${tab==='m'}">🧱 Murs</button><button data-tab="s" aria-pressed="${tab==='s'}">🟫 Sol</button></div><p>Étage : <b>${lvN}</b>${fl>1?' (monte ou descends pour changer un autre étage)':''}</p>`;
-  if(tab==='m')html+=`<div class="row"><b>Texture des murs</b><div class="ch">${M2WT.map(([n,k])=>`<button data-wt="${k}" aria-pressed="${wt===k}">${n}</button>`).join('')}</div></div><div class="row"><b>Couleur des murs</b><div class="ch">${M2WC.map(c=>m2Sw('wc',c,c===wc)).join('')}</div></div>`;
-  else html+=`<div class="row"><b>Sol</b><div class="ch">${M2FT.map(([n,k])=>`<button data-ft="${k}" aria-pressed="${ft===k}">${n}</button>`).join('')}</div></div><div class="row"><b>Couleur du sol</b><div class="ch">${M2FC.map(c=>m2Sw('fc',c,c===fc)).join('')}</div></div>`;
-  m2Open('Murs et sols',html,a=>{if(a.tab){m2Deco(h,a.tab);return}const p=travStart(h),lv=curLv(),arr=k=>p[k]||(p[k]=[]);
-    if(a.wt){arr('wt')[lv]=a.wt;p.inC=1}else if(a.ft)arr('ft')[lv]=a.ft;else if(a.k==='wc'){p.wc[lv]=+a.v;for(let k=0;k<lv;k++)if(p.wc[k]==null)p.wc[k]=p.wc[0];p.inC=1}else if(a.k==='fc')arr('fc')[lv]=+a.v;else return;
-    travRebuild(h);m2Deco(h,tab)})}
+/* AS1 : on change UN mur (celui devant soi), tous les murs de l'étage, le sol d'UNE pièce, ou tout le sol de l'étage.
+   Les textures sont montrées en petites images (dans la couleur choisie) ; tout changement se voit tout de suite et « ↩ » revient en arrière. */
+const M2T={};function m2Thumb(tex,c){const k=tex+'|'+c;if(M2T[k])return M2T[k];const cv=document.createElement('canvas');cv.width=cv.height=56;const x=cv.getContext('2d'),t=TEX[tex];
+  try{if(t&&t.image)x.drawImage(t.image,0,0,56,56);else{x.fillStyle='#fff';x.fillRect(0,0,56,56)}}catch(e){x.fillStyle='#fff';x.fillRect(0,0,56,56)}x.globalCompositeOperation='multiply';x.fillStyle=hexS(c);x.fillRect(0,0,56,56);return M2T[k]=cv.toDataURL()}
+function m2WallAhead(R,lv){const lx=pl.position.x-R.base.x,lz=pl.position.z-R.base.z,dx=Math.sin(yaw),dz=Math.cos(yaw);let best=null,bt=1e9;
+  R.walls.forEach(e=>{if(e.lv!==lv||!e.key)return;let t,u;if(e.axis==='x'){if(Math.abs(dz)<1e-3)return;t=(e.c-lz)/dz;u=lx+dx*t}else if(e.axis==='z'){if(Math.abs(dx)<1e-3)return;t=(e.c-lx)/dx;u=lz+dz*t}else return;
+    if(t>0&&t<bt&&u>=e.a0-.6&&u<=e.a1+.6){bt=t;best=e}});return best}
+function m2RoomRect(R,lv){const lx=pl.position.x-R.base.x,lz=pl.position.z-R.base.z;let x0=-R.w/2,x1=R.w/2,z0=-R.d/2,z1=R.d/2;
+  (R.P.parts||[]).forEach(([l,axis,c,a0,a1])=>{if(l!==lv)return;if(axis==='x'){if(lx>=a0&&lx<=a1){if(c<=lz&&c>z0)z0=c;if(c>lz&&c<z1)z1=c}}else{if(lz>=a0&&lz<=a1){if(c<=lx&&c>x0)x0=c;if(c>lx&&c<x1)x1=c}}});
+  const r=v=>Math.round(v*100)/100;return [r(x0+.09),r(x1-.09),r(z0+.09),r(z1-.09)]}
+function m2Flash(R,key,lv){R.walls.forEach(e=>{if(key?e.key!==key:e.lv!==lv)return;const m=e.meshes[0];if(!m||!m.material||!m.material.emissive)return;m.material.emissive.setHex(0x5a4a10);setTimeout(()=>{try{m.material.emissive.setHex(0)}catch(_){}},700)})}
+function m2Deco(h,tab){if(!inRoom||inRoom.h!==h)return;const p=travStart(h),lv=curLv(),R=h.room,fl=R.fl||1;
+  if(tab==='open'){M2.key=null;M2.rect=null}else if(tab&&tab.length===2){M2.tgt=tab;M2.key=null;M2.rect=null}M2.tgt=M2.tgt||'w1';const tg=M2.tgt;
+  if(tg==='w1'&&(!M2.key||M2.klv!==lv)){if(R.round){M2.tgt='wa';return m2Deco(h)}const e=m2WallAhead(R,lv);M2.key=e?e.key:null;M2.klv=lv;if(!e){M2.tgt='wa';toast('Mets-toi face au mur à changer');return m2Deco(h)}m2Flash(R,M2.key)}
+  if(tg==='f1'&&(!M2.rect||M2.rlv!==lv)){if(R.round){M2.tgt='fa';return m2Deco(h)}M2.rect=m2RoomRect(R,lv);M2.rlv=lv}
+  const wcL=p.wc[lv]!=null?p.wc[lv]:p.wc[0],wtL=(p.wt&&p.wt[lv])||'plaster',fcL=p.fc&&p.fc[lv]!=null?p.fc[lv]:0xc8935a,ftL=(p.ft&&p.ft[lv])||'planks';
+  const fzI=()=>(p.fz||[]).findIndex(q=>q[0]===lv&&M2.rect&&Math.abs(q[1]-M2.rect[0])<.3&&Math.abs(q[2]-M2.rect[1])<.3&&Math.abs(q[3]-M2.rect[2])<.3&&Math.abs(q[4]-M2.rect[3])<.3);
+  let cc,ct;if(tg==='w1'){const z=p.wz&&p.wz[M2.key];cc=z?z[0]:wcL;ct=z?z[1]:wtL}else if(tg==='wa'){cc=wcL;ct=wtL}else if(tg==='f1'){const k=fzI();cc=k>=0?p.fz[k][5]:fcL;ct=k>=0?p.fz[k][6]:ftL}else{cc=fcL;ct=ftL}
+  const wall=tg[0]==='w',lvN=['rez-de-chaussée','1er étage','2e étage','3e étage','4e étage'][lv]||'étage';
+  const tb=(k,l)=>`<button data-tg="${k}" aria-pressed="${tg===k}">${l}</button>`;
+  let html=`<div class="ch" style="margin:0 0 8px">${R.round?'':tb('w1','🧱 Ce mur')}${tb('wa','🧱 Tous les murs')}${R.round?'':tb('f1','🟫 Sol de cette pièce')}${tb('fa','🟫 Tout le sol')}</div>`
+    +`<p>${tg==='w1'?'Le mur <b>devant toi</b> (il clignote). Tourne-toi vers un autre mur puis touche « 🧱 Ce mur » pour le changer.':tg==='f1'?'Le sol de la <b>pièce où tu es</b>. Va dans une autre pièce puis touche « 🟫 Sol de cette pièce ».':'Tout l’étage : <b>'+lvN+'</b>'+(fl>1?' (monte ou descends pour un autre étage).':'.')}</p>`;
+  const L_=wall?M2WT:M2FT;html+=`<div class="row"><b>Texture</b><div class="ch m2tx">${L_.map(([n,k])=>`<button data-tx="${k}" aria-pressed="${ct===k}"><img src="${m2Thumb(k,cc)}" alt="">${n}</button>`).join('')}</div></div>`;
+  html+=`<div class="row"><b>Couleur</b><div class="ch">${(wall?M2WC:M2FC).map(c=>m2Sw('c',c,c===cc)).join('')}<button data-cpw="1">🎨 Toutes les couleurs</button></div></div>`;
+  if(M2.undo&&M2.undo.length)html+=`<div class="ch"><button data-un="1">↩ Annuler le dernier changement</button></div>`;
+  const put=(c,t)=>{const q=travStart(h),arr=k=>q[k]||(q[k]=[]);M2.undo=M2.undo||[];M2.undo.push(JSON.stringify({wc:q.wc,wt:q.wt,fc:q.fc,ft:q.ft,inC:q.inC,wz:q.wz,fz:q.fz}));if(M2.undo.length>20)M2.undo.shift();
+    if(tg==='w1'){(q.wz||(q.wz={}))[M2.key]=[c,t]}
+    else if(tg==='wa'){q.wc[lv]=c;for(let k=0;k<lv;k++)if(q.wc[k]==null)q.wc[k]=q.wc[0];arr('wt')[lv]=t;q.inC=1;if(q.wz)Object.keys(q.wz).forEach(k=>{if(k.split('|')[0]==String(lv))delete q.wz[k]})}
+    else if(tg==='f1'){const k=fzI();const v=[lv,...M2.rect,c,t];if(k>=0)q.fz[k]=v;else arr('fz').push(v)}
+    else{arr('fc')[lv]=c;arr('ft')[lv]=t;if(q.fz)q.fz=q.fz.filter(z=>z[0]!==lv)}
+    travRebuild(h);m2Deco(h)};
+  const live=c=>{if(!wall)return;R.walls.forEach(e=>{if(tg==='w1'?e.key!==M2.key:e.lv!==lv)return;const m=e.meshes[0];if(m&&m.material&&m.material.color)m.material.color.setHex(c)})};
+  m2Open('Murs et sols',html,a=>{if(a.tg){m2Deco(h,a.tg);return}if(a.un){const q=travStart(h),o=JSON.parse(M2.undo.pop());['wc','wt','fc','ft','inC','wz','fz'].forEach(k=>{if(o[k]==null)delete q[k];else q[k]=o[k]});travRebuild(h);m2Deco(h);return}
+    if(a.tx){put(cc,a.tx);return}if(a.k==='c'){put(+a.v,ct);return}
+    if(a.cpw){cpOpen({title:wall?'Couleur du mur':'Couleur du sol',hex:cc,onChange:live,onEnd:c=>{if(c!=null)put(c,ct)},onCancel:()=>live(cc)});return}})}
+{const st=document.createElement('style');st.textContent='#m2B .m2tx button{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:4px 6px}#m2B .m2tx img{width:44px;height:44px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px #c9c6d6}';document.head.appendChild(st)}
 
 /* ---------- 4. portes qu'on ferme / ouvre ---------- */
 const m2DoorKey=d=>[d.lv,d.axis,d.c,d.dc].join('|');
@@ -80,15 +123,25 @@ function m2DoorSet(R,d,open,now){d.open=open;const lv=d.lv;if(!open&&!d.col){con
 function m2DoorNear(){if(!inRoom)return null;const R=inRoom.room,lv=curLv(),px=pl.position.x-R.base.x,pz=pl.position.z-R.base.z;let best=null,bd=1.4;
   (R.doors||[]).forEach(d=>{if(d.lv!==lv)return;const x=d.axis==='x'?d.dc:d.c,z=d.axis==='x'?d.c:d.dc,dd=Math.hypot(px-x,pz-z);if(dd<bd){bd=dd;best=d}});return best}
 CTXP.push(()=>{if(!inRoom||FRIDE.on||place)return [];const d=m2DoorNear();if(!d)return [];return [{label:d.open?'🚪 Fermer la porte':'🚪 Ouvrir la porte',prio:5,fn:()=>{const R=inRoom.room;m2DoorSet(R,d,!d.open,false);
-  if(ownsHouse(inRoom.h.type)){const s=SV.houses[inRoom.h.type]||(SV.houses[inRoom.h.type]={items:[]}),k=m2DoorKey(d);s.dz=(s.dz||[]).filter(q=>q!==k);if(!d.open)s.dz.push(k);save()}try{SFX.play('click')}catch(e){}}}]});
+  if(ownsHouse(inRoom.h.type)){const s=SV.houses[inRoom.h.type]||(SV.houses[inRoom.h.type]={items:[]}),k=m2DoorKey(d);s.dz=(s.dz||[]).filter(q=>q!==k);if(!d.open)s.dz.push(k);save()}m2DoorSend(R);try{SFX.play('click')}catch(e){}}}]});
 VILLAGE.anim.push((t)=>{if(!inRoom||!inRoom.room.doors)return;const dt=Math.min(.05,t-(M2.dt||t));M2.dt=t;inRoom.room.doors.forEach(d=>{const to=d.open?-1.4:0;if(Math.abs(d.a-to)>.001){d.a+=(to-d.a)*Math.min(1,dt*9+.02);d.leaf.rotation.y=d.a}})});
+
+/* AS8 : portes vues pareil par tous les joueurs de la même maison. Sans nouvelle règle Firebase : rangé dans monde/tables/portes_<pièce>
+   = {g:'portes', s: liste des portes fermées (texte JSON)} ; chacun écoute la maison où il est. */
+const M2P={ref:null,f:null,R:null};
+function m2DoorSend(R){if(typeof RNET==='undefined'||!RNET.ref||!RNET.conn||!R||!R.area)return;const L=(R.doors||[]).filter(d=>!d.open).map(m2DoorKey);
+  RNET.ref('monde/tables/portes_'+R.area).set({g:'portes',s:JSON.stringify(L),t:RNET.TS}).catch(()=>{})}
+VILLAGE.anim.push(()=>{const R=inRoom&&inRoom.room&&inRoom.room.doors&&inRoom.room.doors.length&&typeof RNET!=='undefined'&&RNET.ref&&RNET.conn?inRoom.room:null;if(M2P.R===R)return;
+  if(M2P.ref){try{M2P.ref.off('value',M2P.f)}catch(e){}M2P.ref=null}M2P.R=R;if(!R)return;const ref=RNET.ref('monde/tables/portes_'+R.area);
+  const f=s=>{const v=s.val();if(!v||v.g!=='portes'||M2P.R!==R)return;let L=[];try{L=JSON.parse(v.s)||[]}catch(e){}R.doors.forEach(d=>{const o=!L.includes(m2DoorKey(d));if(o!==d.open)m2DoorSet(R,d,o,false)})};
+  ref.on('value',f,()=>{});M2P.ref=ref;M2P.f=f});
 
 /* ---------- 5. couleur des objets posés ---------- */
 const M2OC=[0xffffff,0xf4e6c8,0xc8935a,0x8a5a3a,0x3a3a4a,0xe2384a,0xff8ac0,0xffd6e0,0xff8a3a,0xffd23a,0x9ad04a,0x2f9a5a,0x9ad0c0,0x3a8ae0,0x3346c8,0x9a5cff,0xeadcff,0xb8b8c0];
 function m2ColorPick(it,done){m2Open('Couleur : '+FURN[it.id][0],`<div class="row"><b>Choisis une couleur</b><div class="ch">${M2OC.map(c=>m2Sw('c',c,c===it.c)).join('')}</div></div><div class="ch"><button data-k="o">Couleurs d’origine</button></div>`,
   a=>{if(a.k==='c')furnColor(it,+a.v);else if(a.k==='o')furnColor(it,null);else return;done()})}
 function m2NearItem(){if(!inRoom||!ownsHouse(inRoom.h.type))return null;const R=inRoom.room,lv=curLv();let best=null,bd=1.3;R.items.forEach(it=>{if(it.lv!==lv)return;const w=R.g.localToWorld(new V3(it.x,0,it.z));const d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=it}});return best}
-CTXP.push(()=>{if(aiming||FRIDE.on||place)return [];const it=m2NearItem();if(!it)return [];return [{label:'🎨 Couleur de l’objet',prio:2,fn:()=>{const R=inRoom.room;m2ColorPick(it,()=>persistRoom(R))}}]});
+/* AS2 : la couleur des objets se choisit avec la pastille 🎨 au-dessus des boutons (couleurs.js) */
 
 /* ---------- 6. Nova toujours dans la maison ---------- */
 function m2Blocked(x,z,area,lv,r=.3){for(const o of COL){if(o.area!==area||(o.lv!=null&&o.lv!==lv))continue;if(o.t==='c'){if(Math.hypot(x-o.x,z-o.z)<o.r+r)return true}
@@ -140,9 +193,8 @@ function jardNear(r=1.4){let best=null,bd=r;Object.keys(JARD.g).forEach(t=>{if(!
 CTXP.push(()=>{if(inRoom||AREA!=='out'||FRIDE.on||RIDE.on||JARD.jpl)return [];const out=[],h=jardAt(pl.position.x,pl.position.z);
   if(h)out.push({label:'🪴 Placer un objet au jardin',prio:1,fn:()=>openSheet2(FCAT[0])});const it=jardNear();if(!it)return out;
   out.push({label:'Ranger l’objet du jardin',prio:3,fn:()=>{const J=JARD.g[it.t];J.items.splice(J.items.indexOf(it),1);if(it.col){const k=COL.indexOf(it.col);if(k>=0)COL.splice(k,1)}freeObj(it.g);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;jardSave(it.t);toast(FURN[it.id][0]+' rangé dans ton sac')}});
-  out.push({label:'🎨 Couleur de l’objet',prio:2,fn:()=>m2ColorPick(it,()=>jardSave(it.t))});
-  const u=typeof FUSE!=='undefined'&&FUSE.find(f=>f[0].test(FURN[it.id][0]));if(u&&u[1]==='fseat'&&!/^(Télévision|Console|Meuble TV)/.test(FURN[it.id][0])){const fd=furnTop(it.id),y=fd.h<.62?fd.h:clamp(fd.h*.47,.38,.55),g=it.g;
-    out.push({label:'S’asseoir',prio:4,fn:()=>{const n=fd.w>=1.1?clamp(Math.floor(fd.w/.6),2,4):1,sx=seatPick(g,n,fd.w-.2,y,.04);if(sx==null){toast('Toutes les places sont prises !');return}const st=g.localToWorld(new V3(sx,0,Math.max(fd.d/2+.45,.8)));seatBegin('fseat',()=>g.localToWorld(new V3(sx,y,.04)),()=>yawOf(g),{x:st.x,y:st.y,z:st.z},'Se lever')}})}
+  const u=typeof FUSE!=='undefined'&&FUSE.find(f=>f[0].test(FURN[it.id][0]));if(u&&u[1]==='fseat'&&!/^(Télévision|Console|Meuble TV)/.test(FURN[it.id][0])){const fd=furnTop(it.id),y=seatH(fd),g=it.g;
+    out.push({label:'S’asseoir',prio:4,fn:()=>{const n=fd.w>=1.1?clamp(Math.floor(fd.w/.6),2,4):1,sx=seatPick(g,n,fd.w-.2,y,.04);if(sx==null){toast('Toutes les places sont prises !');return}const st=g.localToWorld(new V3(sx,0,Math.max((fd.z1!=null?fd.z1:fd.d/2)+.45,.8)));seatBegin('fseat',()=>g.localToWorld(new V3(sx,y,.04)),()=>yawOf(g),{x:st.x,y:st.y,z:st.z},'Se lever')}})}
   return out});
 
 /* ---------- 8. plantes plus réalistes ---------- */
@@ -225,3 +277,39 @@ function joinRoom(o){const m=/^room(\d+)$/.exec((o&&o.d&&o.d.i)||'');if(!m)retur
   else if(rid>=400){const id=rid-400,kind={60:'mode',61:'animalerie',62:'coiffeur'}[id],s=kind&&VILLAGE.shops&&VILLAGE.shops.find(q=>q.kind===kind);if(s&&typeof enterShop==='function')go=()=>enterShop(s);else if(id===70&&typeof enterMall==='function')go=()=>enterMall()}
   if(!go){toast('Impossible de rejoindre '+d.n+' ici');return}addPts(-5);if(aiming)setAim(false);if(inRoom)exitHouse();go();
   pl.position.set((d.x||0)+.7,d.y||0,(d.z||0)+.3);vy=0;camT.copy(pl.position);if(pet)pet.root.position.set(pl.position.x+.6,pl.position.y,pl.position.z);if(inRoom)m2Unstick();toast('Te voilà avec '+d.n+' !')}
+
+/* ---------- AS10 : terrasse sur le toit plat (maisons construites au Quartier des Bâtisseurs avec « Toit plat ») ----------
+   Travaux (au dernier étage) → « ☀️ Escalier vers la terrasse » : plan.toit = [x,z] ; une échelle de meunier monte au plafond.
+   « ☀️ Monter sur la terrasse » : on ressort sur le vrai toit de la maison, entouré d'un garde-corps (on ne peut pas tomber) ;
+   « ⬇ Redescendre dans la maison » : on revient au pied de l'échelle. */
+function m2LotCfg(i){if(i==null)return null;const D=typeof LOTDEF!=='undefined'?LOTDEF:{};if(SV.lots&&SV.lots[i]&&SV.lots[i].cfg)return Object.assign({},D,SV.lots[i].cfg);const o=typeof LREM!=='undefined'&&LREM[i];if(o&&o.cfg){try{return Object.assign({},D,typeof o.cfg==='string'?JSON.parse(o.cfg):o.cfg)}catch(e){}}return null}
+function m2Flat(h){const c=h&&m2LotCfg(h.lot);return !!(c&&c.roof===2)}
+function m2Roof(h){const L=typeof LOTS!=='undefined'&&LOTS.list[h.lot],c=m2LotCfg(h.lot);if(!L||!L.house||!c)return null;const O=LOTOPT,s=O.size[c.size]||O.size[0],fl=(O.fl[c.fl]||O.fl[0])[1];
+  return {L,g:L.house,w:s[1],d:s[2],y:.45+fl*2.8+.245}}
+const TERR={on:false,h:null,R:null};
+/* garde-corps et trappe sur tous les toits plats des terrains */
+function m2Rail(L,c){try{if(!c||c.roof!==2||!L.house||L.house.userData.rail)return;L.house.userData.rail=1;c=Object.assign({},LOTDEF,c);const O=LOTOPT,s=O.size[c.size]||O.size[0],fl=(O.fl[c.fl]||O.fl[0])[1],w=s[1],d=s[2],y=.45+fl*2.8+.245,g=G(L.house),P_=PLAIN(0xffffff),W_=WOOD(0x6b4a34);
+  [[-1,0],[1,0],[0,-1],[0,1]].forEach(([sx,sz])=>{const len=sx?d:w,x=sx*(w/2-.08),z=sz*(d/2-.08);for(let t=-len/2;t<=len/2+.01;t+=.5)FM(CYL(.03,.03,.9,6),P_,g,sx?[x,y+.45,t]:[t,y+.45,z],null,0);FM(rbox(sx?.08:w,.07,sx?d:.08,.02,1),W_,g,[x,y+.92,z],null,0)});
+  FM(rbox(1,.18,1,.04,1),WOOD(0x8a5a3a),g,[-w/2+.9,y+.09,-d/2+.9],null,0);FM(rbox(.9,.03,.9,.02,1),W_,g,[-w/2+.9,y+.2,-d/2+.9],null,0)}catch(e){console.warn('terrasse',e)}}
+{const _lb=lotBuild_;lotBuild_=function(L,c){_lb.apply(this,arguments);m2Rail(L,c)}}
+if(typeof LOTS!=='undefined')LOTS.list.forEach(L=>{if(L.house)m2Rail(L,m2LotCfg(L.i))});
+/* échelle du dernier étage */
+{const _b=buildRoom;buildRoom=function(h){const had=h.room,R=_b(h);try{if(!had&&R&&m2Flat(h)){const s=hData(h.type),t=s&&s.plan&&s.plan.toit,lv=(R.fl||1)-1;if(t){const g=G(R.L[lv],[t[0],lv*R.H,t[1]]),M=WOOD(0x8a5a3a);
+  [-.38,.38].forEach(x=>FM(new THREE.TubeGeometry(new THREE.LineCurve3(new V3(x,0,.55),new V3(x,R.H,-.35)),2,.04,6),WOOD(0x6b4a34),g,null,null,0));
+  for(let i=1;i<12;i++){const k=i/12;FM(rbox(.76,.05,.22,.01,1),M,g,[0,k*R.H,.55-.9*k],null,0)}FM(rbox(1,.05,1,.02,1),WOOD(0x6b4a34),g,[0,R.H-.03,-.35],null,0);
+  colBox(R.base.x+t[0],R.base.z+t[1],.45,.45,0,R.area,lv);R.toit=t}}}catch(e){console.warn('toit',e)}return R}}
+{const _tm=travMenu;travMenu=function(){_tm();if(TRM.hidden||!inRoom)return;const h=inRoom.h,R=h.room;if(!m2Flat(h)||curLv()!==(R.fl||1)-1||!SV.own.H.includes(h.type))return;const p=travStart(h),x=TRM.querySelector('[data-t="x"]'),b=document.createElement('button');
+  b.dataset.t='toit';b.textContent=p.toit?'☀️ Enlever l’escalier de la terrasse':'☀️ Escalier vers la terrasse du toit';TRM.insertBefore(b,x)}}
+TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="toit"]');if(!b)return;e.stopImmediatePropagation();TRM.hidden=true;if(!inRoom)return;const h=inRoom.h,R=h.room,p=travStart(h);
+  if(p.toit){delete p.toit;travRebuild(h);toast('Escalier de la terrasse enlevé');return}const x=travR(pl.position.x-R.base.x),z=travR(pl.position.z-R.base.z);
+  if(Math.abs(x)>R.w/2-.7||Math.abs(z)>R.d/2-.7){toast('Mets-toi un peu plus loin des murs');return}p.toit=[x,z];travRebuild(h);toast('☀️ Escalier vers la terrasse installé ! Approche-toi pour monter.')},true);
+function m2TerrIn(){const h=inRoom.h,R=inRoom.room,q=m2Roof(h);if(!q){toast('Le toit n’est pas prêt');return}const t=R.toit;exitHouse();const v=q.g.localToWorld(new V3(-q.w/2+1.7,0,-q.d/2+.9));
+  pl.position.set(v.x,q.y+.02,v.z);vy=0;camT.copy(pl.position);TERR.on=true;TERR.h=h;TERR.q=q;TERR.t=t;FLY.roof=true;FLY.rh=q.y;FLY.rx=1e9;$('sub').textContent='Terrasse du toit';toast('☀️ Bienvenue sur la terrasse !')}
+function m2TerrOut(){const h=TERR.h,t=TERR.t;TERR.on=false;if(!h)return;enterHouse(h);const R=h.room,lv=(R.fl||1)-1,tt=R.toit||t;if(tt)pl.position.set(R.base.x+tt[0],lv*R.H,R.base.z+tt[1]+.95);camT.copy(pl.position)}
+/* sur la terrasse : le toit porte Nova, et le garde-corps la garde dessus */
+{const _rh=roofH;roofH=function(x,z,y){if(TERR.on&&TERR.q){const l=TERR.q.g.worldToLocal(new V3(x,0,z));if(Math.abs(l.x)<TERR.q.w/2+.05&&Math.abs(l.z)<TERR.q.d/2+.05&&y>TERR.q.y-1){FLY.roof=true;FLY.rh=TERR.q.y;return TERR.q.y}}return _rh(x,z,y)}}
+VILLAGE.anim.push(()=>{if(!TERR.on)return;const q=TERR.q;if(inRoom||!q||pl.position.y<q.y-1.2){TERR.on=false;return}const l=q.g.worldToLocal(pl.position.clone()),mx=q.w/2-.35,mz=q.d/2-.35;
+  if(Math.abs(l.x)>mx+3||Math.abs(l.z)>mz+3){TERR.on=false;return}/* parti en volant */if(pl.position.y>q.y+1.5)return;
+  if(Math.abs(l.x)>mx||Math.abs(l.z)>mz){l.x=clamp(l.x,-mx,mx);l.z=clamp(l.z,-mz,mz);const w=q.g.localToWorld(l);pl.position.x=w.x;pl.position.z=w.z}});
+CTXP.push(()=>{if(TERR.on&&!inRoom)return [{label:'⬇ Redescendre dans la maison',prio:5,fn:m2TerrOut}];if(!inRoom||!inRoom.room.toit||FRIDE.on)return [];const R=inRoom.room,t=R.toit;
+  if(curLv()!==(R.fl||1)-1||Math.hypot(pl.position.x-R.base.x-t[0],pl.position.z-R.base.z-t[1])>1.5)return [];return [{label:'☀️ Monter sur la terrasse',prio:5,fn:m2TerrIn}]});

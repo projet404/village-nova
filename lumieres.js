@@ -26,7 +26,7 @@ function lumChange(){const h=lumHouse();if(!h)return;if(!(SV.bag[LUM.AMP]>0)){to
   SV.bag[LUM.AMP]--;if(SV.bag[LUM.AMP]<=0)delete SV.bag[LUM.AMP];if(typeof bagBadge==='function')bagBadge();delete SV.lumG[h.type];SV.lum[h.type]=1;LUM.since=performance.now()/1000;save();lumShow();toast('💡 Ampoule changée : la lumière est revenue !')}
 function lumBuy(){if(SV.pts<LUM.PRIX&&!CHEATON()){toast('Il te faut '+LUM.PRIX+' pts pour une ampoule.');return}if(bagCount()>=SV.bagCap){toast('Ton sac est plein !');return}addPts(-LUM.PRIX);bagAdd(LUM.AMP);toast('💡 Une ampoule dans ton sac ! Elle sert si une lumière grille chez toi.')}
 CTXP.push(()=>{const h=lumHouse();if(!h)return [];if(SV.lumG[h.type])return [{label:'💡 Changer l’ampoule'+(SV.bag[LUM.AMP]>0?'':' (il en faut une)'),prio:2,fn:lumChange}];
-  return [{label:SV.lum[h.type]?'💡 Éteindre la lumière':'💡 Allumer la lumière',prio:2,fn:lumToggle}]});
+  return [{label:'💡',prio:2,fn:lumToggle}]});/* AS5 : seulement l'ampoule (le bouton gênait la vue) */
 {const _ex=exitHouse;exitHouse=function(){const h=lumHouse();_ex.apply(this,arguments);if(h&&SV.lum[h.type]){delete SV.lum[h.type];save();addPts(-10);LUM.dark.style.opacity=0;
     lumPop('Ton père est électricien ?','Tu es sorti(e) de ta maison en laissant la lumière allumée ! On l’a éteinte pour toi, mais ça te coûte 10 points. Pense à éteindre en partant.')}}}
-{const _en=enterHouse;enterHouse=function(){_en.apply(this,arguments);const h=lumHouse();if(h&&!SV.lum[h.type]&&!SV.lumG[h.type])setTimeout(()=>toast('Il fait sombre… Actions → « Allumer la lumière » (et pense à éteindre en partant !)'),2100);lumShow()}}
+{const _en=enterHouse;enterHouse=function(){_en.apply(this,arguments);const h=lumHouse();if(h&&!SV.lum[h.type]&&!SV.lumG[h.type])setTimeout(()=>toast('Il fait sombre… touche le bouton 💡 (et pense à éteindre en partant !)'),2100);lumShow()}}

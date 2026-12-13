@@ -12,7 +12,7 @@ function travPlan(h){const s=typeof hData==='function'?hData(h.type):SV.houses[h
   if(B.round)p.round=1;return p}
 /* la maison se construit avec le plan modifié s'il existe */
 {const _br=buildRoom;buildRoom=function(h){if(h.room)return h.room;const B=PLANS[h.type],p=travPlan(h);if(!p)return _br(h);
-  const P=Object.assign({},B,{parts:p.parts,sts:p.sts,st:p.sts[0]||null});if(p.wc)P.wc=p.wc;if(p.wt)P.wts=p.wt;if(p.fc)P.fcs=p.fc;if(p.ft)P.fts=p.ft;if(p.inC)P.inC=1;
+  const P=Object.assign({},B,{parts:p.parts,sts:p.sts,st:p.sts[0]||null});if(p.wc)P.wc=p.wc;if(p.wt)P.wts=p.wt;if(p.fc)P.fcs=p.fc;if(p.ft)P.fts=p.ft;if(p.inC)P.inC=1;if(p.wz)P.wzs=p.wz;if(p.fz)P.fzs=p.fz;/* AS1 : un mur / une pièce à part */
   PLANS[h.type]=P;try{return _br(h)}finally{PLANS[h.type]=B}}}
 function travStart(h){const B=PLANS[h.type];const s=SV.houses[h.type]||(SV.houses[h.type]={items:[]});
   if(!travPlan(h)){const b=B.sts||(B.st?[B.st]:[]),sts=[];for(let k=0;k<(B.fl||1)-1;k++)sts.push(b[k]?Object.assign({},b[k]):null);
@@ -39,8 +39,13 @@ function travStairOk(h,p,lv,s){const w=p.w,d=p.d,fl=(h.room&&h.room.fl)||PLANS[h
   const ov=o=>!!o&&o.x-o.w/2-.3<x1&&o.x+o.w/2+.3>x0&&o.zt-.3<s.zb&&o.zb+.3>s.zt;if(ov(p.sts[lv-1])||ov(p.sts[lv+1]))return 'Trop près d’un autre escalier';return ''}
 function travStairLen(h,p){const B=PLANS[h.type],b=(B.sts||[B.st]).find(Boolean);return b?b.zb-b.zt:Math.min(4.4,p.d-2.4)}
 /* escalier qui part de l'étage lv, centré sur (px,pz) */
-function travStairAt(h,p,lv,px,pz){const old=p.sts[lv],sw=old?old.w:1.3,L=old?old.zb-old.zt:travStairLen(h,p);const x=travR(px);let zb=travR(pz+L/2);
-  if(lv===0&&Math.abs(x)<sw/2+1&&zb>p.d/2-1.6)zb=travR(p.d/2-1.6);if(!p.round)zb=Math.min(zb,travR(p.d/2-.15));const ns={x,zb,zt:travR(zb-L),w:sw};const r=travStairOk(h,p,lv,ns);if(r)return r;p.sts[lv]=ns;return ''}
+/* AS9 : sorte (TSEL.k, voir STK de housing.js) et sens de montée (TSEL.r) choisis dans Travaux → Escalier */
+const TSEL={k:null,r:null};
+function travStairAt(h,p,lv,px,pz){const old=p.sts[lv],k=TSEL.k||(old&&old.k)||'droit',r=TSEL.r!=null?TSEL.r:((old&&old.r)|0),D=STK[k]||STK.droit;
+  let B=D[1],A=D[2]||travStairLen(h,p);if(k==='droit'&&old&&!old.k){B=(old.r|0)%2?old.zb-old.zt:old.w;A=(old.r|0)%2?old.w:old.zb-old.zt}
+  const ex=r%2?A:B,ez=r%2?B:A,x=travR(px);let zb=travR(pz+ez/2);
+  if(lv===0&&Math.abs(x)<ex/2+1&&zb>p.d/2-1.6)zb=travR(p.d/2-1.6);if(!p.round)zb=Math.min(zb,travR(p.d/2-.15));
+  const ns={x,zb,zt:travR(zb-ez),w:ex};if(k!=='droit')ns.k=k;if(r)ns.r=r;const rr=travStairOk(h,p,lv,ns);if(rr)return rr;p.sts[lv]=ns;return ''}
 /* actions */
 function travWall(h,ax){const R=h.room,p=travStart(h),lv=curLv(),w=R.w,d=R.d,px=pl.position.x-R.base.x,pz=pl.position.z-R.base.z;
   const c=travR(ax==='x'?pz:px),along=ax==='x'?px:pz,cHalf=ax==='x'?d/2:w/2,half=travChord(p,c,ax==='x'?w/2:d/2);
@@ -72,7 +77,7 @@ function travMenu(){if(!inRoom||inRoom.h.shop||!ownsHouse(inRoom.h.type)){TRM.hi
   TRM.innerHTML=`<button data-t="wx">🧱 Mur ici (gauche ↔ droite)</button><button data-t="wz">🧱 Mur ici (avant ↔ arrière)</button><button data-t="dw">Enlever ce mur</button><button data-t="dd">🚪 Ajouter une porte</button><button data-t="xd">Enlever cette porte</button>`+
    (fl>1&&lv<fl-1?`<button data-t="st">🪜 ${has?'Déplacer l’escalier ici':'Mettre un escalier ici'}</button>`+(has?'<button data-t="xs">Enlever l’escalier qui monte d’ici</button>':''):'')+`<button data-t="co">🎨 Murs et sols</button><button data-t="rz">Remettre comme avant</button><button data-t="x">Fermer</button>`;TRM.hidden=false;if(typeof placeMenu==='function')try{placeMenu(TRM)}catch(e){}}
 TRM.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const t=b.dataset.t;if(t==='x'){TRM.hidden=true;return}if(!inRoom)return;const h=inRoom.h;
-  if(t==='co'){TRM.hidden=true;if(typeof m2Deco==='function')m2Deco(h);return}
+  if(t==='co'){TRM.hidden=true;if(typeof m2Deco==='function')m2Deco(h,'open');return}
   const f={wx:()=>travWall(h,'x'),wz:()=>travWall(h,'z'),dw:()=>travDelWall(h),dd:()=>travDoor(h),xd:()=>travDelDoor(h),st:()=>travStair(h),xs:()=>travDelStair(h),rz:()=>travReset(h)}[t];if(!f)return;const r=f();
   if(r){toast(r);return}toast({wx:'Mur construit ! Ajoute une porte si tu veux passer.',wz:'Mur construit ! Ajoute une porte si tu veux passer.',dw:'Mur enlevé',dd:'Porte ajoutée',xd:'Porte enlevée',st:'Escalier installé !',xs:'Escalier enlevé',rz:'La maison est comme au début'}[t]);
   const v=pl.position;PA.burst(v.x,v.y+1.2,v.z,24,1.4,{c:()=>hueC(Math.random()),s:.07,life:.7,h:1});travMenu()});

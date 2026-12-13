@@ -156,7 +156,8 @@ const LICPI=PETS.findIndex(p=>p.n==='Licorne');
   const root=G(null),sk=G(root),bd=G(sk);m.scale.setScalar(s);m.position.set(-(bb.min.x+sz.x/2)*s,-bb.min.y*s,-(bb.min.z+sz.z/2)*s);bd.add(m);
   const P={D:Object.assign({},PETS[i],st===2?ADULT[i]:st===0?BABY[i]:{}),idx:i,form:FORMS[i][st],st,root,sk,legs:[],wings:[],ears:[],phase:0,spd:0,yaw:0,trick:0,y:0,vy:0,
     sway:new THREE.Vector2(),swv:new THREE.Vector2(),fx:[],drawFace(){},glb:{anim:{}},acts:{},model:m,head:h.hd,horse:h};
-  P.fly=st===2;
+  /* AS7 : l'alicorne marche quand on marche et vole quand on vole (copie d'un copain : elle vole si elle est en l'air) */
+  Object.defineProperty(P,'fly',{get(){if(st!==2)return false;if(typeof pet!=='undefined'&&P===pet)return typeof aloftNow==='function'&&aloftNow();return P.y>1.2},set(){}});
   P.anim=(dt,t,P_,happy)=>{h.spd=P_.spd/s*.85;h.y=P_.fly?1:0;h.vy=0;horseAnim(h,dt,t);
     bd.position.y=happy&&P_.spd<.25?Math.abs(Math.sin(t*7))*.12:0;bd.rotation.y=happy&&P_.spd<.25?Math.sin(t*5)*.2:0;
     wings.forEach(o=>o.rotation.y=o.userData.s*(.15+Math.sin(t*(P_.fly?(P_.spd>.3?12:7):2))*.3));

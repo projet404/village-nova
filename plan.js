@@ -34,15 +34,20 @@ const FUSE=[[/^(Canapé|Fauteuil|Pouf|Chaise|Tabouret|Trône|Méridienne|Rocking
 /* AK : plusieurs places côte à côte (canapé, banc…) : on prend la place libre la plus proche (jamais sur un copain déjà assis) */
 const seatTaken=v=>typeof RNET!=='undefined'&&[...RNET.others.values()].some(o=>o.g&&o.g.visible&&Math.hypot(o.g.position.x-v.x,o.g.position.z-v.z)<.42&&Math.abs(o.g.position.y-v.y)<1.2);
 function seatPick(g,n,span,y,off){let best=null,bd=1e9;for(let i=0;i<n;i++){const lx=n>1?(i-(n-1)/2)*span/n:0,w=g.localToWorld(new V3(lx,y,off));if(seatTaken(w))continue;const d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=lx}}return best}
-const FH={};function furnTop(id){if(FH[id]!=null)return FH[id];const g=G(null);FURN[id][3](g);g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g);return FH[id]={h:bb.max.y,d:bb.max.z-bb.min.z,w:bb.max.x-bb.min.x}}
+const FH={};function furnTop(id){if(FH[id]!=null)return FH[id];const g=G(null);FURN[id][3](g);g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g);const r={h:bb.max.y,d:bb.max.z-bb.min.z,w:bb.max.x-bb.min.x,z1:bb.max.z};
+  /* AS11 : vraie hauteur de l'assise = dessus du coussin, mesuré avec un rayon qui descend au milieu du siège (avant : deviné d'après la hauteur du dossier → jambes dans le canapé) */
+  {const rc=new THREE.Raycaster(),ms=[];g.traverse(o=>{if(o.isMesh&&!o.userData.ol)ms.push(o)});const ys=[];[0,-.25,.25].forEach(x=>[.04,.15].forEach(z=>{if(Math.abs(x)>r.w/2-.1)return;rc.set(new V3(x*Math.min(1,r.w),r.h+1,z),new V3(0,-1,0));const hit=rc.intersectObjects(ms,false).find(q=>q.point.y>.15&&q.point.y<r.h-.12);if(hit)ys.push(hit.point.y)}));
+   if(ys.length){ys.sort((p,q)=>p-q);r.seat=ys[Math.floor(ys.length/2)]}}
+  return FH[id]=r}
+function seatH(fd){return fd.seat!=null&&fd.h>=.62?clamp(fd.seat,.3,.8):fd.h<.62?fd.h:clamp(fd.h*.47,.38,.55)}
 CTXP.push(()=>{if(!inRoom||aiming||FRIDE.on||place)return [];const R=inRoom.room,lv=curLv();let best=null,bd=1.5,use=null;
   R.items.forEach(it=>{if(it.lv!==lv)return;const u=FUSE.find(f=>f[0].test(FURN[it.id][0]));if(!u)return;const w=it.g.localToWorld(new V3(0,0,0));const d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=it;use=u}});
   if(!best)return [];const it=best,kind=use[1],fd=furnTop(it.id);return [{label:use[2],fn:()=>{const base=lv*R.H;let y=fd.h,z=0,sx=0;
     if(kind==='fseat'){if(/^(Télévision|Console|Meuble TV)/.test(FURN[it.id][0])){const st=it.g.localToWorld(new V3(0,0,1.6));seatBegin('ffloor',()=>{const p=it.g.localToWorld(new V3(0,0,1.6));p.y=base+.02;return p},()=>yawOf(it.g)+PI,{x:st.x,y:base,z:st.z},'Arrêter');toast('La télé s’allume : c’est l’heure des dessins animés !');return}
-      y=fd.h<.62?fd.h:clamp(fd.h*.47,.38,.55);z=.04;
+      y=seatH(fd);z=.04;
       const n=fd.w>=1.1?clamp(Math.floor(fd.w/.6),2,4):1;sx=seatPick(it.g,n,fd.w-.2,y,z);if(sx==null){toast('Toutes les places sont prises !');return}}
     else if(kind==='flie')y=fd.h<.9?fd.h:.58;else if(kind==='fpiano'){y=.5;z=fd.d/2+.35}else if(kind==='fbath')y=.25;else if(kind==='fshower')y=.05;else if(kind==='ftramp')y=Math.min(fd.h,.6);else if(kind==='frock')y=Math.min(fd.h*.55,.6);
-    const off=kind==='fpiano'?z:kind==='fseat'?z:0;const st=it.g.localToWorld(new V3(sx,0,Math.max(fd.d/2+.45,.8)));
+    const off=kind==='fpiano'?z:kind==='fseat'?z:0;const st=it.g.localToWorld(new V3(sx,0,Math.max((fd.z1!=null?fd.z1:fd.d/2)+.45,.8)));/* AS12 : on se relève devant le vrai bord avant (canapé d'angle) */
     seatBegin(kind,()=>it.g.localToWorld(new V3(sx,y,off)),()=>yawOf(it.g)+(kind==='fpiano'?PI:0),{x:st.x,y:base,z:st.z},kind==='flie'?'Se lever':kind==='fpiano'||kind==='fbath'||kind==='fshower'||kind==='ftramp'?'Arrêter':'Se lever')},prio:4}]});
 /* ---------- Plan du village ---------- */
 {const css=document.createElement('style');css.textContent=`.plan{position:absolute;inset:0;display:grid;place-items:center;background:rgba(31,26,43,.5);z-index:5}
@@ -114,7 +119,7 @@ function drawPlan(){const cv=$('planCv'),N=cv.width;if(!PV.base){PV.base=documen
 function planOwners(){const me=(typeof NET!=='undefined'&&NET&&NET.nom)||CHN(),M_=new Map(),add=(key,n)=>{if(!M_.has(key))M_.set(key,[]);const a=M_.get(key);if(!a.includes(n))a.push(n)};
   ((SV.own&&SV.own.H)||[]).forEach(t=>add('h:'+t,me));Object.keys(SV.lots||{}).forEach(i=>{if(SV.lots[i]&&SV.lots[i].cfg)add('l:'+i,me)});
   if(typeof RNET!=='undefined'&&RNET.others)RNET.others.forEach(o=>{const H=o.d&&o.d.H;if(Array.isArray(H))H.forEach(key=>{if(typeof key==='string')add(key,String(o.d.n||'?').slice(0,16))})});
-  const out=[];M_.forEach((ns,key)=>{const [t,v]=key.split(':');const who=ns.length>2?ns.slice(0,2).join(', ')+'…':ns.join(' et ');if(t==='h')VILLAGE.houses.forEach(h=>{if(h.type===v)out.push([who,h.door.x,h.door.z])});else if(t==='l'&&typeof LOTS!=='undefined'){const L=LOTS.list[+v];if(L)out.push([who,L.cx,L.cz])}});return out}
+  const out=[];M_.forEach((ns,key)=>{const [t,v]=key.split(':');const who=ns.length>2?ns.slice(0,2).join(', ')+'…':ns.join(' et ');if(t==='h')VILLAGE.houses.forEach(h=>{/* AS13 : maison d'un terrain = déjà comptée par « l: » */if(h.type===v&&h.lot==null)out.push([who,h.door.x,h.door.z])});else if(t==='l'&&typeof LOTS!=='undefined'){const L=LOTS.list[+v];if(L)out.push([who,L.cx,L.cz])}});return out}
 function planFrame(){const cv=$('planCv');if(!cv||!PV.base)return;const x=cv.getContext('2d'),N=cv.width,kk=N/410*PV.z,k=N/410*Math.min(PV.z,2.2);x.clearRect(0,0,N,N);x.drawImage(PV.base,0,0);
   /* Nova : gros marqueur avec halo qui pulse et « Tu es ici » */
   const px=N/2+(PV.cx-pl.position.x)*kk,pz=N/2+(PV.cz-pl.position.z)*kk,t=performance.now()/1000,u=(t*1.2)%1;

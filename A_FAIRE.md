@@ -4,44 +4,32 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AR** ; la prochaine s’appellera **AS** (puis AT…).
+Codes des listes : liste en cours **AS** ; la prochaine s’appellera **AT** (puis AU…).
 
-## Liste AR (13 déc., demande dans la conversation : musique de la danse)
-Fait en v182 (à valider sur la page Vérifications, AR1) : nouvelle chanson de la danse (`music/danse2.mp3`, convertie depuis son fichier « audio Project 1.m4a »).
+## Liste AS (13 déc., page Vérifications : réponses de 17 h 50)
+Fait en v183 (à valider sur la page Vérifications : AK3, AK6, AM3 corrigés ; AS4 à AS13) : murs et sols un par un avec aperçu des textures, panneau de couleurs classique (objets, peau, tenues, cheveux, murs, sols), jeux à deux dans les deux sens + demandes périmées effacées, danse plus lente (saut toutes les 9,30 s), bouton 🏠 pour la fenêtre de la maison (Vendre dedans) + bouton 💡 seul, ailes cachées aux stands, licorne qui marche/vole comme toi, portes vues par tous, 7 sortes d'escaliers avec leur sens, terrasse sur les toits plats, assise des canapés, canapé d'angle contre le mur, « Maison de » une seule fois sur le plan.
+Reste possible ensuite : terrasse aussi pour les autres maisons (seulement les toits plats du Quartier des Bâtisseurs pour l'instant) ; sol d'une pièce en forme de L (aujourd'hui : le rectangle autour de Nova).
 
-## Liste AQ (13 déc., demande dans la conversation : menu Actions en paysage)
-Fait en v181 (à valider sur la page Vérifications, AQ1, AQ2) : AQ1 dernière ligne du menu Actions visible en paysage (le menu remontait tout seul après le défilement), AQ2 « Envoyer un diagnostic » réservé à son compte.
-
-## Liste AP (13 déc., demande dans la conversation : journal des connexions)
-Fait en v179 (à valider sur la page Vérifications, AP1) : journal des connexions (qui, quand, combien de temps), lisible seulement par le compte de l’adulte responsable (En ligne → Joueurs → « 📅 Journal des connexions »), gardé 60 jours.
+## Liste AP (13 déc., demande dans la conversation : journal des connexions) — validée le 13 déc., reste :
 **À faire par l’utilisatrice** : recoller les règles Firebase (nouvelle place `connexions`).
 
-## Liste AO (13 déc., demande dans la conversation : licornes, girafe, lampadaire)
-Fait en v178 (à valider sur la page Vérifications, AO1 à AO4) : compagnon Licorne avec le modèle des licornes du pré (Poulain, Licorne, Alicorne ailée qui vole), girafe et girafe cosmique refaites (zoo + compagnon), lampadaire déplacé devant les Tilleuls n°1 (et n°6), licornes qui rentrent au Pré de la licorne en volant (jamais à l’écurie), chevaux devenus licornes logés au pré.
+## Liste AO (13 déc., demande dans la conversation : licornes, girafe, lampadaire) — validée le 13 déc., reste :
 Reste possible ensuite : bouton « Appeler ma licorne » séparé de « Siffler mon cheval » (aujourd’hui le sifflet appelle le plus proche, cheval ou licorne).
 
-## Liste AN (13 déc., demande dans la conversation : garde-robe)
-Fait en v176 (à valider sur la page Vérifications, AN1 à AN4) : jupe en pétales de la Fée papillon retournée, couleur de peau (pastilles + curseurs, onglet Personnage), toutes les couleurs de vêtements avec des curseurs, onglet Chaussures (13 paires à acheter et porter, vues par les copains).
+## Liste AN (13 déc., demande dans la conversation : garde-robe) — validée le 13 déc., reste :
 Reste possible ensuite : donner/échanger des chaussures entre joueurs (onglet Vêtements du sac, sacvet.js) ; chaussures sur les vignettes des tenues.
 
-## Liste AM (13 déc., demande dans la conversation : meubles et jeux)
-Fait en v175 (à valider sur la page Vérifications, AM1 à AM4) : tous les meubles ont une action avec animation de Nova (toilettes, lavabo, frigo, cuisinière, bibliothèque, aquarium, plantes à arroser, boule de cristal, portail…), jeux à acheter jouables seul et à deux en ligne (échecs, dames, puissance 4, hockey de table nouveaux ; baby-foot, ping-pong ; arcade, grappin, basket, tapis de danse seul), stands de la fête à deux sans se chevaucher.
+## Liste AM (13 déc., demande dans la conversation : meubles et jeux) — validée le 13 déc., reste :
 **À faire par l’utilisatrice** : recoller les règles Firebase (nouvelle place `monde/tables` pour jouer à deux).
 À surveiller : jeux en direct à deux (baby-foot, ping-pong, hockey) : la balle peut sauter un peu si le réseau est lent.
 
-## Liste AL (13 déc., demande dans la conversation)
-Fait en v174 (à valider sur la page Vérifications) : AL1 bouton « 🐞 Signaler un bug » dans Actions (tous sauf l’adulte responsable) → courrier à l’adulte avec le lieu exact et ce que faisait le joueur, texte libre facultatif, « 📍 Y aller ».
-
-## Liste AK (13 déc., demande dans la conversation : maisons)
-Fait en v173 (à valider sur la page Vérifications, AK1 à AK20) : vendre maison/terrain, Travaux dans la fenêtre de la maison, murs et sols (couleurs + textures), rotation 30°, meubles rangés par sorte, couleur des objets, s’asseoir à plusieurs, plus dehors après « Poser », plantes réalistes, chaudron à potions, murs du dessous à l’étage, maison neuve sans murs intérieurs, objets au jardin, escaliers déplacés/gommés, prix terrain + maison, « Fermer » garde le plan, portes à ouvrir/fermer, tour du mage ronde à 4 étages, rejoindre un copain dans une maison, murs sans porte intégrée.
+## Liste AK (13 déc., demande dans la conversation : maisons) — validée le 13 déc., reste :
 À surveiller : maisons vendues par les anciens propriétaires de terrains remboursées au prix actuel (plus bas qu’avant) ; un plan déjà modifié de la Tour du mage repart de zéro (nouvelle tour ronde).
 
-## Liste AJ (13 déc., demande dans la conversation : monde commun à tous les joueurs)
-Fait en v172 (à valider sur la page Vérifications) : AJ1 même heure jour/nuit pour tous (en ligne), AJ2 train au même endroit chez tous, AJ3 maisons, meubles, plans et terrains construits visibles chez les autres (Firebase `monde/maisons`, **règles à recoller**).
+## Liste AJ (13 déc., demande dans la conversation : monde commun à tous les joueurs) — validée le 13 déc., reste :
 Reste possible ensuite : voir le potager / les lumières des maisons des autres ; décider s'il faut libérer les maisons de joueurs qui ne jouent plus (pour l'instant elles restent à eux).
 
-## Liste AI (10 déc., page Vérifications, réponses de 19 h 30 et 19 h 35)
-Fait (à valider sur la page Vérifications) : AI2 (haie/clôture infranchissable en volant près des boutiques Chaussures & Chapeaux et Salon de thé Tilleul) en v167 ; AI2 bis (toits des bâtiments des terrains : Glacier Banquise, autres boutiques, maisons) en v168 ; AI2 ter (survol du pré aux moutons : vaches et moutons ne repoussent plus Nova en vol, clôture du pré) en v169 ; AI2 quater (clôture de la piscine, bordures du mini-golf, clôtures des enclos du parc animalier, obstacles très bas) en v170 ; clôture de la fête foraine en v171. Si un autre bâtiment bloque encore en vol (immeubles, gare, centre commercial…), noter lequel.
+## Liste AI (10 déc., page Vérifications, réponses de 19 h 30 et 19 h 35) — validée le 13 déc., reste :
 Si elle veut encore plus de fluidité (AH2 validé) : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.
 
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)

@@ -42,19 +42,27 @@ function gmMenu(){const I=GINFO[GM.k];gmDraw0();
   if(!I[1]){gmS('');gmBtns([['solo','▶ Jouer','go']]);GM.btn=k=>{if(k==='solo')gmStart(null)};return}
   const L=[['solo','🤖 Contre l’ordinateur','go']];if(NETOK())L.push(['host','👫 Avec un copain']);gmBtns(L);gmS(NETOK()?'Joue seul, ou invite un copain qui est près de toi.':'Connecte-toi en ligne pour jouer avec un copain.');
   GM.btn=k=>{if(k==='solo')gmStart(null);else if(k==='host')gmHost();else if(k==='join')gmJoin()};
-  if(NETOK())RNET.ref('monde/tables/'+GM.key).get().then(s=>{const v=s.val();if(!GM.on||GM.G)return;if(v&&v.g===GM.k&&v.p0&&v.p0!==RNET.ME&&!v.p1){L.unshift(['join','▶ Rejoindre la partie de '+String(v.n0||'?').slice(0,16),'go']);gmBtns(L);gmS(v.n0+' t’attend pour jouer !')}}).catch(()=>{})}
+  /* AS3 : la demande d'un copain s'affiche en direct (avant : lue une seule fois à l'ouverture → rien si le copain invitait après) ;
+     une demande d'un joueur qui n'est plus en ligne est effacée */
+  gmWatchOff();if(NETOK()){const ref=RNET.ref('monde/tables/'+GM.key),k0=GM.k;
+    const f=s=>{if(!GM.on||GM.G||GM.k!==k0||GM.host)return;const v=s.val();
+      if(v&&v.p0&&v.p0!==RNET.ME&&!v.p1&&!(RNET.others&&RNET.others.has(v.p0))&&(!v.t||NOWS()-v.t>15000)){ref.remove().catch(()=>{});return}
+      const L2=L.slice();if(v&&v.g===k0&&v.p0&&v.p0!==RNET.ME&&!v.p1){L2.unshift(['join','▶ Rejoindre la partie de '+String(v.n0||'?').slice(0,16),'go']);gmBtns(L2);gmS(v.n0+' t’attend pour jouer !')}
+      else{gmBtns(L2);gmS('Joue seul, ou invite un copain qui est près de toi.')}};
+    ref.on('value',f,()=>{});GM.wr={ref,f}}}
+function gmWatchOff(){if(GM.wr){try{GM.wr.ref.off('value',GM.wr.f)}catch(e){}GM.wr=null}}
 function gmDraw0(){const cv=$('gmC'),x=cv.getContext('2d');x.fillStyle='#2a2733';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#fff';x.font='bold 30px system-ui';x.textAlign='center';x.fillText(GINFO[GM.k][0],cv.width/2,cv.height/2)}
 /* Nova s'installe : devant (joueur 0) ou derrière (joueur 1) */
 function gmSeat(){const I=GINFO[GM.k],g=GM.g,fd=GM.fd,s=GM.side?-1:1,by=GM.by;if(GM.k==='danse'){act={id:'danse',t:0,loop:1};return}
   const floor=/^Console/.test(FURN[GM.it.id][0]),ax=GM.k==='pong'&&fd.w>fd.d,dz=floor?1.5:ax?fd.w/2+.35:(fd.d/2+.32),pose=floor?'fpad':I[2]||'ftable',L=d=>ax?new V3(s*d,0,0):new V3(0,0,s*d);const st=g.localToWorld(L(dz+.5));
   seatBegin(pose,()=>{const p=g.localToWorld(L(dz));p.y=by+(floor?.02:0);return p},()=>yawOf(g)+(ax?(GM.side?PI/2:-PI/2):(GM.side?0:PI)),{x:st.x,y:by,z:st.z},'Arrêter')}
-function gmStart(net){const T=GT[GM.k];GM.net=net;GM.side=net?net.side:0;GM.G=T.init();GM.G.over=false;gmBtns(T.btns?T.btns():[]);GM.btn=T.btn||null;gmSeat();if(T.start)T.start();gmHud();
+function gmStart(net){gmWatchOff();const T=GT[GM.k];GM.net=net;GM.side=net?net.side:0;GM.G=T.init();GM.G.over=false;gmBtns(T.btns?T.btns():[]);GM.btn=T.btn||null;gmSeat();if(T.start)T.start();gmHud();
   if(!GM.loop){let lt=performance.now();const f=()=>{if(!GM.on){GM.loop=0;return}const n=performance.now(),dt=Math.min(.05,(n-lt)/1000);lt=n;if(GM.G){if(T.step&&!GM.G.over)T.step(dt);GT[GM.k].draw()}GM.loop=requestAnimationFrame(f)};GM.loop=requestAnimationFrame(f)}}
 function gmHud(){const T=GT[GM.k];if(T.hud)gmS(T.hud())}
 function gmEnd(msg,won){if(!GM.G||GM.G.over)return;GM.G.over=true;gmS(msg);if(won)gmReward(msg);else toast(msg);gmBtns([['again','🔁 Rejouer','go'],['menu','Menu']]);
   GM.btn=k=>{if(k==='again'){const n=GM.net;if(n&&n.ref&&n.side===1){toast('C’est '+(n.n||'ton copain')+' qui relance la partie');return}if(n&&n.ref){if(n.side===0)n.ref.update({s:JSON.stringify(Object.assign(GT[GM.k].init(),{z:Date.now()})),live:null,w:null}).catch(()=>{});GM.G=GT[GM.k].init();GM.G.over=false;gmBtns(GT[GM.k].btns?GT[GM.k].btns():[]);GM.btn=GT[GM.k].btn||null;gmHud()}else gmStart(null)}else if(k==='menu'){gmLeave();GM.G=null;gmMenu()}}}
 function gmLeave(){const n=GM.net;if(n&&n.ref){try{n.ref.off()}catch(e){}if(n.side===0)n.ref.remove().catch(()=>{});else n.ref.update({q1:1}).catch(()=>{});clearInterval(n.iv)}GM.net=null;if(FRIDE.on==='siege')seatEnd();if(act&&act.id==='danse')act=null}
-function gmQuit(){gmLeave();if(GM.loop)cancelAnimationFrame(GM.loop);GM.loop=0;GM.on=false;GM.G=null;$('gmBox').hidden=true}
+function gmQuit(){gmWatchOff();/* AS3 : on attendait un copain → la demande est retirée (avant : elle restait affichée chez les autres) */if(GM.host){try{GM.host.off();GM.host.remove().catch(()=>{})}catch(e){}GM.host=null}gmLeave();if(GM.loop)cancelAnimationFrame(GM.loop);GM.loop=0;GM.on=false;GM.G=null;$('gmBox').hidden=true}
 VILLAGE.anim.push(()=>{if(GM.on&&!inRoom&&!(typeof JARD!=='undefined'&&Object.values(JARD.g).some(J=>J.items.includes(GM.it))))gmQuit()});
 /* clavier : pendant un jeu, les flèches vont au jeu (pas à Nova) */
 addEventListener('keydown',e=>{if(!GM.on||!GM.G)return;const T=GT[GM.k];if(T.key&&T.key(e.code,true)!==false){e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -64,12 +72,12 @@ addEventListener('keyup',e=>{if(!GM.on||!GM.G)return;const T=GT[GM.k];if(T.key&&
  cv.addEventListener('pointermove',e=>{if(!GM.G||!GM.drag)return;const T=GT[GM.k];if(T.move)T.move(...pt(e))});
  const up=()=>{GM.drag=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
 /* ---------- à deux, en ligne ---------- */
-function gmHost(){const ref=RNET.ref('monde/tables/'+GM.key),T=GT[GM.k];
+function gmHost(){gmWatchOff();const ref=RNET.ref('monde/tables/'+GM.key),T=GT[GM.k];GM.host=ref;
   ref.set({g:GM.k,p0:RNET.ME,n0:NET.nom,s:JSON.stringify(T.init()),tr:0,t:RNET.TS}).then(()=>{ref.onDisconnect().remove();gmS('En attente d’un copain… Dis-lui de venir toucher ce jeu et « Rejoindre ».');gmBtns([['cancel','Annuler']]);
-    GM.btn=k=>{if(k==='cancel'){ref.off();ref.remove().catch(()=>{});gmMenu()}};
+    GM.btn=k=>{if(k==='cancel'){ref.off();ref.remove().catch(()=>{});GM.host=null;gmMenu()}};
     ref.on('value',s=>{const v=s.val();if(!GM.on)return;if(!v){if(GM.net){toast('La partie est terminée');gmLeave();GM.G=null;gmMenu()}return}
-      if(!GM.net&&v.p1){gmStart({ref,side:0,n:v.n1});toast(v.n1+' joue avec toi !');gmNetStart()}if(GM.net)gmNetIn(v)})}).catch(()=>toast('Jeu à deux pas encore activé : l’adulte doit recoller les règles Firebase.'))}
-function gmJoin(){const ref=RNET.ref('monde/tables/'+GM.key);ref.transaction(v=>{if(v&&v.g===GM.k&&v.p0&&v.p0!==RNET.ME&&!v.p1){v.p1=RNET.ME;v.n1=NET.nom;return v}return}).then(r=>{if(!r.committed){toast('La partie n’est plus libre');gmMenu();return}const v=r.snapshot.val();
+      if(!GM.net&&v.p1){GM.host=null;gmStart({ref,side:0,n:v.n1});toast(v.n1+' joue avec toi !');gmNetStart()}if(GM.net)gmNetIn(v)})}).catch(()=>toast('Jeu à deux pas encore activé : l’adulte doit recoller les règles Firebase.'))}
+function gmJoin(){gmWatchOff();const ref=RNET.ref('monde/tables/'+GM.key);ref.transaction(v=>{if(v&&v.g===GM.k&&v.p0&&v.p0!==RNET.ME&&!v.p1){v.p1=RNET.ME;v.n1=NET.nom;return v}return}).then(r=>{if(!r.committed){toast('La partie n’est plus libre');gmMenu();return}const v=r.snapshot.val();
     ref.child('q1').onDisconnect().set(1);gmStart({ref,side:1,n:v.n0});gmNetStart();ref.on('value',s=>{const w=s.val();if(!GM.on||!GM.net)return;if(!w){toast(v.n0+' a quitté la partie');gmLeave();GM.G=null;gmMenu();return}gmNetIn(w)})}).catch(()=>toast('Impossible de rejoindre'))}
 function gmNetStart(){const n=GM.net,T=GT[GM.k];if(T.rt)n.iv=setInterval(()=>{if(!GM.net||!GM.G)return;if(n.side===0)n.ref.update({live:T.live()}).catch(()=>{});else n.ref.update({i1:Math.round(GM.G.p[1]*1000)/1000}).catch(()=>{})},110)}
 function gmNetIn(v){const n=GM.net,T=GT[GM.k];if(n.side===0&&v.q1){toast((n.n||'Ton copain')+' a quitté la partie');gmLeave();GM.G=null;gmMenu();return}
@@ -209,3 +217,15 @@ function freeSpotNear(p,yw){const lx=Math.cos(yw),lz=-Math.sin(yw);for(const k o
 {const _sa=setAim;setAim=function(on,booth){if(on&&booth&&typeof BOOTH!=='undefined'&&BOOTH.spot){if(BOOTH._sp0){BOOTH.spot.copy(BOOTH._sp0);BOOTH._sp0=null}const p=boothFront(),f=freeSpotNear(p,BOOTH.face!=null?BOOTH.face+PI:0);
    if(f.k){BOOTH._sp0=BOOTH.spot.clone();const l=BG.worldToLocal(new V3(f.x,0,f.z));BOOTH.spot.set(l.x,BOOTH.spot.y,l.z)}}
   const r=_sa.apply(this,arguments);if(!on&&typeof BOOTH!=='undefined'&&BOOTH._sp0){BOOTH.spot.copy(BOOTH._sp0);BOOTH._sp0=null}return r}}
+
+/* AS6 : pendant un stand de la fête (ou le Tir aux mots), les ailes ne gênent plus la vue : on cache les ailes de Nova et celles des copains
+   tout près ; elles reviennent dès qu'on quitte le stand. Les ailes sont marquées userData.aile (gardé par les copies faites avec clone). */
+{const _eq=equip;equip=function(i){const r=_eq.apply(this,arguments);const a=ACC[i];if(r&&a&&/aile/i.test(a.n)&&EQ[a.s])EQ[a.s].g.userData.aile=1;return r}}
+{const _fw=fusWings;fusWings=function(){const g=_fw.apply(this,arguments);if(g)g.userData.aile=1;return g}}
+const WGH={t:0,hid:[]};
+VILLAGE.anim.push(()=>{const nw=performance.now();if(nw<WGH.t)return;WGH.t=nw+250;
+  if(EQ.dos&&/aile/i.test((ACC[EQ.dos.i]||{}).n||''))EQ.dos.g.userData.aile=1;if(typeof FUS!=='undefined'&&FUS.wings)FUS.wings.userData.aile=1;
+  const on=!!((typeof FGM!=='undefined'&&FGM.st)||aiming);
+  if(!on){if(WGH.hid.length){WGH.hid.forEach(o=>{o.visible=true;o.userData.ahid=0});WGH.hid=[]}return}
+  const hide=root=>root.traverse(o=>{if(o.userData&&o.userData.aile&&o.visible&&!o.userData.ahid){o.visible=false;o.userData.ahid=1;WGH.hid.push(o)}});
+  hide(pl);if(typeof RNET!=='undefined'&&RNET.others)RNET.others.forEach(o=>{if(o.g&&o.g.visible&&Math.hypot(o.g.position.x-pl.position.x,o.g.position.z-pl.position.z)<8)hide(o.g)})});
