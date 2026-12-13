@@ -4,7 +4,10 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AP** ; la prochaine s’appellera **AQ** (puis AR…).
+Codes des listes : liste en cours **AQ** ; la prochaine s’appellera **AR** (puis AS…).
+
+## Liste AQ (13 déc., demande dans la conversation : menu Actions en paysage)
+Fait en v180 (à valider sur la page Vérifications, AQ1) : le bas du menu Actions reste visible en paysage sur téléphone. Si ça ne suffit pas : dire quel navigateur (Chrome, Samsung Internet), plein écran ou non, et quel dernier bouton on voit.
 
 ## Liste AP (13 déc., demande dans la conversation : journal des connexions)
 Fait en v179 (à valider sur la page Vérifications, AP1) : journal des connexions (qui, quand, combien de temps), lisible seulement par le compte de l’adulte responsable (En ligne → Joueurs → « 📅 Journal des connexions »), gardé 60 jours.

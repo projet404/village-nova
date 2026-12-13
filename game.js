@@ -117,8 +117,11 @@ function placeMenu(m){const S_=m.style;S_.bottom='';S_.maxHeight='';S_.right='';
   if(r.bottom>st.top-6&&r.right>st.left&&r.left<st.right){/* place au-dessus des boutons s'il y en a assez, sinon (paysage) à gauche des boutons */
     if(st.top-8-top>=Math.min(m.scrollHeight,innerHeight*.55))S_.bottom=(innerHeight-st.top+8)+'px';
     else{const w=Math.max(150,st.left-16);S_.right=(innerWidth-st.left+8)+'px';S_.width=Math.min(w,m.scrollWidth)+'px';S_.gridTemplateColumns='repeat(auto-fill,minmax(128px,1fr))'}}
-  r=m.getBoundingClientRect();if(r.top<top){S_.maxHeight=Math.max(120,r.bottom-top)+'px';if(m.getBoundingClientRect().top<top-1)S_.bottom=Math.max(4,innerHeight-top-m.getBoundingClientRect().height)+'px'}}
-addEventListener('resize',()=>{const m=document.querySelector('.moves:not([hidden])');if(m)placeMenu(m)});
+  /* AQ1 : le bas du menu reste dans la partie vraiment visible de l'écran (barres du navigateur du téléphone en paysage) */
+  const pb=(m.offsetParent||document.body).getBoundingClientRect().bottom,vv=window.visualViewport,vb=Math.min(pb,innerHeight,vv?vv.offsetTop+vv.height:1e9)-6;
+  r=m.getBoundingClientRect();if(r.bottom>vb){S_.bottom=(pb-vb)+'px';r=m.getBoundingClientRect()}
+  if(r.top<top){S_.maxHeight=Math.max(120,Math.min(r.bottom,vb)-top)+'px';if(m.getBoundingClientRect().top<top-1)S_.bottom=Math.max(pb-vb,pb-top-m.getBoundingClientRect().height)+'px'}}
+addEventListener('resize',()=>{const m=document.querySelector('.moves:not([hidden])');if(m)placeMenu(m)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const m=document.querySelector('.moves:not([hidden])');if(m)placeMenu(m)});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;startAct(b.dataset.m);$('moves').hidden=true;$('movesBtn').setAttribute('aria-expanded','false')});
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;baseFov=w/h<.8?52:42;C.fov=baseFov;C.updateProjectionMatrix()}
