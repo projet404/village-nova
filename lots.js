@@ -32,7 +32,11 @@ function mkLot(z,side,sz){const i=LOTS.list.length,dims={P:[15,14],M:[22,20],G:[
 [-48,-24,0,24,48].forEach(z=>[1,-1].forEach(side=>mkLot(z,side,'P')));
 [82,106].forEach(z=>[1,-1].forEach(side=>mkLot(z,side,'M')));
 [-84,-114].forEach(z=>[1,-1].forEach(side=>mkLot(z,side,'G')));
-function lotSign(L){const s=SV.lots[L.i];L.sign.material.map=signTex(s&&s.cfg?'Chez '+CHN():s?'Mon terrain : construis !':`${lotCl(L).n} n°${L.i+1} · ${L.price} pts`,s?'#e8ffe8':'#fff6ea',s?'#2f9a5a':'#c8843a');L.sign.material.needsUpdate=true}
+/* terrains partagés entre joueurs (reseau.js remplit LREM depuis Firebase monde/maisons/t<numéro> = {u,n,cfg}) :
+   le terrain d'un autre joueur montre sa maison chez tout le monde et ne peut pas être acheté */
+const LREM={};
+const lotOther=i=>{const o=LREM[i];return o&&o.u&&o.u!==(typeof NET!=='undefined'&&NET.uid)&&!SV.lots[i]?o:null};
+function lotSign(L){const ot=lotOther(L.i);if(ot){L.sign.material.map=signTex(ot.cfg?'Chez '+ot.n:'Terrain de '+ot.n,'#eef4ff','#3346c8');L.sign.material.needsUpdate=true;return}const s=SV.lots[L.i];L.sign.material.map=signTex(s&&s.cfg?'Chez '+CHN():s?'Mon terrain : construis !':`${lotCl(L).n} n°${L.i+1} · ${L.price} pts`,s?'#e8ffe8':'#fff6ea',s?'#2f9a5a':'#c8843a');L.sign.material.needsUpdate=true}
 /* ---------- build / rebuild the house of a lot ---------- */
 function lotBuild(L,c){const keep=INS_DONE;INS_DONE=true;/* real meshes, so a house can be rebuilt */try{lotBuild_(L,c)}finally{INS_DONE=keep}}
 function lotBuild_(L,c){lotClear(L);const O=LOTOPT,[,w,d]=O.size[c.size],fl=O.fl[c.fl][1];const bz=-L.ld/2+d/2+1.6;const g=G(L.P,[0,0,bz]);L.house=g;
@@ -56,7 +60,8 @@ function lotBuild_(L,c){lotClear(L);const O=LOTOPT,[,w,d]=O.size[c.size],fl=O.fl
   let h=VILLAGE.houses.find(q=>q.type===L.type);const door=L.W2(0,bz+d/2+1.1);
   if(!h){h={type:L.type,P:L.P,ry:L.ry,door,doorRot:L.ry,price:0,name:'Ma maison (terrain '+(L.i+1)+')',id:VILLAGE.houses.length,sign:L.sign,lot:L.i};VILLAGE.houses.push(h)}
   else{h.door=door;if(h.room){const area=h.room.area;h.room.g.parent&&h.room.g.parent.remove(h.room.g);for(let k=COL.length-1;k>=0;k--)if(COL[k].area===area)COL.splice(k,1);h.room=null}}
-  if(!SV.own.H.includes(L.type))SV.own.H.push(L.type)}
+  h.name=L.foreign?'Maison de '+L.foreign+' (terrain '+(L.i+1)+')':'Ma maison (terrain '+(L.i+1)+')';
+  if(!L.foreign&&!SV.own.H.includes(L.type))SV.own.H.push(L.type)}
 function lotClear(L){if(L.house){L.P.remove(L.house);L.house=null}if(L.deco){L.P.remove(L.deco);L.deco=null}(L.dec||[]).forEach(m=>L.P.remove(m));L.dec=[];L.cols.forEach(c=>{const k=COL.indexOf(c);if(k>=0)COL.splice(k,1)});L.cols=[];
   if(L.swing){const k=VILLAGE.swings.indexOf(L.swing);if(k>=0)VILLAGE.swings.splice(k,1);L.swing=null}if(typeof CAMP!=='undefined')CAMP.trees=CAMP.trees.filter(t=>t.lot!==L.i)}
 /* rebuild the saved houses */
@@ -86,5 +91,13 @@ $('lotOk').addEventListener('click',()=>{const L=LUI.L;if(!L)return;const tot=lo
   SV.lots[L.i]={cfg:Object.assign({},LUI.c)};save();lotSign(L);if(typeof refreshSigns==='function')refreshSigns();$('lotUI').hidden=true;LUI.L=null;const v=L.W2(0,0);PA.burst(v.x,3,v.z,90,4,{c:()=>hueC(Math.random()),s:.12,life:1.4,h:2});
   toast('Ta maison est construite ! Entre par la porte pour la décorer.')});
 CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||LUI.L)return [];const x=pl.position.x,z=pl.position.z;for(const L of LOTS.list){const lx=L.P.worldToLocal(new V3(x,0,z));if(Math.abs(lx.x)>L.lw/2+1.2||Math.abs(lx.z)>L.ld/2+1.6)continue;const s=SV.lots[L.i];
-    if(!s){if(Math.hypot(x-L.signW.x,z-L.signW.z)<2.6)return [{label:`Acheter le ${lotCl(L).n.toLowerCase()} n°${L.i+1} (${L.price} pts)`,prio:8,fn:()=>{if(!CHEATON()&&SV.pts<L.price){toast('Il faut '+L.price+' points pour ce terrain');return}addPts(-L.price);SV.lots[L.i]={};save();lotSign(L);toast('Le terrain est à toi ! Touche « Construire ma maison ».')}}];return []}
+    if(!s){if(lotOther(L.i))return [];if(Math.hypot(x-L.signW.x,z-L.signW.z)<2.6)return [{label:`Acheter le ${lotCl(L).n.toLowerCase()} n°${L.i+1} (${L.price} pts)`,prio:8,fn:()=>{if(!CHEATON()&&SV.pts<L.price){toast('Il faut '+L.price+' points pour ce terrain');return}addPts(-L.price);SV.lots[L.i]={};save();lotSign(L);toast('Le terrain est à toi ! Touche « Construire ma maison ».')}}];return []}
     return [{label:s.cfg?'Modifier ma maison':'Construire ma maison',prio:s.cfg?3:8,fn:()=>lotOpen(L)}]}return []});
+/* un terrain partagé a changé (reseau.js) : on construit (ou retire) la maison de l'autre joueur ; pas pendant qu'on est dedans */
+function lotRemote(i,v){if(v)LREM[i]=v;else delete LREM[i];const L=LOTS.list[i];if(!L||SV.lots[i]||LUI.L===L)return;const ot=lotOther(i),cs=ot&&ot.cfg||null,nm=ot?ot.n:null;
+  if(inRoom&&inRoom.h&&inRoom.h.type===L.type){clearTimeout(L.remT);L.remT=setTimeout(()=>lotRemote(i,LREM[i]),3000);return}
+  if(cs!==(L.remCfg||null)||nm!==(L.foreign||null)){L.remCfg=cs;
+    if(cs){let c=null;try{c=JSON.parse(cs)}catch(e){}if(c){L.foreign=nm;try{lotBuild(L,lotFix(L,Object.assign({},LOTDEF,c)))}catch(e){console.warn('terrain',e)}}}
+    else if(L.foreign!=null){lotClear(L);L.foreign=null;const h=VILLAGE.houses.find(q=>q.type===L.type);if(h){if(h.room&&typeof hReset==='function')hReset(h);h.door=new V3(1e5,0,1e5)}}
+    if(!cs)L.foreign=null}
+  lotSign(L)}

@@ -5,7 +5,7 @@
 const TRAV={cols:[0xffffff,0xfff3e0,0xf4e6c8,0xfbe8f0,0xffd6e0,0xe8eeff,0xd8ecff,0xe8f6ea,0xd4f0d8,0xfff6c0,0xeadcff,0xf0e0d0]};
 /* empreinte du plan d'origine : si la maison d'origine change (terrain du Quartier des Bâtisseurs refait), l'ancien plan modifié n'est plus utilisé */
 const travFp=B=>JSON.stringify([B.w,B.d,B.fl||1,B.parts||[],B.st||null,B.sts||null]);
-function travPlan(h){const s=SV.houses[h.type],p=s&&s.plan,B=PLANS[h.type];return p&&B&&p.fp===travFp(B)?p:null}
+function travPlan(h){const s=typeof hData==='function'?hData(h.type):SV.houses[h.type],p=s&&s.plan,B=PLANS[h.type];return p&&B&&p.fp===travFp(B)?p:null}
 /* la maison se construit avec le plan modifié s'il existe */
 {const _br=buildRoom;buildRoom=function(h){if(h.room)return h.room;const B=PLANS[h.type],p=travPlan(h);if(!p)return _br(h);
   const P=Object.assign({},B,{parts:p.parts});if(p.st){P.st=p.st;P.sts=null}if(p.wc)P.wc=p.wc;PLANS[h.type]=P;try{return _br(h)}finally{PLANS[h.type]=B}}}

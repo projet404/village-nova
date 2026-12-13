@@ -4,7 +4,11 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AI** ; la prochaine s’appellera **AJ** (puis AK…).
+Codes des listes : liste en cours **AJ** ; la prochaine s’appellera **AK** (puis AL…).
+
+## Liste AJ (13 déc., demande dans la conversation : monde commun à tous les joueurs)
+Fait en v172 (à valider sur la page Vérifications) : AJ1 même heure jour/nuit pour tous (en ligne), AJ2 train au même endroit chez tous, AJ3 maisons, meubles, plans et terrains construits visibles chez les autres (Firebase `monde/maisons`, **règles à recoller**).
+Reste possible ensuite : bouton « Rejoindre » vers un copain qui est dans une maison ; voir le potager / les lumières des maisons des autres ; décider s'il faut libérer les maisons de joueurs qui ne jouent plus (pour l'instant elles restent à eux).
 
 ## Liste AI (10 déc., page Vérifications, réponses de 19 h 30 et 19 h 35)
 Fait (à valider sur la page Vérifications) : AI2 (haie/clôture infranchissable en volant près des boutiques Chaussures & Chapeaux et Salon de thé Tilleul) en v167 ; AI2 bis (toits des bâtiments des terrains : Glacier Banquise, autres boutiques, maisons) en v168 ; AI2 ter (survol du pré aux moutons : vaches et moutons ne repoussent plus Nova en vol, clôture du pré) en v169 ; AI2 quater (clôture de la piscine, bordures du mini-golf, clôtures des enclos du parc animalier, obstacles très bas) en v170 ; clôture de la fête foraine en v171. Si un autre bâtiment bloque encore en vol (immeubles, gare, centre commercial…), noter lequel.
@@ -16,7 +20,7 @@ Reste :
 - [ ] Si elle veut encore mieux : un vrai galop d'UN seul cheval (aucun enregistrement libre trouvé sur Wikimedia Commons ; seulement un galop de 6 chevaux mélangés).
 
 ## Liste AD (10 déc., page Vérifications, réponses de 14 h 30)
-- [ ] **À faire par l'utilisatrice** : recoller les règles Firebase (`firebase-regles.json` → console Firebase → Realtime Database → Règles → Publier) : nouvelles places `codes` (codes cadeaux), `monde/plage` (course de la plage à plusieurs) et `diag` (diagnostics, v161).
+- [ ] **À faire par l'utilisatrice** : recoller les règles Firebase (`firebase-regles.json` → console Firebase → Realtime Database → Règles → Publier) : nouvelles places `codes` (codes cadeaux), `monde/plage` (course de la plage à plusieurs), `diag` (diagnostics, v161) et `monde/maisons` (maisons partagées, v172).
 Demandes :
 - [ ] AD5 Mode développeur, seulement pour son compte (« le big boss ») : bouton dans Actions qui partage l'écran (Vérifications à gauche, jeu à droite) ; si possible deux comptes dans la même fenêtre ; dans Vérifications, boutons « me localiser », « capture d'écran », petit enregistrement de quelques secondes. Elle demande si c'est coûteux pour Claude → répondre avant de faire.
 

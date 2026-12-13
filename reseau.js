@@ -85,6 +85,9 @@ function logout(){RNET.dirty=1;upload();ref('monde/joueurs/'+ME).remove().finall
 
 /* ---------- 3. ma présence ---------- */
 const meRef=ref('monde/joueurs/'+ME);
+/* heure commune : heure du serveur Firebase (jour/nuit et train identiques chez tous les joueurs) */
+ref('.info/serverTimeOffset').on('value',s=>{SRVOFF=+s.val()||0});
+if(typeof AMB!=='undefined'){AMB.lock=true;if(AMB.lab)AMB.lab()}
 ref('.info/connected').on('value',s=>{RNET.conn=!!s.val();if(RNET.conn){meRef.onDisconnect().remove();RNET.look='';RNET.hk='';RNET.lastSend=0}});
 function myHouses(){return ((SV.own&&SV.own.H)||[]).map(t=>'h:'+t).concat(Object.keys(SV.lots||{}).filter(i=>SV.lots[i]&&SV.lots[i].cfg).map(i=>'l:'+i))}
 function myLook(){const L_=SV.lo||{};return {ch:SV.ch,o:L_.o|0,oc:L_.oc==null?null:L_.oc,h:L_.h|0,hc:L_.hc==null?0xe4e6f0:L_.hc,e:L_.e||'#f0a030',acc:Object.values(L_.a||{}).map(i=>ACC[i]&&ACC[i].n).filter(Boolean),f:typeof FUS!=='undefined'&&FUS.on?FUS.name:null,fs:typeof FUS!=='undefined'&&FUS.on?FUS.st|0:null/* AG1 : forme du compagnon de la fusion */}}
@@ -93,7 +96,7 @@ function inside(){return AREA!=='out'||!!inRoom}
 setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPosition(wv);pl.getWorldQuaternion(wq);we.setFromQuaternion(wq,'YXZ');
   /* AC1 : on envoie aussi sa vitesse (m/s) : chez les autres, la copie est « prévue » entre deux envois au lieu de rattraper par à-coups */
   const el_=RNET._lt?Math.max(.05,(now-RNET._lt)/1000):0;let vx_=0,vz_=0;if(el_&&RNET._lp&&el_<1.5){vx_=(wv.x-RNET._lp.x)/el_;vz_=(wv.z-RNET._lp.z)/el_;if(Math.hypot(vx_,vz_)>40)vx_=vz_=0}RNET._lp=wv.clone();RNET._lt=now;
-  const d={x:+wv.x.toFixed(2),y:+wv.y.toFixed(2),z:+wv.z.toFixed(2),r:+we.y.toFixed(2),vx:+vx_.toFixed(1),vz:+vz_.toFixed(1),a:act&&act.id||'',i:inside()?1:0,m:RIDE.on?'r':(typeof SWIM!=='undefined'&&SWIM.on?'s':'')},o=RNET.sent;
+  const d={x:+wv.x.toFixed(2),y:+wv.y.toFixed(2),z:+wv.z.toFixed(2),r:+we.y.toFixed(2),vx:+vx_.toFixed(1),vz:+vz_.toFixed(1),a:act&&act.id||'',i:inside()?(AREA!=='out'?AREA:1):0/* pièce où l'on est : les joueurs dans la même maison se voient */,m:RIDE.on?'r':(typeof SWIM!=='undefined'&&SWIM.on?'s':'')},o=RNET.sent;
   /* champs ajoutés par d'autres fichiers (reseau2.js : cheval, auto tamponneuse, voilier…) */for(const k in RNET.ext){let v=null;try{v=RNET.ext[k]()}catch(e){}if(v!=null)d[k]=v}
   /* Y4 : posture exacte (sauf marche simple, refaite chez les autres) ; la danse est rejouée chez eux à partir de son temps */
   try{if(act&&act.id==='danse')d.at=+act.t.toFixed(1);else{const air=pl.position.y>groundNow+.05,walk=spd>.4&&!air;
@@ -105,6 +108,25 @@ setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPos
   const lk=JSON.stringify(myLook()),up=Object.assign({n:NET.nom,t:TS,ms:Date.now()/* AG (AB2/AD4) : heure d'envoi, pour rejouer les positions au bon rythme chez les autres */},d);delete up._x;for(const k in RNET.ext)if(up[k]==null)up[k]=null;['P','W','at','uh'].forEach(k=>{if(up[k]==null)up[k]=null});if(lk!==RNET.look){RNET.look=lk;up.L=JSON.parse(lk)}
   /* Q5 : mes maisons (pour « Maison de … » sur le plan des autres) */{const hk=JSON.stringify(myHouses());if(hk!==RNET.hk){RNET.hk=hk;up.H=JSON.parse(hk)}}
   meRef.update(up).catch(()=>{})},220);
+
+/* ---------- 3 bis. maisons et terrains partagés (monde/maisons) ----------
+   h_<type> = {u,n,it,pl} (meubles et plan d'une maison achetée, en texte JSON) ; t<numéro> = {u,n,cfg} (terrain du Quartier des Bâtisseurs).
+   Le premier qui achète une maison la « possède » chez tout le monde ; les autres la visitent avec ses meubles (housing.js HREM, lots.js LREM). */
+{const MR=ref('monde/maisons');let ready=false;const sent={};
+ const got=(k,v)=>{try{if(k.startsWith('h_'))hRemote(k.slice(2),v);else if(k[0]==='t')lotRemote(+k.slice(1),v)}catch(e){console.warn('maison partagée',e)}};
+ MR.once('value').then(()=>{ready=true}).catch(()=>{});
+ MR.on('child_added',s=>got(s.key,s.val()));MR.on('child_changed',s=>got(s.key,s.val()));MR.on('child_removed',s=>got(s.key,null));
+ setInterval(()=>{if(!ready||!RNET.conn||NET.readonly)return;const want={};
+   (SV.own.H||[]).forEach(t=>{if(!/^[A-Za-z0-9_-]+$/.test(t))return;const s=SV.houses[t]||{};want['h_'+t]={it:JSON.stringify((s.items||[]).map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r,lv:i.lv|0},i.off?{off:1}:{}))),pl:s.plan?JSON.stringify(s.plan):''}});
+   Object.keys(SV.lots||{}).forEach(i=>{const s=SV.lots[i];if(s)want['t'+i]={cfg:s.cfg?JSON.stringify(s.cfg):''}});
+   const cur=k=>k.startsWith('h_')?HREM[k.slice(2)]:LREM[+k.slice(1)];
+   for(const k in want){const c=cur(k);if(c&&c.u&&c.u!==ME)continue;/* déjà à quelqu'un d'autre : chez les autres, c'est la sienne qu'on voit */
+     const w=Object.assign({u:ME,n:NET.nom},want[k]),ks=Object.keys(w),ws=JSON.stringify(ks.map(q=>w[q]));
+     if(c&&JSON.stringify(ks.map(q=>c[q]??''))===ws){sent[k]=ws;continue}if(sent[k]===ws)continue;sent[k]=ws;
+     ref('monde/maisons/'+k).set(Object.assign({t:TS},w)).catch(e=>console.warn('maison partagée',k,e))}
+   /* maisons et terrains qui ne sont plus à moi */
+   Object.keys(HREM).forEach(t=>{const k='h_'+t;if(HREM[t]&&HREM[t].u===ME&&!want[k]&&sent[k]!=='x'){sent[k]='x';ref('monde/maisons/'+k).remove().catch(()=>{})}});
+   Object.keys(LREM).forEach(i=>{const k='t'+i;if(LREM[i]&&LREM[i].u===ME&&!want[k]&&sent[k]!=='x'){sent[k]='x';ref('monde/maisons/'+k).remove().catch(()=>{})}})},3000)}
 
 /* ---------- 4. les autres joueurs ---------- */
 function label(text,bg,fg,sc){const c=document.createElement('canvas'),x=c.getContext('2d'),f='800 40px "M PLUS Rounded 1c",system-ui,sans-serif';x.font=f;
@@ -170,7 +192,7 @@ VILLAGE.anim.push(t=>{const dtR=Math.min(1,Math.max(0,t-lastT)),dt=Math.min(.1,d
     const spR0=Math.hypot(ivx,ivz),fR=spR0>.3?(ivx*Math.sin(ir)+ivz*Math.cos(ir))/spR0:1,realBack=fR<-.5,back=false;
     g.position.copy(pt);
     let dr=ir-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*14));
-    const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=!meIn&&!d.i&&dd<160;if(!g.visible)return;
+    const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=(meIn?AREA!=='out'&&d.i===AREA:!d.i)&&dd<160;if(!g.visible)return;
     if(o.tag)o.tag.visible=dd<90;if(o.bub){o.bub.visible=dd<40;if(t>o.bubEnd){dropSprite(o.bub);o.bub=null}}
     const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=spR0,mv=spR>.3?Math.min(1,Math.max(.3,spR/4)):0;o.ph+=mv*dt*11*(realBack?-1:1);
     const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,spR),Math.min(1,dt*5));

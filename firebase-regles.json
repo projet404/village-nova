@@ -55,6 +55,12 @@
       },
       "plage": {
         ".write": "auth != null"
+      },
+      "maisons": {
+        "$k": {
+          ".write": "auth != null && (!data.exists() || data.child('u').val() === auth.uid || root.child('admins/' + auth.uid).val() === true)",
+          ".validate": "!newData.exists() || root.child('admins/' + auth.uid).val() === true || (newData.child('u').val() === auth.uid && newData.child('n').isString() && newData.child('n').val().length <= 16 && (!newData.child('it').exists() || newData.child('it').val().length <= 60000) && (!newData.child('pl').exists() || newData.child('pl').val().length <= 20000) && (!newData.child('cfg').exists() || newData.child('cfg').val().length <= 2000))"
+        }
       }
     },
     "diag": {

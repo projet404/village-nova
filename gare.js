@@ -140,11 +140,21 @@ function trToot(){const p=TR.cars[0].g.position;if(TR.ride||Math.hypot(p.x-pl.po
 const trainPos=(s,o)=>{const u=(((s-o)%TR.len)+TR.len)%TR.len/TR.len;return u};
 TR.s=TR.st[0].s-30;TR.next=0;TR.at=-1;
 const trAhead=(s)=>((s-TR.s)%TR.len+TR.len)%TR.len;
-VILLAGE.anim.push(t=>{const dt=clamp(t-(TR.t0||t),0,.05);TR.t0=t;const VM=8,AC=1.5;
-  if(TR.wait>0){TR.wait-=dt;TR.v=0;if(TR.wait<=0){TR.at=-1;TR.s+=.06;trToot();if(TR.ride)toast('Tchou tchou ! Prochain arrêt : '+TR.st[TR.next].n)}}
-  else{const st=TR.st[TR.next];let d=trAhead(st.s);const vt=Math.min(VM,Math.sqrt(2*AC*Math.max(0,d-.02))+.2);TR.v=TR.v<vt?Math.min(vt,TR.v+AC*dt):vt;TR.s+=TR.v*dt;
-    d=trAhead(st.s);if(d<.08||d>TR.len-.5){TR.s=st.s;TR.v=0;TR.wait=9;TR.at=TR.next;trToot();TR.next=(TR.next+1)%TR.st.length;
-      if(TR.ride&&TR.exitNext)setTimeout(()=>{if(FRIDE.on==='train')rideEnd()},400);else if(TR.ride)toast('Arrêt : '+st.n+' ! « Descendre » ou reste à bord.')}}
+/* le train suit un horaire calé sur l'heure commune (NOWS) : il est au même endroit chez tous les joueurs.
+   Trajet entre deux gares : accélère (AC), roule à VM, freine ; arrêt de 9 s à chaque gare. */
+const TRH={};function trSched(){if(TRH.C)return TRH;const VM=8,AC=1.5,n=TR.st.length;TRH.seg=[];let C=0;
+  for(let k=0;k<n;k++){let D=((TR.st[(k+1)%n].s-TR.st[k].s)%TR.len+TR.len)%TR.len;if(D<.01)D=TR.len;let vm=VM,ta=VM/AC,tm=(D-VM*VM/AC)/VM;if(tm<0){vm=Math.sqrt(AC*D);ta=vm/AC;tm=0}
+    const T=2*ta+tm;TRH.seg.push({D,vm,ta,tm,T,AC});C+=9+T}TRH.C=C;return TRH}
+function trState(){const H=trSched(),n=TR.st.length;let g=((NOWS()/1000)%H.C+H.C)%H.C;
+  for(let k=0;k<n;k++){const sg=H.seg[k],nx=(k+1)%n;if(g<9)return {s:TR.st[k].s,v:0,wait:9-g,at:k,next:nx};g-=9;
+    if(g<sg.T){let x,v;if(g<sg.ta){x=.5*sg.AC*g*g;v=sg.AC*g}else if(g<sg.ta+sg.tm){x=.5*sg.AC*sg.ta*sg.ta+sg.vm*(g-sg.ta);v=sg.vm}else{const r=sg.T-g;x=sg.D-.5*sg.AC*r*r;v=sg.AC*r}
+      return {s:TR.st[k].s+Math.max(0,x),v,wait:0,at:-1,next:nx}}g-=sg.T}
+  return {s:TR.st[0].s,v:0,wait:9,at:0,next:1%n}}
+VILLAGE.anim.push(t=>{const dt=clamp(t-(TR.t0||t),0,.05);TR.t0=t;
+  const S0=trState(),pAt=TR.at,first=!TR.init;TR.init=1;TR.s=S0.s;TR.v=S0.v;TR.wait=S0.wait;TR.at=S0.at;TR.next=S0.next;
+  if(!first&&pAt<0&&TR.at>=0){/* arrivée en gare */const st=TR.st[TR.at];trToot();
+    if(TR.ride&&TR.exitNext)setTimeout(()=>{if(FRIDE.on==='train')rideEnd()},400);else if(TR.ride)toast('Arrêt : '+st.n+' ! « Descendre » ou reste à bord.')}
+  else if(!first&&pAt>=0&&TR.at<0){/* départ */trToot();if(TR.ride)toast('Tchou tchou ! Prochain arrêt : '+TR.st[TR.next].n)}
   const _rf=trOnRoof(t);/* W4 : posé(e) sur le toit d'un wagon : le train nous emporte */
   TR.cars.forEach((c,i)=>{const u=trainPos(TR.s,c.off),u2=trainPos(TR.s,c.off-.8),u0=trainPos(TR.s,c.off+.8);const p=TR.cv.getPointAt(u),pa=TR.cv.getPointAt(u2),pb=TR.cv.getPointAt(u0);
     c.g.position.set(p.x,0,p.z);c.g.rotation.y=Math.atan2(pa.x-pb.x,pa.z-pb.z);c.g.userData.wheels.forEach(w=>w.rotation.x-=TR.v*dt/.35);c.g.userData.body.position.y=TR.v>.2?Math.abs(Math.sin(t*14+i))*.012:0});

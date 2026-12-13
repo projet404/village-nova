@@ -1,6 +1,8 @@
 'use strict';
 /* ===== core: renderer, toon shaders, particles, trails, world ===== */
 const stage=document.getElementById('stage'),PI=Math.PI,TAU=PI*2,V3=THREE.Vector3;
+/* heure commune à tous les joueurs (ms) : heure du serveur Firebase une fois connecté (SRVOFF, reseau.js) ; sert au jour/nuit et au train */
+let SRVOFF=0;const NOWS=()=>Date.now()+SRVOFF;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
 /* graphismes (localStorage nova-gfx) : auto (= équilibré sur téléphone, beau sur ordinateur) / rapide / equilibre / beau.
    GFX.low = mode téléphone (rapide ou équilibré) ; brume au loin (GFX.fog) pour cacher la limite de vue ; résolution entre prMin et prMax, adaptée par nuit5.js */

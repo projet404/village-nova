@@ -169,18 +169,20 @@ const AMB={mode:'jour',cur:null,list:['jour','soir','nuit','cycle','auto'],name:
      nuit:{a:[.17,.19,.38],b:[.04,.05,.17],amb:[.5,.55,.82],hemi:.24,sun:.2,sc:[.55,.62,1],st:1}}};
 try{const m=localStorage.getItem('nova-amb');if(AMB.list.includes(m))AMB.mode=m}catch(e){}
 /* hour of the (game) day: fixed for the fixed modes, real time for « auto », 1 day = 16 min for « cycle » */
-function ambHour(){const m=AMB.mode;if(m==='jour')return 11;if(m==='soir')return 18.9;if(m==='nuit')return 23.5;if(m==='cycle')return (7+performance.now()/1000/40)%24;const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600}
+/* en ligne (AMB.lock, reseau.js) : tout le monde a la même heure, celle du monde (cycle de 16 min calé sur l'heure commune NOWS) */
+const ambMode=()=>AMB.lock?'cycle':AMB.mode;
+function ambHour(){const m=ambMode();if(m==='jour')return 11;if(m==='soir')return 18.9;if(m==='nuit')return 23.5;if(m==='cycle')return (7+NOWS()/1000/40)%24;const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600}
 const ambBlend=h=>{const P=AMB.P,L=(a,b,k)=>{const o={};for(const q of ['a','b','amb','sc'])o[q]=a[q].map((v,i)=>v+(b[q][i]-v)*k);for(const q of ['hemi','sun','st'])o[q]=a[q]+(b[q]-a[q])*k;return o},J=P.jour,S_=P.soir,N=P.nuit;
   if(h>=8&&h<17)return J;if(h>=17&&h<19)return L(J,S_,(h-17)/2);if(h>=19&&h<20.5)return L(S_,N,(h-19)/1.5);if(h>=20.5||h<5)return N;if(h<6.5)return L(N,S_,(h-5)/1.5);return L(S_,J,(h-6.5)/1.5)};
-function ambTarget(){let k=AMB.mode;if(k==='cycle'||k==='auto')return ambBlend(ambHour());if(k==='auto'){const h=new Date().getHours()+new Date().getMinutes()/60;k=h>=7.5&&h<18?'jour':(h>=18&&h<20.5)||(h>=6&&h<7.5)?'soir':'nuit'}return AMB.P[k]}
+function ambTarget(){let k=ambMode();if(k==='cycle'||k==='auto')return ambBlend(ambHour());if(k==='auto'){const h=new Date().getHours()+new Date().getMinutes()/60;k=h>=7.5&&h<18?'jour':(h>=18&&h<20.5)||(h>=6&&h<7.5)?'soir':'nuit'}return AMB.P[k]}
 function ambApply(p){SKYU.uA.value.setRGB(...p.a);SKYU.uB.value.setRGB(...p.b);U.uAmb.value.setRGB(...p.amb);HEMI.intensity=p.hemi;sun.intensity=p.sun;sun.color.setRGB(...p.sc);SKYU.uStars.value=p.st}
 {const cur=JSON.parse(JSON.stringify(ambTarget()));AMB.cur=cur;ambApply(cur);const L=(a,b,k)=>a+(b-a)*k;
  let tl=0;const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.1,(t-tl)/1000);tl=t;SKYU.uTime.value=t/1000;const tg=ambTarget(),k=Math.min(1,dt*1.5);
    ['a','b','amb','sc'].forEach(q=>{for(let i=0;i<3;i++)cur[q][i]=L(cur[q][i],tg[q][i],k)});['hemi','sun','st'].forEach(q=>cur[q]=L(cur[q],tg[q],k));ambApply(cur)};requestAnimationFrame(tick)}
 /* thumbnails are always shot in daylight */
 function ambDay(on){if(on){ambApply(AMB.P.jour)}else ambApply(AMB.cur)}
-{const b=document.createElement('button');b.dataset.m='ambiance';const lab=()=>b.textContent='Ambiance : '+AMB.name[AMB.mode];lab();$('moves').appendChild(b);
- const _sa=startAct;startAct=function(id){if(id==='ambiance'){AMB.mode=AMB.list[(AMB.list.indexOf(AMB.mode)+1)%AMB.list.length];try{localStorage.setItem('nova-amb',AMB.mode)}catch(e){}lab();toast('Ambiance : '+AMB.name[AMB.mode]);return}return _sa(id)}}
+{const b=document.createElement('button');b.dataset.m='ambiance';const lab=()=>b.textContent='Ambiance : '+(AMB.lock?'heure du monde':AMB.name[AMB.mode]);AMB.lab=lab;lab();$('moves').appendChild(b);
+ const _sa=startAct;startAct=function(id){if(id==='ambiance'){if(AMB.lock){toast('En ligne, le jour et la nuit sont les mêmes pour tous les joueurs (une journée dure 16 minutes)');return}AMB.mode=AMB.list[(AMB.list.indexOf(AMB.mode)+1)%AMB.list.length];try{localStorage.setItem('nova-amb',AMB.mode)}catch(e){}lab();toast('Ambiance : '+AMB.name[AMB.mode]);return}return _sa(id)}}
 /* ---- plein écran (téléphone) ---- */
 {const b=document.createElement('button');b.className='pill snd';b.id='fsBtn';const D=document,E=D.documentElement;
  const isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);

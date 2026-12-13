@@ -13,11 +13,17 @@ const PLANS={
  palace:{w:18,d:14,fl:2,H:3.6,fc:0xe8dccb,wc:[0xfff6e0,0xf8eef8],st:{x:0,zb:4.6,zt:-.6,w:2.4},parts:[[0,'z',-4.5,-7,7,[3,-4]],[0,'z',4.5,-7,7,[3,-4]],[0,'x',-1.5,-9,-4.5,[-6.8]],[0,'x',-1.5,4.5,9,[6.8]],[1,'z',-3,-7,7,[-4,3.5]],[1,'z',3,-7,7,[-4,3.5]],[1,'x',1,-9,-3,[-6]],[1,'x',1,3,9,[6]]]},
 };
 SV.houses=SV.houses||{};SV.inv=SV.inv||{};SV.own.H=SV.own.H||[];save();
-const ownsHouse=t=>CHEAT()||SV.own.H.includes(t);
-function refreshSigns(){VILLAGE.houses.forEach(h=>{const own=ownsHouse(h.type);h.sign.material.map=signTex(own?'Chez '+CHN():`À vendre · ${h.price} pts`,own?'#e8ffe8':'#fff6ea',own?'#2f9a5a':'#e2384a');h.sign.material.needsUpdate=true})}
+/* maisons partagées entre joueurs (reseau.js remplit HREM depuis Firebase monde/maisons/h_<type> = {u,n,it,pl}) :
+   une maison achetée par un autre joueur (et pas par moi) se visite avec SES meubles et SON plan, ne peut pas être achetée */
+const HREM={};
+const hOther=t=>{const o=HREM[t];return o&&o.u&&o.u!==(typeof NET!=='undefined'&&NET.uid)&&!SV.own.H.includes(t)?o:null};
+function hData(t){const o=hOther(t);if(!o)return SV.houses[t];if(!o._d){let it=[],p=null;try{it=JSON.parse(o.it||'[]')||[]}catch(e){}try{p=o.pl?JSON.parse(o.pl):null}catch(e){}if(p)p.parts=p.parts||[];o._d={items:it,plan:p}}return o._d}
+const ownsHouse=t=>SV.own.H.includes(t)||(CHEAT()&&!hOther(t));
+function refreshSigns(){VILLAGE.houses.forEach(h=>{if(h.lot!=null&&typeof lotSign==='function'&&typeof LOTS!=='undefined'&&LOTS.list[h.lot]){lotSign(LOTS.list[h.lot]);return}const ot=hOther(h.type);if(ot&&!ownsHouse(h.type)){h.sign.material.map=signTex('Chez '+ot.n,'#eef4ff','#3346c8');h.sign.material.needsUpdate=true;return}const own=ownsHouse(h.type);h.sign.material.map=signTex(own?'Chez '+CHN():`À vendre · ${h.price} pts`,own?'#e8ffe8':'#fff6ea',own?'#2f9a5a':'#e2384a');h.sign.material.needsUpdate=true})}
 refreshSigns();
 function wallMat(c,tex){return new THREE.MeshToonMaterial({color:c,gradientMap:grad,map:TEX[tex],transparent:true,opacity:1})}
-function buildRoom(h){if(h.room)return h.room;const P=PLANS[h.type],H=P.H||3.2,w=P.w,d=P.d,area='room'+h.id,base=new V3(2000+h.id*40,0,2000);
+function buildRoom(h){if(h.room)return h.room;/* numéro de pièce identique sur tous les appareils (les maisons des terrains sont créées dans un ordre qui varie) */if(h.rid==null){const k=VILLAGE.houses.filter(q=>q.lot==null).indexOf(h);h.rid=h.lot!=null?200+h.lot:k>=0?k:400+h.id}
+  const P=PLANS[h.type],H=P.H||3.2,w=P.w,d=P.d,area='room'+h.rid,base=new V3(2000+h.rid*40,0,2000);
   const g=G(S,[base.x,0,base.z]),L0=G(g),L1=G(g);L1.visible=false;const LL=[L0,L1];for(let k=2;k<(P.fl||1);k++){const Lk=G(g);Lk.visible=false;LL.push(Lk)}const walls=[];const R={g,L:LL,base,w,d,H,area,walls,items:[],P,fl:P.fl,spawn:new V3(base.x,0,base.z+d/2-1.3),door:new V3(base.x,0,base.z+d/2-.4)};
   const fl0=new THREE.Mesh(tbox(w,.2,d,1),tm(P.fc,'planks'));fl0.position.y=-.1;fl0.receiveShadow=true;L0.add(fl0);
   const pap=['plaster','stripes','dotsw'];
@@ -32,7 +38,7 @@ function buildRoom(h){if(h.room)return h.room;const P=PLANS[h.type],H=P.H||3.2,w
     [-1,1].forEach(s=>FM(rbox(.1,2.3,.24,.02,1),PLAIN(0xffffff),dg,[s*(dw/2+.05),1.15,0],null,0));FM(rbox(dw+.3,.12,.24,.02,1),PLAIN(0xffffff),dg,[0,2.3,0],null,0);
     const leaf=G(dg,[-dw/2,0,.08],[0,-1.4,0]);FM(rbox(dw-.05,2.18,.05,.02,1),WOOD(0xc8935a),leaf,[dw/2-.02,1.1,0],null,0);FM(SPH(.035,8,6),SHINY(0xd9a441),leaf,[dw-.15,1.05,.05],null,0);
     const e=walls[walls.length-1];if(e)dg.traverse(o=>{if(o.isMesh&&!o.userData.ol){o.material=o.material.clone();o.material.transparent=true;e.meshes.push(o)}})};
-  for(let lv=0;lv<P.fl;lv++){const mat=wallMat(P.wc[lv]||P.wc[0],pap[(h.id+lv)%3]);
+  for(let lv=0;lv<P.fl;lv++){const mat=wallMat(P.wc[lv]||P.wc[0],pap[(h.rid+lv)%3]);
     wallLine(lv,'x',-d/2,-w/2,w/2,null,mat,true);wallLine(lv,'x',d/2,-w/2,w/2,lv===0?[0]:null,mat,true,1.3);wallLine(lv,'z',-w/2,-d/2,d/2,null,mat,true);wallLine(lv,'z',w/2,-d/2,d/2,null,mat,true);
     [[0,-d/2+.1,0],[-w/2+.1,0,PI/2],[w/2-.1,0,-PI/2]].forEach(([x,z,ry],k)=>{if(P.noWin&&P.noWin.includes(k))return;const n=k?Math.max(1,Math.floor(d/3.5)):Math.max(1,Math.floor(w/3.5));for(let i=0;i<n;i++){const o=(i-(n-1)/2)*(k?d:w)/n;
       const wg=G(R.L[lv],[k?x:o,lv*H+1.75,k?o:z],[0,ry,0]);FM(rbox(1.2,1.4,.08,.03,1),PLAIN(0xffffff),wg,null,null,0);const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.02,1.22),new THREE.MeshBasicMaterial({map:TEX.glass}));gl.position.z=.045;wg.add(gl);
@@ -55,7 +61,7 @@ function buildRoom(h){if(h.room)return h.room;const P=PLANS[h.type],H=P.H||3.2,w
     [ox0,ox1].forEach(x=>colBox(base.x+x,base.z+(st.zb+st.zt)/2,.06,(st.zb-st.zt)/2,0,area,k));colBox(base.x+st.x,base.z+st.zt-.05,st.w/2,.06,0,area,k);
     rails.forEach(x=>{for(let z=st.zt;z<=st.zb+.01;z+=.5)FM(CYL(.025,.025,.95,6),PLAIN(0xffffff),Lu,[x,y0+H+.47,z],null,0);FM(rbox(.08,.06,st.zb-st.zt,.02,1),WOOD(0x6b4a34),Lu,[x,y0+H+.95,(st.zb+st.zt)/2],null,0);colBox(base.x+x,base.z+(st.zb+st.zt)/2,.06,(st.zb-st.zt)/2,0,area,k+1)});
     for(let x=ox0;x<=ox1+.01;x+=.4)FM(CYL(.025,.025,.95,6),PLAIN(0xffffff),Lu,[x,y0+H+.47,st.zb],null,0);FM(rbox(st.w,.06,.08,.02,1),WOOD(0x6b4a34),Lu,[st.x,y0+H+.95,st.zb],null,0);colBox(base.x+st.x,base.z+st.zb,st.w/2,.06,0,area,k+1)})
-  h.room=R;(SV.houses[h.type]||(SV.houses[h.type]={items:[]})).items.forEach(it=>{const q=placeItem(R,it.id,it.x,it.z,it.r,it.lv||0,false);if(it.off&&typeof toggleLamp==='function')try{toggleLamp(q,true)}catch(e){}});return R}
+  h.room=R;(hData(h.type)||(SV.houses[h.type]={items:[]})).items.forEach(it=>{if(!FURN[it.id])return;const q=placeItem(R,it.id,it.x,it.z,it.r,it.lv||0,false);if(it.off&&typeof toggleLamp==='function')try{toggleLamp(q,true)}catch(e){}});return R}
 function heightAt(R,x,z,y){const lx=x-R.base.x,lz=z-R.base.z,H=R.H,sts=R.sts||(R.st?[R.st]:[]);const inS=s=>lx>s.x-s.w/2&&lx<s.x+s.w/2&&lz<s.zb&&lz>s.zt-.05;
   for(let k=0;k<sts.length;k++){const s=sts[k];if(!inS(s))continue;const n=Math.round(H/.2),u=clamp((s.zb-lz)/(s.zb-s.zt),0,1),ys=k*H+Math.min(H,Math.ceil(u*n-.15)*H/n);if(y>ys-.9&&y<(k+1)*H+.5){onStair=lz>s.zt+.1&&lz<s.zb-.05?1:0;return Math.max(0,ys)}}
   if(!sts.length||Math.abs(lx)>=R.w/2||Math.abs(lz)>=R.d/2)return 0;let lv=Math.min(R.fl-1,Math.floor((y+H*.5)/H));
@@ -66,15 +72,22 @@ function placeItem(R,id,x,z,r,lv,saveIt=true){const g=G(R.L[lv],[x,lv*R.H,z],[0,
 function persistRoom(R){const h=VILLAGE.houses.find(q=>q.room===R);SV.houses[h.type]={items:R.items.map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r,lv:i.lv},i.off?{off:1}:{}))};save()}
 function removeItem(R,it){it.g.parent.remove(it.g);if(it.col)COL.splice(COL.indexOf(it.col),1);R.items.splice(R.items.indexOf(it),1);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;persistRoom(R)}
 let inRoom=null,place=null;
+/* défaire l'intérieur d'une maison (refait à la prochaine entrée, ou tout de suite si on est dedans) : meubles d'un autre joueur qui ont changé */
+function hReset(h){const R=h.room;if(!R)return;const me=!!(inRoom&&inRoom.h===h),lp=pl.position.clone();if(me&&typeof cancelPlace==='function')cancelPlace();
+  for(let k=COL.length-1;k>=0;k--)if(COL[k].area===R.area)COL.splice(k,1);if(typeof freeObj==='function')freeObj(R.g);else if(R.g.parent)R.g.parent.remove(R.g);h.room=null;
+  if(me){const R2=buildRoom(h);inRoom.room=R2;AREA=R2.area;pl.position.copy(lp)}}
+/* une maison partagée a changé (reseau.js) */
+function hRemote(t,v){const old=HREM[t],ok=JSON.stringify(old?[old.u,old.n,old.it,old.pl]:null),nk=JSON.stringify(v?[v.u,v.n,v.it,v.pl]:null);if(ok===nk)return;const wasO=hOther(t);
+  if(v)HREM[t]=v;else delete HREM[t];const isO=hOther(t);if(!wasO&&!isO)return;const h=VILLAGE.houses.find(q=>q.type===t);if(h){hReset(h);if(inRoom&&inRoom.h===h)updateHouseBar()}clearTimeout(hRemote.t);hRemote.t=setTimeout(refreshSigns,300)}
 function curLv(){if(!inRoom)return 0;const R=inRoom.room;return clamp(Math.floor(pl.position.y/R.H+.5),0,(R.fl||1)-1)}
 function enterHouse(h){const R=buildRoom(h);inRoom={h,room:R};AREA=R.area;pl.position.copy(R.spawn);vy=0;yaw=PI;cy=0;cp=.85;cd=Math.min(cd,6);camT.copy(pl.position);
-  if(pet){pet.root.position.set(R.spawn.x+.8,0,R.spawn.z-.5)}$('sub').textContent=h.name+(ownsHouse(h.type)?' de '+CHN():' · visite');
-  toast(ownsHouse(h.type)?'Touche « Placer un objet » pour décorer':`Visite libre · achète-la (${h.price} pts) pour la décorer`);updateHouseBar()}
+  if(pet){pet.root.position.set(R.spawn.x+.8,0,R.spawn.z-.5)}const ot=hOther(h.type);$('sub').textContent=h.name+(ownsHouse(h.type)?' de '+CHN():ot?' de '+ot.n:' · visite');
+  toast(ownsHouse(h.type)?'Touche « Placer un objet » pour décorer':ot?'Tu visites la maison de '+ot.n:`Visite libre · achète-la (${h.price} pts) pour la décorer`);updateHouseBar()}
 function exitHouse(){if(!inRoom)return;if(typeof FRIDE!=='undefined'&&FRIDE.on==='siege')seatEnd();cancelPlace();const h=inRoom.h;inRoom=null;AREA='out';pl.position.set(h.door.x+Math.sin(h.doorRot)*1.5,0,h.door.z+Math.cos(h.doorRot)*1.5);vy=0;yaw=h.doorRot;cy=yaw+.5;cp=.3;cd=Math.max(cd,4);camT.copy(pl.position);camT.y=1.15;
   if(pet)pet.root.position.set(h.door.x+Math.sin(h.doorRot)*1.5+.8,0,h.door.z+Math.cos(h.doorRot)*1.5);$('sub').textContent='Place de la vieille ville';updateHouseBar()}
-function updateHouseBar(){const b=$('houseBar');if(!inRoom||inRoom.h.shop||ownsHouse(inRoom.h.type)){b.hidden=true;return}const h=inRoom.h;b.hidden=false;b.innerHTML=`<span><b>${esc(h.name)}</b> à vendre · ${h.price} pts</span><button id="hbBuy"${SV.pts>=h.price?'':' disabled'}>${SV.pts>=h.price?'Acheter':'Pas assez de points'}</button>`;
+function updateHouseBar(){const b=$('houseBar');if(!inRoom||inRoom.h.shop||ownsHouse(inRoom.h.type)){b.hidden=true;return}const h=inRoom.h;b.hidden=false;{const ot=hOther(h.type);if(ot||(h.lot!=null&&!(SV.lots&&SV.lots[h.lot]))){b.innerHTML=`<span><b>${esc(h.name)}</b> · ${ot?'maison de '+esc(ot.n):'visite'}</span>`;return}}b.innerHTML=`<span><b>${esc(h.name)}</b> à vendre · ${h.price} pts</span><button id="hbBuy"${SV.pts>=h.price?'':' disabled'}>${SV.pts>=h.price?'Acheter':'Pas assez de points'}</button>`;
   $('hbBuy').onclick=()=>buyHouse(h)}
-function buyHouse(h){if(ownsHouse(h.type))return;if(SV.pts<h.price){toast('Pas assez de points');return}SV.pts-=h.price;SV.own.H.push(h.type);save();showPts();refreshSigns();updateHouseBar();toast(`${h.name} est à toi ! Ouvre « Objets » pour la décorer`);
+function buyHouse(h){if(ownsHouse(h.type))return;{const ot=hOther(h.type);if(ot){toast('Cette maison appartient à '+ot.n);return}}if(SV.pts<h.price){toast('Pas assez de points');return}SV.pts-=h.price;SV.own.H.push(h.type);save();showPts();refreshSigns();updateHouseBar();toast(`${h.name} est à toi ! Ouvre « Objets » pour la décorer`);
   const v=pl.position;PA.burst(v.x,v.y+1.2,v.z,60,2.2,{c:()=>hueC(Math.random()),s:.08,life:1.1,h:1})}
 /* placement */
 function startPlace(id){if(!inRoom){toast('Entre dans une de tes maisons pour placer des objets');return}if(!ownsHouse(inRoom.h.type)){toast('Achète cette maison pour la décorer');return}
