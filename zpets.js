@@ -9,11 +9,24 @@ const ZTX={};
  /* zebra : stripes across u (u runs along the body, so they wrap around it) */
  ZTX.zebre=tex(512,128,(x,w,h)=>{x.fillStyle='#fbfaf6';x.fillRect(0,0,w,h);x.fillStyle='#1f1c24';for(let i=0;i<22;i++){const a=i*w/22;x.beginPath();x.moveTo(a,0);x.bezierCurveTo(a+9,h*.3,a-7,h*.6,a+4,h);x.lineTo(a+13,h);x.bezierCurveTo(a+3,h*.6,a+18,h*.3,a+9,0);x.fill()}});
  ZTX.zebreF=tex(512,128,(x,w,h)=>{x.fillStyle='#2a2c5a';x.fillRect(0,0,w,h);x.fillStyle='#ffe23a';for(let i=0;i<22;i++){const a=i*w/22;x.beginPath();x.moveTo(a,0);x.lineTo(a+10,h*.35);x.lineTo(a+2,h*.5);x.lineTo(a+12,h);x.lineTo(a+16,h);x.lineTo(a+8,h*.5);x.lineTo(a+16,h*.35);x.lineTo(a+7,0);x.fill()}});
- ZTX.girafe=tex(256,256,(x,w,h)=>{x.fillStyle='#fbe6b0';x.fillRect(0,0,w,h);for(let j=0;j<7;j++)for(let i=0;i<7;i++){const cx=i*37+(j%2)*18+4,cy=j*37+4;x.fillStyle=(i+j)%3?'#c8782e':'#b4662a';x.beginPath();
-   const r=15;for(let k=0;k<7;k++){const a=k/7*TAU+(i*j)%3*.3,rr=r*(.78+((i*7+j*3+k)%4)*.08);x.lineTo(cx+16+Math.cos(a)*rr,cy+16+Math.sin(a)*rr)}x.closePath();x.fill()}},[2,2]);
- ZTX.cosmos=tex(256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#2a1a6a');g.addColorStop(.5,'#5a2aa0');g.addColorStop(1,'#1a2a7a');x.fillStyle=g;x.fillRect(0,0,w,h);
-   for(let i=0;i<9;i++){x.fillStyle=`rgba(${[255,180,255][i%3]},${[120,200,160][i%3]},255,.25)`;x.beginPath();x.arc(Math.random()*w,Math.random()*h,20+Math.random()*30,0,TAU);x.fill()}
-   for(let i=0;i<120;i++){x.fillStyle=i%7?'#ffffff':'#ffe46a';const r=Math.random()<.9?1+Math.random()*1.4:3;x.beginPath();x.arc(Math.random()*w,Math.random()*h,r,0,TAU);x.fill()}},[2,2]);
+ /* AO2 : girafe refaite : vraies taches (cellules qui se répètent sans couture, distance « en boucle »), fines lignes crème ;
+    pattes : taches en haut, crème en bas ; version cosmique : taches de nébuleuse, lignes dorées lumineuses, étoiles */
+ {const zVoro=(w,h,n,seed,px,post)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;let s=seed;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+   const P=[],md=.62*Math.sqrt(w*h/n);for(let i=0,g=0;i<n&&g<5000;g++){const q=[R()*w,R()*h,R()];if(P.every(o=>{let dx=Math.abs(o[0]-q[0]),dy=Math.abs(o[1]-q[1]);if(dx>w/2)dx=w-dx;if(dy>h/2)dy=h-dy;return dx*dx+dy*dy>md*md})){P.push(q);i++}}n=P.length;/* taches bien espacées */
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){let d1=1e9,d2=1e9,k1=0;for(let k=0;k<n;k++){let dx=Math.abs(i-P[k][0]),dy=Math.abs(j-P[k][1]);if(dx>w/2)dx=w-dx;if(dy>h/2)dy=h-dy;const q=dx*dx+dy*dy;if(q<d1){d2=d1;d1=q;k1=k}else if(q<d2)d2=q}
+     const a=Math.sqrt(d1),e=Math.sqrt(d2)-a,o=(j*w+i)*4,col=px(i/w,e,P[k1][2],a);d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255}
+   x.putImageData(im,0,0);if(post)post(x,w,h,R);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+  const mix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f],sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+  const CRM=[251,236,206],PAT=[[214,128,52],[200,112,44],[226,146,68],[190,102,42]];
+  const fur=(f,e,r,a)=>{const p=PAT[Math.floor(r*4)%4],k=sm(2.6,4.2,e);return mix(CRM,mix(p,p.map(v=>v*.93),sm(40,0,a)),k)};
+  const NEB=[[44,30,112],[60,36,142],[34,46,124],[78,48,162]],GLD=[255,228,170];
+  const neb=(f,e,r,a)=>{const p=NEB[Math.floor(r*4)%4],k=sm(2.4,4.4,e);return mix(mix(GLD,[200,170,255],r),mix(p.map(v=>v*1.5),p,sm(0,10,a)),k)};
+  const stars=(x,w,h,R)=>{for(let i=0;i<w*h/700;i++){x.fillStyle=i%6?'#ffffff':'#ffe46a';x.globalAlpha=.6+R()*.4;const r=R()<.9?.6+R()*.9:1.8;x.beginPath();x.arc(R()*w,R()*h,r,0,TAU);x.fill()}x.globalAlpha=1};
+  /* préparées seulement la première fois qu'une girafe est construite (rien au lancement du jeu) */const lazy=(k,f)=>{let v=null;Object.defineProperty(ZTX,k,{get:()=>v||(v=f()),configurable:true})};
+  lazy('girafe',()=>{const t=zVoro(256,256,14,11,fur);t.repeat.set(1,2);return t});
+  lazy('girafeL',()=>zVoro(512,128,18,23,(u,e,r,a)=>mix(fur(u,e,r,a),CRM,sm(.34,.56,u))));
+  lazy('girafeC',()=>{const t=zVoro(256,256,14,11,neb,stars);t.repeat.set(1,2);return t});
+  lazy('girafeCL',()=>zVoro(512,128,18,23,(u,e,r,a)=>mix(neb(u,e,r,a),[150,120,235],sm(.34,.62,u)),stars))}
  ZTX.ecaille=tex(128,128,(x,w,h)=>{x.fillStyle='#6a5a32';x.fillRect(0,0,w,h);x.strokeStyle='#3e301c';x.lineWidth=5;for(let j=0;j<4;j++)for(let i=0;i<4;i++){const cx=i*32+(j%2)*16,cy=j*32+16;x.fillStyle=(i+j)%2?'#9a8a4a':'#8a7a40';x.beginPath();for(let k=0;k<6;k++){const a=k/6*TAU;x.lineTo(cx+Math.cos(a)*15,cy+Math.sin(a)*15)}x.closePath();x.fill();x.stroke()}},[2,2]);
  ZTX.mousse=tex(128,128,(x,w,h)=>{x.fillStyle='#4a8a3a';x.fillRect(0,0,w,h);for(let i=0;i<260;i++){x.fillStyle=['#5aa848','#3f7a32','#6ab85a','#8ad06a'][i%4];x.beginPath();x.arc(Math.random()*w,Math.random()*h,2+Math.random()*4,0,TAU);x.fill()}},[2,2]);
  ZTX.lave=tex(256,256,(x,w,h)=>{x.fillStyle='#2e2630';x.fillRect(0,0,w,h);x.strokeStyle='#ff7a1a';x.lineCap='round';for(let i=0;i<16;i++){x.lineWidth=2+Math.random()*4;x.beginPath();let px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);for(let k=0;k<5;k++){px+=rnd(-30,30);py+=rnd(-30,30);x.lineTo(px,py)}x.stroke()}
@@ -56,17 +69,21 @@ function zTail(par,pos,rot,len,r,mat,tuft){const t=G(par,pos,rot);zSw(t,mat,[[0,
   if(tuft){const q=zEllip(tip,tuft,[0,-r*2,0],[r*2.2,r*4,r*2.2],.002)}t.userData.tip=tip;return t}
 /* ---------- the animals (forward = +z, sizes in metres, "real" zoo size) ---------- */
 const ZB={
- girafe:()=>{const g=G(null),m=ZT(ZTX.girafe),cr=PLAIN(0xfbe8c4),d=PLAIN(0x7a4a22);
-   zSw(g,m,[[0,2.3,-1.12],[0,2.5,-.75],[0,2.56,-.1],[0,2.62,.5],[0,2.55,.95]],[[.1,.1],[.44,.46],[.5,.52],[.54,.58],[.22,.24]],{ur:2});
-   const legs=[[-.26,.66,0,0],[.26,.66,PI,0],[-.24,-.72,PI,1],[.24,-.72,0,1]].map(([x,z,ph,b])=>zLeg(g,x,2.34,z,2.32,.085,m,0x4a3020,ph,{back:b,thick:1.5}));
-   const nk=G(g,[0,2.62,.78],[.12,0,0]);zSw(nk,m,[[0,-.15,-.05],[0,.6,.2],[0,1.35,.36],[0,1.95,.44]],[[.3,.32],[.21,.22],[.16,.16],[.13,.13]],{ur:1.5});
-   for(let i=0;i<10;i++){const y=.05+i*.19,z=-.2+i*.06;FM(rbox(.05,.2,.1,.025,1),PLAIN(0xa05a2a),nk,[0,y,z+.02],[.3,0,0],0)}/* crinière */
-   const hd=G(nk,[0,2.02,.5],[-.25,0,0]);zSw(hd,m,[[0,.04,-.2],[0,.07,0],[0,.02,.24],[0,-.04,.42]],[[.12,.12],[.17,.18],[.13,.14],[.1,.09]]);zEllip(hd,cr,[0,-.05,.4],[.1,.08,.09],0);
-   [-1,1].forEach(s=>{FM(CYL(.026,.032,.24,8),m,hd,[s*.07,.27,-.08],[-.15,0,s*.18],0);FM(SPH(.045,8,6),PLAIN(0x3a2a1a),hd,[s*.09,.39,-.1],null,0);
-     const e=zEllip(hd,m,[s*.2,.14,-.1],[.12,.04,.06],0);e.rotation.z=s*.35;zEllip(hd,PLAIN(0xffc8b0),[s*.21,.14,-.085],[.07,.02,.035],0).rotation.z=s*.35;
-     zEye(hd,s*.13,.1,.06,.055,s*.95);FM(SPH(.014,6,5),PLAIN(0x3a2a1a),hd,[s*.04,-.02,.5],null,0)});
-   const top=G(hd,[0,.4,-.05]);const tl=zTail(g,[0,2.4,-1.08],[-.2,0,0],1.05,.03,m,PLAIN(0x3a2a1a));const back=G(g,[0,3.05,-.2]);
-   return {g,legs,head:nk,hd,top,back,tail:tl,spd:1.1,amp:.3,scale:1,u:.25,mt:{m,cr}}},
+ /* AO2 : girafe refaite (corps court au garrot haut, long cou gracieux avec une petite crinière lisse, tête douce, grands yeux, ossicônes, oreilles) */
+ girafe:()=>{const g=G(null),m=ZT(ZTX.girafe),l=ZT(ZTX.girafeL),cr=PLAIN(0xfbecd0),mn=PLAIN(0xb0642a),k=PLAIN(0x4a2e1e),os=PLAIN(0xd8893c);
+   zSw(g,m,[[0,2.26,-.98],[0,2.4,-.72],[0,2.52,-.12],[0,2.68,.42],[0,2.76,.74]],[[.12,.12],[.4,.43],[.46,.5],[.48,.55],[.3,.36]],{ur:1.4});
+   zEllip(g,m,[0,2.42,-.6],[.42,.44,.42]);zEllip(g,m,[0,2.62,.58],[.45,.52,.44]);
+   const legs=[[-.24,.58,0,0],[.24,.58,PI,0],[-.22,-.66,PI,1],[.22,-.66,0,1]].map(([x,z,ph,b])=>zLeg(g,x,2.42,z,2.37,.072,l,0x3e2a20,ph,{back:b,thick:1.7}));
+   const nk=G(g,[0,2.72,.7],[.32,0,0]);zSw(nk,m,[[0,-.25,-.1],[0,.45,.04],[0,1.15,.12],[0,1.82,.16]],[[.32,.36],[.22,.25],[.16,.18],[.13,.14]],{ur:3.3});
+   zSw(nk,mn,[[0,.1,-.33],[0,.5,-.19],[0,1.15,-.05],[0,1.8,.03],[0,2,0]],[[.03,.04],[.035,.07],[.03,.065],[.025,.05],[.012,.02]],{m:8,ol:.003});/* crinière lisse */
+   const hd=G(nk,[0,1.9,.2],[.12,0,0]);zSw(hd,m,[[0,.03,-.2],[0,.05,-.04],[0,.02,.16],[0,-.03,.32],[0,-.05,.42]],[[.12,.12],[.155,.165],[.14,.15],[.11,.115],[.088,.09]],{ur:1.4});
+   zEllip(hd,cr,[0,-.055,.4],[.1,.088,.095],.003);[-1,1].forEach(s=>zEllip(hd,k,[s*.04,-.03,.485],[.014,.02,.012],0));
+   FM(TOR(.03,.006,PI*.7,10),k,hd,[0,-.088,.49],[-.3,0,-PI/2-PI*.35],0);/* petit sourire */
+   const oss=[];[-1,1].forEach(s=>{zEye(hd,s*.132,.075,.06,.062,s*.8,0x4a2a14);zBlush(hd,s*.138,-.02,.2,.032,s*.95);
+     const o=G(hd,[s*.065,.15,-.1],[-.25,0,s*-.22]);FM(CYL(.024,.032,.2,10),os,o,[0,.1,0],null,.003);oss.push(zEllip(o,k,[0,.21,0],[.042,.04,.042],.003));
+     const e=G(hd,[s*.13,.1,-.13],[0,0,s*-.3]);zEllip(e,os,[s*.08,0,0],[.11,.035,.055],.003);zEllip(e,PLAIN(0xffc4b4),[s*.085,0,.024],[.075,.022,.032],0)});
+   const top=G(hd,[0,.4,-.05]);const tl=zTail(g,[0,2.44,-.98],[.18,0,0],1,.032,os,k);const back=G(g,[0,3.1,-.15]);
+   return {g,legs,head:nk,hd,top,back,tail:tl,oss,spd:1.1,amp:.28,scale:1,u:.25,mt:{m,cr,l,mn,k,os}}},
  zebre:()=>{const g=G(null),m=ZT(ZTX.zebre),k=PLAIN(0x1f1c24),mz=PLAIN(0x3a3438);
    zSw(g,m,[[0,1.16,-.88],[0,1.3,-.55],[0,1.32,0],[0,1.36,.42],[0,1.3,.78]],[[.1,.1],[.37,.4],[.4,.43],[.39,.45],[.2,.24]],{ur:1});
    const legs=[[-.2,.52,0,0],[.2,.52,PI,0],[-.19,-.58,PI,1],[.19,-.58,0,1]].map(([x,z,ph,b])=>zLeg(g,x,1.15,z,1.12,.07,m,0x1f1c24,ph,{back:b}));
@@ -237,12 +254,14 @@ const ZELEM={
    const fl=[];for(let i=0;i<6;i++)fl.push(zStar(A.g,u*.18,0xdff6ff,[0,0,0]));
    E.up.push((dt,t)=>{fl.forEach((f,i)=>{const a=t*.9+i/6*TAU;f.position.set(Math.cos(a)*u*3,u*3+Math.sin(t*2+i)*u*1.5,Math.sin(a)*u*3);f.rotation.y=t*2+i;f.rotation.z=t});cr.forEach((c,i)=>c.material.opacity=.7+.2*Math.sin(t*3+i))});
    E.emit=(t,W,H)=>{A.top.getWorldPosition(wp_);PA.emit(wp_.x+rnd(-.6,.6)*W,wp_.y+.2*H,wp_.z+rnd(-.6,.6)*W,rnd(-.1,.1),rnd(-.3,-.1),rnd(-.1,.1),{c:0xffffff,s:.05+.03*H,life:1.4,h:5,sw:1})}}},
- cosmos:{nom:'Cosmos',fx:(A,P,E)=>{const u=A.u,mt=A.mt;zRecolor(A.g,new Map([[mt.m,{map:ZTX.cosmos,e:0x1a0a3a}],[mt.cr,{c:0xd8c8ff}]]));const st=[];
-   A.hd.traverse(o=>{if(o.isMesh&&!o.userData.ol&&o.material&&o.material.color&&o.material.color.getHex()===0x3a2a1a&&o.geometry.type==='SphereGeometry'&&o.position.y>.3){const s=zStar(o.parent,u*.25,0xffe46a,[o.position.x,o.position.y+u*.05,o.position.z]);st.push(s)}});
-   const ring=zFX(G(A.g,[0,A.back.position.y-u*.5,0]));const rm=new THREE.Mesh(new THREE.TorusGeometry(u*6,u*.06,6,48),zGlow(0xc8a8ff,.6));rm.rotation.x=PI/2;ring.add(rm);ring.rotation.z=.25;
-   const orb=[];for(let i=0;i<7;i++)orb.push(zStar(ring,u*(.2+.12*(i%3)),[0xffe46a,0xffffff,0xff9ae0][i%3],[0,0,0]));const pl_=zOrb(ring,u*.5,0x7ac8ff,[0,0,0]);
-   E.up.push((dt,t)=>{ring.rotation.y=t*.4;orb.forEach((s,i)=>{const a=i/7*TAU+t*.3;s.position.set(Math.cos(a)*u*6,Math.sin(t*2+i)*u*.3,Math.sin(a)*u*6);s.rotation.y=-ring.rotation.y+(i?0:t)});pl_.position.set(-u*6,0,0);st.forEach((s,i)=>{s.rotation.y=t*2;s.scale.setScalar(1+.15*Math.sin(t*4+i))})});
-   E.emit=(t,W,H)=>{A.back.getWorldPosition(wp_);PA.emit(wp_.x+rnd(-.5,.5)*W,wp_.y+rnd(-.5,.5)*H,wp_.z+rnd(-.5,.5)*W,0,rnd(.05,.2),0,{c:[0xffffff,0xffe46a,0xc8a8ff][Math.floor(Math.random()*3)],s:.05+.03*H,life:1.2,h:1})}}},
+ /* AO2 : girafe cosmique refaite : pelage de nébuleuse aux lignes dorées, étoiles au bout des ossicônes, petite couronne d'étoiles qui tourne au-dessus de la tête */
+ cosmos:{nom:'Cosmos',fx:(A,P,E)=>{const u=A.u,mt=A.mt,rc=new Map([[mt.m,{map:ZTX.girafeC,e:0x140a34}],[mt.cr,{c:0xe0d4ff,e:0x1a1040}]]);
+   if(mt.l)rc.set(mt.l,{map:ZTX.girafeCL,e:0x140a34});if(mt.mn)rc.set(mt.mn,{c:0xd0b0ff,e:0x6a3ac0});if(mt.os)rc.set(mt.os,{c:0x6a4ac8,e:0x1a0a40});if(mt.k)rc.set(mt.k,{c:0x2a1a5a});zRecolor(A.g,rc);
+   const st=(A.oss||[]).map((o,i)=>{o.visible=false;return zStar(o.parent,u*.26,i?0xffe46a:0xfff4c0,[o.position.x,o.position.y,o.position.z])});
+   const cw=zFX(G(A.hd,[0,u*1.25,-u*.2])),cs=[];for(let i=0;i<6;i++)cs.push(zStar(cw,u*(.12+.05*(i%2)),[0xffe46a,0xffffff,0xff9ae0][i%3],[0,0,0]));
+   const tt=A.tail.userData.tip,co=zOrb(tt,u*.22,0xb8a0ff,[0,-u*.25,0]);
+   E.up.push((dt,t)=>{cs.forEach((s,i)=>{const a=i/6*TAU+t*.8;s.position.set(Math.cos(a)*u*1.25,Math.sin(t*2+i)*u*.12,Math.sin(a)*u*1.25);s.rotation.y=t*2});st.forEach((s,i)=>{s.rotation.y=t*1.5;s.scale.setScalar(1+.15*Math.sin(t*4+i))});co.scale.setScalar(1+.12*Math.sin(t*3))});
+   E.emit=(t,W,H)=>{A.back.getWorldPosition(wp_);PA.emit(wp_.x+rnd(-.5,.5)*W,wp_.y+rnd(-.3,.4)*H,wp_.z+rnd(-.5,.5)*W,0,rnd(.05,.2),0,{c:[0xffffff,0xffe46a,0xc8a8ff][Math.floor(Math.random()*3)],s:.04+.03*H,life:1.2,h:1})}}},
  nuage:{nom:'Nuage',fx:(A,P,E)=>{const u=A.u,mt=A.mt;zRecolor(A.g,new Map([[mt.m,{c:0xe8d8c0}],[mt.f,{c:0xfff4e6}]]));const cl=zCloud(A.g,u*1.6,[0,u*.3,0],0xffffff);
    const band=FM(TOR(u*1.02,u*.09,TAU,20),PLAIN(0x7ac8ff),A.hd,[0,u*.25,0],[PI/2-.15,0,0],.002);zFX(band);const pu=[];[-1,1].forEach(s=>pu.push(zCloud(A.g,u*.45,[s*u*1.3,u*4.4,u*.2],0xf4fbff)));
    E.lift=u*1.3;E.up.push((dt,t)=>{cl.position.y=u*.3+Math.sin(t*2)*u*.12;cl.rotation.y=t*.3;pu.forEach((p,i)=>p.position.y=u*4.4+Math.sin(t*2.4+i*2)*u*.15)});

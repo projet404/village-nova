@@ -25,7 +25,8 @@ occ(-100,-136,100,-142.5);occ(-30,-154,30,-133);occ(-23,-179,23,-153);occ(-100,-
    VILLAGE.anim.push(t=>{if(Math.hypot(pl.position.x,pl.position.z+147)>40||Math.random()>.6)return;const a=Math.random()*TAU;PA.emit(Math.cos(a)*.3,2.35,-147+Math.sin(a)*.3,Math.cos(a)*1.1,2.2,Math.sin(a)*1.1,{c:0xcfeeff,s:.07,life:.9,g:5})});
    [[-9,-147],[9,-147]].forEach(([x,z])=>{const b=G(g,[x,0,z],[0,x<0?PI/2:-PI/2,0]);bench(b);colBox(x,z,.35,.95)});
    [-24,-16,16,24].forEach(x=>{const p=G(g,[x,0,-151.5]);FM(CYL(.8,.7,.6,14),tm(0xd8d0c4,'stone'),p,[0,.3,0],null,.004);for(let i=0;i<7;i++)FM(SPH(.18,8,6),PLAIN([0xff7ab0,0xffd23a,0xffffff,0xe2384a][i%4]),p,[Math.cos(i)*.45,.68,Math.sin(i)*.45],null,0);colCirc(x,-151.5,.85)})}
- /* lamps & street trees */for(let x=-92;x<=92;x+=16){if(Math.abs(x)<8)continue;lampPost(x,Z-3.6);lampPost(x+8,TZ+3.6)}
+ /* lamps & street trees */for(let x=-92;x<=92;x+=16){if(Math.abs(x)<8)continue;lampPost(x,Z-3.6)}
+ /* AO3 : rue des Tilleuls, lampadaires entre les maisons (avant, un lampadaire était juste devant le portail des n°1 et n°6) */[-93,-75,-57,-36,-20,-4,20,36,57,75,93].forEach(x=>lampPost(x,TZ+3.6));
  for(const x of [-26,-12,12,26])treeAt(x,-140.6,.75,1);
  /* welcome arch */{const a=G(g,[0,0,-135]);[-2.6,2.6].forEach(x=>{FM(CYL(.16,.18,4,12),PLAIN(0x2a2733),a,[x,2,0],null,.004);colCirc(x,-135,.18)});FM(rbox(5.6,.14,.14,.04,1),PLAIN(0x2a2733),a,[0,4,0],null,.004);
    [-1,1].forEach(k=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(5,.6),fsignMat('Quartier des Galeries',{w:1024,h:130,bg:'#3a2a4a'}));m.position.set(0,3.6,k*.04);if(k<0)m.rotation.y=PI;a.add(m)})}}

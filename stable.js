@@ -118,8 +118,8 @@ function freeJump(dt,hp){const h=RIDE.h;const fx=Math.sin(h.yaw),fz=Math.cos(h.y
     o.fl=lz})}
 /* ---------- owning a horse, leaving it where you are ---------- */
 SV.horses=SV.horses||[];const HPRICE=1500;const ownHorse=h=>CHEAT()||SV.horses.includes(h.id);
-function dismountMenu(){const h=RIDE.h;$('snkT').textContent='Descendre de '+h.name;$('snkL').innerHTML=`<button data-d="stay">Descendre · ${h.name} reste ici<span>${ownHorse(h)?'':'club'}</span></button><button data-d="home">Descendre et renvoyer à l’écurie<span></span></button>`;$('snkMenu').hidden=false}
-addEventListener('load',()=>$('snkL').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||!RIDE.on)return;e.stopImmediatePropagation();const h=RIDE.h;$('snkMenu').hidden=true;dismount();h.stay=b.dataset.d==='stay';if(h.stay)toast(h.name+' t’attend ici.');else toast(h.name+' rentre tranquillement à l’écurie.')},true));
+function dismountMenu(){const h=RIDE.h;$('snkT').textContent='Descendre de '+h.name;$('snkL').innerHTML=`<button data-d="stay">Descendre · ${h.name} reste ici<span>${ownHorse(h)?'':'club'}</span></button><button data-d="home">Descendre et renvoyer ${h.uni?'au Pré de la licorne':'à l’écurie'}<span></span></button>`;$('snkMenu').hidden=false}
+addEventListener('load',()=>$('snkL').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||!RIDE.on)return;e.stopImmediatePropagation();const h=RIDE.h;$('snkMenu').hidden=true;dismount();h.stay=b.dataset.d==='stay';if(h.stay)toast(h.name+' t’attend ici.');else toast(h.uni?h.name+' s’envole vers le Pré de la licorne.':h.name+' rentre tranquillement à l’écurie.')},true));
 /* ---------- riding ---------- */
 function mount(h){if(aiming)setAim(false);act=null;useHold=null;RIDE.on=true;RIDE.h=h;RIDE.spd=0;RIDE.vy=0;RIDE.y=0;yaw=h.yaw;cy=yaw+PI;cd=Math.max(cd,4.8);cp=Math.max(cp,.34);toast(`En selle sur ${h.name} ! Pousse le joystick pour galoper`)}
 function dismount(){const h=RIDE.h;RIDE.on=false;RIDE.h=null;if(CSO.on){CSO.on=false;$('gameHud').hidden=true;csoEnd()}const r=new V3(-Math.cos(h.yaw),0,Math.sin(h.yaw));pl.position.set(h.root.position.x+r.x*1.1,0,h.root.position.z+r.z*1.1);vy=0;cd=3.3}
@@ -218,7 +218,7 @@ function setUnicorn(h,on){if(h.uni){h.uni.forEach(o=>o.parent&&o.parent.remove(o
   const wm=new THREE.MeshBasicMaterial({color:0xfff0fb,transparent:true,opacity:.85,side:THREE.DoubleSide});[-1,1].forEach(s=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(s*.35,.35,s*.75,.3);sh.quadraticCurveTo(s*.6,.1,s*.7,-.05);sh.quadraticCurveTo(s*.35,-.02,0,0);
     const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),wm);const wg=G(h.b,[s*.28,.3,.1],[0,0,0]);wg.rotation.x=-PI/2;wg.add(w);wg.userData.s=s;parts.push(wg)});h.uni=parts}
 HORSES.forEach(h=>{if(SV.unic[h.id])setUnicorn(h,true)});
-VILLAGE.anim.push(t=>{HORSES.forEach(h=>{if(!h.uni)return;h.uni.forEach(o=>{if(o.userData.s)o.rotation.y=o.userData.s*(.15+Math.sin(t*(RIDE.h===h&&RIDE.y>.05?14:2))*.25)});
+VILLAGE.anim.push(t=>{HORSES.forEach(h=>{if(!h.uni)return;h.uni.forEach(o=>{if(o.userData.s)o.rotation.y=o.userData.s*(.15+Math.sin(t*((RIDE.h===h&&RIDE.y>.05)||h.y>.3?14:2))*.25)});
   const p=h.root.position;if(Math.random()<(RIDE.h===h&&Math.abs(RIDE.spd)>1?.6:.08))PA.emit(p.x+rnd(-.4,.4),p.y+rnd(.4,1.6),p.z+rnd(-.4,.4),0,.3,0,{c:hueC(Math.random()),s:.06,life:.9,h:1})})});
 {const _dj=doJump;doJump=function(){_dj();if(RIDE.on&&RIDE.h&&RIDE.h.uni&&RIDE.vy>4)RIDE.vy*=1.35}}
 CTXP.push(()=>{if(AREA!=='out'||RIDE.on||FRIDE.on)return [];const h=HORSES.find(q=>Math.hypot(pl.position.x-q.root.position.x,pl.position.z-q.root.position.z)<2.2);if(!h||!ownHorse(h)||h.ailee)return [];

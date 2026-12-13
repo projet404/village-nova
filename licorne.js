@@ -115,3 +115,53 @@ VILLAGE.anim.push(t=>{if(!SKY.on)return;if(!RIDE.on||!RIDE.h||!RIDE.h.ailee||ARE
   const R=SKY.row;if(R){const ahead=(R.cx-hp.x)*Math.sin(h.yaw)+(R.cz-hp.z)*Math.cos(h.yaw),far=Math.hypot(R.cx-hp.x,R.cz-hp.z);
     if(far>75||(ahead<-12&&far>18)){skySpawn(SKY.rings.map(r=>r.w));toast('Les anneaux se sont replacés devant toi !')}}});
 {const _d=dismount;dismount=function(){if(SKY.on)skyStop();return _d.apply(this,arguments)}}
+/* ===== AO4 : licornes et chevaux bien séparés =====
+   Un cheval devenu licorne (SV.unic) habite au Pré de la licorne (plus dans son box de l'écurie) ; redevenu cheval, il retourne à son box.
+   Une licorne renvoyée (ou qui rentre seule) S'ENVOLE jusqu'au pré au lieu de marcher tout droit à travers la ville. */
+const LICSPOT=[];[77,80.5,84].forEach(z=>[108,110.5,117.5,120].forEach(x=>LICSPOT.push([x,z])));LICSPOT.push([108,86.5],[111,86.5],[116.5,86.5]);
+{const _su=setUnicorn;setUnicorn=function(h,on){_su(h,on);if(h.ailee)return;
+  if(on){if(!h.home0){h.home0=h.home.clone();h.rest0=h.restYaw}
+    if(h.licK==null){const used=new Set(HORSES.filter(q=>q!==h&&q.licK!=null).map(q=>q.licK));let k=0;while(used.has(k))k++;h.licK=k}
+    const s=LICSPOT[h.licK%LICSPOT.length];h.home.set(s[0],0,s[1]);h.restYaw=PI}
+  else if(h.home0){h.home.copy(h.home0);h.restYaw=h.rest0;h.licK=null}}}
+/* au lancement : les licornes déjà évoluées sont directement au pré */
+HORSES.forEach(h=>{if(!h.uni||h.ailee)return;const atHome=Math.hypot(h.root.position.x-h.home.x,h.root.position.z-h.home.z)<.5;setUnicorn(h,true);
+  if(atHome){h.root.position.copy(h.home);h.yaw=h.restYaw;h.root.rotation.y=h.yaw}});
+/* vol de retour : décolle, vole à ~14 m au-dessus de tout, redescend doucement sur sa place du pré */
+function licFlyHome(h,dt,t){const p=h.root.position,dx=h.home.x-p.x,dz=h.home.z-p.z,d=Math.hypot(dx,dz);
+  if(d>.05){let w=Math.atan2(dx,dz)-h.yaw;w=Math.atan2(Math.sin(w),Math.cos(w));h.yaw+=clamp(w,-2.5*dt,2.5*dt)}
+  const want=p.y<1.5&&d>6?1.5:Math.min(9,d*1.1+.4);h.spd=lerp(h.spd||0,want,Math.min(1,dt*2));
+  if(d>.01){const st=Math.min(d,h.spd*dt);p.x+=dx/d*st;p.z+=dz/d*st}
+  const top=d>16?14:d*.85,vy=clamp((top-p.y)*1.6,-3,4);p.y=Math.max(0,p.y+vy*dt);h.vy=vy;h.y=p.y;
+  if(d<.06&&p.y<.04){h.fh=0;p.y=0;h.y=0;h.vy=0;h.spd=0}
+  h.root.rotation.y=h.yaw;horseAnim(h,dt,t);
+  if(p.y>.6&&h.root.visible&&Math.random()<.45)PA.emit(p.x+rnd(-.5,.5),p.y+rnd(.6,1.4),p.z+rnd(-.5,.5),0,-.2,0,{c:hueC(Math.random()),s:.07,life:1,h:1})}
+{const _st=stableTick;stableTick=function(dt,t){const fl=[];
+  HORSES.forEach((h,i)=>{if(!h.uni||RIDE.h===h)return;if(h.call||h.stay||CSO.on){h.fh=0;return}
+    const p=h.root.position;if(!h.fh&&(Math.hypot(h.home.x-p.x,h.home.z-p.z)>6||p.y>.05))h.fh=1;if(h.fh)fl.push([i,h])});
+  for(let k=fl.length-1;k>=0;k--)HORSES.splice(fl[k][0],1);/* l'écurie ne s'en occupe pas pendant le vol */
+  try{_st(dt,t)}finally{fl.forEach(([i,h])=>HORSES.splice(i,0,h))}
+  fl.forEach(([,h])=>licFlyHome(h,dt,t))}}
+/* ===== AO1 : le compagnon Licorne (PETS) prend le joli modèle des licornes du pré =====
+   Poulain (petit, grosse tête, sans corne) → Licorne (corne dorée) → Alicorne (corne + grandes ailes à plumes, elle vole). */
+const LICPI=PETS.findIndex(p=>p.n==='Licorne');
+{const _b=buildPetModel;buildPetModel=function(i,st){if(i!==LICPI)return _b(i,st);
+  const C=[[0xfff8fc,0xffd8ec],[0xfff0fb,0xffb0e0],[0xf6f0ff,0xc8b0ff]][st],h=buildHorse(C[0],0xff00fe,'Licorne',C[1]);S.remove(h.root);
+  const mm=h.tl.children.find(o=>o.isMesh).material;let q=st*2;h.root.traverse(o=>{if(o.isMesh&&o.material===mm){o.material=T(RAINB[q%6],{tint:0xb8a8d8,ds:true,c2:0xffffff});q++}});
+  /* ni selle ni bride : c'est un compagnon libre */h.sad.parent.remove(h.sad);const rm=[];h.hd.traverse(o=>{if(o.isMesh&&!o.userData.ol&&o.material&&o.material.color&&[0x5a3a2a,0xd8dde6].includes(o.material.color.getHex()))rm.push(o)});rm.forEach(o=>o.parent&&o.parent.remove(o));
+  if(st===0){h.hd.scale.multiplyScalar(1.22);h.nk.scale.set(1,.88,1)}/* poulain : grosse tête, cou plus court */
+  const m=h.root;m.position.set(0,0,0);m.updateMatrixWorld(true);const bb=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&!o.userData.ol)bb.expandByObject(o)});
+  const H=[.8,1.1,1.3][st],sz=bb.getSize(new V3()),s=H/Math.max(.01,sz.y);
+  let wings=[];if(st>0){const parts=licWings(h);wings=parts.filter(o=>o.userData.s);if(st===1){wings.forEach(o=>o.parent.remove(o));wings=[]}}
+  const root=G(null),sk=G(root),bd=G(sk);m.scale.setScalar(s);m.position.set(-(bb.min.x+sz.x/2)*s,-bb.min.y*s,-(bb.min.z+sz.z/2)*s);bd.add(m);
+  const P={D:Object.assign({},PETS[i],st===2?ADULT[i]:st===0?BABY[i]:{}),idx:i,form:FORMS[i][st],st,root,sk,legs:[],wings:[],ears:[],phase:0,spd:0,yaw:0,trick:0,y:0,vy:0,
+    sway:new THREE.Vector2(),swv:new THREE.Vector2(),fx:[],drawFace(){},glb:{anim:{}},acts:{},model:m,head:h.hd,horse:h};
+  P.fly=st===2;
+  P.anim=(dt,t,P_,happy)=>{h.spd=P_.spd/s*.85;h.y=P_.fly?1:0;h.vy=0;horseAnim(h,dt,t);
+    bd.position.y=happy&&P_.spd<.25?Math.abs(Math.sin(t*7))*.12:0;bd.rotation.y=happy&&P_.spd<.25?Math.sin(t*5)*.2:0;
+    wings.forEach(o=>o.rotation.y=o.userData.s*(.15+Math.sin(t*(P_.fly?(P_.spd>.3?12:7):2))*.3));
+    if(st&&P_.root.parent&&Math.random()<(P_.spd>.5?.35:.06)){const v=P_.root.position;PA.emit(v.x+rnd(-.3,.3),v.y+rnd(.2,1)*H,v.z+rnd(-.3,.3),0,.25,0,{c:hueC(Math.random()),s:.05,life:.8,h:1})}};
+  return P}}
+/* le compagnon sauvegardé a été créé avant ce fichier (shop.js) : on le refait avec le nouveau modèle, une fois tout le décor chargé
+   (pas tout de suite : camping.js fige tout ce qui est ajouté à la scène après lac.js) */
+{let done=0;VILLAGE.anim.push(()=>{if(done||typeof planGo!=='function')return;done=1;if(pet&&pet.idx===LICPI&&!pet.horse)buildPet(LICPI,pet.st,pet.root.position.clone())})}
