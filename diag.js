@@ -36,7 +36,9 @@ function start(){if(DIAG.want)return;DIAG.shots=[];DIAG.want=performance.now()}
 /* demande partagée : quand un appareil appuie, TOUS les appareils connectés envoient leurs 20 dernières secondes */
 const t0=Date.now();ref('diag/_req').on('value',s=>{const v=s.val();if(!v||!v.t||v.t<t0-5000+(DIAG.off||0)||v.t===DIAG.lastReq)return;DIAG.lastReq=v.t;DIAG.req=v.t+'';start()});
 function ask(){DIAG.mine=1;toast('🐞 Enregistrement envoyé dans 1 seconde (aussi par les autres appareils connectés)…');ref('diag/_req').set({t:Math.round(now()),by:ME}).catch(()=>{DIAG.req='seul';start()})}
-{const b=document.createElement('button');b.dataset.m='diag';b.textContent='🐞 Envoyer un diagnostic';q('moves').appendChild(b);
+{const b=document.createElement('button');b.dataset.m='diag';b.textContent='🐞 Envoyer un diagnostic';b.hidden=!NET.admin;q('moves').appendChild(b);
+ /* AQ2 : bouton réservé à l'adulte responsable (les autres appareils envoient quand même quand elle le demande) */
+ VILLAGE.anim.push(()=>{const h=!NET.admin;if(b.hidden!==h)b.hidden=h});
  b.addEventListener('click',e=>{e.stopPropagation();q('moves').hidden=true;q('movesBtn').setAttribute('aria-expanded','false');ask()})}
 /* ménage : mes envois de plus de 3 jours */
 setTimeout(()=>{ref('diag/'+ME).get().then(s=>{const v=s.val()||{};Object.keys(v).forEach(k=>{if(+k<Date.now()-3*864e5)ref('diag/'+ME+'/'+k).remove().catch(()=>{})})}).catch(()=>{})},8000);

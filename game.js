@@ -110,9 +110,10 @@ $('movesBtn').addEventListener('click',()=>{const m=$('moves');m.hidden=!m.hidde
 /* T9 : quand un menu (.moves) est ouvert, body.menuOpen cache les boutons contextuels qui le recouvraient */
 new MutationObserver(()=>{const m=document.querySelector('.moves:not([hidden])'),o=!!m;if(document.body.classList.contains('menuOpen')!==o)document.body.classList.toggle('menuOpen',o);
   /* le menu se place juste au-dessus des boutons qui restent (Interagir, Actions) s'il les chevauche */
-  if(m)placeMenu(m)}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
+  /* AQ1 : on ne replace le menu qu'à son ouverture (ou si son contenu change) ; avant, chaque bouton montré/caché ailleurs le replaçait et le faisait remonter pendant qu'on le faisait défiler */
+  if(m&&(m!==placeMenu.m||m.childElementCount!==placeMenu.n))placeMenu(m);placeMenu.m=m;placeMenu.n=m?m.childElementCount:0}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
 /* Y6 : le menu ne dépasse jamais en haut de l'écran (téléphone en paysage, plein écran) : sinon il devient moins haut et on le fait défiler */
-function placeMenu(m){const S_=m.style;S_.bottom='';S_.maxHeight='';S_.right='';S_.width='';S_.gridTemplateColumns='';const st=$('acts').querySelector('.stack').getBoundingClientRect();let r=m.getBoundingClientRect();
+function placeMenu(m){const S_=m.style,sc=m.scrollTop;S_.bottom='';S_.maxHeight='';S_.right='';S_.width='';S_.gridTemplateColumns='';const st=$('acts').querySelector('.stack').getBoundingClientRect();let r=m.getBoundingClientRect();
   const top=8+(parseFloat(getComputedStyle(document.body).getPropertyValue('--sat'))||0);
   if(r.bottom>st.top-6&&r.right>st.left&&r.left<st.right){/* place au-dessus des boutons s'il y en a assez, sinon (paysage) à gauche des boutons */
     if(st.top-8-top>=Math.min(m.scrollHeight,innerHeight*.55))S_.bottom=(innerHeight-st.top+8)+'px';
@@ -120,7 +121,8 @@ function placeMenu(m){const S_=m.style;S_.bottom='';S_.maxHeight='';S_.right='';
   /* AQ1 : le bas du menu reste dans la partie vraiment visible de l'écran (barres du navigateur du téléphone en paysage) */
   const pb=(m.offsetParent||document.body).getBoundingClientRect().bottom,vv=window.visualViewport,vb=Math.min(pb,innerHeight,vv?vv.offsetTop+vv.height:1e9)-6;
   r=m.getBoundingClientRect();if(r.bottom>vb){S_.bottom=(pb-vb)+'px';r=m.getBoundingClientRect()}
-  if(r.top<top){S_.maxHeight=Math.max(120,Math.min(r.bottom,vb)-top)+'px';if(m.getBoundingClientRect().top<top-1)S_.bottom=Math.max(pb-vb,pb-top-m.getBoundingClientRect().height)+'px'}}
+  if(r.top<top){S_.maxHeight=Math.max(120,Math.min(r.bottom,vb)-top)+'px';if(m.getBoundingClientRect().top<top-1)S_.bottom=Math.max(pb-vb,pb-top-m.getBoundingClientRect().height)+'px'}
+  m.scrollTop=sc}
 addEventListener('resize',()=>{const m=document.querySelector('.moves:not([hidden])');if(m)placeMenu(m)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const m=document.querySelector('.moves:not([hidden])');if(m)placeMenu(m)});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;startAct(b.dataset.m);$('moves').hidden=true;$('movesBtn').setAttribute('aria-expanded','false')});
 
