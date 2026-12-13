@@ -219,8 +219,14 @@ const X={
     oFx((dt,t)=>{tk-=dt;if(tk>0)return;tk=.05;let j=0;for(let i=0;i<N;i++){wp(bs[(Math.random()*bs.length)|0],v);let x=v.x,y=v.y,z=v.z;
       for(let k=0;k<6;k++){const nx=x+rnd(-.12,.12),ny=y+rnd(-.1,.14),nz=z+rnd(-.12,.12);pos.set([x,y,z,nx,ny,nz],j);j+=6;x=nx;y=ny;z=nz}}
       geo.attributes.position.needsUpdate=true;ln.material.opacity=.5+Math.random()*.5;if(Math.random()<.15){wp(arms[(Math.random()*2)|0].hd,v);PA.burst(v.x,v.y,v.z,4,.8,{c:col,s:.05,life:.25,h:1})}})},
-  petalSkirt(c,c2){for(let i=0;i<10;i++){const a=i/10*TAU,g=withT(new THREE.SphereGeometry(1,10,8),v=>clamp(-v.y*.5+.5,0,1));
-    const p=oAdd(M(g,T(c,{c2,defs:['GRAD','USE_T'],ds:true}),pel,[Math.sin(a)*.14,-.06,Math.cos(a)*.11],null,.002));p.scale.set(.06,.13,.02);p.rotation.set(Math.cos(a)*.6,a,0);p.rotation.order='YXZ';p.rotation.x=.55}},
+  /* AN1 (v176) : pétales qui tombent comme une jupe (attachés en haut à la taille, pointe vers le bas, évasés vers l'extérieur), deux rangées décalées ; suivent les jambes */
+  petalSkirt(c,c2){const g0=oAdd(G(pel,[0,.07,0]));
+    const pg=()=>{const g=new THREE.SphereGeometry(1,12,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),k=y<0?Math.pow(1+y,.75):1;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k);p.setY(i,y-1)}
+      g.computeVertexNormals();return withT(g,v=>clamp(-v.y/2,0,1))};
+    const m=T(c,{c2,defs:['GRAD','USE_T'],ds:true}),g=pg();
+    [[10,0,.13,.1,.13,.07,-.42],[10,.5,.115,.088,.1,.065,-.3]].forEach(([n,off,rx,rz,len,w,tilt])=>{for(let i=0;i<n;i++){const a=(i+off)/n*TAU;
+      const p=M(g,m,g0,[Math.sin(a)*rx,0,Math.cos(a)*rz],null,.002);p.scale.set(w,len,.022);p.rotation.order='YXZ';p.rotation.set(tilt,a,0)}});
+    oFx(()=>{const f=Math.min(legs[0].h.rotation.x,legs[1].h.rotation.x,0);g0.rotation.x=f*.4})},
 };
 const sparkleFx=(cfn,rate=8,o={})=>emitter(pel,rate,(v)=>{const a=Math.random()*TAU,r=rnd(.2,.5);PA.emit(v.x+Math.cos(a)*r,v.y+rnd(-.6,.8),v.z+Math.sin(a)*r,0,rnd(.05,.3),0,Object.assign({c:cfn(),s:rnd(.04,.08),life:rnd(.8,1.6),h:1},o))});
 

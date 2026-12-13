@@ -25,7 +25,7 @@ function mergeUnder(root,joints,skip){root.updateMatrixWorld(true);const owner=n
     const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G2.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G2.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
     const mm=new THREE.Mesh(G2,mat);mm.castShadow=true;own.add(mm)})}
 function snapNpc(cfg){const saveCh=SV.ch,L_=SV.lo;const keepFace=lastFace,keepEye=eye;
-  try{applyChar(charIdx(cfg.ch));applyOutfit(cfg.o,cfg.oc!=null?cfg.oc:null);/* oc : couleur de tenue (joueurs en ligne) */hairCol=cfg.hc;applyHair(cfg.h);SLOTS.forEach(unequip);(cfg.acc||[]).forEach(n=>{const i=ACC.findIndex(a=>a.n===n);if(i>=0)equip(i)});
+  try{applyChar(charIdx(cfg.ch));applyOutfit(cfg.o,cfg.oc!=null?cfg.oc:null);lookX(cfg);/* AN : peau + chaussures *//* oc : couleur de tenue (joueurs en ligne) */hairCol=cfg.hc;applyHair(cfg.h);SLOTS.forEach(unequip);(cfg.acc||[]).forEach(n=>{const i=ACC.findIndex(a=>a.n===n);if(i>=0)equip(i)});
     eye=cfg.e||eye;lastFace='';resetPose();face('normal');if(cfg.pre)cfg.pre();/* X4 : fusion d'un joueur en ligne (fusion.js) */
     const pos=pl.position.clone(),rot=pl.rotation.y;pl.position.set(0,0,0);pl.rotation.y=0;pl.updateMatrixWorld(true);
     const J=cfg.full?NPJ():{pel,sp,hg,lh0:legs[0].h,lk0:legs[0].k,lh1:legs[1].h,lk1:legs[1].k,as0:arms[0].sh,ae0:arms[0].e,as1:arms[1].sh,ae1:arms[1].e},P_={};for(const k in J)P_[k]=pathOf(J[k]);
@@ -48,7 +48,7 @@ function snapNpc(cfg){const saveCh=SV.ch,L_=SV.lo;const keepFace=lastFace,keepEy
       if(FX.sOF){fx.push(...OF.fx);trails=OF.trails;OF={objs:[],fx:[],trails:[]}}if(FX.sHR){fx.push(...HR.fx);HR={objs:[],fx:[]}}
       c.userData.fx={fx,acc:FX.acc,anim:FX.anim,trails}}
     return c}
-  finally{applyChar(charIdx(saveCh));applyOutfit(L_.o,L_.oc);hairCol=L_.hc;applyHair(L_.h);SLOTS.forEach(unequip);Object.keys(L_.a).forEach(s=>equip(L_.a[s]));eye=keepEye;lastFace='';face('normal');resetPose()}}
+  finally{applyChar(charIdx(saveCh));applyOutfit(L_.o,L_.oc);lookX(L_);hairCol=L_.hc;applyHair(L_.h);SLOTS.forEach(unequip);Object.keys(L_.a).forEach(s=>equip(L_.a[s]));eye=keepEye;lastFace='';face('normal');resetPose()}}
 /* Y4 : os de Nova (mêmes noms que userData.B des copies complètes) et posture envoyée aux autres joueurs */
 function NPJ(){return {pel,sp,hg,body,lh0:legs[0].h,lk0:legs[0].k,la0:legs[0].a,lh1:legs[1].h,lk1:legs[1].k,la1:legs[1].a,as0:arms[0].sh,ae0:arms[0].e,hd0:arms[0].hd,as1:arms[1].sh,ae1:arms[1].e,hd1:arms[1].hd}}
 const NPJK=[['pel','p'],['pel','r'],['sp','r'],['hg','r'],['body','p'],['body','r'],['lh0','r'],['lk0','x'],['la0','x'],['lh1','r'],['lk1','x'],['la1','x'],['as0','r'],['ae0','r'],['hd0','r'],['as1','r'],['ae1','r'],['hd1','r']];

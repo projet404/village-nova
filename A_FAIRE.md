@@ -4,7 +4,11 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AM** ; la prochaine s’appellera **AN** (puis AO…).
+Codes des listes : liste en cours **AN** ; la prochaine s’appellera **AO** (puis AP…).
+
+## Liste AN (13 déc., demande dans la conversation : garde-robe)
+Fait en v176 (à valider sur la page Vérifications, AN1 à AN4) : jupe en pétales de la Fée papillon retournée, couleur de peau (pastilles + curseurs, onglet Personnage), toutes les couleurs de vêtements avec des curseurs, onglet Chaussures (13 paires à acheter et porter, vues par les copains).
+Reste possible ensuite : donner/échanger des chaussures entre joueurs (onglet Vêtements du sac, sacvet.js) ; chaussures sur les vignettes des tenues.
 
 ## Liste AM (13 déc., demande dans la conversation : meubles et jeux)
 Fait en v175 (à valider sur la page Vérifications, AM1 à AM4) : tous les meubles ont une action avec animation de Nova (toilettes, lavabo, frigo, cuisinière, bibliothèque, aquarium, plantes à arroser, boule de cristal, portail…), jeux à acheter jouables seul et à deux en ligne (échecs, dames, puissance 4, hockey de table nouveaux ; baby-foot, ping-pong ; arcade, grappin, basket, tapis de danse seul), stands de la fête à deux sans se chevaucher.

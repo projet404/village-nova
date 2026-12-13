@@ -105,3 +105,4 @@
 - **Bouton relié à la fonction d'origine** (`$('pOk').addEventListener('click',confirmPlace)`) : envelopper `confirmPlace` ne change pas le bouton ; ajouter un écouteur (capture si on doit remplacer l'action, comme le jardin).
 - **Python sous Windows change les fins de ligne** : `io.open(p,'w')` écrit des CRLF ; toujours `newline=''` (lecture ET écriture) pour garder le fichier tel quel, puis `git diff --stat` (une ligne changée ne doit pas réécrire tout le fichier).
 - **Nouveaux meubles (FURN)** : ils sont ajoutés par jeux2.js, qui doit rester chargé après bag2.js (Malle) ; tout futur ajout = dans un fichier chargé encore après, jamais au milieu.
+- **Look du personnage hors tenue** (AN, v176) : peau et chaussures passent par `lookX(L)` (garde.js) ; tout endroit qui fait `applyChar` + `applyOutfit` d'un autre look (vignettes, `snapNpc`, retour au joueur) doit aussi appeler `lookX`, sinon la peau/les chaussures du joueur passent sur la copie (ou se perdent).

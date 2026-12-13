@@ -13,13 +13,13 @@ const HAIRC=[[0xe4e6f0,'argent'],[0x2a2733,'noir'],[0xf08bb5,'rose'],[0x3b4f9a,'
 const KEY='nova-save-v1';
 let SV={pts:300,own:{o:[0],h:[0],a:[ACC.findIndex(a=>a.u==='aim')],p:[0],e:['#f0a030']},lo:{o:0,oc:null,h:0,hc:0xe4e6f0,a:{},p:0,ps:0,e:'#f0a030'}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.own&&s.lo)SV=Object.assign(SV,s)}catch(e){}
-if(!SV.ch)SV.ch='nova';if(!SV.los)SV.los={};SV.cn=SV.cn||{};/* O13 : noms des personnages choisis par le joueur */
+if(!SV.ch)SV.ch='nova';if(!SV.los)SV.los={};SV.cn=SV.cn||{};SV.own.s=SV.own.s||[];/* AN4 : chaussures achetées *//* O13 : noms des personnages choisis par le joueur */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
 /* triche = points illimités seulement (on achète quand même chaque chose) */const CHEAT=()=>false,CHEATON=()=>!!SV.cheat,CHEATPTS=999999;if(SV.cheat)SV.pts=CHEATPTS;const owns=(k,i)=>CHEAT()||SV.own[k].includes(i);
 const ptsEl=$('pts');
 function showPts(){if(CHEATON())SV.pts=CHEATPTS;ptsEl.textContent=CHEATON()?'∞ pts':SV.pts.toLocaleString('fr-FR')+' pts'}
 function addPts(n){if(!n)return;SV.pts=CHEATON()?CHEATPTS:Math.max(0,SV.pts+n);save();showPts();ptsEl.classList.remove('bump');void ptsEl.offsetWidth;ptsEl.classList.add('bump')}
-function applyLO(){const L_=SV.lo;applyOutfit(L_.o,L_.oc);hairCol=L_.hc;applyHair(L_.h);SLOTS.forEach(unequip);Object.keys(L_.a).forEach(s=>equip(L_.a[s]));
+function applyLO(){const L_=SV.lo;applyOutfit(L_.o,L_.oc);lookX(L_);/* AN : peau + chaussures (garde.js) */hairCol=L_.hc;applyHair(L_.h);SLOTS.forEach(unequip);Object.keys(L_.a).forEach(s=>equip(L_.a[s]));
   if(L_.p>=0){const pos=pet?pet.root.position.clone():null;buildPet(L_.p,L_.ps,pos)}else if(pet){S.remove(pet.root);pet=null}eye=L_.e;lastFace=''}
 showPts();applyChar(charIdx(SV.ch));applyLO();
 
@@ -42,6 +42,7 @@ function makeThumb(key){if(key[0]==='C'||key[0]==='K'){const u=farmThumb(key);TH
   if(k==='o'){applyOutfit(i);studioPose();simFx(OF.fx,12,stx);THC.fov=30;aimCam(new V3(STUDIO.x,.92,STUDIO.z),3.9,.38,.25);url=shot(200,266)}
   else if(k==='h'){applyHair(i);studioPose();simFx(HR.fx,10,stx);THC.fov=30;{const v=wp(hg).add(new V3(0,.12,0));aimCam(v,.95,.55,.06)}url=shot(200,200)}
   else if(k==='e'){eye=EYEC[i][0];lastFace='';face('normal');studioPose();THC.fov=30;{const v=wp(hg).add(new V3(0,.088,.05));aimCam(v,.3,.0,.0)}url=shot(220,140)}
+  else if(k==='s'){const c0=SHO.cur;shoeSet(i);studioPose();THC.fov=30;{const v=wp(legs[0].a).add(wp(legs[1].a)).multiplyScalar(.5);v.y+=.04;aimCam(v,.7,.65,.22)}url=shot(200,200);shoeSet(c0)}
   else if(k==='a'){const A_=ACC[i],sl=A_.s,cur=EQ[sl];if(cur)cur.g.visible=false;studioPose();if(sl==='main'){ARM_R.e.rotation.x=-.9;pl.updateMatrixWorld(true)}
     const g=G(SLOTA[sl]());A_.b(g);pl.updateMatrixWorld(true);if(A_.f&&sl==='aura'){for(let q=0;q<40;q++){A_.f(g,.05,q*.05,stx)}PA.update(.016,0);PN.update(.016,0)}
     THC.fov=30;const v=new V3();
@@ -53,9 +54,9 @@ function makeThumb(key){if(key[0]==='C'||key[0]==='K'){const u=farmThumb(key);TH
     else aimCam(new V3(STUDIO.x,1.05,STUDIO.z),3.2,.35,.3);
     url=shot(200,200);g.parent.remove(g);if(cur)cur.g.visible=true}
   else if(k==='c'){const cur=CHARS.indexOf(CH),lo=SV.lo,L2=(SV.los[CHARS[i].id]&&CHARS[i].id!==CH.id?SV.los[CHARS[i].id]:CHARS[i].id===CH.id?lo:charDefaultLo(i,lo));
-    applyChar(i);applyOutfit(L2.o,L2.oc);hairCol=L2.hc;applyHair(L2.h);SLOTS.forEach(s=>{if(EQ[s])EQ[s].g.visible=false});eye=L2.e;lastFace='';face('happy');studioPose();simFx(OF.fx,8,stx);
+    applyChar(i);applyOutfit(L2.o,L2.oc);lookX(L2);hairCol=L2.hc;applyHair(L2.h);SLOTS.forEach(s=>{if(EQ[s])EQ[s].g.visible=false});eye=L2.e;lastFace='';face('happy');studioPose();simFx(OF.fx,8,stx);
     THC.fov=30;aimCam(new V3(STUDIO.x,1.28*CH.h,STUDIO.z),1.75,.32,.08);url=shot(200,240);
-    applyChar(cur);applyOutfit(lo.o,lo.oc);hairCol=lo.hc;applyHair(lo.h);SLOTS.forEach(s=>{if(EQ[s])EQ[s].g.visible=true});eye=lo.e;lastFace=''}
+    applyChar(cur);applyOutfit(lo.o,lo.oc);lookX(lo);hairCol=lo.hc;applyHair(lo.h);SLOTS.forEach(s=>{if(EQ[s])EQ[s].g.visible=true});eye=lo.e;lastFace=''}
   else if(k==='p'){pl.visible=false;const P=buildPetModel(i,+key.split(':')[2]||0);S.add(P.root);P.root.position.copy(STUDIO);P.root.rotation.y=.6;if(P.fly)P.root.position.y=.3;
     P.root.updateMatrixWorld(true);const bb=P.glb&&typeof sceneBox==='function'?sceneBox(P.root):new THREE.Box3().setFromObject(P.root),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());THC.fov=30;aimCam(c,Math.max(sz.x,sz.y,sz.z)*2.0+.15,0,.08);url=shot(200,200);if(P.glb)S.remove(P.root);else freeObj(P.root)}
   }catch(err){console.error(err)}
@@ -65,7 +66,7 @@ function makeThumb(key){if(key[0]==='C'||key[0]==='K'){const u=farmThumb(key);TH
    Clé = version du jeu + vignette (+ personnage et couleur de cheveux pour vêtements, coiffures, yeux, accessoires). Les vignettes de compagnons ne sont pas gardées. */
 const THDB={m:new Map(),ready:false,db:null};
 function thumbCK(key){const k=key[0];if(key[1]!==':')return null;const v=typeof NOVA_V!=='undefined'?NOVA_V:0;
-  if('FHCK'.includes(k))return v+'|'+key;if('ohea'.includes(k))return v+'|'+key+'|'+CH.id+'|'+hairCol;return null}
+  if('FHCK'.includes(k))return v+'|'+key;if('oheas'.includes(k))return v+'|'+key+'|'+CH.id+'|'+hairCol+'|'+(SKIN.cur==null?'':SKIN.cur);return null}
 try{const rq=indexedDB.open('nova-vignettes',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('v');
   rq.onsuccess=()=>{const db=THDB.db=rq.result;try{const st=db.transaction('v','readwrite').objectStore('v'),cur=st.openCursor(),v=(typeof NOVA_V!=='undefined'?NOVA_V:0)+'|';
     cur.onsuccess=()=>{const c=cur.result;if(!c){THDB.ready=true;return}if(String(c.key).startsWith(v))THDB.m.set(c.key,c.value);else c.delete();/* anciennes versions effacées */c.continue()};cur.onerror=()=>THDB.ready=true}catch(e){THDB.ready=true}};
@@ -84,7 +85,7 @@ requestAnimationFrame(thumbTick);
 const want=key=>{if(THUMB[key]==null&&!TQ.includes(key))TQ.push(key)};
 
 /* ---- wardrobe UI ---- */
-const TABS=[['perso','Personnage'],['tenues','Tenues'],['coiffures','Coiffures'],['acc','Accessoires'],['pet','Compagnon'],['yeux','Yeux']];let tab='tenues',pending=null;
+const TABS=[['perso','Personnage'],['tenues','Tenues'],['coiffures','Coiffures'],['acc','Accessoires'],['chaus','Chaussures'],['pet','Compagnon'],['yeux','Yeux']];let tab='tenues',pending=null;
 const hx=c=>'#'+new THREE.Color(c).getHexString();
 function card(kind,i,name,price,on,fx,key,wide){if(CHEAT())price=0;const own=price===0||owns(kind,kind==='e'?EYEC[i][0]:i);want(key);
   const src=THUMB[key]?` src="${THUMB[key]}"`:'';const tag=own?(on?'<span class="tag on">Porté</span>':''):`<span class="tag">${price} pts</span>`;
@@ -95,11 +96,13 @@ function renderBody(){let h='';
   if(tab==='perso'){h+='<h3>Choisis ton personnage</h3><div class="grid">'+CHARS.map((c,i)=>{const key='c:'+i;want(key);const on=c===CH;
       return `<button class="card tall" data-char="${i}" aria-pressed="${on}"><span class="ph"><img data-k="${key}" alt=""${THUMB[key]?` src="${THUMB[key]}" class="ok"`:''}></span><span class="nm">${esc(c.n)}</span>${on?'<span class="tag on">Choisi</span>':''}</button>`}).join('')+'</div>';
     h+=`<p class="note">${esc(CH.n)} · ${esc(CH.d)}. Chaque personnage garde sa tenue, sa coiffure et ses accessoires ; les points, les maisons et le compagnon sont partagés.</p>`;
-    /* O13 : changer le nom de son personnage */h+=`<h3>Nom de ton personnage</h3><div class="cnRow"><input id="cnIn" maxlength="16" autocomplete="off" value="${esc(CH.n)}" aria-label="Nom du personnage"><button data-cn="ok">Renommer</button>${CH.n0&&CH.n!==CH.n0?`<button data-cn="def">Reprendre « ${esc(CH.n0)} »</button>`:''}</div>`}
+    /* O13 : changer le nom de son personnage */h+=`<h3>Nom de ton personnage</h3><div class="cnRow"><input id="cnIn" maxlength="16" autocomplete="off" value="${esc(CH.n)}" aria-label="Nom du personnage"><button data-cn="ok">Renommer</button>${CH.n0&&CH.n!==CH.n0?`<button data-cn="def">Reprendre « ${esc(CH.n0)} »</button>`:''}</div>`;
+    /* AN2 : couleur de peau (gardée pour chaque personnage) */h+='<h3>Couleur de peau</h3>'+sw('sk',SKINC,SV.lo.sk)+hslUI('sk',SV.lo.sk!=null?SV.lo.sk:CH.skin[0])+`<div class="shoeBar"><button class="alt" data-skd="1">Peau d’origine</button></div>`}
   else if(tab==='tenues'){h+=`<h3>Tenues de ${esc(CH.n)}</h3><div class="grid g2">`+OUT.map((o,i)=>o.c===CH.id||(CH.id==='nova'&&i===0)?card('o',i,o.n,OUTP[i],i===outfitIdx,o.f,'o:'+i,1):'').join('')+'</div>';
     h+='<h3>Classiques</h3><div class="grid g2">'+OUT.map((o,i)=>o.f||o.c||!forChar(o)||(CH.id==='nova'&&i===0)?'':card('o',i,o.n,OUTP[i],i===outfitIdx,0,'o:'+i,1)).join('')+'</div>';
     h+='<h3>Incroyables</h3><div class="grid g2">'+OUT.map((o,i)=>o.f&&!o.c&&forChar(o)?card('o',i,o.n,OUTP[i],i===outfitIdx,1,'o:'+i,1):'').join('')+'</div>';
-    h+='<h3>Couleur principale</h3>'+sw('oc',MAINC,outfitMain)}
+    h+='<h3>Couleur principale</h3>'+sw('oc',MAINC,outfitMain)+hslUI('oc',outfitMain)+'<p class="note">Fais glisser les curseurs pour choisir n’importe quelle couleur.</p>'}
+  else if(tab==='chaus'){/* AN4 : chaussures (garde.js SHOES) */h+='<h3>Chaussures</h3><div class="grid">'+SHOES.map((o,i)=>card('s',i,o.n,o.p,SV.lo.sh===i,o.fx,'s:'+i)).join('')+'</div><div class="petbar"><button class="alt" data-shd="1">Chaussures de la tenue</button></div>'}
   else if(tab==='coiffures'){h+='<h3>Normales</h3><div class="grid">'+HAIRS.map((o,i)=>o.f||!forChar(o)?'':card('h',i,o.n,HAIRP[i],i===hairIdx,0,'h:'+i)).join('')+'</div>';
     h+='<h3>Incroyables</h3><div class="grid">'+HAIRS.map((o,i)=>o.f&&forChar(o)?card('h',i,o.n,HAIRP[i],i===hairIdx,1,'h:'+i):'').join('')+'</div>';
     h+='<h3>Couleur des cheveux</h3>'+sw('hc',HAIRC,hairCol)+'<p class="note">La couleur s’applique aux coiffures normales.</p>'}
@@ -111,8 +114,8 @@ function renderBody(){let h='';
     h+='<h3>Compagnons</h3><div class="grid">'+PETS.map((p,i)=>card('p',i,p.n,PETP[i],i===cur,p.k==='glb'?p.fx:i>=5&&i!==5,'p:'+i+':0')).join('')+'</div><div class="petbar"><button class="alt" data-nopet="1">Aucun compagnon</button></div>'}
   else{h+='<h3>Couleur des yeux</h3><div class="grid">'+EYEC.map((e,i)=>card('e',i,e[1],EYEP[i],eye===e[0],0,'e:'+i)).join('')+'</div>'}
   $('tabBody').innerHTML=h;renderBuy()}
-function priceOf(k,i){return k==='o'?OUTP[i]:k==='h'?HAIRP[i]:k==='a'?ACCP[i]:k==='p'?PETP[i]:EYEP[i]}
-function nameOf(k,i){return k==='o'?OUT[i].n:k==='h'?HAIRS[i].n:k==='a'?ACC[i].n:k==='p'?PETS[i].n:'Yeux '+EYEC[i][1]}
+function priceOf(k,i){return k==='s'?(SHOES[i]?SHOES[i].p:0):k==='o'?OUTP[i]:k==='h'?HAIRP[i]:k==='a'?ACCP[i]:k==='p'?PETP[i]:EYEP[i]}
+function nameOf(k,i){return k==='s'?(SHOES[i]?SHOES[i].n:'Chaussures'):k==='o'?OUT[i].n:k==='h'?HAIRS[i].n:k==='a'?ACC[i].n:k==='p'?PETS[i].n:'Yeux '+EYEC[i][1]}
 function wear(k,i,commit){const L_=SV.lo;
   if(k==='o'){applyOutfit(i);if(commit){L_.o=i;L_.oc=null}}
   else if(k==='h'){applyHair(i);if(commit)L_.h=i}
@@ -120,6 +123,7 @@ function wear(k,i,commit){const L_=SV.lo;
     if(on&&ACC[i].s==='main'){useHold=null;if(commit)toast(ACC[i].u==='aim'?'Touche Viser pour passer en mode tir':`Touche « ${USEL[ACC[i].u]} » pour l’utiliser`)}if(aiming&&!(EQ.main&&EQ.main.i===GUN))setAim(false)}
   else if(k==='p'){buildPet(i,commit?(L_.p===i?L_.ps:0):0,pet?pet.root.position.clone():null);if(commit){L_.p=i;L_.ps=pet.st}}
   else if(k==='e'){eye=EYEC[i][0];lastFace='';if(commit)L_.e=eye}
+  else if(k==='s'){shoeSet(i);if(commit)L_.sh=i}
   if(commit)save()}
 function renderBuy(){const b=$('buyBar');if(!pending){b.hidden=true;return}const p=priceOf(pending.k,pending.i),can=SV.pts>=p;b.hidden=false;
   b.innerHTML=`<span class="bt"><b>${esc(nameOf(pending.k,pending.i))}</b><span>${p} pts · tu as ${SV.pts} pts</span></span><button class="alt" data-cancel="1">Annuler</button><button data-buy="1"${can?'':' disabled'}>${can?'Acheter':'Pas assez'}</button>`}
@@ -137,6 +141,9 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.cancel)cancelPreview();
   else if(d.oc!=null){applyOutfit(outfitIdx,+d.oc);if(!pending){SV.lo.oc=+d.oc;save()}}
   else if(d.hc!=null){hairCol=+d.hc;SV.lo.hc=hairCol;applyHair(HAIRS[hairIdx].f&&!pending?hairIdx:hairIdx);save();Object.keys(THUMB).forEach(k=>{if(k[0]==='h')delete THUMB[k]})}
+  else if(d.sk!=null){SV.lo.sk=+d.sk;skinSet(SV.lo.sk);save();skinThumbs()}
+  else if(d.skd){SV.lo.sk=null;skinSet(null);save();skinThumbs()}
+  else if(d.shd){cancelPreview();shoeSet(-1);SV.lo.sh=-1;save()}
   else if(d.clear){cancelPreview();SLOTS.forEach(unequip);SV.lo.a={};save();if(aiming)setAim(false)}
   else if(d.nopet){cancelPreview();if(pet){S.remove(pet.root);pet=null}SV.lo.p=-1;save()}
   else if(d.evo){evolvePet();return}/* AG3 : evolution.js (essai + Acheter si la forme n'est pas à toi) */
@@ -145,8 +152,15 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   renderBody()});
 function switchChar(i){if(CHARS[i]===CH)return;cancelPreview();const keep=SV.lo;SV.los[CH.id]=keep;applyChar(i);SV.ch=CH.id;
   SV.lo=SV.los[CH.id]||charDefaultLo(i,keep);SV.lo.p=keep.p;SV.lo.ps=keep.ps;save();applyLO();face('normal');
-  Object.keys(THUMB).forEach(k=>{if('ohea'.includes(k[0])&&k[1]===':')delete THUMB[k]});TQ.length=0;
+  Object.keys(THUMB).forEach(k=>{if('oheas'.includes(k[0])&&k[1]===':')delete THUMB[k]});TQ.length=0;
   const v=pl.position;PA.burst(v.x,v.y+1,v.z,60,2.2,{c:()=>hueC(Math.random()),s:.09,life:1.1,h:1,dr:1.6});toast(`Tu joues maintenant avec ${CH.n} !`);if(typeof refreshSigns==='function')refreshSigns();if(typeof SFX!=='undefined')SFX.play('magic')}
+/* AN2/AN3 : curseurs de couleur (peau, tenue) : changement en direct, sauvegarde quand on lâche */
+function skinThumbs(){Object.keys(THUMB).forEach(k=>{if('oheas'.includes(k[0])&&k[1]===':')delete THUMB[k]});TQ.length=0}
+function hslLive(e,end){const r=e.target;if(!r||!r.dataset||!r.dataset.hsl)return;const box=r.closest('.hslBox');if(!box)return;const c=hslRead(box),a=r.dataset.hsl;
+  const pv=box.querySelector('.hslPrev');if(pv)pv.style.background='#'+new THREE.Color(c).getHexString();document.querySelectorAll(`#tabBody button[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed','false'));
+  if(a==='oc'){applyOutfit(outfitIdx,c);if(!pending){SV.lo.oc=c;if(end)save()}}
+  else if(a==='sk'){SV.lo.sk=c;skinSet(c);if(end){save();skinThumbs()}}}
+$('sheet').addEventListener('input',e=>hslLive(e,false));$('sheet').addEventListener('change',e=>hslLive(e,true));
 function openSheet(t){if(t){cancelPreview();tab=t}$('sheet').hidden=false;$('wardBtn').setAttribute('aria-expanded','true');renderTabs();renderBody()}
 function closeSheet(){cancelPreview();$('sheet').hidden=true;$('wardBtn').setAttribute('aria-expanded','false')}
 $('wardBtn').addEventListener('click',()=>$('sheet').hidden?openSheet():closeSheet());$('charName').addEventListener('click',()=>openSheet('perso'));$('closeSheet').addEventListener('click',closeSheet);
