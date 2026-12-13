@@ -1,3 +1,3 @@
 // Cherche les noms déclarés deux fois entre les fichiers du jeu (erreur « already been declared » qui empêche tout un fichier de se charger). Usage : node dev/doublons.js
-const fs=require('fs'),vm=require('vm');const html=fs.readFileSync('index.html','utf8');const list=[...html.match(/NOVA_START\(\[([^\]]*)\]/)[1].matchAll(/'([^']+\.js)'/g)].map(m=>m[1]);
+const fs=require('fs'),vm=require('vm');const html=fs.readFileSync('index.html','utf8');const list=[...html.match(/(?:NOVA_START\(|NOVA_LIST=)\[([^\]]*)\]/)[1].matchAll(/'([^']+\.js)'/g)].map(m=>m[1]);
 const ctx=vm.createContext({});for(const f of ['compte.js',...list]){if(!fs.existsSync(f))continue;try{vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f})}catch(e){if(e instanceof Error&&/already been declared/.test(e.message)||e.name==='SyntaxError')console.log(f,e.message)}}console.log('Fichiers vérifiés :',list.length)

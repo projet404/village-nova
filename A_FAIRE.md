@@ -7,7 +7,7 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AT** ; la prochaine s’appellera **AU** (puis AV…).
 
 ## Liste AT (14 déc., demande dans la conversation)
-Fait en v184 (à valider sur la page Vérifications : AT1, AT2) : erreur « roofH is not defined » au lancement (maison2.js), bouton 🏠 de la maison caché derrière la boussole du plan.
+Fait en v184 (à valider sur la page Vérifications : AT1, AT2) : erreur « roofH is not defined » au lancement (maison2.js), bouton 🏠 de la maison caché derrière la boussole du plan. Fait en v185 (AT3) : erreur « NOVA_START is not defined » (compte.js pas arrivé) → la page le redemande toute seule.
 
 ## Liste AS (13 déc., page Vérifications : réponses de 17 h 50)
 Fait en v183 (à valider sur la page Vérifications : AK3, AK6, AM3 corrigés ; AS4 à AS13) : murs et sols un par un avec aperçu des textures, panneau de couleurs classique (objets, peau, tenues, cheveux, murs, sols), jeux à deux dans les deux sens + demandes périmées effacées, danse plus lente (saut toutes les 9,30 s), bouton 🏠 pour la fenêtre de la maison (Vendre dedans) + bouton 💡 seul, ailes cachées aux stands, licorne qui marche/vole comme toi, portes vues par tous, 7 sortes d'escaliers avec leur sens, terrasse sur les toits plats, assise des canapés, canapé d'angle contre le mur, « Maison de » une seule fois sur le plan.
