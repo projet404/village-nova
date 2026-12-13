@@ -50,7 +50,7 @@ function dist(o){return Math.hypot(o.d.x-pl.position.x,o.d.z-pl.position.z)}
 function renderPan(){if(pan.hidden)return;const T=[['j','Joueurs'],['d','Discuter'],['c','Mon compte']];
   let h=`<header>${T.map(([k,l])=>`<button data-t="${k}" class="${tab===k||(k==='d'&&tab==='l')?'on':''}">${l}</button>`).join('')}<button class="alt" data-t="x" aria-label="Fermer">✕</button></header>`;
   if(tab==='j'){const L_=online().sort((a,b)=>dist(a)-dist(b));
-    h+=L_.length?L_.map(o=>`<div class="pl"><b>${esc(o.d.n)}</b><span>${o.d.i?'dans une maison':Math.round(dist(o))+' m'}</span>${o.d.i?'':`<button class="alt" data-go="${o.k}">Rejoindre</button>`}<button data-tr="${o.k}">Échanger</button></div>`).join('')
+    h+=L_.length?L_.map(o=>`<div class="pl"><b>${esc(o.d.n)}</b><span>${o.d.i?'dans une maison':Math.round(dist(o))+' m'}</span>${o.d.i?(typeof joinRoom==='function'&&/^room\d+$/.test(o.d.i)?`<button class="alt" data-goh="${o.k}">Rejoindre</button>`:''):`<button class="alt" data-go="${o.k}">Rejoindre</button>`}<button data-tr="${o.k}">Échanger</button></div>`).join('')
       :`<p class="sm">Personne d’autre n’est connecté pour l’instant. Quand tes copains joueront, tu les verras ici et sur la carte !</p>`;
     h+=`<p class="sm">« Rejoindre » te téléporte à côté (5 points). Approche-toi d’un joueur pour lui faire un cadeau ou un échange.</p>`;
     if(NET.admin)h+=`<h3>👑 Adulte responsable</h3><button class="alt" data-adm="1" style="width:100%">Gérer les comptes (mots de passe oubliés, sauvegardes)</button>`}
@@ -71,6 +71,7 @@ function renderPan(){if(pan.hidden)return;const T=[['j','Joueurs'],['d','Discute
 pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){if(b.dataset.t==='x'){pan.hidden=true;btn.setAttribute('aria-expanded','false')}else{tab=b.dataset.t;renderPan()}return}
   if(b.dataset.go){const o=RNET.others.get(b.dataset.go);if(o&&typeof planGo==='function'){pan.hidden=true;planGo(o.d.x+1.6,o.d.z+.8)}return}
+  if(b.dataset.goh){const o=RNET.others.get(b.dataset.goh);if(o){pan.hidden=true;joinRoom(o)}return}
   if(b.dataset.tr){tradeAsk(b.dataset.tr);return}
   if(b.dataset.to){if(b.dataset.to==='*'){const all=online().map(o=>o.k);if(all.every(k=>chatTo.has(k)))chatTo.clear();else all.forEach(k=>chatTo.add(k))}else if(chatTo.has(b.dataset.to))chatTo.delete(b.dataset.to);else chatTo.add(b.dataset.to);renderPan();return}
   if(b.dataset.lieu){if(!chatTo.size){toast('Choisis d’abord à qui écrire (1. À qui ?)');return}tab='l';renderPan();return}
@@ -117,7 +118,7 @@ setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPos
  MR.once('value').then(()=>{ready=true}).catch(()=>{});
  MR.on('child_added',s=>got(s.key,s.val()));MR.on('child_changed',s=>got(s.key,s.val()));MR.on('child_removed',s=>got(s.key,null));
  setInterval(()=>{if(!ready||!RNET.conn||NET.readonly)return;const want={};
-   (SV.own.H||[]).forEach(t=>{if(!/^[A-Za-z0-9_-]+$/.test(t))return;const s=SV.houses[t]||{};want['h_'+t]={it:JSON.stringify((s.items||[]).map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r,lv:i.lv|0},i.off?{off:1}:{}))),pl:s.plan?JSON.stringify(s.plan):''}});
+   (SV.own.H||[]).forEach(t=>{if(!/^[A-Za-z0-9_-]+$/.test(t))return;const s=SV.houses[t]||{};want['h_'+t]={it:JSON.stringify((s.items||[]).map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r,lv:i.lv|0},i.off?{off:1}:{},i.c!=null?{c:i.c}:{}))),pl:s.plan?JSON.stringify(s.plan):'',/* AK : jardin */j:SV.jard&&SV.jard[t]&&SV.jard[t].length?JSON.stringify(SV.jard[t]):''}});
    Object.keys(SV.lots||{}).forEach(i=>{const s=SV.lots[i];if(s)want['t'+i]={cfg:s.cfg?JSON.stringify(s.cfg):''}});
    const cur=k=>k.startsWith('h_')?HREM[k.slice(2)]:LREM[+k.slice(1)];
    for(const k in want){const c=cur(k);if(c&&c.u&&c.u!==ME)continue;/* déjà à quelqu'un d'autre : chez les autres, c'est la sienne qu'on voit */

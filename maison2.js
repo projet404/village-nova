@@ -1,0 +1,227 @@
+'use strict';
+/* ===== AK : maisons, suite (13 déc.) =====
+   - vendre sa maison (ou maison + terrain) : points rendus ; meubles, malles et jardin → sac, sans prendre de place (SV.bagF / SV.invF)
+   - fenêtre de la maison : « Placer un objet », « Ma penderie », « Travaux de la maison » (plus dans Actions)
+   - Travaux → « Murs et sols » : couleur + texture des murs et du sol de chaque étage (plan : wc, wt, fc, ft, inC)
+   - portes intérieures qu'on ferme / ouvre (SV.houses[type].dz = portes fermées)
+   - couleur des objets posés (it.c, furnColor de housing.js)
+   - objets dans le jardin de ses maisons (SV.jard[type] = [{id,x,z,r,c}], partagé en ligne dans monde/maisons h_<type>.j)
+   - plantes plus réalistes, chaudron magique : potions (POTS) avec des ingrédients du potager et des boutiques
+   - « Rejoindre » un copain qui est dans une maison (joinRoom, appelé par reseau.js)
+   - plus jamais « dehors » en restant dans la maison (Nova gardée à l'intérieur, et déplacée si un objet posé tombe sur elle) */
+SV.bagF=SV.bagF||{};SV.invF=SV.invF||{};SV.jard=SV.jard||{};
+/* les places gratuites ne dépassent jamais ce qu'on a vraiment */
+setInterval(()=>{let ch=0;[[SV.bagF,SV.bag],[SV.invF,SV.inv]].forEach(([F,B])=>{for(const k in F){const n=Math.min(F[k]|0,Math.max(0,(B||{})[k]|0));if(n<=0){delete F[k];ch=1}else if(n!==F[k]){F[k]=n;ch=1}}});if(ch)save()},1500);
+/* ---------- petite fenêtre générique ---------- */
+{const d=document.createElement('div');d.className='plan';d.id='m2Box';d.hidden=true;d.innerHTML='<div><header><h2 id="m2T"></h2><button class="x" id="m2X">Fermer</button></header><div id="m2B"></div></div>';$('stage').appendChild(d);
+ const st=document.createElement('style');st.textContent='#m2B .row{margin:0 0 12px}#m2B .row>b{display:block;font-size:13px;color:#6a6480;margin:0 0 6px}#m2B .ch{display:flex;flex-wrap:wrap;gap:6px}'
+  +'#m2B button{font:inherit;font-weight:700;font-size:14px;border:2px solid #e4e0ee;background:#fff;border-radius:12px;min-height:40px;padding:0 11px;cursor:pointer;color:#1f1a2b}#m2B button[aria-pressed="true"]{border-color:#3346c8;background:#eef0ff}'
+  +'#m2B button.sw{width:40px;padding:0}#m2B button.sw i{display:block;width:24px;height:24px;border-radius:50%;margin:auto;border:1px solid rgba(0,0,0,.18)}#m2B button.go{background:#3346c8;color:#fff;border-color:#3346c8}#m2B button.red{background:#e2384a;color:#fff;border-color:#e2384a}#m2B button:disabled{opacity:.45}'
+  +'#m2B p{font-size:14px;margin:0 0 10px;color:#3a3450}#m2B .pot{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;border:2px solid #eee;border-radius:14px;padding:6px 8px;margin:0 0 6px}#m2B .pot i{font-style:normal;font-size:26px}#m2B .pot span{display:block;font-size:12.5px;color:#6a6480}#m2B .ok{color:#2f9a5a}#m2B .no{color:#e2384a}'
+  +'#houseBar{flex-wrap:wrap;justify-content:center}#houseBar>span{flex:1 1 100%;text-align:center}@media(max-width:700px){#houseBar{gap:6px;padding:6px 8px}#houseBar button{min-height:36px;padding:0 10px;font-size:13.5px}}';document.head.appendChild(st);
+ $('m2X').addEventListener('click',()=>{d.hidden=true;M2.cb=null})}
+const M2={cb:null};
+function m2Open(t,html,cb){$('m2T').textContent=t;$('m2B').innerHTML=html;M2.cb=cb||null;$('m2Box').hidden=false}
+function m2Close(){$('m2Box').hidden=true;M2.cb=null}
+$('m2B').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!M2.cb)return;e.stopPropagation();M2.cb(b.dataset,b)});
+const hexS=n=>'#'+new THREE.Color(n).getHexString();
+const m2Sw=(k,v,on)=>`<button class="sw" data-k="${k}" data-v="${v}" aria-pressed="${!!on}" aria-label="couleur"><i style="background:${hexS(v)}"></i></button>`;
+
+/* ---------- 1. vendre sa maison ---------- */
+function m2Refund(h){if(h.lot!=null&&typeof LOTS!=='undefined'){const L=LOTS.list[h.lot],s=SV.lots[h.lot]||{};return (s.lp!=null?s.lp:L.price)+(s.cfg?(s.hp!=null?s.hp:lotCost(s.cfg)):0)}return h.price||0}
+/* tout ce qui est rangé dans la maison va dans le sac, sans prendre de place */
+function m2Stash(t){let n=0;const mv=(k,q,bag)=>{q=q|0;if(q<=0)return;const B=bag?SV.bag:SV.inv,F=bag?SV.bagF:SV.invF;B[k]=(B[k]||0)+q;F[k]=(F[k]||0)+q;n+=q};
+  const s=SV.houses[t];if(s&&s.items)s.items.forEach(i=>{if(FURN[i.id])mv(i.id,1,false)});
+  const c=SV.chest&&SV.chest[t];if(c){for(const k in c.bag)mv(k,c.bag[k],true);for(const k in c.inv)mv(k,c.inv[k],false);delete SV.chest[t]}
+  (SV.jard[t]||[]).forEach(i=>{if(FURN[i.id])mv(i.id,1,false)});delete SV.jard[t];
+  delete SV.houses[t];if(SV.lum)delete SV.lum[t];if(SV.lumG)delete SV.lumG[t];return n}
+function m2Sell(h){if(!h||!SV.own.H.includes(h.type)){toast('Cette maison n’est pas à toi');return}const pts=m2Refund(h),lot=h.lot!=null;
+  m2Open(lot?'Vendre maison et terrain':'Vendre '+h.name,`<p>Tu récupères <b>${pts} points</b>.</p><p>Tous tes meubles, objets, malles et le jardin vont dans ton sac (ils ne prennent pas de place).</p><p>Cette maison${lot?' et son terrain':''} ne sera plus à toi.</p><div class="ch"><button class="red" data-a="ok">Oui, vendre</button><button data-a="no">Non, garder</button></div>`,
+    a=>{if(a.a==='no'){m2Close();return}if(a.a!=='ok')return;m2Close();m2DoSell(h,pts)})}
+function m2DoSell(h,pts){const t=h.type;if(inRoom&&inRoom.h===h)exitHouse();if(typeof TRM!=='undefined')TRM.hidden=true;
+  const n=m2Stash(t);const i=SV.own.H.indexOf(t);if(i>=0)SV.own.H.splice(i,1);jardBuild(t);
+  if(h.lot!=null&&typeof LOTS!=='undefined'){const L=LOTS.list[h.lot];delete SV.lots[h.lot];try{lotClear(L)}catch(e){}h.door=new V3(1e5,0,1e5);lotSign(L)}
+  if(h.room)hReset(h);addPts(pts);save();showPts();refreshSigns();if(typeof bagBadge==='function')bagBadge();
+  toast(`Vendu ! +${pts} pts.`+(n?` ${n} objet${n>1?'s':''} rangé${n>1?'s':''} dans ton sac.`:''));const v=pl.position;PA.burst(v.x,v.y+1.4,v.z,50,2,{c:()=>hueC(Math.random()),s:.08,life:1,h:1})}
+/* revendre un terrain sans maison */
+CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||typeof LOTS==='undefined'||(typeof LUI!=='undefined'&&LUI.L))return [];for(const L of LOTS.list){const s=SV.lots[L.i];if(!s||s.cfg)continue;if(Math.hypot(pl.position.x-L.signW.x,pl.position.z-L.signW.z)>2.6)continue;
+  const pts=s.lp!=null?s.lp:L.price;return [{label:`Revendre le terrain (+${pts} pts)`,prio:2,fn:()=>m2Open('Revendre le terrain',`<p>Tu récupères <b>${pts} points</b> et le terrain n°${L.i+1} ne sera plus à toi.</p><div class="ch"><button class="red" data-a="ok">Oui, revendre</button><button data-a="no">Non</button></div>`,
+    a=>{m2Close();if(a.a!=='ok')return;delete SV.lots[L.i];addPts(pts);save();showPts();lotSign(L);toast('Terrain revendu : +'+pts+' pts')})}]}return []});
+
+/* ---------- 2. fenêtre de la maison : Placer un objet · Ma penderie · Travaux ---------- */
+{const _uh=updateHouseBar;updateHouseBar=function(){_uh();const b=$('houseBar');if(!(inRoom&&!inRoom.h.shop&&ownsHouse(inRoom.h.type))||!$('hbObj'))return;
+  const t=document.createElement('button');t.id='hbTrav';t.textContent='Travaux de la maison';t.style.background='#c8843a';b.appendChild(t);
+  t.onclick=e=>{e.stopPropagation();if(!TRM.hidden){TRM.hidden=true;return}travMenu();toast('Place-toi où tu veux le mur, la porte ou l’escalier, puis choisis.')}}}
+/* dans le menu Travaux : vendre */
+{const _tm=travMenu;travMenu=function(){_tm();if(TRM.hidden||!inRoom)return;const h=inRoom.h;if(!SV.own.H.includes(h.type))return;const x=TRM.querySelector('[data-t="x"]');const b=document.createElement('button');b.dataset.t='sell';
+  b.textContent=(h.lot!=null?'💰 Vendre maison et terrain':'💰 Vendre la maison')+' (+'+m2Refund(h)+' pts)';TRM.insertBefore(b,x)}}
+TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="sell"]');if(!b)return;e.stopImmediatePropagation();TRM.hidden=true;if(inRoom)m2Sell(inRoom.h)},true);
+
+/* ---------- 3. murs et sols : couleurs + textures ---------- */
+const M2WT=[['Peinture','plaster'],['Rayures','stripes'],['Pois','dotsw'],['Briques','brick'],['Lambris','siding'],['Carrelage','tiles'],['Pierre','stone'],['Bois','wood']];
+const M2FT=[['Parquet','planks'],['Bois','wood'],['Carrelage','tiles'],['Pierre','stone'],['Pavés','cobble'],['Moquette','fabric'],['Sable','sand']];
+const M2WC=TRAV.cols.concat([0xf4c8c0,0xcfe0c9,0xc8d8f0,0xf6e6a0,0x9ad0c0,0xd8a0c0,0x8a7ab8,0x6a8ab8,0xc8935a,0x8a8a96,0x4a4a5a]);
+const M2FC=[0xc8935a,0xa8733a,0x8a5a3a,0x6b4a34,0xe8d8c0,0xffffff,0xd8d8e0,0x9a9aa6,0x4a4a5a,0xf4c8c0,0xc8d8f0,0xcfe0c9,0xffd6e0,0xeadcff,0x5a4a7a,0x2f7a6a];
+function m2Deco(h,tab){if(!inRoom||inRoom.h!==h)return;const p=travStart(h),lv=curLv(),R=h.room,fl=R.fl||1;tab=tab||M2.decoTab||'m';M2.decoTab=tab;
+  const wc=p.wc[lv]!=null?p.wc[lv]:p.wc[0],wt=(p.wt&&p.wt[lv])||'',fc=p.fc&&p.fc[lv]!=null?p.fc[lv]:null,ft=(p.ft&&p.ft[lv])||'planks';
+  const lvN=['rez-de-chaussée','1er étage','2e étage','3e étage','4e étage'][lv]||'étage';
+  let html=`<div class="ch" style="margin:0 0 10px"><button data-tab="m" aria-pressed="${tab==='m'}">🧱 Murs</button><button data-tab="s" aria-pressed="${tab==='s'}">🟫 Sol</button></div><p>Étage : <b>${lvN}</b>${fl>1?' (monte ou descends pour changer un autre étage)':''}</p>`;
+  if(tab==='m')html+=`<div class="row"><b>Texture des murs</b><div class="ch">${M2WT.map(([n,k])=>`<button data-wt="${k}" aria-pressed="${wt===k}">${n}</button>`).join('')}</div></div><div class="row"><b>Couleur des murs</b><div class="ch">${M2WC.map(c=>m2Sw('wc',c,c===wc)).join('')}</div></div>`;
+  else html+=`<div class="row"><b>Sol</b><div class="ch">${M2FT.map(([n,k])=>`<button data-ft="${k}" aria-pressed="${ft===k}">${n}</button>`).join('')}</div></div><div class="row"><b>Couleur du sol</b><div class="ch">${M2FC.map(c=>m2Sw('fc',c,c===fc)).join('')}</div></div>`;
+  m2Open('Murs et sols',html,a=>{if(a.tab){m2Deco(h,a.tab);return}const p=travStart(h),lv=curLv(),arr=k=>p[k]||(p[k]=[]);
+    if(a.wt){arr('wt')[lv]=a.wt;p.inC=1}else if(a.ft)arr('ft')[lv]=a.ft;else if(a.k==='wc'){p.wc[lv]=+a.v;for(let k=0;k<lv;k++)if(p.wc[k]==null)p.wc[k]=p.wc[0];p.inC=1}else if(a.k==='fc')arr('fc')[lv]=+a.v;else return;
+    travRebuild(h);m2Deco(h,tab)})}
+
+/* ---------- 4. portes qu'on ferme / ouvre ---------- */
+const m2DoorKey=d=>[d.lv,d.axis,d.c,d.dc].join('|');
+function m2DoorSet(R,d,open,now){d.open=open;const lv=d.lv;if(!open&&!d.col){const b=R.base;d.col=d.axis==='x'?{t:'b',x:b.x+d.dc,z:b.z+d.c,hx:d.dw/2,hz:.1,c:1,s:0,area:R.area,lv}:{t:'b',x:b.x+d.c,z:b.z+d.dc,hx:.1,hz:d.dw/2,c:1,s:0,area:R.area,lv};COL.push(d.col)}
+  if(open&&d.col){const k=COL.indexOf(d.col);if(k>=0)COL.splice(k,1);d.col=null}if(now){d.a=open?-1.4:0;d.leaf.rotation.y=d.a}}
+{const _b=buildRoom;buildRoom=function(h){const had=h.room,R=_b(h);if(!had&&R&&R.doors){const s=hData(h.type),dz=(s&&s.dz)||[];R.doors.forEach(d=>{if(dz.includes(m2DoorKey(d)))m2DoorSet(R,d,false,true)})}return R}}
+function m2DoorNear(){if(!inRoom)return null;const R=inRoom.room,lv=curLv(),px=pl.position.x-R.base.x,pz=pl.position.z-R.base.z;let best=null,bd=1.4;
+  (R.doors||[]).forEach(d=>{if(d.lv!==lv)return;const x=d.axis==='x'?d.dc:d.c,z=d.axis==='x'?d.c:d.dc,dd=Math.hypot(px-x,pz-z);if(dd<bd){bd=dd;best=d}});return best}
+CTXP.push(()=>{if(!inRoom||FRIDE.on||place)return [];const d=m2DoorNear();if(!d)return [];return [{label:d.open?'🚪 Fermer la porte':'🚪 Ouvrir la porte',prio:5,fn:()=>{const R=inRoom.room;m2DoorSet(R,d,!d.open,false);
+  if(ownsHouse(inRoom.h.type)){const s=SV.houses[inRoom.h.type]||(SV.houses[inRoom.h.type]={items:[]}),k=m2DoorKey(d);s.dz=(s.dz||[]).filter(q=>q!==k);if(!d.open)s.dz.push(k);save()}try{SFX.play('click')}catch(e){}}}]});
+VILLAGE.anim.push((t)=>{if(!inRoom||!inRoom.room.doors)return;const dt=Math.min(.05,t-(M2.dt||t));M2.dt=t;inRoom.room.doors.forEach(d=>{const to=d.open?-1.4:0;if(Math.abs(d.a-to)>.001){d.a+=(to-d.a)*Math.min(1,dt*9+.02);d.leaf.rotation.y=d.a}})});
+
+/* ---------- 5. couleur des objets posés ---------- */
+const M2OC=[0xffffff,0xf4e6c8,0xc8935a,0x8a5a3a,0x3a3a4a,0xe2384a,0xff8ac0,0xffd6e0,0xff8a3a,0xffd23a,0x9ad04a,0x2f9a5a,0x9ad0c0,0x3a8ae0,0x3346c8,0x9a5cff,0xeadcff,0xb8b8c0];
+function m2ColorPick(it,done){m2Open('Couleur : '+FURN[it.id][0],`<div class="row"><b>Choisis une couleur</b><div class="ch">${M2OC.map(c=>m2Sw('c',c,c===it.c)).join('')}</div></div><div class="ch"><button data-k="o">Couleurs d’origine</button></div>`,
+  a=>{if(a.k==='c')furnColor(it,+a.v);else if(a.k==='o')furnColor(it,null);else return;done()})}
+function m2NearItem(){if(!inRoom||!ownsHouse(inRoom.h.type))return null;const R=inRoom.room,lv=curLv();let best=null,bd=1.3;R.items.forEach(it=>{if(it.lv!==lv)return;const w=R.g.localToWorld(new V3(it.x,0,it.z));const d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=it}});return best}
+CTXP.push(()=>{if(aiming||FRIDE.on||place)return [];const it=m2NearItem();if(!it)return [];return [{label:'🎨 Couleur de l’objet',prio:2,fn:()=>{const R=inRoom.room;m2ColorPick(it,()=>persistRoom(R))}}]});
+
+/* ---------- 6. Nova toujours dans la maison ---------- */
+function m2Blocked(x,z,area,lv,r=.3){for(const o of COL){if(o.area!==area||(o.lv!=null&&o.lv!==lv))continue;if(o.t==='c'){if(Math.hypot(x-o.x,z-o.z)<o.r+r)return true}
+  else{const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;if(Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r)return true}}return false}
+function m2InRoom(R,x,z,m=.3){const lx=x-R.base.x,lz=z-R.base.z;return R.round?Math.hypot(lx,lz)<R.round-m:Math.abs(lx)<R.w/2-m&&Math.abs(lz)<R.d/2-m}
+function m2Unstick(){if(!inRoom)return;const R=inRoom.room,lv=curLv(),p=pl.position;if(!m2Blocked(p.x,p.z,R.area,lv))return;
+  for(let rad=.25;rad<5;rad+=.25)for(let k=0;k<16;k++){const a=k/16*TAU,x=p.x+Math.sin(a)*rad,z=p.z+Math.cos(a)*rad;if(m2InRoom(R,x,z,.35)&&!m2Blocked(x,z,R.area,lv)){p.x=x;p.z=z;camT.x=x;camT.z=z;return}}}
+{const _cp=confirmPlace;confirmPlace=function(){_cp.apply(this,arguments);m2Unstick()}}
+/* un clic sur « Poser » passe par l'écouteur d'origine (posé avant) : on vérifie juste après */
+$('pOk').addEventListener('click',()=>setTimeout(m2Unstick,0));
+VILLAGE.anim.push(()=>{if(!inRoom||inRoom.h.shop||FRIDE.on)return;const R=inRoom.room,p=pl.position,lx=p.x-R.base.x,lz=p.z-R.base.z;
+  if(R.round){const m=R.round-.3,d=Math.hypot(lx,lz);if(d>m){p.x=R.base.x+lx*m/d;p.z=R.base.z+lz*m/d}}
+  else{const mx=R.w/2-.3,mz=R.d/2-.3;if(Math.abs(lx)>mx)p.x=R.base.x+clamp(lx,-mx,mx);if(Math.abs(lz)>mz)p.z=R.base.z+clamp(lz,-mz,mz)}});
+
+/* ---------- 7. le jardin de ses maisons ---------- */
+const JARD={g:{},jpl:null};
+/* la maison (à moi) dont le jardin est ici, ou null */
+function jardAt(x,z){if(AREA!=='out'||inRoom)return null;for(const h of VILLAGE.houses){if(h.appt||h.shop||!SV.own.H.includes(h.type))continue;
+  if(h.lot!=null&&typeof LOTS!=='undefined'){const L=LOTS.list[h.lot];if(!L||!SV.lots[h.lot]||!SV.lots[h.lot].cfg)continue;const q=L.P.worldToLocal(new V3(x,0,z));if(Math.abs(q.x)<L.lw/2-.7&&Math.abs(q.z)<L.ld/2-.7)return h}
+  else if(h.door&&Math.hypot(x-h.door.x,z-h.door.z)<9)return h}return null}
+function jardData(t){if(SV.own.H.includes(t))return SV.jard[t]||[];const o=typeof hOther==='function'?hOther(t):null;if(!o||!o.j)return [];try{return JSON.parse(o.j)||[]}catch(e){return []}}
+function jardClear(t){const J=JARD.g[t];if(!J)return;J.items.forEach(i=>{if(i.col){const k=COL.indexOf(i.col);if(k>=0)COL.splice(k,1)}freeObj(i.g)});delete JARD.g[t]}
+function jardBuild(t){jardClear(t);const L_=jardData(t);if(!L_.length)return;const J=JARD.g[t]={items:[]};
+  L_.forEach(d=>{if(!FURN[d.id])return;const y=typeof outH==='function'?outH(d.x,d.z):0;const g=G(S,[d.x,y,d.z],[0,(d.r||0)*PI/2,0]);try{FURN[d.id][3](g)}catch(e){return}g.updateMatrixWorld(true);
+    const bb=new THREE.Box3().setFromObject(g),it={id:d.id,x:d.x,z:d.z,r:d.r||0,g,col:null,t};if(bb.max.y-y>.15){it.col={t:'b',x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2,hx:(bb.max.x-bb.min.x)/2,hz:(bb.max.z-bb.min.z)/2,c:1,s:0,area:'out',ht:bb.max.y-y};COL.push(it.col)}
+    if(d.c!=null)try{furnColor(it,d.c)}catch(e){}J.items.push(it)})}
+function jardAll(){const ts=new Set(Object.keys(SV.jard));Object.keys(JARD.g).forEach(t=>ts.add(t));if(typeof HREM!=='undefined')Object.keys(HREM).forEach(t=>ts.add(t));ts.forEach(jardBuild)}
+jardAll();
+function jardSave(t){const J=JARD.g[t];SV.jard[t]=J?J.items.map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r},i.c!=null?{c:i.c}:{})):[];if(!SV.jard[t].length)delete SV.jard[t];save()}
+/* jardin d'un autre joueur reçu en ligne */
+{const _hr=hRemote;hRemote=function(t,v){const oj=HREM[t]?HREM[t].j||'':'',ou=HREM[t]?HREM[t].u:null;_hr(t,v);if(v)HREM[t]=Object.assign(HREM[t]||{},v);if((v?v.j||'':'')!==oj||(v?v.u:null)!==ou)jardBuild(t)}}
+/* poser un objet dans le jardin */
+function jardStart(id){const h=jardAt(pl.position.x,pl.position.z);if(!h){toast('Va dans le jardin d’une de tes maisons pour y poser des objets');return}
+  closeSheet2();const g=G(S);FURN[id][3](g);g.traverse(o=>{if(o.material&&!o.isLineSegments){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.65}});JARD.jpl={id,g,r:0,ok:false,h};$('placeHud').hidden=false;$('acts').hidden=true}
+function jardCancel(){const J=JARD.jpl;if(!J)return;freeObj(J.g);JARD.jpl=null;$('placeHud').hidden=true;$('acts').hidden=false}
+function jardOk(){const J=JARD.jpl;if(!J)return;if(!J.ok){toast(J.why||'Pas ici');return}const t=J.h.type,x=J.g.position.x,z=J.g.position.z,id=J.id,r=J.r;jardCancel();
+  if(!CHEAT())SV.inv[id]=Math.max(0,(SV.inv[id]||0)-1);const L_=SV.jard[t]||(SV.jard[t]=[]);L_.push({id,x,z,r});save();jardBuild(t);
+  PA.burst(x,.6,z,24,1.4,{c:()=>hueC(Math.random()),s:.07,life:.7,h:1});toast(`${FURN[id][0]} posé dans le jardin !`)}
+['pOk','pNo','pRot'].forEach(k=>$(k).addEventListener('click',e=>{const J=JARD.jpl;if(!J)return;e.stopImmediatePropagation();if(k==='pOk')jardOk();else if(k==='pNo')jardCancel();else J.r=((Math.round(J.r*3)+1)%12)/3},true));
+VILLAGE.anim.push(()=>{const J=JARD.jpl;if(!J)return;if(inRoom||AREA!=='out'||RIDE.on){jardCancel();return}const f=new V3(Math.sin(yaw),0,Math.cos(yaw));const w=pl.position.clone().addScaledVector(f,1.9);
+  const x=Math.round(w.x*4)/4,z=Math.round(w.z*4)/4,y=typeof outH==='function'?outH(x,z):0;J.g.position.set(x,y,z);J.g.rotation.y=J.r*PI/2;J.g.updateMatrixWorld(true);
+  const bb=new THREE.Box3().setFromObject(J.g),hx=(bb.max.x-bb.min.x)/2,hz=(bb.max.z-bb.min.z)/2,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
+  const inG=[[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>jardAt(cx+a*hx,cz+b*hz)===J.h),hit=m2Blocked(cx,cz,'out',undefined,0)||COL.some(o=>o.area==='out'&&o.t==='b'&&Math.abs(cx-o.x)<hx+o.hx-.05&&Math.abs(cz-o.z)<hz+o.hz-.05&&o.c===1);
+  J.ok=inG&&!hit;J.why=!inG?'Reste dans ton jardin':'Il y a déjà quelque chose ici';const op=J.ok?.65:.3;J.g.traverse(o=>{if(o.material&&o.material.transparent)o.material.opacity=op})});
+/* « Placer » du menu Objets : dans le jardin quand on y est */
+{const _sp=startPlace;startPlace=function(id){if(!inRoom&&jardAt(pl.position.x,pl.position.z))return jardStart(id);return _sp(id)}}
+{const _rb=renderBuy2;renderBuy2=function(){_rb();if(inRoom||!sel2||sel2.k!=='F'||!jardAt(pl.position.x,pl.position.z))return;const b=$('buyBar2').querySelector('[data-place]');if(b){b.disabled=!(CHEAT()||(SV.inv[sel2.i]||0)>0);b.textContent='Placer au jardin'}}}
+function jardNear(r=1.4){let best=null,bd=r;Object.keys(JARD.g).forEach(t=>{if(!SV.own.H.includes(t))return;JARD.g[t].items.forEach(i=>{const d=Math.hypot(i.g.position.x-pl.position.x,i.g.position.z-pl.position.z);if(d<bd){bd=d;best=i}})});return best}
+CTXP.push(()=>{if(inRoom||AREA!=='out'||FRIDE.on||RIDE.on||JARD.jpl)return [];const out=[],h=jardAt(pl.position.x,pl.position.z);
+  if(h)out.push({label:'🪴 Placer un objet au jardin',prio:1,fn:()=>openSheet2(FCAT[0])});const it=jardNear();if(!it)return out;
+  out.push({label:'Ranger l’objet du jardin',prio:3,fn:()=>{const J=JARD.g[it.t];J.items.splice(J.items.indexOf(it),1);if(it.col){const k=COL.indexOf(it.col);if(k>=0)COL.splice(k,1)}freeObj(it.g);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;jardSave(it.t);toast(FURN[it.id][0]+' rangé dans ton sac')}});
+  out.push({label:'🎨 Couleur de l’objet',prio:2,fn:()=>m2ColorPick(it,()=>jardSave(it.t))});
+  const u=typeof FUSE!=='undefined'&&FUSE.find(f=>f[0].test(FURN[it.id][0]));if(u&&u[1]==='fseat'&&!/^(Télévision|Console|Meuble TV)/.test(FURN[it.id][0])){const fd=furnTop(it.id),y=fd.h<.62?fd.h:clamp(fd.h*.47,.38,.55),g=it.g;
+    out.push({label:'S’asseoir',prio:4,fn:()=>{const n=fd.w>=1.1?clamp(Math.floor(fd.w/.6),2,4):1,sx=seatPick(g,n,fd.w-.2,y,.04);if(sx==null){toast('Toutes les places sont prises !');return}const st=g.localToWorld(new V3(sx,0,Math.max(fd.d/2+.45,.8)));seatBegin('fseat',()=>g.localToWorld(new V3(sx,y,.04)),()=>yawOf(g),{x:st.x,y:st.y,z:st.z},'Se lever')}})}
+  return out});
+
+/* ---------- 8. plantes plus réalistes ---------- */
+const M2L={};/* formes de feuilles (gardées) */
+function m2Leaf(k,len,wid,split){if(M2L[k])return M2L[k];const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(wid*1.1,len*.15,wid*.9,len*.75,0,len);s.bezierCurveTo(-wid*.9,len*.75,-wid*1.1,len*.15,0,0);
+  if(split)for(let i=0;i<3;i++)[-1,1].forEach(sd=>{const y=len*(.3+i*.18),hp=new THREE.Path();hp.absellipse(sd*wid*.5,y,wid*.12,len*.035,0,TAU,false,sd*.5);s.holes.push(hp)});
+  const g=new THREE.ShapeGeometry(s,6);return M2L[k]=g}
+const leafM=c=>tm(c,null,{side:THREE.DoubleSide});
+/* rassemble les morceaux d'un groupe temporaire en un seul maillage par couleur (moins d'objets à dessiner sur téléphone) */
+function m2Bake(g,tmp){tmp.updateMatrixWorld(true);const by={};tmp.traverse(o=>{if(!o.isMesh)return;const c=o.userData.c;(by[c]||(by[c]=[])).push([o.geometry.clone(),o.matrixWorld.clone()])});
+  Object.keys(by).forEach(c=>{const m=new THREE.Mesh(mergeG(by[c]),leafM(+c));m.castShadow=true;m.receiveShadow=true;g.add(m)})}
+function m2L(par,c,geo,p,r,s){const m=new THREE.Mesh(geo);m.userData.c=c;m.position.set(...p);m.rotation.set(...(r||[0,0,0]));if(s)m.scale.set(...s);par.add(m);return m}
+/* pot en terre cuite avec rebord et terreau */
+function m2Pot(g,r,h,c=0xc8643a,y0=0){fc(g,r,r*.75,h,tm(c,null),0,y0+h/2,0,20);fc(g,r*1.08,r*1.04,h*.16,tm(new THREE.Color(c).multiplyScalar(.9).getHex(),null),0,y0+h*.92,0,20,.004);fc(g,r*.96,r*.96,.02,PLAIN(0x4a3426),0,y0+h*.97,0,18,0)}
+/* tige courbe vers un point, puis une feuille au bout */
+function m2Stem(tmp,c,from,to,r=.012){const mid=new V3((from[0]+to[0])/2,Math.max(from[1],to[1])+.05,(from[2]+to[2])/2);const cv=new THREE.QuadraticBezierCurve3(new V3(...from),mid,new V3(...to));const m=new THREE.Mesh(new THREE.TubeGeometry(cv,6,r,5));m.userData.c=c;tmp.add(m)}
+const PLX={
+ cactus(g,big){m2Pot(g,.15,.24);const tmp=new THREE.Group(),c=0x3f8f4a;const rib=(geo)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),k=1+.13*Math.cos(a*8);p.setX(i,x*k);p.setZ(i,z*k)}geo.computeVertexNormals();return geo};
+   m2L(tmp,c,rib(new THREE.CapsuleGeometry(.085,.36,8,24)),[0,.5,0]);m2L(tmp,c,rib(new THREE.CapsuleGeometry(.045,.13,6,16)),[.11,.55,0],[0,0,0]);m2L(tmp,c,rib(new THREE.CapsuleGeometry(.04,.1,6,16)),[-.1,.47,0]);
+   m2L(tmp,c,new THREE.CylinderGeometry(.03,.03,.08,8),[.08,.48,0],[0,0,PI/2]);m2L(tmp,c,new THREE.CylinderGeometry(.028,.028,.07,8),[-.07,.42,0],[0,0,PI/2]);
+   for(let i=0;i<26;i++){const a=i*2.4,y=.3+(i%9)*.05;m2L(tmp,0xfff6dc,new THREE.ConeGeometry(.006,.035,3),[Math.cos(a)*.095,y,Math.sin(a)*.095],[0,-a,-PI/2])}m2Bake(g,tmp);
+   [0,1.2,2.4].forEach(a=>fs(g,.025,PLAIN(0xff6a9a),Math.cos(a)*.03,.74,Math.sin(a)*.03,0));fs(g,.018,PLAIN(0xffd23a),0,.76,0,0)},
+ barrel(g){m2Pot(g,.17,.2,0xc8644a);const tmp=new THREE.Group();const geo=new THREE.SphereGeometry(.15,24,14);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=1+.1*Math.cos(Math.atan2(z,x)*12);p.setX(i,x*k);p.setZ(i,z*k);p.setY(i,p.getY(i)*1.15)}geo.computeVertexNormals();
+   m2L(tmp,0x4a9a4a,geo,[0,.33,0]);for(let i=0;i<30;i++){const a=i*2.4,b=.3+(i%6)*.2;m2L(tmp,0xfff6dc,new THREE.ConeGeometry(.005,.03,3),[Math.cos(a)*Math.sin(b*1.4)*.16,.33+Math.cos(b*1.4)*.16,Math.sin(a)*Math.sin(b*1.4)*.16],[Math.cos(a)*1.2,0,Math.sin(a)*1.2])}
+   m2L(tmp,0x3f8f4a,new THREE.CapsuleGeometry(.05,.18,6,14),[.13,.44,.04],[0,0,-.25]);m2Bake(g,tmp);for(let i=0;i<5;i++)fs(g,.03,PLAIN(i%2?0xffd23a:0xff8a3a),Math.cos(i*1.26)*.05,.5,Math.sin(i*1.26)*.05,0)},
+ monstera(g,v){m2Pot(g,.22,.38,v?0xfff6ea:0xe8e0d8);const tmp=new THREE.Group(),lf=m2Leaf('mon',.42,.3,true),n=v?8:10;
+   for(let i=0;i<n;i++){const a=i/n*TAU+(i%2)*.3,r=.18+(i%3)*.08,y=.75+(i%4)*.13,tx=Math.cos(a)*r,tz=Math.sin(a)*r;m2Stem(tmp,0x3a7a3a,[0,.36,0],[tx,y,tz]);
+     const holder=new THREE.Group();holder.position.set(tx,y,tz);holder.rotation.y=-a+PI/2;tmp.add(holder);m2L(holder,i%3?0x2f7f3f:0x3a944a,lf,[0,0,0],[-.9-(i%3)*.25,0,0])}m2Bake(g,tmp)},
+ ficus(g){m2Pot(g,.24,.42,0xd8a05a);tube(g,[[0,.4,0],[.04,.8,0],[-.03,1.15,.02],[.02,1.4,0]],.035,tm(0x7a5a44,'bark'));const tmp=new THREE.Group(),lf=m2Leaf('fic',.15,.06);
+   [[0,1.45,0,.32],[.2,1.2,.08,.24],[-.18,1.05,-.05,.22],[.05,.9,-.16,.2]].forEach(([x,y,z,r],j)=>{for(let i=0;i<34;i++){const u=Math.acos(1-2*((i+.5)/34)),a=i*2.39996;const px=x+Math.sin(u)*Math.cos(a)*r,py=y+Math.cos(u)*r*.8,pz=z+Math.sin(u)*Math.sin(a)*r;
+     m2L(tmp,(i+j)%3?0x3a8a3a:0x56a84a,lf,[px,py,pz],[-.6+Math.cos(u)*.8,-a,Math.sin(a*3)*.5])}});m2Bake(g,tmp)},
+ bonsai(g,v){fb(g,v?.45:.5,.1,.3,v?tm(0x3a3a4a,null):PLAIN(0x3a6ad8),0,.05,0,.02);fb(g,(v?.45:.5)-.04,.02,.26,PLAIN(0x4a3426),0,.1,0,.01,0);
+   tube(g,[[0,.1,0],[.07,.2,0],[-.04,.33,.02],[.09,.46,0],[.02,.55,0]],.032,tm(0x6a4a34,'bark'));tube(g,[[-.03,.3,.02],[-.14,.38,.04],[-.2,.42,0]],.016,tm(0x6a4a34,'bark'));
+   const tmp=new THREE.Group(),lf=m2Leaf('bon',.05,.02);[[.04,.58,0,.15],[-.19,.45,0,.1],[.16,.45,.03,.09]].forEach(([x,y,z,r])=>{for(let i=0;i<40;i++){const a=i*2.39996,rr=Math.sqrt((i+.5)/40)*r;m2L(tmp,i%3?0x3f8a3f:0x5aa04a,lf,[x+Math.cos(a)*rr,y+Math.sin(i*1.7)*.025,z+Math.sin(a)*rr*.7],[-PI/2+Math.sin(i)*.4,a,0])}});m2Bake(g,tmp)},
+ sunflowers(g){m2Pot(g,.17,.28,0x3a8ae0);const tmp=new THREE.Group(),lf=m2Leaf('sfl',.16,.1),pe=m2Leaf('sfp',.08,.025);
+   [[-.08,.95,0],[.05,1.05,.03],[.1,.85,-.05]].forEach(([x,y,z],j)=>{m2L(tmp,0x4a9a3a,new THREE.CylinderGeometry(.011,.014,y-.25,6),[x*.6,(y+.25)/2,z*.6]);
+     [.45,.65].forEach((h,k)=>m2L(tmp,0x4a9a3a,lf,[x*.6,h+j*.05,z*.6],[-1.1,k*PI+j,0]));
+     const f=new THREE.Group();f.position.set(x,y,z+.02);f.rotation.x=-.25;tmp.add(f);for(let i=0;i<16;i++){const a=i/16*TAU;m2L(f,i%2?0xffd23a:0xffc21a,pe,[Math.cos(a)*.045,Math.sin(a)*.045,0],[0,0,a-PI/2])}
+     m2L(f,0x5a3a2a,new THREE.CylinderGeometry(.045,.045,.025,16),[0,0,.012],[PI/2,0,0])});m2Bake(g,tmp)},
+ palm(g){m2Pot(g,.25,.4,0xe8dcc8);const tmp=new THREE.Group();for(let i=0;i<9;i++){const y=.4+i*.135,x=Math.sin(i*.35)*.06;m2L(tmp,i%2?0x9a7a4a:0x8a6a3a,new THREE.CylinderGeometry(.045,.055,.13,10),[x,y,0])}
+   const lf=m2Leaf('plm',.2,.025);for(let f=0;f<8;f++){const a=f/8*TAU+.2,fr=new THREE.Group();fr.position.set(.07,1.6,0);fr.rotation.y=a;tmp.add(fr);const n=14;
+     for(let i=0;i<n;i++){const u=i/n,px=.1+u*.75,py=Math.sin(u*PI*.8)*.22-u*u*.35;m2L(fr,0x3f7a3a,new THREE.BoxGeometry(.06,.012,.012),[px,py,0],[0,0,Math.cos(u*PI)*.6-.3]);[-1,1].forEach(sd=>m2L(fr,f%2?0x4a9a4a:0x3f8a3f,lf,[px,py,sd*.005],[sd*1.2,0,-PI/2+sd*.0+.3+u*.6],[1,1-u*.5,1]))}}
+   m2Bake(g,tmp)},
+ tulips(g){fb(g,.9,.25,.3,WOOD(0xc8935a),0,.13,0,.02);fb(g,.84,.02,.24,PLAIN(0x4a3426),0,.25,0,.01,0);const tmp=new THREE.Group(),lf=m2Leaf('tul',.22,.04),pt=new THREE.SphereGeometry(.03,10,8,0,TAU,0,PI*.62);
+   for(let i=0;i<9;i++){const x=-.38+i*.095,z=Math.sin(i*2.1)*.05,h=.3+(i%3)*.05,c=[0xe2384a,0xffd23a,0xff8ac0,0x9a5cff,0xff8a3a][i%5];m2L(tmp,0x4a9a3a,new THREE.CylinderGeometry(.006,.008,h,5),[x,.25+h/2,z]);
+     m2L(tmp,0x56a84a,lf,[x,.26,z],[-.25,i,.15]);for(let k=0;k<3;k++){const a=k/3*TAU;m2L(tmp,c,pt,[x+Math.cos(a)*.012,.25+h+.03,z+Math.sin(a)*.012],[PI+Math.cos(a)*.25,0,Math.sin(a)*.25],[1,1.6,.7])}}m2Bake(g,tmp)},
+ fern(g){fc(g,.003,.003,.55,PLAIN(0x3a3046),0,1.93,0,4,0);[0,1,2].forEach(k=>{const a=k/3*TAU;const cv=new THREE.LineCurve3(new V3(0,1.75,0),new V3(Math.cos(a)*.16,1.6,Math.sin(a)*.16));FM(new THREE.TubeGeometry(cv,1,.004,4),PLAIN(0x8a6a4a),g,null,null,0)});
+   m2Pot(g,.18,.18,0xd8b078,1.47);const tmp=new THREE.Group(),lf=m2Leaf('frn',.05,.014);
+   for(let f=0;f<12;f++){const a=f/12*TAU,fr=new THREE.Group();fr.position.set(Math.cos(a)*.1,1.64,Math.sin(a)*.1);fr.rotation.y=-a;tmp.add(fr);const n=12;
+     for(let i=0;i<n;i++){const u=i/n,px=u*.45,py=.06-u*u*.5;m2L(fr,0x3f7a3a,new THREE.BoxGeometry(.04,.008,.008),[px,py,0],[0,0,-u*1.6]);[-1,1].forEach(sd=>m2L(fr,f%2?0x5aa44a:0x4a9a4a,lf,[px,py,sd*.004],[sd*1.3,0,-PI/2-u*.9],[1,1.1-u*.6,1]))}}
+   m2Bake(g,tmp)}};
+{const P_=(i,n,fn)=>{if(FURN[i]&&FURN[i][0]===n)FURN[i][3]=fn};
+ P_(51,'Cactus',g=>PLX.cactus(g));P_(52,'Monstera',g=>PLX.monstera(g,0));P_(53,'Grande plante',g=>PLX.ficus(g));P_(54,'Bonsaï',g=>PLX.bonsai(g,0));P_(55,'Pot de tournesols',g=>PLX.sunflowers(g));
+ P_(127,'Monstera',g=>PLX.monstera(g,1));P_(128,'Cactus en pot',g=>PLX.barrel(g));P_(129,'Bonsaï',g=>PLX.bonsai(g,1));P_(130,'Palmier en pot',g=>PLX.palm(g));P_(131,'Jardinière de tulipes',g=>PLX.tulips(g));P_(132,'Fougère suspendue',g=>PLX.fern(g));
+ /* vignettes de la boutique : refaites avec les nouvelles plantes */[51,52,53,54,55,127,128,129,130,131,132].forEach(i=>{try{if(typeof THUMB!=='undefined')delete THUMB['F:'+i]}catch(e){}})}
+
+/* ---------- 9. chaudron magique : potions ---------- */
+const MAGI={'Poudre d’étoile':['✨',15],'Plume de licorne':['🪶',20],'Larme de lune':['💧',12]};
+const POTS=[['Potion de vol','vol',['Tournesol','Plume de licorne'],'🪽'],['Potion géante','geant',['Citrouille','Larme de lune'],'🧪'],['Potion minuscule','mini',['Laitue','Larme de lune'],'🧪'],
+  ['Potion de vitesse','vitesse',['Carotte','Pot de miel'],'⚡'],['Potion de super saut','saut',['Fraise','Confiture'],'🦘'],['Potion scintillante','etoiles',['Tomate','Poudre d’étoile'],'✨'],
+  ['Potion pétillante','pet',['Radis','Maïs'],'💨'],['Potion de chance','x2',['Pastèque','Poudre d’étoile'],'🍀'],['Potion du jardinier','pousse',['Fleur arc-en-ciel','Plume de licorne'],'🌱']];
+function POTV(n){const p=POTS.find(q=>q[0]===n);if(p)return {sell:25,give:40,fx:p[1],ico:'🧪',drink:1,dur:45};const m=MAGI[n];if(m)return {sell:Math.round(m[1]*.5),give:Math.round(m[1]*.8),ico:m[0],noeat:1};return null}
+/* ingrédients magiques en vente : stand de fleurs et supérette du marché */
+{const _sg=stallGoods;stallGoods=function(st){const L=_sg(st);if(st.kind==='fleurs'||st.kind==='mall')Object.keys(MAGI).forEach(n=>L.push([n,st.kind==='mall'?MAGI[n][1]+5:MAGI[n][1]]));return L}}
+const CHAUD=FURN.map((f,i)=>f[0]==='Chaudron magique'?i:-1).filter(i=>i>=0);
+function m2Potions(where){const v=where.clone();const row=p=>{const ok=p[2].every(n=>(SV.bag[n]||0)>0);return `<div class="pot"><i>${p[3]}</i><div><b>${p[0]}</b>${typeof fxTag==='function'?fxTag(p[1]):''}<span>${p[2].map(n=>`<b class="${(SV.bag[n]||0)>0?'ok':'no'}">${(SV.bag[n]||0)>0?'✔':'✖'} ${esc(n)}</b>`).join(' + ')}</span></div><button class="go" data-p="${esc(p[0])}"${ok?'':' disabled'}>Préparer</button></div>`};
+  m2Open('🧪 Chaudron magique',`<p>Mets 2 ingrédients de ton sac dans le chaudron : la potion va dans ton sac. Bois-la quand tu veux (effet 45 s) !</p>${POTS.map(row).join('')}<p style="font-size:12.5px;color:#6a6480">Les légumes et fleurs poussent dans ton potager (ou s’achètent au marché). Poudre d’étoile, plume de licorne et larme de lune : au stand de fleurs du marché ou à la supérette. Miel et confiture : stand du miel.</p>`,
+    a=>{if(!a.p)return;const p=POTS.find(q=>q[0]===a.p);if(!p||!p[2].every(n=>(SV.bag[n]||0)>0))return;p[2].forEach(n=>bagTake(n));bagAdd(p[0]);
+      for(let i=0;i<40;i++)setTimeout(()=>PA.emit(v.x+rnd(-.25,.25),v.y+.8,v.z+rnd(-.25,.25),rnd(-.3,.3),1.2+Math.random(),rnd(-.3,.3),{c:hueC(Math.random()),s:.08,life:1,h:2}),i*25);
+      try{SFX.play('coin')}catch(e){}toast(p[3]+' '+p[0]+' prête ! Elle est dans ton sac.');m2Potions(v)})}
+CTXP.push(()=>{if(FRIDE.on||place||JARD.jpl)return [];const P=pl.position;let w=null;
+  if(inRoom&&ownsHouse(inRoom.h.type)){const R=inRoom.room,lv=curLv();for(const it of R.items){if(it.lv!==lv||!CHAUD.includes(it.id))continue;const v=it.g.getWorldPosition(new V3());if(Math.hypot(v.x-P.x,v.z-P.z)<1.6){w=v;break}}}
+  else if(!inRoom){const it=jardNear(1.6);if(it&&CHAUD.includes(it.id))w=it.g.position.clone()}
+  return w?[{label:'🧪 Préparer une potion',prio:6,fn:()=>m2Potions(w)}]:[]});
+
+/* ---------- 10. rejoindre un copain qui est dans une maison ---------- */
+function joinRoom(o){const m=/^room(\d+)$/.exec((o&&o.d&&o.d.i)||'');if(!m)return;const rid=+m[1],d=o.d;
+  if(FRIDE.on||FGM.st||RIDE.on||ACCRO.on||SWIM.game||(typeof CSO!=='undefined'&&CSO.on)){toast('Termine d’abord ce que tu fais');return}if(!CHEATON()&&SV.pts<5){toast('Il faut 5 points pour te téléporter');return}
+  let h=VILLAGE.houses.find(q=>hRid(q)===rid),go=null;if(h)go=()=>enterHouse(h);
+  else if(rid>=400){const id=rid-400,kind={60:'mode',61:'animalerie',62:'coiffeur'}[id],s=kind&&VILLAGE.shops&&VILLAGE.shops.find(q=>q.kind===kind);if(s&&typeof enterShop==='function')go=()=>enterShop(s);else if(id===70&&typeof enterMall==='function')go=()=>enterMall()}
+  if(!go){toast('Impossible de rejoindre '+d.n+' ici');return}addPts(-5);if(aiming)setAim(false);if(inRoom)exitHouse();go();
+  pl.position.set((d.x||0)+.7,d.y||0,(d.z||0)+.3);vy=0;camT.copy(pl.position);if(pet)pet.root.position.set(pl.position.x+.6,pl.position.y,pl.position.z);if(inRoom)m2Unstick();toast('Te voilà avec '+d.n+' !')}

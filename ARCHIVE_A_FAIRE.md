@@ -251,3 +251,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. — AH2 (téléphone plus rapide v164 + on ne traverse plus les murs en courant v165) : validé.
 - 10 déc. — AI1 (sable de la plage et de la carrière qui devenait vert par moments sur téléphone) : corrigé en v166, à valider.
 - 10 déc. : AI1 sable vert par moments sur téléphone (v166), validé.
+- 13 déc. — AJ (suite) bouton « Rejoindre » vers un copain qui est dans une maison → fait en v173 (AK19).

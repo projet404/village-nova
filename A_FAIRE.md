@@ -4,11 +4,15 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AJ** ; la prochaine s’appellera **AK** (puis AL…).
+Codes des listes : liste en cours **AK** ; la prochaine s’appellera **AL** (puis AM…).
+
+## Liste AK (13 déc., demande dans la conversation : maisons)
+Fait en v173 (à valider sur la page Vérifications, AK1 à AK20) : vendre maison/terrain, Travaux dans la fenêtre de la maison, murs et sols (couleurs + textures), rotation 30°, meubles rangés par sorte, couleur des objets, s’asseoir à plusieurs, plus dehors après « Poser », plantes réalistes, chaudron à potions, murs du dessous à l’étage, maison neuve sans murs intérieurs, objets au jardin, escaliers déplacés/gommés, prix terrain + maison, « Fermer » garde le plan, portes à ouvrir/fermer, tour du mage ronde à 4 étages, rejoindre un copain dans une maison, murs sans porte intégrée.
+À surveiller : maisons vendues par les anciens propriétaires de terrains remboursées au prix actuel (plus bas qu’avant) ; un plan déjà modifié de la Tour du mage repart de zéro (nouvelle tour ronde).
 
 ## Liste AJ (13 déc., demande dans la conversation : monde commun à tous les joueurs)
 Fait en v172 (à valider sur la page Vérifications) : AJ1 même heure jour/nuit pour tous (en ligne), AJ2 train au même endroit chez tous, AJ3 maisons, meubles, plans et terrains construits visibles chez les autres (Firebase `monde/maisons`, **règles à recoller**).
-Reste possible ensuite : bouton « Rejoindre » vers un copain qui est dans une maison ; voir le potager / les lumières des maisons des autres ; décider s'il faut libérer les maisons de joueurs qui ne jouent plus (pour l'instant elles restent à eux).
+Reste possible ensuite : voir le potager / les lumières des maisons des autres ; décider s'il faut libérer les maisons de joueurs qui ne jouent plus (pour l'instant elles restent à eux).
 
 ## Liste AI (10 déc., page Vérifications, réponses de 19 h 30 et 19 h 35)
 Fait (à valider sur la page Vérifications) : AI2 (haie/clôture infranchissable en volant près des boutiques Chaussures & Chapeaux et Salon de thé Tilleul) en v167 ; AI2 bis (toits des bâtiments des terrains : Glacier Banquise, autres boutiques, maisons) en v168 ; AI2 ter (survol du pré aux moutons : vaches et moutons ne repoussent plus Nova en vol, clôture du pré) en v169 ; AI2 quater (clôture de la piscine, bordures du mini-golf, clôtures des enclos du parc animalier, obstacles très bas) en v170 ; clôture de la fête foraine en v171. Si un autre bâtiment bloque encore en vol (immeubles, gare, centre commercial…), noter lequel.

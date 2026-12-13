@@ -2,15 +2,18 @@
 /* ===== Quartier des Bâtisseurs (à l'ouest, de l'autre côté des rails) : 10 terrains vierges ;
    on achète un terrain puis on construit sa maison (taille, étages, pièces, murs, toit, porte, volets, extérieur) ===== */
 const LOTS={list:[],street:-165,price:500};SV.lots=SV.lots||{};
-const LOTOPT={size:[['Petite',8,6,600],['Moyenne',10,7,900],['Grande',12,8,1300],['Très grande',14,10,1800],['Manoir',18,12,2600]],fl:[['1 étage',1,0],['2 étages',2,400],['3 étages',3,900]],rooms:[['1 pièce',1,0],['2 pièces',2,60],['3 pièces',3,120],['4 pièces',4,200]],
+/* AK : prix terrain + maison = prix des maisons toutes faites (petite 1 étage = Cabane 400, moyenne 2 étages = Maison 900, grande 2 étages ≈ Grande maison 2000,
+   très grande 2 étages ≈ Tour du mage 3000, manoir 2 étages ≈ Palais 6000) ; étages en plus = +50 % / +100 % du prix de la taille */
+const LOTOPT={size:[['Petite',8,6,250],['Moyenne',10,7,500],['Grande',12,8,1100],['Très grande',14,10,1700],['Manoir',18,12,3700]],fl:[['1 étage',1,0],['2 étages',2,.5],['3 étages',3,1]],rooms:[['1 pièce',1,0],['2 pièces',2,60],['3 pièces',3,120],['4 pièces',4,200]],
  wc:[0xfff3e0,0xf4c8c0,0xcfe0c9,0xc8d8f0,0xf6e6a0,0xe8e0f8],wt:[['Plâtre','plaster',0],['Brique','brick',100],['Bois','siding',60]],roof:[['Pignon','gable',0],['4 pans','hip',40],['Toit plat','flat',0]],
  rc:[0x7a3a2a,0x3a4a6a,0x4a7a4a,0x5a5a6a,0xb8642a],dc:[0x6b4a34,0xd23b4b,0x3a6ad8,0x2f9a5a,0xffd23a],shut:[null,0x2f7a5a,0x3a5a9a,0xd23b4b,0xffffff],
  fence:[['Haie','haie',0],['Clôture blanche','blanche',40]],tree:60,swing:80,bench:30};
 /* lot classes: P = petit (15×14), M = moyen (22×20), G = grand (28×24) */
-const LOTCL={P:{n:'Petit terrain',maxS:2,maxF:1,maxR:2,price:500},M:{n:'Terrain moyen',maxS:3,maxF:2,maxR:3,price:900},G:{n:'Grand terrain',maxS:4,maxF:2,maxR:3,price:1400}};
+const LOTCL={P:{n:'Petit terrain',maxS:2,maxF:1,maxR:2,price:150},M:{n:'Terrain moyen',maxS:3,maxF:2,maxR:3,price:300},G:{n:'Grand terrain',maxS:4,maxF:2,maxR:3,price:500}};
 const lotCl=L=>LOTCL[L.sz||'P'];
 const LOTDEF={size:1,fl:0,rooms:1,wc:0,wt:0,roof:0,rc:0,dc:1,shut:1,fence:0,tree:1,swing:0,bench:1};
-function lotCost(c){const O=LOTOPT;return O.size[c.size][3]+O.fl[c.fl][2]+O.rooms[c.rooms][2]+O.wt[c.wt][2]+O.roof[c.roof][2]+O.fence[c.fence][2]+(c.tree?O.tree:0)+(c.swing?O.swing:0)+(c.bench?O.bench:0)}
+const lotFlCost=c=>Math.round(LOTOPT.size[c.size][3]*LOTOPT.fl[c.fl][2]);
+function lotCost(c){const O=LOTOPT;return O.size[c.size][3]+lotFlCost(c)+O.rooms[c.rooms][2]+O.wt[c.wt][2]+O.roof[c.roof][2]+O.fence[c.fence][2]+(c.tree?O.tree:0)+(c.swing?O.swing:0)+(c.bench?O.bench:0)}
 occ(-196,-64,-133,64);occ(-133,28,-96,36);occ(-196,64,-133,122);occ(-196,-132,-133,-64);
 /* ---------- the district: street, lamps, connection to the town across the rails ---------- */
 {const g=G(S),cob=tm(0xf2e6cc,'cobble');
@@ -54,8 +57,9 @@ function lotBuild_(L,c){lotClear(L);const O=LOTOPT,[,w,d]=O.size[c.size],fl=O.fl
   if(c.swing){const s=G(D,[-L.lw/2+2.4,0,bz-.2],[0,PI/2,0]);[-1,1].forEach(k=>W(.12,2.4,.12,PLAIN(0xd23b4b),s,k*1,1.2,0,0,false));W(2.2,.12,.12,PLAIN(0xd23b4b),s,0,2.4,0,0,false);
     const sw=G(s,[0,2.35,0]);[-.25,.25].forEach(x=>W(.02,1.8,.02,PLAIN(0x9aa0b0),sw,x,-.9,0,0,false));W(.5,.06,.24,PLAIN(0x3a8ae0),sw,0,-1.8,0,0,false);const rec={sw,seat:-1.8,on:false,ang:0,amp:.7};(VILLAGE.swings||(VILLAGE.swings=[])).push(rec);L.swing=rec;VILLAGE.anim.push(t=>{if(L.swing===rec)sw.rotation.x=rec.on?rec.ang:Math.sin(t*1.7+L.i)*.3})}
   /* interior plan for the housing system */const sl=Math.min(4.4,d-2.2),st=fl>1?{x:-w/2+.75,zb:d/2-.9,zt:d/2-.9-sl,w:1.3}:null,st2=fl>2?{x:w/2-.75,zb:d/2-.9,zt:d/2-.9-sl,w:1.3}:null;const parts=[];
-  if(c.rooms>=1){parts.push([0,'z',w*.14,-d/2,d/2,[d/2-1.4]])}if(c.rooms>=2){parts.push([0,'x',-.4,w*.14,w/2,[w*.33]])}if(c.rooms>=3){parts.push([0,'x',-.4,-w/2+1.7,w*.14,[-w*.2]])}
-  if(fl>1)parts.push([1,'x',-.6,-w/2+1.7,fl>2?w/2-1.7:w/2,[w*.18]]);if(fl>2)parts.push([2,'z',0,-d/2,d/2-(sl+1.2),[-d/4]]);
+  /* AK : maison neuve (c.nw) = sans murs intérieurs : on les fait soi-même avec « Travaux de la maison » ; les anciennes gardent leurs pièces */
+  if(!c.nw){if(c.rooms>=1){parts.push([0,'z',w*.14,-d/2,d/2,[d/2-1.4]])}if(c.rooms>=2){parts.push([0,'x',-.4,w*.14,w/2,[w*.33]])}if(c.rooms>=3){parts.push([0,'x',-.4,-w/2+1.7,w*.14,[-w*.2]])}
+  if(fl>1)parts.push([1,'x',-.6,-w/2+1.7,fl>2?w/2-1.7:w/2,[w*.18]]);if(fl>2)parts.push([2,'z',0,-d/2,d/2-(sl+1.2),[-d/4]])}
   PLANS[L.type]={w,d,fl,fc:0xc8935a,wc:[O.wc[c.wc],0xfff3e0,0xe8f0ff],st,sts:st2?[st,st2]:null,parts};
   let h=VILLAGE.houses.find(q=>q.type===L.type);const door=L.W2(0,bz+d/2+1.1);
   if(!h){h={type:L.type,P:L.P,ry:L.ry,door,doorRot:L.ry,price:0,name:'Ma maison (terrain '+(L.i+1)+')',id:VILLAGE.houses.length,sign:L.sign,lot:L.i};VILLAGE.houses.push(h)}
@@ -74,24 +78,24 @@ LOTS.list.forEach(L=>{const s=SV.lots[L.i];if(s&&s.cfg)try{lotBuild(L,s.cfg)}cat
   +'#lotOk{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:46px;padding:0 18px;background:#3346c8;color:#fff;cursor:pointer}#lotOk:disabled{opacity:.45}#lotC{font-weight:800}';document.head.appendChild(st)}
 const LUI={L:null,c:null,old:null};
 function lotFix(L,c){const k=lotCl(L);c.size=Math.min(c.size,k.maxS);c.fl=Math.min(c.fl,k.maxF);if(c.fl>1&&c.size<2)c.fl=1;c.rooms=Math.min(c.rooms,k.maxR);return c}
-function lotOpen(L){const s=SV.lots[L.i]||{};LUI.L=L;LUI.old=s.cfg?Object.assign({},s.cfg):null;LUI.c=lotFix(L,Object.assign({},LOTDEF,s.cfg||{}));$('lotT').textContent=(s.cfg?'Modifier':'Construire')+' ma maison · terrain '+(L.i+1);lotRender();lotBuild(L,LUI.c);$('lotUI').hidden=false;
+function lotOpen(L){const s=SV.lots[L.i]||{};LUI.L=L;LUI.old=s.cfg?Object.assign({},s.cfg):null;LUI.c=lotFix(L,Object.assign({},LOTDEF,s.cfg||{nw:1,rooms:0}));$('lotT').textContent=(s.cfg?'Modifier':'Construire')+' ma maison · terrain '+(L.i+1);lotRender();lotBuild(L,LUI.c);$('lotUI').hidden=false;
   const v=L.W2(0,L.ld/2+3);pl.position.set(v.x,0,v.z);yaw=L.ry+PI;cy=L.ry;cd=Math.max(cd,13);cp=.42}
 function lotRender(){const c=LUI.c,O=LOTOPT,hex=n=>'#'+new THREE.Color(n).getHexString();
   const row=(t,key,arr,lab=a=>a[0])=>`<div class="row"><b>${t}</b><div class="ch">${arr.map((a,i)=>`<button data-k="${key}" data-v="${i}" aria-pressed="${c[key]===i}">${esc(lab(a))}</button>`).join('')}</div></div>`;
   const sw=(t,key,arr)=>`<div class="row"><b>${t}</b><div class="ch">${arr.map((a,i)=>`<button class="sw" data-k="${key}" data-v="${i}" aria-pressed="${c[key]===i}" aria-label="couleur ${i+1}"><i style="background:${a==null?'repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)':hex(a)}"></i></button>`).join('')}</div></div>`;
   const tg=(t,key,p)=>`<button data-t="${key}" aria-pressed="${!!c[key]}">${t} · ${p} pts</button>`;
   const K=lotCl(LUI.L),cut=(arr,n)=>arr.slice(0,n+1);
-  $('lotB').innerHTML=`<p style="font-size:12.5px;color:#6a6480;margin:0 0 8px">${K.n} : maisons jusqu’à « ${O.size[K.maxS][0]} »${K.maxF>1?', 3 étages possibles à partir de la taille « Grande »':''}.</p>`+row('Taille','size',cut(O.size,K.maxS),a=>a[0]+' ('+a[1]+'×'+a[2]+' m) · '+a[3]+' pts')+row('Étages','fl',cut(O.fl,K.maxF),a=>a[0]+(a[2]?' · +'+a[2]:''))+row('Pièces en bas','rooms',cut(O.rooms,K.maxR),a=>a[0])+row('Murs','wt',O.wt,a=>a[0]+(a[2]?' · +'+a[2]:''))+sw('Couleur des murs','wc',O.wc)
+  $('lotB').innerHTML=`<p style="font-size:12.5px;color:#6a6480;margin:0 0 8px">${K.n} : maisons jusqu’à « ${O.size[K.maxS][0]} »${K.maxF>1?', 3 étages possibles à partir de la taille « Grande »':''}.</p>`+row('Taille','size',cut(O.size,K.maxS),a=>a[0]+' ('+a[1]+'×'+a[2]+' m) · '+a[3]+' pts')+row('Étages','fl',cut(O.fl,K.maxF),a=>a[0]+(a[2]?' · +'+Math.round(O.size[c.size][3]*a[2]):''))+(c.nw?'':row('Pièces en bas','rooms',cut(O.rooms,K.maxR),a=>a[0]))+row('Murs','wt',O.wt,a=>a[0]+(a[2]?' · +'+a[2]:''))+sw('Couleur des murs','wc',O.wc)
     +row('Toit','roof',O.roof,a=>a[0])+sw('Couleur du toit','rc',O.rc)+sw('Porte','dc',O.dc)+sw('Volets','shut',O.shut)+row('Clôture','fence',O.fence,a=>a[0])
-    +`<div class="row"><b>Extérieur</b><div class="ch">${tg('Arbre fruitier','tree',O.tree)}${tg('Balançoire','swing',O.swing)}${tg('Banc','bench',O.bench)}</div></div><p style="font-size:12.5px;color:#6a6480;margin:0">Le potager du terrain s’active dès que ta maison est construite.</p>`;
+    +`<div class="row"><b>Extérieur</b><div class="ch">${tg('Arbre fruitier','tree',O.tree)}${tg('Balançoire','swing',O.swing)}${tg('Banc','bench',O.bench)}</div></div><p style="font-size:12.5px;color:#6a6480;margin:0">L’intérieur est une grande pièce sans murs : fais tes pièces avec « Travaux de la maison ». Le potager du terrain s’active dès que ta maison est construite.</p>`;
   const tot=lotCost(c),old=LUI.old?lotCost(LUI.old):0,pay=Math.max(0,tot-old);$('lotC').textContent=LUI.old?(pay?`À payer : ${pay} pts`:'Modification gratuite'):`Total : ${tot} pts`;$('lotOk').textContent=LUI.old?'Valider':'Construire';$('lotOk').disabled=!CHEATON()&&SV.pts<pay}
 $('lotB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){LUI.c[b.dataset.k]=+b.dataset.v;if(b.dataset.k==='fl'&&LUI.c.fl>1&&LUI.c.size<2){LUI.c.size=2;toast('3 étages : taille « Grande » minimum')}if(b.dataset.k==='size'&&LUI.c.size<2&&LUI.c.fl>1)LUI.c.fl=1}else if(b.dataset.t)LUI.c[b.dataset.t]=LUI.c[b.dataset.t]?0:1;lotFix(LUI.L,LUI.c);lotRender();lotBuild(LUI.L,LUI.c)});
 $('lotX').addEventListener('click',()=>{const L=LUI.L;if(!L)return;if(LUI.old)lotBuild(L,LUI.old);else{lotClear(L);const i=SV.own.H.indexOf(L.type);if(i>=0)SV.own.H.splice(i,1);const k=VILLAGE.houses.findIndex(q=>q.type===L.type);/* keep the entry (ids are positions) but hide the door */if(k>=0)VILLAGE.houses[k].door=new V3(1e5,0,1e5)}$('lotUI').hidden=true;LUI.L=null});
 $('lotOk').addEventListener('click',()=>{const L=LUI.L;if(!L)return;const tot=lotCost(LUI.c),pay=Math.max(0,tot-(LUI.old?lotCost(LUI.old):0));if(!CHEATON()&&SV.pts<pay){toast('Pas assez de points');return}if(pay)addPts(-pay);
-  SV.lots[L.i]={cfg:Object.assign({},LUI.c)};save();lotSign(L);if(typeof refreshSigns==='function')refreshSigns();$('lotUI').hidden=true;LUI.L=null;const v=L.W2(0,0);PA.burst(v.x,3,v.z,90,4,{c:()=>hueC(Math.random()),s:.12,life:1.4,h:2});
+  {const s0=SV.lots[L.i]||{};/* AK : ce qui a été payé (rendu à la revente) */if(s0.hp==null)s0.hp=LUI.old?lotCost(LUI.old):0;s0.hp+=pay;s0.cfg=Object.assign({},LUI.c);SV.lots[L.i]=s0}save();lotSign(L);if(typeof refreshSigns==='function')refreshSigns();$('lotUI').hidden=true;LUI.L=null;const v=L.W2(0,0);PA.burst(v.x,3,v.z,90,4,{c:()=>hueC(Math.random()),s:.12,life:1.4,h:2});
   toast('Ta maison est construite ! Entre par la porte pour la décorer.')});
 CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||LUI.L)return [];const x=pl.position.x,z=pl.position.z;for(const L of LOTS.list){const lx=L.P.worldToLocal(new V3(x,0,z));if(Math.abs(lx.x)>L.lw/2+1.2||Math.abs(lx.z)>L.ld/2+1.6)continue;const s=SV.lots[L.i];
-    if(!s){if(lotOther(L.i))return [];if(Math.hypot(x-L.signW.x,z-L.signW.z)<2.6)return [{label:`Acheter le ${lotCl(L).n.toLowerCase()} n°${L.i+1} (${L.price} pts)`,prio:8,fn:()=>{if(!CHEATON()&&SV.pts<L.price){toast('Il faut '+L.price+' points pour ce terrain');return}addPts(-L.price);SV.lots[L.i]={};save();lotSign(L);toast('Le terrain est à toi ! Touche « Construire ma maison ».')}}];return []}
+    if(!s){if(lotOther(L.i))return [];if(Math.hypot(x-L.signW.x,z-L.signW.z)<2.6)return [{label:`Acheter le ${lotCl(L).n.toLowerCase()} n°${L.i+1} (${L.price} pts)`,prio:8,fn:()=>{if(!CHEATON()&&SV.pts<L.price){toast('Il faut '+L.price+' points pour ce terrain');return}addPts(-L.price);SV.lots[L.i]={lp:L.price};save();lotSign(L);toast('Le terrain est à toi ! Touche « Construire ma maison ».')}}];return []}
     return [{label:s.cfg?'Modifier ma maison':'Construire ma maison',prio:s.cfg?3:8,fn:()=>lotOpen(L)}]}return []});
 /* un terrain partagé a changé (reseau.js) : on construit (ou retire) la maison de l'autre joueur ; pas pendant qu'on est dedans */
 function lotRemote(i,v){if(v)LREM[i]=v;else delete LREM[i];const L=LOTS.list[i];if(!L||SV.lots[i]||LUI.L===L)return;const ot=lotOther(i),cs=ot&&ot.cfg||null,nm=ot?ot.n:null;
