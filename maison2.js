@@ -150,10 +150,10 @@ const M2L={};/* formes de feuilles (gardées) */
 function m2Leaf(k,len,wid,split){if(M2L[k])return M2L[k];const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(wid*1.1,len*.15,wid*.9,len*.75,0,len);s.bezierCurveTo(-wid*.9,len*.75,-wid*1.1,len*.15,0,0);
   if(split)for(let i=0;i<3;i++)[-1,1].forEach(sd=>{const y=len*(.3+i*.18),hp=new THREE.Path();hp.absellipse(sd*wid*.5,y,wid*.12,len*.035,0,TAU,false,sd*.5);s.holes.push(hp)});
   const g=new THREE.ShapeGeometry(s,6);return M2L[k]=g}
-const leafM=c=>tm(c,null,{side:THREE.DoubleSide});
+const m2LeafM=c=>tm(c,null,{side:THREE.DoubleSide});
 /* rassemble les morceaux d'un groupe temporaire en un seul maillage par couleur (moins d'objets à dessiner sur téléphone) */
 function m2Bake(g,tmp){tmp.updateMatrixWorld(true);const by={};tmp.traverse(o=>{if(!o.isMesh)return;const c=o.userData.c;(by[c]||(by[c]=[])).push([o.geometry.clone(),o.matrixWorld.clone()])});
-  Object.keys(by).forEach(c=>{const m=new THREE.Mesh(mergeG(by[c]),leafM(+c));m.castShadow=true;m.receiveShadow=true;g.add(m)})}
+  Object.keys(by).forEach(c=>{const m=new THREE.Mesh(mergeG(by[c]),m2LeafM(+c));m.castShadow=true;m.receiveShadow=true;g.add(m)})}
 function m2L(par,c,geo,p,r,s){const m=new THREE.Mesh(geo);m.userData.c=c;m.position.set(...p);m.rotation.set(...(r||[0,0,0]));if(s)m.scale.set(...s);par.add(m);return m}
 /* pot en terre cuite avec rebord et terreau */
 function m2Pot(g,r,h,c=0xc8643a,y0=0){fc(g,r,r*.75,h,tm(c,null),0,y0+h/2,0,20);fc(g,r*1.08,r*1.04,h*.16,tm(new THREE.Color(c).multiplyScalar(.9).getHex(),null),0,y0+h*.92,0,20,.004);fc(g,r*.96,r*.96,.02,PLAIN(0x4a3426),0,y0+h*.97,0,18,0)}
