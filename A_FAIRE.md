@@ -4,7 +4,10 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AK** ; la prochaine s’appellera **AL** (puis AM…).
+Codes des listes : liste en cours **AL** ; la prochaine s’appellera **AM** (puis AN…).
+
+## Liste AL (13 déc., demande dans la conversation)
+Fait en v174 (à valider sur la page Vérifications) : AL1 bouton « 🐞 Signaler un bug » dans Actions (tous sauf l’adulte responsable) → courrier à l’adulte avec le lieu exact et ce que faisait le joueur, texte libre facultatif, « 📍 Y aller ».
 
 ## Liste AK (13 déc., demande dans la conversation : maisons)
 Fait en v173 (à valider sur la page Vérifications, AK1 à AK20) : vendre maison/terrain, Travaux dans la fenêtre de la maison, murs et sols (couleurs + textures), rotation 30°, meubles rangés par sorte, couleur des objets, s’asseoir à plusieurs, plus dehors après « Poser », plantes réalistes, chaudron à potions, murs du dessous à l’étage, maison neuve sans murs intérieurs, objets au jardin, escaliers déplacés/gommés, prix terrain + maison, « Fermer » garde le plan, portes à ouvrir/fermer, tour du mage ronde à 4 étages, rejoindre un copain dans une maison, murs sans porte intégrée.

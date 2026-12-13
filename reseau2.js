@@ -87,12 +87,12 @@ LR.on('value',s=>{const v=s.val()||{},old=LET.box.length;LET.box=Object.keys(v).
 function letBtn(){const b=document.querySelector('#moves [data-let]');if(b)b.textContent='📬 Courrier'+(LET.unread?' ('+LET.unread+')':'')}
 {const mv=$('moves');const b=document.createElement('button');b.dataset.let='1';mv.appendChild(b);letBtn();b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');letInbox()})}
 function letInbox(){const box=modal('');const draw=()=>{box.firstChild.innerHTML=`<h2>📬 Mon courrier</h2>${LET.off?'<p>Le courrier n’est pas encore activé : l’adulte responsable doit mettre à jour les règles Firebase.</p>':''}
-   <div style="text-align:left;display:grid;gap:8px;max-height:46vh;overflow:auto">${LET.box.length?LET.box.map(l=>`<div style="background:${l.lu?'#f7f6fb':'#fff4c8'};border-radius:12px;padding:8px 10px"><b>De ${esc(String(l.n||'?'))}</b><div>${esc(String(l.m||''))}</div>
+   <div style="text-align:left;display:grid;gap:8px;max-height:46vh;overflow:auto">${LET.box.length?LET.box.map(l=>`<div style="background:${l.lu?'#f7f6fb':'#fff4c8'};border-radius:12px;padding:8px 10px"><b>De ${esc(String(l.n||'?'))}</b><div>${esc(String(l.m||''))}</div>${l.bug&&NET.admin?bugView(l):''}
      <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="alt" data-rep="${esc(String(l.de||''))}" data-n="${esc(String(l.n||''))}">Répondre</button><button class="alt" data-del="${l.k}">Jeter</button></div></div>`).join(''):'<p>Ta boîte aux lettres est vide.</p>'}</div>
    <div class="row"><button data-new="1">✉️ Écrire une lettre</button><button class="alt" data-x="1">Fermer</button></div>`};draw();
   LET.box.forEach(l=>{if(!l.lu)ref('courrier/'+ME+'/'+l.k+'/lu').set(true).catch(()=>{})});
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){box.remove();return}if(b.dataset.new){box.remove();letWrite();return}
-    if(b.dataset.del){ref('courrier/'+ME+'/'+b.dataset.del).remove().then(()=>setTimeout(draw,200)).catch(()=>{});return}if(b.dataset.rep){box.remove();letWrite(b.dataset.rep,b.dataset.n)}})}
+    if(b.dataset.del){ref('courrier/'+ME+'/'+b.dataset.del).remove().then(()=>setTimeout(draw,200)).catch(()=>{});return}if(b.dataset.bugo){const l=LET.box.find(q=>q.k===b.dataset.bugo);if(l){box.remove();bugGo(l)}return}if(b.dataset.rep){box.remove();letWrite(b.dataset.rep,b.dataset.n)}})}
 function letWrite(toUid,toN){const box=modal('<h2>✉️ Écrire une lettre</h2><p>Chargement des joueurs…</p>');let to=toUid?{uid:toUid,nom:toN}:null;const pick=new Set();
   const draw=P=>{box.firstChild.innerHTML=`<h2>✉️ Écrire une lettre</h2><p style="text-align:left;margin-bottom:4px"><b>À :</b></p>
    <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:20vh;overflow:auto">${P.map(p=>`<button class="${to&&to.uid===p.uid?'':'alt'}" data-to="${esc(p.uid)}" data-n="${esc(p.nom)}">${esc(p.nom)}</button>`).join('')||'<span>Personne d’autre pour l’instant.</span>'}</div>
@@ -108,6 +108,37 @@ function letWrite(toUid,toN){const box=modal('<h2>✉️ Écrire une lettre</h2>
       ref('courrier/'+to.uid).push({de:ME,n:NET.nom,m,t:TS}).then(()=>{LET.sent.n++;SV.letSent=LET.sent;save();box.remove();toast('📮 Lettre envoyée à '+to.nom+' !');
         const day=new Date().toDateString();SV.letPts=SV.letPts&&SV.letPts.d===day?SV.letPts:{d:day,n:0};if(SV.letPts.n<3){SV.letPts.n++;addPts(5);toast('📮 Lettre envoyée à '+to.nom+' ! +5 pts')}})
        .catch(()=>toast('Envoi impossible : le courrier n’est pas encore activé (règles Firebase à mettre à jour par l’adulte).'))}})}
+/* ---------- 5 bis. AL : bouton « 🐞 Signaler un bug » (tous les joueurs sauf l'adulte responsable) ----------
+   Envoie une lettre à chaque adulte responsable (admins/<uid>) : m = « 🐞 Bug » + texte libre du joueur (le SEUL endroit où l'on écrit librement),
+   bug = détails en texte JSON (lieu exact, pièce/étage, ce qu'il faisait, cheval, vol, effets, appareil…). Dans le courrier de l'adulte : détails + « Y aller ». */
+function bugInfo(){const P=pl.position,r=v=>Math.round(v*100)/100,EF=typeof EFF!=='undefined'?Object.keys(EFF).filter(k=>typeof effOn==='function'&&effOn(k)):[];const ih=typeof inRoom!=='undefined'&&inRoom?inRoom.h:null;
+  const d={v:typeof NOVA_V!=='undefined'?NOVA_V:0,t:new Date().toLocaleString('fr-FR'),lieu:($('sub')&&$('sub').textContent)||'',x:r(P.x),y:r(P.y),z:r(P.z),dir:r(yaw),i:AREA!=='out'?AREA:'',
+    maison:ih?ih.name+(ih.type?' ('+ih.type+')':''):'',etage:ih&&typeof curLv==='function'?curLv():'',
+    act:act&&act.id||'',siege:FRIDE.on||'',siegeK:FRIDE.on==='siege'&&typeof SEAT!=='undefined'?SEAT.kind:'',cheval:RIDE.on?(RIDE.h&&(RIDE.h.name||RIDE.h.id)||'oui'):'',
+    vol:typeof aloftNow==='function'&&aloftNow()?1:0,nage:typeof SWIM!=='undefined'&&SWIM.on?1:0,effets:EF.join(' '),porte:typeof carried!=='undefined'&&carried?(carried.name||'objet'):'',
+    place:typeof place!=='undefined'&&place?'pose un objet':'',compagnon:typeof pet!=='undefined'&&pet?'oui':'',fusion:typeof FUS!=='undefined'&&FUS.on?1:0,
+    pts:SV.pts,copains:RNET.others?RNET.others.size:0,tel:GFX&&GFX.low?1:0,ecran:innerWidth+'×'+innerHeight,appareil:navigator.userAgent.slice(0,140),
+    fenetres:[...document.querySelectorAll('.plan:not([hidden]),.sheet:not([hidden]),.netM')].map(e=>e.id||e.className).slice(0,6).join(' '),
+    erreurs:typeof DIAG!=='undefined'&&DIAG.E?DIAG.E.slice(-5).map(e=>e[1]).join(' | '):''};
+  for(const k in d)if(d[k]===''||d[k]===0&&!['x','y','z','dir','pts','copains','etage'].includes(k))delete d[k];return d}
+const BUGN={'v':'Version','t':'Heure','lieu':'Lieu','x':'x','y':'y (hauteur)','z':'z','dir':'Direction','i':'Pièce','maison':'Maison','etage':'Étage','act':'Action en cours','siege':'Activité','siegeK':'Assise','cheval':'À cheval','vol':'En vol','nage':'Dans l’eau','effets':'Effets','porte':'Porte en main','place':'Placement','compagnon':'Compagnon','fusion':'Fusion','pts':'Points','copains':'Copains en ligne','tel':'Mode téléphone','ecran':'Écran','appareil':'Appareil','fenetres':'Fenêtres ouvertes','erreurs':'Erreurs'};
+function bugAsk(){const day=new Date().toDateString();SV.bugN=SV.bugN&&SV.bugN.d===day?SV.bugN:{d:day,n:0};if(SV.bugN.n>=10){toast('Tu as déjà signalé 10 bugs aujourd’hui : merci, reviens demain !');return}
+  const info=bugInfo();const box=modal(`<h2>🐞 Signaler un bug</h2><p>L’adulte responsable recevra un courrier avec l’endroit exact où tu es et ce que tu fais.</p>
+   <p style="text-align:left;margin:0 0 4px"><b>Qu’est-ce qui ne va pas ?</b> (pas obligatoire)</p><textarea id="bugTx" maxlength="350" rows="4" style="width:100%;box-sizing:border-box;font:inherit;border:2px solid #e4e0ee;border-radius:12px;padding:8px" placeholder="Ex. : je suis bloquée dans le mur de la cuisine"></textarea>
+   <p style="font-size:12.5px;text-align:left;margin:6px 0 0">Lieu : <b>${esc(info.lieu||'?')}</b>${info.maison?' · '+esc(info.maison):''}</p><div class="row"><button data-send="1">Envoyer</button><button class="alt" data-x="1">Annuler</button></div>`);
+  const tx=box.querySelector('#bugTx');tx.addEventListener('keydown',e=>e.stopPropagation());tx.addEventListener('keyup',e=>e.stopPropagation());setTimeout(()=>tx.focus(),50);
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){box.remove();return}if(!b.dataset.send)return;b.disabled=true;
+    const txt=String(tx.value||'').replace(/\s+/g,' ').trim().slice(0,350),m=('🐞 Bug'+(txt?' : '+txt:'')).slice(0,390),bug=JSON.stringify(info);
+    ref('admins').get().then(s=>{const A=Object.keys(s.val()||{}).filter(k=>s.val()[k]===true&&k!==ME);if(!A.length){toast('Aucun adulte responsable pour l’instant : bug non envoyé.');b.disabled=false;return}
+      return Promise.all(A.map(u=>ref('courrier/'+u).push({de:ME,n:NET.nom,m,bug,t:TS}))).then(()=>{SV.bugN.n++;save();box.remove();toast('🐞 Merci ! Le bug est envoyé à l’adulte responsable.')})})
+    .catch(()=>{b.disabled=false;toast('Envoi impossible pour l’instant : réessaie plus tard.')})})}
+{const mv=$('moves');const b=document.createElement('button');b.dataset.bug='1';b.textContent='🐞 Signaler un bug';b.hidden=!!NET.admin;mv.appendChild(b);
+ b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');bugAsk()});
+ VILLAGE.anim.push(()=>{const h=!!NET.admin;if(b.hidden!==h)b.hidden=h})}
+/* dans le courrier de l'adulte : détails du bug + « Y aller » */
+function bugView(l){let d=null;try{d=JSON.parse(l.bug)}catch(e){}if(!d)return '';return `<div style="font-size:12.5px;margin-top:4px;background:#fff;border-radius:10px;padding:6px 8px">${Object.keys(d).map(k=>`<div><b>${esc(BUGN[k]||k)}</b> : ${esc(String(d[k]))}</div>`).join('')}</div><div class="row" style="justify-content:flex-start;margin-top:4px"><button class="alt" data-bugo="${l.k}">📍 Y aller</button></div>`}
+function bugGo(l){let d=null;try{d=JSON.parse(l.bug)}catch(e){}if(!d)return;if(d.i&&/^room\d+$/.test(d.i)&&typeof joinRoom==='function'){joinRoom({d:{i:d.i,x:d.x-.7,y:d.y,z:d.z-.3,n:l.n||'?'}});return}
+  if(!d.i&&typeof planGo==='function'){planGo(d.x,d.z);setTimeout(()=>{if(AREA==='out'&&!inRoom){pl.position.y=Math.max(pl.position.y,d.y||0)}},50);return}toast('Ce lieu ne peut pas être rejoint directement : '+(d.lieu||'?'))}
 /* ---------- 6. course d'anneaux dans le ciel en ligne (monde/ciel, etoiles.js) : même principe que la course de voiliers ---------- */
 if(typeof ECR!=='undefined'){const EC=ref('monde/ciel');let ecSeen=0,ecAsk=null,ecLast=null;const ecAsked=new Set();
 window.ecrAnnounce=()=>{const id=Date.now();ECR.online={id,by:ME};ECR.others=[];EC.set({id,by:ME,n:NET.nom,t:TS,res:null,players:{[ME]:{n:NET.nom,r:false}}}).catch(()=>{});try{ref('monde/ciel/players/'+ME).onDisconnect().remove()}catch(_){}};
