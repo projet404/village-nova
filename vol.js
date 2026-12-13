@@ -110,3 +110,5 @@ CTXP.push(()=>{if(typeof SLIDES==='undefined'||AREA!=='out'||inRoom||FRIDE.on||R
   for(const r of SLIDES)if(Math.abs(P.x-r.x)<.8&&Math.abs(P.z-r.z)<.8&&Math.abs(P.y-(r.H+.07))<.4)return [{label:'🛝 Glisser · '+r.name,prio:9,fn:()=>{SLD.fromTop=performance.now();FLY.h=null;slideBegin(r)}}];return []});
 /* départ depuis le haut : on saute la montée à l'échelle (avant l'animation du toboggan de pool2.js) */
 FAIR.anim.unshift(()=>{if(FRIDE.on==='slide'&&SLD.fromTop&&SLD.ph==='climb'){if(performance.now()-SLD.fromTop<60000)SLD.t=99;SLD.fromTop=0}});
+/* AT1 : terrasse du toit (maison2.js, chargé avant vol.js) : le toit porte Nova */
+if(typeof TERR!=='undefined'){const _rh=roofH;roofH=function(x,z,y){if(TERR.on&&TERR.q){const l=TERR.q.g.worldToLocal(new V3(x,0,z));if(Math.abs(l.x)<TERR.q.w/2+.05&&Math.abs(l.z)<TERR.q.d/2+.05&&y>TERR.q.y-1){FLY.roof=true;FLY.rh=TERR.q.y;return TERR.q.y}}return _rh(x,z,y)}}

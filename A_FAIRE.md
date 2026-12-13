@@ -4,7 +4,10 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AS** ; la prochaine s’appellera **AT** (puis AU…).
+Codes des listes : liste en cours **AT** ; la prochaine s’appellera **AU** (puis AV…).
+
+## Liste AT (14 déc., demande dans la conversation)
+Fait en v184 (à valider sur la page Vérifications : AT1, AT2) : erreur « roofH is not defined » au lancement (maison2.js), bouton 🏠 de la maison caché derrière la boussole du plan.
 
 ## Liste AS (13 déc., page Vérifications : réponses de 17 h 50)
 Fait en v183 (à valider sur la page Vérifications : AK3, AK6, AM3 corrigés ; AS4 à AS13) : murs et sols un par un avec aperçu des textures, panneau de couleurs classique (objets, peau, tenues, cheveux, murs, sols), jeux à deux dans les deux sens + demandes périmées effacées, danse plus lente (saut toutes les 9,30 s), bouton 🏠 pour la fenêtre de la maison (Vendre dedans) + bouton 💡 seul, ailes cachées aux stands, licorne qui marche/vole comme toi, portes vues par tous, 7 sortes d'escaliers avec leur sens, terrasse sur les toits plats, assise des canapés, canapé d'angle contre le mur, « Maison de » une seule fois sur le plan.
