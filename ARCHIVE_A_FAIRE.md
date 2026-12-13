@@ -252,3 +252,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 10 déc. — AI1 (sable de la plage et de la carrière qui devenait vert par moments sur téléphone) : corrigé en v166, à valider.
 - 10 déc. : AI1 sable vert par moments sur téléphone (v166), validé.
 - 13 déc. — AJ (suite) bouton « Rejoindre » vers un copain qui est dans une maison → fait en v173 (AK19).
+- 13 déc. — AM (meubles interactifs, jeux seul/à deux, stands à deux) → fait en v175, à valider (AM1 à AM4).

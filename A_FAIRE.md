@@ -4,7 +4,12 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AL** ; la prochaine s’appellera **AM** (puis AN…).
+Codes des listes : liste en cours **AM** ; la prochaine s’appellera **AN** (puis AO…).
+
+## Liste AM (13 déc., demande dans la conversation : meubles et jeux)
+Fait en v175 (à valider sur la page Vérifications, AM1 à AM4) : tous les meubles ont une action avec animation de Nova (toilettes, lavabo, frigo, cuisinière, bibliothèque, aquarium, plantes à arroser, boule de cristal, portail…), jeux à acheter jouables seul et à deux en ligne (échecs, dames, puissance 4, hockey de table nouveaux ; baby-foot, ping-pong ; arcade, grappin, basket, tapis de danse seul), stands de la fête à deux sans se chevaucher.
+**À faire par l’utilisatrice** : recoller les règles Firebase (nouvelle place `monde/tables` pour jouer à deux).
+À surveiller : jeux en direct à deux (baby-foot, ping-pong, hockey) : la balle peut sauter un peu si le réseau est lent.
 
 ## Liste AL (13 déc., demande dans la conversation)
 Fait en v174 (à valider sur la page Vérifications) : AL1 bouton « 🐞 Signaler un bug » dans Actions (tous sauf l’adulte responsable) → courrier à l’adulte avec le lieu exact et ce que faisait le joueur, texte libre facultatif, « 📍 Y aller ».
@@ -27,7 +32,7 @@ Reste :
 - [ ] Si elle veut encore mieux : un vrai galop d'UN seul cheval (aucun enregistrement libre trouvé sur Wikimedia Commons ; seulement un galop de 6 chevaux mélangés).
 
 ## Liste AD (10 déc., page Vérifications, réponses de 14 h 30)
-- [ ] **À faire par l'utilisatrice** : recoller les règles Firebase (`firebase-regles.json` → console Firebase → Realtime Database → Règles → Publier) : nouvelles places `codes` (codes cadeaux), `monde/plage` (course de la plage à plusieurs), `diag` (diagnostics, v161) et `monde/maisons` (maisons partagées, v172).
+- [ ] **À faire par l'utilisatrice** : recoller les règles Firebase (`firebase-regles.json` → console Firebase → Realtime Database → Règles → Publier) : nouvelles places `codes` (codes cadeaux), `monde/plage` (course de la plage à plusieurs), `diag` (diagnostics, v161) `monde/maisons` (maisons partagées, v172) et `monde/tables` (jeux à deux, v175).
 Demandes :
 - [ ] AD5 Mode développeur, seulement pour son compte (« le big boss ») : bouton dans Actions qui partage l'écran (Vérifications à gauche, jeu à droite) ; si possible deux comptes dans la même fenêtre ; dans Vérifications, boutons « me localiser », « capture d'écran », petit enregistrement de quelques secondes. Elle demande si c'est coûteux pour Claude → répondre avant de faire.
 

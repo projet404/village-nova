@@ -56,6 +56,12 @@
       "plage": {
         ".write": "auth != null"
       },
+      "tables": {
+        "$k": {
+          ".write": "auth != null",
+          ".validate": "!newData.exists() || (newData.child('g').isString() && (!newData.child('s').exists() || newData.child('s').val().length <= 4000))"
+        }
+      },
       "maisons": {
         "$k": {
           ".write": "auth != null && (!data.exists() || data.child('u').val() === auth.uid || root.child('admins/' + auth.uid).val() === true)",

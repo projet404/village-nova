@@ -103,3 +103,5 @@
 - **Matériau `T()` cloné** (AK, couleur des objets) : `ShaderMaterial.clone()` copie les uniforms ; les partagés (lumière `uL`, temps, brume) ne bougent plus. Après un clone, remettre `uniforms=Object.assign({},ancien.uniforms,{uCol:…})`.
 - **`persistRoom` remplaçait tout `SV.houses[type]`** : tout nouveau réglage d'une maison (plan, portes `dz`…) doit rester dans le même objet ; `persistRoom` ne touche plus que `items`.
 - **Bouton relié à la fonction d'origine** (`$('pOk').addEventListener('click',confirmPlace)`) : envelopper `confirmPlace` ne change pas le bouton ; ajouter un écouteur (capture si on doit remplacer l'action, comme le jardin).
+- **Python sous Windows change les fins de ligne** : `io.open(p,'w')` écrit des CRLF ; toujours `newline=''` (lecture ET écriture) pour garder le fichier tel quel, puis `git diff --stat` (une ligne changée ne doit pas réécrire tout le fichier).
+- **Nouveaux meubles (FURN)** : ils sont ajoutés par jeux2.js, qui doit rester chargé après bag2.js (Malle) ; tout futur ajout = dans un fichier chargé encore après, jamais au milieu.
