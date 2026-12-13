@@ -53,7 +53,7 @@ function renderPan(){if(pan.hidden)return;const T=[['j','Joueurs'],['d','Discute
     h+=L_.length?L_.map(o=>`<div class="pl"><b>${esc(o.d.n)}</b><span>${o.d.i?'dans une maison':Math.round(dist(o))+' m'}</span>${o.d.i?(typeof joinRoom==='function'&&/^room\d+$/.test(o.d.i)?`<button class="alt" data-goh="${o.k}">Rejoindre</button>`:''):`<button class="alt" data-go="${o.k}">Rejoindre</button>`}<button data-tr="${o.k}">Échanger</button></div>`).join('')
       :`<p class="sm">Personne d’autre n’est connecté pour l’instant. Quand tes copains joueront, tu les verras ici et sur la carte !</p>`;
     h+=`<p class="sm">« Rejoindre » te téléporte à côté (5 points). Approche-toi d’un joueur pour lui faire un cadeau ou un échange.</p>`;
-    if(NET.admin)h+=`<h3>👑 Adulte responsable</h3><button class="alt" data-adm="1" style="width:100%">Gérer les comptes (mots de passe oubliés, sauvegardes)</button>`}
+    if(NET.admin)h+=`<h3>👑 Adulte responsable</h3><button class="alt" data-adm="1" style="width:100%">Gérer les comptes (mots de passe oubliés, sauvegardes)</button><button class="alt" data-cnx="1" style="width:100%;margin-top:6px">📅 Journal des connexions</button>`}
   else if(tab==='d'||tab==='l'){/* AC3 : messages à un ou plusieurs copains choisis (plus de bulle au-dessus de la tête), lieu de rendez-vous « Allons à… » */
     const L_=online().sort((a,b)=>dist(a)-dist(b));[...chatTo].forEach(k=>{if(!RNET.others.has(k))chatTo.delete(k)});
     if(!L_.length)h+=`<p class="sm">Personne d’autre n’est connecté pour l’instant : tu pourras discuter quand tes copains joueront.</p>`;
@@ -77,7 +77,8 @@ pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(b.dataset.lieu){if(!chatTo.size){toast('Choisis d’abord à qui écrire (1. À qui ?)');return}tab='l';renderPan();return}
   if(b.dataset.pl){const d=chatPlaces()[+b.dataset.pl];if(d&&sendMsg('📍 Rendez-vous : '+d[0].replace(/\s*\(.*\)\s*$/,'')+' !',[d[0],+(+d[1]).toFixed(1),+(+d[2]).toFixed(1)])){tab='d';pan.hidden=true;btn.setAttribute('aria-expanded','false')}return}
   if(b.dataset.ph){if(sendMsg(RNET.PHR[+b.dataset.ph])){pan.hidden=true;btn.setAttribute('aria-expanded','false')}return}
-  if(b.dataset.adm){adminPanel();return}});
+  if(b.dataset.adm){adminPanel();return}
+  if(b.dataset.cnx){cnxPanel();return}});
 function changePw(){const o=q('npO').value,n=q('npN').value,m=q('npMsg');if(n.length<6){m.textContent='Le nouveau mot de passe doit avoir au moins 6 caractères.';return}
   const u=NET.auth.currentUser,cred=firebase.auth.EmailAuthProvider.credential(u.email,o);
   u.reauthenticateWithCredential(cred).then(()=>u.updatePassword(n)).then(()=>{m.textContent='C’est fait ! Note bien ton nouveau mot de passe.';q('npO').value=q('npN').value=''})
@@ -90,6 +91,17 @@ const meRef=ref('monde/joueurs/'+ME);
 ref('.info/serverTimeOffset').on('value',s=>{SRVOFF=+s.val()||0});
 if(typeof AMB!=='undefined'){AMB.lock=true;if(AMB.lab)AMB.lab()}
 ref('.info/connected').on('value',s=>{RNET.conn=!!s.val();if(RNET.conn){meRef.onDisconnect().remove();RNET.look='';RNET.hk='';RNET.lastSend=0}});
+/* AP : journal des connexions, lisible seulement par l'adulte responsable : connexions/<uid>/<id> = {p pseudo, n nom, a arrivée, f départ (ou dernier signe de vie, chaque minute)}.
+   Page cachée (téléphone en veille, autre onglet) = départ ; retour = nouvelle ligne (fusionnées à l'affichage si moins de 3 min d'écart). */
+const CNX={k:null,c:false};
+function cnxOpen(){if(CNX.k||!CNX.c||document.hidden)return;const r=ref('connexions/'+ME).push();CNX.k=r;
+  r.set({p:NET.p||'',n:String(NET.nom||NET.p||'?').slice(0,16),a:TS,f:TS}).catch(()=>{});r.onDisconnect().update({f:TS}).catch(()=>{})}
+function cnxClose(){const r=CNX.k;if(!r)return;CNX.k=null;r.update({f:TS}).catch(()=>{});r.onDisconnect().cancel().catch(()=>{})}
+ref('.info/connected').on('value',s=>{CNX.c=!!s.val();if(CNX.c){CNX.k=null;cnxOpen()}else CNX.k=null});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cnxClose();else cnxOpen()});
+setInterval(()=>{if(CNX.k&&CNX.c)CNX.k.update({f:TS}).catch(()=>{})},60000);
+/* ménage : chacun efface ses propres connexions de plus de 60 jours */
+setTimeout(()=>ref('connexions/'+ME).get().then(s=>{const lim=Date.now()-60*864e5,u={};s.forEach(c=>{const v=c.val()||{};if(!((v.f||v.a||0)>lim))u[c.key]=null});if(Object.keys(u).length)ref('connexions/'+ME).update(u).catch(()=>{})}).catch(()=>{}),20000);
 function myHouses(){return ((SV.own&&SV.own.H)||[]).map(t=>'h:'+t).concat(Object.keys(SV.lots||{}).filter(i=>SV.lots[i]&&SV.lots[i].cfg).map(i=>'l:'+i))}
 function myLook(){const L_=SV.lo||{};return {ch:SV.ch,o:L_.o|0,oc:L_.oc==null?null:L_.oc,h:L_.h|0,hc:L_.hc==null?0xe4e6f0:L_.hc,e:L_.e||'#f0a030',sk:L_.sk==null?null:L_.sk,sh:L_.sh==null?-1:L_.sh/* AN : peau, chaussures */,acc:Object.values(L_.a||{}).map(i=>ACC[i]&&ACC[i].n).filter(Boolean),f:typeof FUS!=='undefined'&&FUS.on?FUS.name:null,fs:typeof FUS!=='undefined'&&FUS.on?FUS.st|0:null/* AG1 : forme du compagnon de la fusion */}}
 const wv=new V3(),wq=new THREE.Quaternion(),we=new THREE.Euler();
@@ -320,5 +332,28 @@ function adminPanel(){pan.hidden=true;const box=modal('<h2>Gérer les comptes</h
         box.firstChild.innerHTML=`<h2>Sauvegardes de ${esc(P[k].nom||k)}</h2><p>Remettre la partie telle qu’elle était ce jour-là (le joueur doit recharger le jeu).</p>${L_.length?L_.map(([d,v])=>`<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><span style="flex:1;text-align:left">${new Date(v.t).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${v.pts|0} pts</span><button class="alt" data-rest="${d}">Remettre</button></div>`).join(''):'<p>Aucune sauvegarde pour l’instant.</p>'}<div class="row"><button data-cl="1">Fermer</button></div>`;
         box.onclick=e2=>{const b2=e2.target.closest('button');if(!b2)return;if(b2.dataset.cl)close();if(b2.dataset.rest){const v=B[b2.dataset.rest];if(!confirm('Remettre cette sauvegarde ? La partie actuelle sera remplacée.'))return;
           ref('saves/'+k).set({d:v.d,t:Date.now(),v:v.v||NET.v,s:'admin'}).then(()=>{toast('Sauvegarde remise en place');close()}).catch(e=>toast('Erreur : '+e.code))}}})}}}).catch(e=>{box.firstChild.innerHTML=`<h2>Erreur</h2><p>${esc(e.code||e)}</p><div class="row"><button>Fermer</button></div>`;box.onclick=close})}
+/* AP : journal des connexions (adulte responsable seulement) */
+function cnxDur(ms){const m=Math.round(ms/60000);if(m<1)return 'moins d’1 min';const h=Math.floor(m/60);return h?h+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min'}
+function cnxPanel(){pan.hidden=true;const box=modal('<h2>📅 Journal des connexions</h2><p>Chargement…</p>');const close=()=>box.remove();let moi=false;
+  ref('connexions').get().then(s=>{const A=s.val()||{},now=Date.now(),L_=[];
+    for(const u in A){const S=Object.values(A[u]||{}).filter(v=>v&&v.a).sort((x,y)=>x.a-y.a);let c=null;
+      for(const v of S){const f=Math.max(v.a,v.f||v.a);if(c&&v.a-c.f<180000){c.f=Math.max(c.f,f);c.n=v.n||c.n}else{c={u,n:v.n||v.p||'?',a:v.a,f};L_.push(c)}}}
+    L_.forEach(c=>c.on=now-c.f<150000);L_.sort((x,y)=>y.a-x.a);
+    const draw=()=>{const L=moi?L_:L_.filter(c=>c.u!==ME),wk=now-7*864e5,mo=now-30*864e5,R={};
+      for(const c of L){const r=R[c.n]||(R[c.n]={n:c.n,t7:0,t30:0,j:new Set(),last:0,on:false});const d=(c.on?now:c.f)-c.a;
+        if(c.a>wk)r.t7+=d;if(c.a>mo){r.t30+=d;r.j.add(new Date(c.a).toDateString())}r.last=Math.max(r.last,c.a);r.on=r.on||c.on}
+      const RR=Object.values(R).sort((x,y)=>y.t30-x.t30),fd=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),fh=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      let h=`<h2>📅 Journal des connexions</h2><p class="sm" style="text-align:left">Visible seulement par toi. Gardé 60 jours.</p>
+       <label style="display:block;text-align:left;margin:4px 0"><input type="checkbox" id="cnxMoi"${moi?' checked':''}> Afficher aussi mes connexions</label>`;
+      if(!L.length)h+='<p>Aucune connexion enregistrée pour l’instant.</p>';
+      else{h+=`<h3 style="text-align:left">Résumé</h3><table style="width:100%;border-collapse:collapse;font-size:14px;text-align:left"><tr><th>Joueur</th><th>7 jours</th><th>30 jours</th><th>Jours joués (30 j)</th></tr>${RR.map(r=>`<tr style="border-top:1px solid #ddd"><td><b>${esc(r.n)}</b>${r.on?' 🟢':''}</td><td>${r.t7?cnxDur(r.t7):'—'}</td><td>${r.t30?cnxDur(r.t30):'—'}</td><td>${r.j.size}</td></tr>`).join('')}</table>
+         <h3 style="text-align:left">Détail</h3><div style="text-align:left;font-size:14px">`;let day='';
+        for(const c of L){const d=fd(c.a);if(d!==day){day=d;h+=`<div style="margin:10px 0 2px;font-weight:800;text-transform:capitalize">${esc(d)}</div>`}
+          h+=`<div style="margin:2px 0 2px 8px">${esc(c.n)} — ${fh(c.a)} → ${c.on?'<b>en jeu maintenant 🟢</b>':fh(c.f)} <span style="color:#666">(${cnxDur((c.on?now:c.f)-c.a)})</span></div>`}
+        h+='</div>'}
+      box.firstChild.innerHTML=h+'<div class="row"><button data-cl="1">Fermer</button></div>';box.firstChild.style.maxHeight='80vh';box.firstChild.style.overflowY='auto';
+      const cb=box.querySelector('#cnxMoi');if(cb)cb.onchange=()=>{moi=cb.checked;draw()}};
+    draw();box.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.cl)close()}})
+   .catch(e=>{box.firstChild.innerHTML=`<h2>Erreur</h2><p>${esc(e.code||e)}</p><p class="sm">Les règles Firebase ont-elles été recollées ?</p><div class="row"><button>Fermer</button></div>`;box.onclick=close})}
 RNET.upload=upload;RNET.sayPhrase=sayPhrase;RNET.tradeAsk=tradeAsk;RNET.ref=ref;RNET.ME=ME;RNET.TS=TS;RNET.modal=modal;RNET.label=label;RNET.netPop=netPop;RNET.dropSprite=dropSprite;
 })();

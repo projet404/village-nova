@@ -4,7 +4,11 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AO** ; la prochaine s’appellera **AP** (puis AQ…).
+Codes des listes : liste en cours **AP** ; la prochaine s’appellera **AQ** (puis AR…).
+
+## Liste AP (13 déc., demande dans la conversation : journal des connexions)
+Fait en v179 (à valider sur la page Vérifications, AP1) : journal des connexions (qui, quand, combien de temps), lisible seulement par le compte de l’adulte responsable (En ligne → Joueurs → « 📅 Journal des connexions »), gardé 60 jours.
+**À faire par l’utilisatrice** : recoller les règles Firebase (nouvelle place `connexions`).
 
 ## Liste AO (13 déc., demande dans la conversation : licornes, girafe, lampadaire)
 Fait en v178 (à valider sur la page Vérifications, AO1 à AO4) : compagnon Licorne avec le modèle des licornes du pré (Poulain, Licorne, Alicorne ailée qui vole), girafe et girafe cosmique refaites (zoo + compagnon), lampadaire déplacé devant les Tilleuls n°1 (et n°6), licornes qui rentrent au Pré de la licorne en volant (jamais à l’écurie), chevaux devenus licornes logés au pré.

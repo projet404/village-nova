@@ -87,6 +87,16 @@
         }
       }
     },
+    "connexions": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins/' + auth.uid).val() === true)",
+        "$id": {
+          ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('a').isNumber() && newData.child('f').isNumber())"
+        }
+      }
+    },
     "defis": {
       ".read": "auth != null",
       "$g": {

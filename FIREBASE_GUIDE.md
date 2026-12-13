@@ -54,6 +54,10 @@ Durée : environ 15 minutes. Il faut seulement un compte Google. **Aucune carte 
 
 ---
 
+## Journal des connexions (v179)
+Sur ton compte d'adulte responsable : bouton **En ligne** → onglet **Joueurs** → **« 📅 Journal des connexions »** : qui a joué, quel jour, de quelle heure à quelle heure, et le total sur 7 et 30 jours. Personne d'autre ne peut le voir. Il est gardé 60 jours.
+Il faut avoir recollé les règles (`firebase-regles.json`, Étape 3 point 4) après la mise à jour v179.
+
 ## Mot de passe oublié : que faire ?
 
 1. Toi : **En ligne → Joueurs → Gérer les comptes** → **« Réinitialiser »** à côté du pseudo de l'enfant.
