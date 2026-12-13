@@ -109,9 +109,9 @@ const SFX=(()=>{
  function setFx(m){fxOff=m;try{localStorage.setItem('nova-fx-off',m?'1':'0')}catch(e){}if(ctx){sfxG.gain.setTargetAtTime(m?0:.7,now(),.05);ambG.gain.setTargetAtTime(m?0:.5,now(),.05)}}
  return {play,start,setSong,setMute,setMus,setFx,get musOff(){return musOff},get fxOff(){return fxOff},get muted(){return muted},get ctx(){return ctx},VIL,DAN,FAI};
 })();
-/* ---- dance music: the player's own song (music/danse.mp3) ---- */
+/* ---- dance music: the player's own song (music/danse2.mp3) ---- */
 const DMUS=(()=>{let a=null,bad=false,on=false;
- function el(){if(a||bad)return a;try{a=new Audio('music/danse.mp3');a.loop=true;a.preload='auto';a.volume=.75;a.addEventListener('error',()=>{bad=true;a=null})}catch(e){bad=true}return a}
+ function el(){if(a||bad)return a;try{a=new Audio('music/danse2.mp3');a.loop=true;a.preload='auto';a.volume=.75;a.addEventListener('error',()=>{bad=true;a=null})}catch(e){bad=true}return a}
  return {want(w){if(w===on)return !!a&&!bad;on=w;const x=el();if(!x)return false;if(w&&!SFX.muted&&!SFX.musOff){x.currentTime=0;const p=x.play();if(p&&p.catch)p.catch(()=>{bad=true})}else x.pause();return !bad},
    mute(m){if(a&&m)a.pause();on=false}};
 })();

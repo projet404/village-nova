@@ -4,7 +4,10 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AQ** ; la prochaine s’appellera **AR** (puis AS…).
+Codes des listes : liste en cours **AR** ; la prochaine s’appellera **AS** (puis AT…).
+
+## Liste AR (13 déc., demande dans la conversation : musique de la danse)
+Fait en v182 (à valider sur la page Vérifications, AR1) : nouvelle chanson de la danse (`music/danse2.mp3`, convertie depuis son fichier « audio Project 1.m4a »).
 
 ## Liste AQ (13 déc., demande dans la conversation : menu Actions en paysage)
 Fait en v181 (à valider sur la page Vérifications, AQ1, AQ2) : AQ1 dernière ligne du menu Actions visible en paysage (le menu remontait tout seul après le défilement), AQ2 « Envoyer un diagnostic » réservé à son compte.

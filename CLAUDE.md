@@ -22,7 +22,7 @@ Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude
 - Réponses affichées dans le décor ET en bulles en haut (`fairOpts`) : même ordre de gauche à droite vu par le joueur, et même couleur (`OPTC[i]`, `tagTex(mot,OPTC[i])`).
 - Pendant les tests dans le navigateur, le cache garde les anciens .js : incrémenter `NOVA_V` pour voir les changements.
 - Tester les comptes sans vrai Firebase : `bash dev/mocktest.sh .` crée `test-mock.html` (faux Firebase `dev/fbmock.js`, ignoré par git, à supprimer après), serveur `.claude/launch.json` « nova » (port 8777), ouvrir `/test-mock.html`. Globales : `NET` (compte), `RNET` (en ligne), `FBMOCK.setAt(chemin,valeur)` pour simuler un autre joueur (`monde/joueurs/<uid>`).
-- Fichiers à ne pas modifier : `music/danse.mp3` (chanson de l'utilisatrice), `models/*.txt` (modèles 3D CC0 en base64, décodés par `glbLoadB64`).
+- Fichiers à ne pas modifier : `music/danse2.mp3` (chanson de l'utilisatrice, remplacée à sa demande le 13 déc. ; nouveau nom de fichier à chaque remplacement pour le cache), `models/*.txt` (modèles 3D CC0 en base64, décodés par `glbLoadB64`).
 
 ## Tests (si besoin)
 `npm i three@0.149.0` dans un dossier de test, `bash dev/sync.sh . <dossier_test>` (copie, remplace le CDN par three.min.js, node --check), `cd <dossier_test> && python3 -m http.server 8765 &`, puis `python3 dev/run.py script.js 900 600`.
