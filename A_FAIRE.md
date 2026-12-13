@@ -7,7 +7,7 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **AO** ; la prochaine s’appellera **AP** (puis AQ…).
 
 ## Liste AO (13 déc., demande dans la conversation : licornes, girafe, lampadaire)
-Fait en v177 (à valider sur la page Vérifications, AO1 à AO4) : compagnon Licorne avec le modèle des licornes du pré (Poulain, Licorne, Alicorne ailée qui vole), girafe et girafe cosmique refaites (zoo + compagnon), lampadaire déplacé devant les Tilleuls n°1 (et n°6), licornes qui rentrent au Pré de la licorne en volant (jamais à l’écurie), chevaux devenus licornes logés au pré.
+Fait en v178 (à valider sur la page Vérifications, AO1 à AO4) : compagnon Licorne avec le modèle des licornes du pré (Poulain, Licorne, Alicorne ailée qui vole), girafe et girafe cosmique refaites (zoo + compagnon), lampadaire déplacé devant les Tilleuls n°1 (et n°6), licornes qui rentrent au Pré de la licorne en volant (jamais à l’écurie), chevaux devenus licornes logés au pré.
 Reste possible ensuite : bouton « Appeler ma licorne » séparé de « Siffler mon cheval » (aujourd’hui le sifflet appelle le plus proche, cheval ou licorne).
 
 ## Liste AN (13 déc., demande dans la conversation : garde-robe)

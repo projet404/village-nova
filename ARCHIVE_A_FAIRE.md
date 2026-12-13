@@ -254,4 +254,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 13 déc. — AJ (suite) bouton « Rejoindre » vers un copain qui est dans une maison → fait en v173 (AK19).
 - 13 déc. — AM (meubles interactifs, jeux seul/à deux, stands à deux) → fait en v175, à valider (AM1 à AM4).
 - 13 déc. — AN (fée papillon, couleur de peau, couleurs libres des vêtements, chaussures) → fait en v176, à valider (AN1 à AN4).
-- 13 déc. — AO (compagnon licorne au modèle du pré, girafe et girafe cosmique refaites, lampadaire des Tilleuls n°1, licornes séparées des chevaux) → fait en v177, à valider (AO1 à AO4).
+- 13 déc. — AO (compagnon licorne au modèle du pré, girafe et girafe cosmique refaites, lampadaire des Tilleuls n°1, licornes séparées des chevaux) → fait en v178, à valider (AO1 à AO4).
