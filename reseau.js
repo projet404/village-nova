@@ -103,7 +103,7 @@ setInterval(()=>{if(CNX.k&&CNX.c)CNX.k.update({f:TS}).catch(()=>{})},60000);
 /* ménage : chacun efface ses propres connexions de plus de 60 jours */
 setTimeout(()=>ref('connexions/'+ME).get().then(s=>{const lim=Date.now()-60*864e5,u={};s.forEach(c=>{const v=c.val()||{};if(!((v.f||v.a||0)>lim))u[c.key]=null});if(Object.keys(u).length)ref('connexions/'+ME).update(u).catch(()=>{})}).catch(()=>{}),20000);
 function myHouses(){return ((SV.own&&SV.own.H)||[]).map(t=>'h:'+t).concat(Object.keys(SV.lots||{}).filter(i=>SV.lots[i]&&SV.lots[i].cfg).map(i=>'l:'+i))}
-function myLook(){const L_=SV.lo||{};return {ch:SV.ch,o:L_.o|0,oc:L_.oc==null?null:L_.oc,h:L_.h|0,hc:L_.hc==null?0xe4e6f0:L_.hc,e:L_.e||'#f0a030',sk:L_.sk==null?null:L_.sk,sh:L_.sh==null?-1:L_.sh/* AN : peau, chaussures */,acc:Object.values(L_.a||{}).map(i=>ACC[i]&&ACC[i].n).filter(Boolean),f:typeof FUS!=='undefined'&&FUS.on?FUS.name:null,fs:typeof FUS!=='undefined'&&FUS.on?FUS.st|0:null/* AG1 : forme du compagnon de la fusion */}}
+function myLook(){const L_=SV.lo||{};return {ch:SV.ch,o:L_.o|0,oc:L_.oc==null?null:L_.oc,h:L_.h|0,hc:L_.hc==null?0xe4e6f0:L_.hc,e:L_.e||'#f0a030',sk:L_.sk==null?null:L_.sk,sh:L_.sh==null?-1:L_.sh/* AN : peau, chaussures */,acc:Object.values(L_.a||{}).map(i=>ACC[i]&&ACC[i].n).filter(Boolean),f:typeof FUS!=='undefined'&&FUS.on?FUS.name:null,fs:typeof FUS!=='undefined'&&FUS.on?FUS.st|0:null/* AG1 : forme du compagnon de la fusion */,fo:typeof FUS!=='undefined'&&FUS.on&&SV.fusOff&&SV.fusOff[FUS.name]&&SV.fusOff[FUS.name].length?SV.fusOff[FUS.name]:null/* v205 (AU15) : parties enlevées */}}
 const wv=new V3(),wq=new THREE.Quaternion(),we=new THREE.Euler();
 function inside(){return AREA!=='out'||!!inRoom}
 setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPosition(wv);pl.getWorldQuaternion(wq);we.setFromQuaternion(wq,'YXZ');
@@ -153,7 +153,7 @@ const NPOP=document.createElement('div');NPOP.id='netPop';document.body.appendCh
 function netPop(txt){const d=document.createElement('div');d.textContent=txt;NPOP.appendChild(d);while(NPOP.children.length>3)NPOP.firstChild.remove();requestAnimationFrame(()=>d.classList.add('on'));setTimeout(()=>{d.classList.remove('on');setTimeout(()=>d.remove(),450)},3200)}
 const BQ=[];let building=false;
 function buildNext(){if(building||!BQ.length)return;const sh=q('sheet');if(sh&&!sh.hidden){setTimeout(buildNext,1500);return}
-  building=true;const o=BQ.shift();setTimeout(()=>{try{if(RNET.others.get(o.k)===o&&o.d&&o.d.L){const L_=o.d.L,cfg={ch:L_.ch,o:OUT[L_.o]?L_.o:0,oc:L_.oc,h:HAIRS[L_.h]?L_.h:0,hc:L_.hc,acc:L_.acc||[],e:L_.e,sk:L_.sk==null?null:+L_.sk,sh:L_.sh==null?-1:+L_.sh,sc:1,fus:L_.f||null,fst:L_.fs??1};
+  building=true;const o=BQ.shift();setTimeout(()=>{try{if(RNET.others.get(o.k)===o&&o.d&&o.d.L){const L_=o.d.L,cfg={ch:L_.ch,o:OUT[L_.o]?L_.o:0,oc:L_.oc,h:HAIRS[L_.h]?L_.h:0,hc:L_.hc,acc:L_.acc||[],e:L_.e,sk:L_.sk==null?null:+L_.sk,sh:L_.sh==null?-1:+L_.sh,sc:1,fus:L_.f||null,fst:L_.fs??1,fo:Array.isArray(L_.fo)?L_.fo:null};
       cfg.full=1;/* Y4 : copie complète (posture exacte, pièces animées) */const c=snapNpc(cfg);if(o.nova){npcFree(o.nova)}o.nova=c;o.g.add(c);o.lookK=JSON.stringify(L_)}}catch(e){console.warn('joueur',e)}building=false;buildNext()},120)}
 function upd(k,d){if(k===ME||!d)return;const wasKnown=RNET.others.has(k);if(d.t&&Date.now()-d.t>120e3&&!RNET.others.has(k))return;let o=RNET.others.get(k);
   if(!o){o={k,d:{},g:G(S,[d.x||0,d.y||0,d.z||0]),ph:Math.random()*6,tgt:new V3(d.x||0,d.y||0,d.z||0),r:d.r||0};RNET.others.set(k,o);o.d=d;

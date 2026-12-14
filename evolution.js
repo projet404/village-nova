@@ -49,3 +49,36 @@ function fusStage(parts,st,name,wings){const add=[];if(st===1)return add;const k
 /* étincelles autour de Nova en fusion « forme spéciale » */
 VILLAGE.anim.push(t=>{if(!FUS.on||FUS.st!==2||Math.random()>.3)return;const p=pl.position,a=Math.random()*TAU,c=fusGem(FUS.name);
   PA.emit(p.x+Math.cos(a)*.45,p.y+rnd(.2,1.6),p.z+Math.sin(a)*.45,0,rnd(.3,.7),0,{c:Math.random()<.5?c:0xfff2a0,s:.05,life:.8,gr:-.2})});
+/* ===== v205 (AU15) : choisir les parties de la fusion (oreilles, queue, nez, pattes…), pour CHAQUE compagnon (SV.fusOff[nom] = parties enlevées).
+   Les parties sont reconnues par l'os de Nova où elles sont accrochées. Envoyé aux copains (champ fo du look, reseau.js). ===== */
+SV.fusOff=SV.fusOff||{};
+const FUSK=[['oreilles','👂 Oreilles, cornes, antennes'],['visage','👃 Nez, bec, moustaches, joues'],['cou','🧣 Collerette de fourrure'],['mains','🐾 Pattes des mains'],['pieds','🦶 Pattes des pieds'],
+  ['queue','🦊 Queue'],['dos','🐢 Carapace'],['ailes','🪽 Ailes'],['couronne','👑 Couronne / joues de bébé'],['couleurs','🎨 Cheveux et yeux de l’animal']];
+function fusKind(o,wings){if(!o)return null;if(o===wings)return 'ailes';if(o.userData&&o.userData.fusX)return 'couronne';const p=o.parent;if(!p)return null;
+  if(p===AN.head)return 'oreilles';if(p===AN.face)return 'visage';if(p===AN.neck)return 'cou';if(p===AN.back)return 'dos';if(p===AN.hips)return 'queue';
+  if(arms.some(A=>A.hd===p))return 'mains';if(legs.some(L=>L.a===p))return 'pieds';return null}
+/* matériaux des mains/pieds avant la fusion (pour remettre les vraies mains si on enlève les pattes) */
+{const _fb=fuseBody;fuseBody=function(name){const o={};['hand','foot','sole'].forEach(k=>o[k]=RG[k].map(m=>m.material));const kp=FUS.keep;const r=_fb.apply(this,arguments);FUS._lo=o;FUS._lk=FUS.keep||kp;return r}}
+/* enlève les parties choisies ; own = la fusion de Nova (cacher), sinon copie d'un copain (retirer avant la copie) */
+function fusOffApply(parts,wings,off,own){if(!off||!off.size)return;const all=(parts||[]).concat(wings?[wings]:[]);
+  all.forEach(o=>{const k=fusKind(o,wings);if(!k||!off.has(k))return;if(own)o.visible=false;else if(o.parent)o.parent.remove(o)});
+  const o=FUS._lo;if(o){if(off.has('mains'))RG.hand.forEach((m,i)=>{if(o.hand[i])m.material=o.hand[i]});if(off.has('pieds')){RG.foot.forEach((m,i)=>{if(o.foot[i])m.material=o.foot[i]});RG.sole.forEach((m,i)=>{if(o.sole[i])m.material=o.sole[i]})}}
+  const kp=FUS._lk;if(off.has('couleurs')&&kp){hairCol=kp.hc;applyHair(hairIdx);eye=kp.eye;lastFace='';face('happy')}}
+const fusOffOf=n=>new Set(SV.fusOff[n]||[]);
+{const _fs=fuseStart;fuseStart=function(){const was=FUS.on;_fs.apply(this,arguments);if(!was&&FUS.on){try{fusOffApply(FUS.parts,FUS.wings,fusOffOf(FUS.name),true)}catch(e){console.warn('parties fusion',e)}}}}
+/* copie d'un copain en fusion : fusStage est appelé en dernier dans la préparation de la copie (fusion.js) */
+let FUSCOPYOFF=null;
+{const _st=fusStage;fusStage=function(parts,st,name,wings){const add=_st.apply(this,arguments);if(FUSCOPYOFF){try{fusOffApply(parts.concat(add),wings,FUSCOPYOFF,false)}catch(e){}}return add}}
+{const _sn=snapNpc;snapNpc=function(cfg){const fo=cfg&&cfg.fus&&Array.isArray(cfg.fo)&&cfg.fo.length?new Set(cfg.fo):null;if(!fo)return _sn.apply(this,arguments);FUSCOPYOFF=fo;try{return _sn.apply(this,arguments)}finally{FUSCOPYOFF=null}}}
+/* fenêtre « 🧩 Parties de la fusion » (menu Actions, et pendant la fusion) */
+function fusPartsOpen(){if(!FUS.on){toast('Fusionne d’abord avec un compagnon');return}const n=FUS.name,off=fusOffOf(n),all=new Set();
+  (FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{const k=fusKind(o,FUS.wings);if(k)all.add(k)});if(FUS.parts&&FUS.parts.length){all.add('mains');all.add('pieds');all.add('couleurs')}
+  const L=FUSK.filter(([k])=>all.has(k)||off.has(k));
+  m2Open('🧩 Fusion avec '+petNick(FUS.idx),`<p style="margin:0 0 8px">Touche une partie pour l’enlever ou la remettre. C’est retenu pour ce compagnon.</p><div style="display:flex;flex-wrap:wrap;gap:6px">`
+    +L.map(([k,t])=>`<button data-fp="${k}" style="flex:1 1 45%;padding:10px;border:0;border-radius:12px;font:700 14px system-ui;background:${off.has(k)?'#e4e0ee':'#9a5cff'};color:${off.has(k)?'#6a6680':'#fff'}">${off.has(k)?'⬜':'✅'} ${t}</button>`).join('')
+    +`</div><div style="display:flex;gap:6px;margin-top:8px"><button data-fp="*on" style="flex:1;padding:10px;border:0;border-radius:12px;font:700 14px system-ui">Tout remettre</button></div>`,
+    d=>{if(!d.fp)return;const s=fusOffOf(n);if(d.fp==='*on')s.clear();else if(s.has(d.fp))s.delete(d.fp);else s.add(d.fp);SV.fusOff[n]=[...s];save();
+      const i=FUS.idx,tq=toast;toast=()=>{};try{fuseEnd();FUS.free=1;FUS.pickI=i;fuseStart()}finally{FUS.free=0;FUS.pickI=null;toast=tq}fusPartsOpen()})}
+{const mv=$('moves');const b=document.createElement('button');b.dataset.fparts='1';b.textContent='🧩 Parties de la fusion';mv.appendChild(b);b.style.display='none';
+ b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');fusPartsOpen()});
+ VILLAGE.anim.push(()=>{const v=FUS.on?'':'none';if(b.style.display!==v)b.style.display=v})}

@@ -286,3 +286,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — v203 : AV4 toit de la serre du potager libre refait (deux pentes, cadre blanc, chevrons).
 - 14 déc. — AV21 clos : aucune tenue ne fait voler (confirmé par elle).
 - 14 déc. — v204 : AM3 jeux de la maison à deux (le copain peut rejoindre) ; AU3 terrasse du toit : arriver en volant, entrer dans la maison, balustrade solide.
+- 14 déc. — v205 : AU15 choisir les parties de la fusion (Actions → 🧩 Parties de la fusion), retenu par compagnon, vu par les copains.

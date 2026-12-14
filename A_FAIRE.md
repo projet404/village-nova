@@ -50,11 +50,10 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 
 ### Demandes « tout de suite » (champ « Autre chose », 14 déc.) — AU4 fait v198 (à valider)
 
-### Demandes (champ « Autre chose », 14 déc.)
-- [ ] AU15 Fusion : activer/désactiver chaque élément (oreilles, queue, nez, griffes…) selon le compagnon et la forme.
+### Demandes (champ « Autre chose », 14 déc.) — AU15 fait v205 (à valider)
 
 ### Bugs à plusieurs (champ « Autre chose », 14 déc.) — AU17, AU18, AU19 validés ; AU5, AU21, AU22 faits v198 (à valider)
-- [ ] AU20 Dans les Galeries et les autres commerces, les joueurs ne se voient pas entre eux.
+- [ ] AU20 Dans les Galeries et les autres commerces, les joueurs ne se voient pas entre eux. → 14 déc. : code relu (même pièce `room460`… chez tous, règles OK), cause pas trouvée : lui demander d’envoyer un diagnostic (🐞) pendant que deux joueurs sont dans la même boutique.
 - [ ] AU23 Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur ; les téléphones restent connectés).
 
 ### Plus tard (champ « Autre chose », 14 déc.)
