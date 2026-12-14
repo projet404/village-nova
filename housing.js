@@ -35,12 +35,14 @@ function furnColor(it,c){const g=it.g;if(!g)return;if(it.orig){it.orig.forEach((
    s.x, s.w, s.zb, s.zt = boîte au sol (comme avant : tout le reste du code — trous des planchers, plan dessiné — s'en sert).
    s.r : 0 = monte vers le fond (-z, comme avant), 1 = vers +x, 2 = vers +z, 3 = vers -x. Dans le repère de l'escalier : a = 0 (bas) → A (haut), b = côté.
    s.k : droit (défaut), large, maj (majestueux), meunier (échelle de meunier), coli (colimaçon), demi (demi-palier, en U), angle (quart tournant, en L). */
-const STK={droit:['Escalier droit',1.3,0],large:['Escalier large',2.2,0],maj:['Escalier majestueux',2.8,0],meunier:['Échelle de meunier',.85,1.9],coli:['Escalier en colimaçon',2.3,2.3],demi:['Escalier à demi-palier',2.6,3.6],angle:['Escalier d’angle',2.8,2.8]};
+const STK={droit:['Escalier droit',1.3,0],large:['Escalier large',2.2,0],maj:['Escalier majestueux',2.8,0],meunier:['Échelle de meunier',.85,1.9],coli:['Petit colimaçon',2.3,2.3],demi:['Escalier à demi-palier',2.6,3.6],angle:['Escalier d’angle',2.8,2.8],/* v200 (AS9) : on ajoute à la fin */coli2:['Colimaçon moyen',2.9,2.9],coli3:['Grand colimaçon',3.6,3.6],royal:['Grand escalier royal',3.2,0]};
 function stF(s){const r=(s.r|0)&3,cx=s.x,cz=(s.zb+s.zt)/2,ex=s.w,ez=s.zb-s.zt,A=r%2?ex:ez,B=r%2?ez:ex,D=[[0,-1],[1,0],[0,1],[-1,0]][r];
   return {r,cx,cz,A,B,D,th:Math.atan2(-D[0],-D[1]),loc:(x,z)=>{const dx=x-cx,dz=z-cz;return [dx*D[0]+dz*D[1]+A/2,dx*-D[1]+dz*D[0]]}}}
 /* hauteur (0 → 1) d'un point de l'escalier, ou null si on n'est pas dessus */
 function stAt(s,lx,lz){const F=stF(s),[a,b]=F.loc(lx,lz),A=F.A,B=F.B,k=s.k||'droit';if(a<0||a>A+.05||Math.abs(b)>B/2)return null;
-  if(k==='coli'){const R0=B/2,xl=b,zl=A/2-a,rr=Math.hypot(xl,zl);if(rr>R0+.02||rr<.14)return null;const an=(Math.atan2(xl,zl)+TAU)%TAU;return Math.min(1,an/(TAU*.82))}
+  if(/^coli/.test(k)){const R0=B/2,xl=b,zl=A/2-a,rr=Math.hypot(xl,zl),an=(Math.atan2(xl,zl)+TAU)%TAU;
+    /* v200 (AS9) : palier du haut = le quart avant-gauche (sauf les dernières marches), coins compris : on ne tombe plus en sortant */if(xl<=0&&zl>=0&&(an>=TAU*.82||rr>R0))return 1;
+    if(rr>R0+.02||rr<.14)return null;return Math.min(1,an/(TAU*.82))}
   if(k==='demi'){const wl=B/2,L=A-wl;if(a>=L)return .5;return b>=0?.5*a/L:.5+.5*(L-a)/L}
   if(k==='angle'){const wl=Math.min(1.2,B*.43),L=A-wl,bb=B/2-wl;if(a>=L&&b>=bb)return .5;if(b>=bb)return .5*a/L;if(a>=L)return .5+.5*(bb-b)/(B-wl);return null}
   return clamp(a/A,0,1)}
@@ -53,20 +55,24 @@ function stBuild(R,st,k,Ld,Lu,fm){const H=R.H,base=R.base,area=R.area,F=stF(st),
     const a0=Math.min(...X),a1=Math.max(...X),b0=Math.min(...Z),b1=Math.max(...Z);colBox(base.x+(a0+a1)/2,base.z+(b0+b1)/2,Math.max(.05,(a1-a0)/2),Math.max(.05,(b1-b0)/2),0,area,lv)};
   /* un côté (x local) est-il contre un mur extérieur ? */
   const nearWall=x=>{const wx=F.cx+x*c,wz=F.cz-x*sn;return Math.abs(Math.abs(wx)-R.w/2)<.35&&Math.abs(x*sn)<.01||Math.abs(Math.abs(wz)-R.d/2)<.35&&Math.abs(x*c)<.01};
-  const n=Math.round(H/.2),mk=kind==='maj'?[PLAIN(0xf4f0ea),WOOD(0xd9a441)]:[WOOD(0x8a5a3a),WOOD(0x6b4a34)],POST=kind==='maj'?SHINY(0xd9a441):PLAIN(0xffffff);
+  const lux=kind==='maj'||kind==='coli3'||kind==='royal',n=Math.round(H/.2),mk=lux?[PLAIN(kind==='royal'?0xf2f0f6:0xf4f0ea),SHINY(0xd9a441)]:[WOOD(0x8a5a3a),WOOD(0x6b4a34)],POST=lux?SHINY(0xd9a441):PLAIN(0xffffff);
   const flight=(x,w,z0,z1,y0,y1,m,open)=>{/* volée droite qui monte de z0 (bas) vers z1 (haut), le long de -z si z1<z0 */const N=Math.max(1,Math.round((y1-y0)/(H/n))),run=(z0-z1)/N;
     for(let i=0;i<N;i++){const hh=(i+1)*(y1-y0)/N,zc=z0-(i+.5)*run;if(open){FM(rbox(w,.05,Math.abs(run)+.04,.01,1),mk[0],gd,[x,y0+hh-.025,zc],null,0)}else{const q=new THREE.Mesh(rbox(w,y0+hh,Math.abs(run)+.01,.015,1),m);q.position.set(x,(y0+hh)/2,zc);q.castShadow=q.receiveShadow=true;gd.add(q);
       FM(new THREE.BoxGeometry(w+.04,.04,Math.abs(run)*.4),mk[1],gd,[x,y0+hh+.01,z0-(i+.2)*run],null,0)}}};
-  const rail=(x,z0,z1,y0,y1,L)=>{/* main courante inclinée + barreaux */const Lz=Math.abs(z1-z0);for(let t=0;t<=1.001;t+=Math.min(1,.45/Math.max(.1,Lz)))FM(CYL(.025,.025,.95,6),POST,L,[x,y0+(y1-y0)*t+.47,z0+(z1-z0)*t],null,0);
+  const rail=(x,z0,z1,y0,y1,L)=>{/* main courante inclinée + barreaux */const Lz=Math.abs(z1-z0);if(kind!=='royal')for(let t=0;t<=1.001;t+=Math.min(1,.45/Math.max(.1,Lz)))FM(CYL(.025,.025,.95,6),POST,L,[x,y0+(y1-y0)*t+.47,z0+(z1-z0)*t],null,0);
     FM(new THREE.TubeGeometry(new THREE.LineCurve3(new V3(x,y0+.95,z0),new V3(x,y1+.95,z1)),4,.04,6),mk[1],L,null,null,0)};
   const guard=(x0,z0,x1,z1)=>{/* garde-corps du plancher du dessus (autour du trou) */const L_=Math.hypot(x1-x0,z1-z0);for(let t=0;t<=1.001;t+=Math.min(1,.4/Math.max(.1,L_)))FM(CYL(.025,.025,.95,6),POST,gu,[x0+(x1-x0)*t,H+.47,z0+(z1-z0)*t],null,0);
     const m=FM(rbox(Math.abs(x1-x0)+.08,.06,Math.abs(z1-z0)+.08,.02,1),mk[1],gu,[(x0+x1)/2,H+.95,(z0+z1)/2],null,0);cb(Math.min(x0,x1)-.06,Math.max(x0,x1)+.06,Math.min(z0,z1)-.06,Math.max(z0,z1)+.06,k+1)};
   const hA=A/2,hB=B/2;
-  if(kind==='coli'){const R0=hB,N=Math.round(n*1.1);FM(CYL(.12,.12,H+.95,12),mk[1],gd,[0,(H+.95)/2,0],null,0);cb(-.14,.14,-.14,.14,k);cb(-.14,.14,-.14,.14,k+1);
-    for(let i=0;i<N;i++){const an=(i+.5)/N*TAU*.82,y=(i+1)*H/N,wd=TAU*.82*R0/N*1.15;const t=G(gd,[0,y,0],[0,an,0]);FM(rbox(wd,.06,R0-.1,.01,1),mk[0],t,[0,-.03,(R0-.1)/2+.1],null,0)}
-    const pts=[];for(let i=0;i<=24;i++){const an=i/24*TAU*.82;pts.push(new V3(Math.sin(an)*(R0-.04),i/24*H+.95,Math.cos(an)*(R0-.04)))}FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.035,6),mk[1],gd,null,null,0);
-    for(let i=1;i<=12;i++){const an=i/12*TAU*.82;FM(CYL(.02,.02,.95,5),POST,gd,[Math.sin(an)*(R0-.04),i/12*H+.47,Math.cos(an)*(R0-.04)],null,0)}
-    /* séparation entre le départ et l'arrivée (on ne passe pas du haut au bas d'un coup) */FM(rbox(.06,H+.95,R0,.01,1),mk[1],gd,[0,(H+.95)/2,R0/2],null,0);cb(-.05,.05,0,R0,k);cb(-.05,.05,0,R0,k+1);
+  if(/^coli/.test(kind)){const R0=hB,N=Math.round(n*1.1),TT=TAU*.82,pr=R0>1.5?.16:.12;FM(CYL(pr,pr,H+.95,14),mk[1],gd,[0,(H+.95)/2,0],null,0);cb(-pr-.02,pr+.02,-pr-.02,pr+.02,k);cb(-pr-.02,pr+.02,-pr-.02,pr+.02,k+1);
+    for(let i=0;i<N;i++){const an=(i+.5)/N*TT,y=(i+1)*H/N,wd=TT*R0/N*1.15;const t=G(gd,[0,y,0],[0,an,0]);FM(rbox(wd,.06,R0-.1,.01,1),mk[0],t,[0,-.03,(R0-.1)/2+.1],null,0);
+      /* v200 (AS9) : un barreau posé sur CHAQUE marche, jusqu'à la main courante (avant : barreaux qui flottaient entre les marches) */const yr=(i+.5)/N*H+.95;FM(CYL(.022,.022,yr-y,5),POST,gd,[Math.sin(an)*(R0-.06),(y+yr)/2,Math.cos(an)*(R0-.06)],null,0)}
+    /* palier du haut : le quart avant-gauche moins les dernières marches (même forme que stAt) */{const P_=a=>[Math.sin(a)*R0,-Math.cos(a)*R0],sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(...P_(TT));for(let i=1;i<=8;i++)sh.lineTo(...P_(TT-(TT-TAU*.75)*i/8));sh.lineTo(-hB,-hA);sh.lineTo(0,-hA);sh.lineTo(0,0);
+      const ge=new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:false});ge.rotateX(-PI/2);const m=new THREE.Mesh(ge,mk[0]);m.position.y=H-.08;m.receiveShadow=true;gd.add(m)}
+    /* main courante : hélice puis tour du palier, bien appuyée sur les barreaux */{const pts=[];for(let i=0;i<=30;i++){const an=i/30*TT;pts.push(new V3(Math.sin(an)*(R0-.06),an/TT*H+.95,Math.cos(an)*(R0-.06)))}
+      for(let i=1;i<=6;i++){const an=TT+(TAU*.96-TT)*i/6;pts.push(new V3(Math.sin(an)*(R0-.06),H+.95,Math.cos(an)*(R0-.06)))}FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.035,6),mk[1],gd,null,null,0)}
+    /* v200 (AS9) : plus de grande planche au départ ; seulement une petite barrière EN HAUT, au bord du palier (on ne saute pas du haut sur la 1re marche) */
+    for(let i=0;i<=3;i++)FM(CYL(.022,.022,.95,5),POST,gd,[0,H+.47,.18+i*(R0-.24)/3],null,0);FM(rbox(.06,.06,R0-.1,.02,1),mk[1],gd,[0,H+.95,(R0+.1)/2],null,0);cb(-.05,.05,pr,R0,k+1);
     guard(-hB,-hA,hB,-hA);guard(hB,-hA,hB,hA);guard(0,hA,hB,hA);guard(-hB,-hA,-hB,0);return}
   if(kind==='demi'){const wl=hB,L=A-wl,z0=hA,zl=hA-L;flight(hB/2,hB-.05,z0,zl,0,H/2,mk[0]);const pd=new THREE.Mesh(rbox(B,H/2,wl,.015,1),mk[0]);pd.position.set(0,H/4,zl-wl/2);gd.add(pd);
     /* 2e volée : revient vers l'avant */{const N=Math.round(n/2),run=L/N;for(let i=0;i<N;i++){const hh=H/2+(i+1)*H/2/N,zc=zl+(i+.5)*run;const q=new THREE.Mesh(rbox(hB-.05,hh,run+.01,.015,1),mk[0]);q.position.set(-hB/2,hh/2,zc);gd.add(q);FM(new THREE.BoxGeometry(hB,.04,run*.4),mk[1],gd,[-hB/2,hh+.01,zl+(i+.8)*run],null,0)}}
@@ -82,6 +88,12 @@ function stBuild(R,st,k,Ld,Lu,fm){const H=R.H,base=R.base,area=R.area,F=stF(st),
   const op=kind==='meunier';flight(0,B,hA,-hA,0,H,mk[0],op);
   if(kind==='maj'){/* tapis rouge + 3 marches du bas plus larges */const run=A/n;for(let i=0;i<3;i++){const hh=(i+1)*H/n;FM(rbox(B+.6-i*.2,hh,run+.01,.015,1),mk[0],gd,[0,hh/2,hA-(i+.5)*run],null,0)}
     FM(new THREE.TubeGeometry(new THREE.LineCurve3(new V3(0,.04,hA),new V3(0,H+.04,-hA)),2,.01,2),PLAIN(0xc8243a),gd,null,null,0);for(let i=0;i<n;i++)FM(new THREE.BoxGeometry(B*.55,.012,A/n),PLAIN(0xc8243a),gd,[0,(i+1)*H/n+.03,hA-(i+.5)*A/n],null,0)}
+  if(kind==='royal'){/* v200 (AS9) : marbre, 3 marches du bas arrondies et plus larges, tapis bleu nuit bordé d'or, balustres en vase, piliers à boules dorées */const run=A/n;
+    for(let i=0;i<3;i++){const hh=(i+1)*H/n,zc=hA-(i+.5)*run,ex=sd=>nearWall(sd*hB)?0:.45-i*.15,x0=-hB-ex(-1),x1=hB+ex(1);FM(rbox(x1-x0,hh,run+.01,.015,1),mk[0],gd,[(x0+x1)/2,hh/2,zc],null,0);[-1,1].forEach(sd=>{if(ex(sd)>0)FM(CYL(run/2+.005,run/2+.005,hh,16),mk[0],gd,[sd>0?x1:x0,hh/2,zc],null,0)})}
+    for(let i=0;i<n;i++){const y=(i+1)*H/n+.03,zc=hA-(i+.5)*A/n;FM(new THREE.BoxGeometry(B*.6,.012,A/n),PLAIN(0x22306e),gd,[0,y,zc],null,0);[-1,1].forEach(sd=>FM(new THREE.BoxGeometry(.05,.014,A/n),SHINY(0xd9a441),gd,[sd*B*.3,y+.002,zc],null,0))}
+    const vase=lathe([[0,0],[.05,0],[.05,.05],[.025,.1],[.03,.3],[.065,.5],[.03,.68],[.025,.8],[.05,.85],[0,.86]],0,TAU,8);
+    [-hB,hB].forEach(x=>{if(nearWall(x))return;for(let i=0;i<n;i+=1){const y=(i+1)*H/n,zc=hA-(i+.5)*A/n;FM(vase,PLAIN(0xffffff),gd,[x,y,zc],null,0)}
+      [[hA+.05,0],[-hA,H]].forEach(([z,y])=>{FM(rbox(.24,1.15,.24,.04,1),PLAIN(0xffffff),gd,[x,y+.58,z],null,0);FM(SPH(.12,14,10),SHINY(0xd9a441),gd,[x,y+1.27,z],null,0)})})}
   if(op){[-hB,hB].forEach(x=>{FM(new THREE.TubeGeometry(new THREE.LineCurve3(new V3(x,0,hA),new V3(x,H,-hA)),2,.04,6),mk[1],gd,null,null,0)})}
   [-hB,hB].forEach(x=>{if(op||!nearWall(x))rail(x,hA,-hA,0,H,gd);cb(x-.05,x+.05,-hA,hA,k);if(op||!nearWall(x))guard(x,-hA,x,hA)});cb(-hB,hB,-hA-.1,-hA,k);guard(-hB,hA,hB,hA)}
 function buildRoom(h){if(h.room)return h.room;hRid(h);

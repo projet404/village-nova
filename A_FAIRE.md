@@ -44,9 +44,8 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 ## Liste AU (14 déc., page Vérifications : réponses de 12 h 50) — AU1 validé le 14 déc.
 **Consignes (⭐ de l'onglet « Reste à faire », 14 déc.)** : AU11 aussi les petites ailes à 600 points, et lui dire s'il y a d'autres vêtements/accessoires/objets qui font voler ; AU13 faire caca sur demande (Actions) et sur les toilettes, + une fenêtre « envie de faire caca » toutes les 2 h de jeu réelles ; AU17 les autres ne voient pas non plus les bulles de l'objet « Bulles » ; AU6 trouver des bruitages pour toutes les autres interactions avec les objets ; AN+ (chaussures) : chaussures et tous les autres objets doivent pouvoir être donnés ; AI+ (fluidité) : attention à ne rien casser, certains objets sont interactifs.
 
-### À corriger (réponses ❌, à faire quand elle le dira) — AK3 et AS12 refaits v199 (à valider)
+### À corriger (réponses ❌, à faire quand elle le dira) — AK3, AS12 refaits v199, AS9 refait v200 (à valider)
 - [ ] **AM3 Jeux de la maison à deux** : le copain voit « Rejoindre la partie de … » mais ne peut pas jouer.
-- [ ] **AS9 Escaliers** (placement en glisser-déposer + collé au mur : fait v199 avec AK3) : colimaçon = balustrade qui ne tient pas + « planche » traversable là où on monte (enlever ou réduire) ; ajouter colimaçon moyen et grand, et un autre grand escalier plus classe. Placement : voir AK3.
 - [ ] AU3 (AS10 validé, remarque) : terrasse du toit : en arrivant en volant on doit pouvoir entrer dans la maison par là ; on ne doit pas pouvoir tomber par-dessus les balustrades.
 
 ### Demandes « tout de suite » (champ « Autre chose », 14 déc.) — AU4 fait v198 (à valider)
