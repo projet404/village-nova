@@ -21,11 +21,10 @@ Codes des listes : liste en cours **AZ** ; la prochaine s’appellera **BA** (pu
 ## Liste AW (14 déc. soir) — AW1 validé le 14 déc.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 (à valider).
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 (à valider) ; AV4 fait v203 (à valider).
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
-- [ ] AV4 Le toit de la serre du potager libre est mal mis et mal fait.
 - [ ] AV6 Panneaux de direction (flèches) : tout recalculer et replacer (en ajouter, retirer les inutiles) pour toujours savoir où aller ; ajouter les boutiques, les Galeries… et renommer les Galeries « Centre commercial ».
 - [ ] AV12 Maisons à construire : palais petit, moyen et grand.
 - [ ] AV13 Piscine dans le jardin, où l'on nage et plonge.

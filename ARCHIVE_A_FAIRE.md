@@ -283,3 +283,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — v200 : AS9 colimaçon réparé (barreaux sur les marches, plus de planche, vrai palier en haut) + colimaçon moyen, grand colimaçon, grand escalier royal.
 - 14 déc. — Validés : AY1, AY2, AU4, AU5, AU21/AU22, AN+ (v198). AK3, AS12, AS9 refaits en v201.
 - 14 déc. — Validés : AK3, AS12 (v201). v202 : AZ1 un seul bouton « Décorer et travaux » dans la fenêtre 🏠, « Autres travaux » intégrés dans la vue ; AS9 refait (rampe solide dès la 1re marche, plus de bout de rampe en haut, dernière marche remplacée par le palier).
+- 14 déc. — v203 : AV4 toit de la serre du potager libre refait (deux pentes, cadre blanc, chevrons).

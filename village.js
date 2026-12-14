@@ -184,7 +184,10 @@ function ecoleB(g){house(g,{w:10,d:6,fl:2,wc:0xd87a5a,wt:'brick',rc:0x4a4a5a,shu
   return {col:[[0,0,5.2,3.2],[-4.2,5.2,.3,1.2],[4.2,5.4,1.2,.6]],door:3}}
 function serreB(g){const gm=new THREE.MeshBasicMaterial({color:0xcfeef4,transparent:true,opacity:.3,depthWrite:false});const gl=new THREE.Mesh(new THREE.BoxGeometry(5,2.6,3.4),gm);gl.position.y=1.3;g.add(gl);
   const ln=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5,2.6,3.4)),new THREE.LineBasicMaterial({color:0xffffff}));ln.position.y=1.3;g.add(ln);
-  for(let i=1;i<5;i++)BX(.05,2.6,.05,0xffffff,g,-2.5+i,1.3,1.7,0,false);const rf=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,3),gm);rf.rotation.set(0,PI/2,PI/2);rf.scale.set(5.1,1,1.97);rf.position.y=2.93;g.add(rf);
+  for(let i=1;i<5;i++)BX(.05,2.6,.05,0xffffff,g,-2.5+i,1.3,1.7,0,false);/* v202 (AV4) : vrai toit de serre à deux pentes (avant : un cylindre à 3 côtés étiré, de travers), cadre blanc et chevrons */{const sh=new THREE.Shape();sh.moveTo(-1.8,0);sh.lineTo(1.8,0);sh.lineTo(0,1.1);sh.lineTo(-1.8,0);
+    const rg=new THREE.ExtrudeGeometry(sh,{depth:5.2,bevelEnabled:false});rg.rotateY(PI/2);rg.translate(-2.6,2.6,0);g.add(new THREE.Mesh(rg,gm));
+    const pts=[],P=(x,y,z)=>pts.push(new V3(x,y,z));for(let i=0;i<=5;i++){const x=-2.5+i;P(x,2.6,-1.8);P(x,3.7,0);P(x,3.7,0);P(x,2.6,1.8)}P(-2.6,3.7,0);P(2.6,3.7,0);P(-2.6,2.6,-1.8);P(2.6,2.6,-1.8);P(-2.6,2.6,1.8);P(2.6,2.6,1.8);
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffffff})));BX(5.3,.08,.08,0xffffff,g,0,3.72,0,0,false)}
   for(let r=0;r<2;r++){W(4.4,.4,.8,WOOD(0x8a5a3a),g,0,.2,-.85+r*1.7,0,false);for(let i=0;i<8;i++)FM(SPH(.17,10,8),PLAIN([0x6fb36a,0xff8ac0,0xffd84a,0xe2384a][i%4]),g,[-1.9+i*.55,.55,-.85+r*1.7],null,0)}return {col:[[0,0,2.55,1.75]],door:1.7}}
 /* ---------- ground, plaza, streets ---------- */
 /* AI1 : le sol est fait d'immenses triangles ; sur téléphone (profondeur moins précise) l'herbe passait par moments devant le sable,
