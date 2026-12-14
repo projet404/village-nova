@@ -262,3 +262,7 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — AT1 (erreur roofH), AT2 (bouton 🏠 sous la boussole), AT3 (erreur NOVA_START) → faits en v184-185, validés le 14 déc.
 - 14 déc. — AS validés le 14 déc. : AK6, AS4, AS5, AS6, AS7, AS8, AS10, AS11, AS13 (AK3, AM3, AS9, AS12 repassés dans « À corriger »).
 - 14 déc. — AU28 Page Vérifications : onglet « Reste à faire » avec ⭐ « à faire maintenant », consigne par point et liste « Fait » → fait (page republiée).
+- 14 déc. — AU1 (jeu figé avec l'alicorne, v186) validé.
+- 14 déc. — H1 règles Firebase recollées par l'utilisatrice (places codes, monde/plage, diag, monde/maisons, monde/tables, connexions).
+- 14 déc. — AE+ vrai galop d'un seul cheval : abandonné (« ce que tu as fait me convient »).
+- 14 déc. — AV1 compagnons spéciaux de l'adulte responsable : fait en v187 (à valider).

@@ -211,7 +211,7 @@ function pose(t,dt,air){
       ex=p>.15&&p<.82?'blink':'happy';if(p>.18&&!one.fired){one.fired=1;const v=new V3();wp(ARM_R.hd,v);PA.burst(v.x,v.y,v.z,26,1.6,{c:()=>hueC(Math.random()),s:.07,life:.8,h:1,dr:2});popText('DAB !',v)}}
     else if(id==='let'){const a=sm(p/.3);ARM_R.sh.rotation.set(-2.3*a,0,.1);ARM_R.e.rotation.set(-.2,0,0);hg.rotation.x=-.3*a;ex='happy';if(p>.35&&!one.fired){one.fired=1;releaseBalloon()}}
   }
-  if((air||typeof ANTR!=='undefined'&&ANTR.a)&&!(one&&one.id==='salto')&&typeof flyPose==='function'&&flyPose(dt,w,r)){ex='happy'}
+  if((air||typeof ANTR!=='undefined'&&ANTR.a||typeof DGR!=='undefined'&&DGR.on/* AV : à cheval sur un compagnon spécial (dragons.js) */)&&!(one&&one.id==='salto')&&typeof flyPose==='function'&&flyPose(dt,w,r)){ex='happy'}
   else if(air&&!(one&&one.id==='salto')){const u=clamp(.5+vy/8.6,0,1);legs[0].h.rotation.x=-.9*u;legs[0].k.rotation.x=1.4*u;legs[1].h.rotation.x=-.2*u;legs[1].k.rotation.x=.8*u;
     if(!carried&&!aiming){ARM_R.sh.rotation.z=-.13-2.2*u;ARM_L.sh.rotation.z=.13+2.2*u}ex='happy'}
   if(aiming&&BOOTH.on){RIFLE.position.set(-.085,.27,.13);RIFLE.rotation.set(-aimP-kick*.06,.04,0);ARM_R.sh.rotation.set(-.75-aimP*.7,0,.5);ARM_R.e.rotation.set(-1.45,0,0);ARM_L.sh.rotation.set(-(PI/2+aimP)+.3,0,-.6);ARM_L.e.rotation.set(-.35,0,0);hg.rotation.set(-aimP*.5+.12,-.2,-.12);ex='focus'}

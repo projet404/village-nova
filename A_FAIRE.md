@@ -8,10 +8,45 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **AU** ; la prochaine s’appellera **AV** (puis AW…).
+Codes des listes : liste en cours **AV** ; la prochaine s’appellera **AW** (puis AX…).
 
-## Liste AU (14 déc., page Vérifications : réponses de 12 h 50)
-Fait en v186 (à valider : AU1) : jeu figé « Maximum call stack size exceeded » (licorne.js:160) avec le compagnon Alicorne (en achetant un 2e jetpack).
+## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
+Fait en v187 (à valider : AV1) : compagnons spéciaux de l'adulte responsable (dragons.js, models/dg_*.glb).
+
+### Demandes
+- [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
+- [ ] AV3 Fumée qui sort de quelques cheminées ; se poser en volant sur une cheminée qui fume = fenêtre « Tu t'es brûlé les fesses ! » et -5 points.
+- [ ] AV4 Le toit de la serre du potager libre est mal mis et mal fait.
+- [ ] AV5 Lampadaires qui bloquent des entrées : potager, maison en pierre à colonnes avec un drapeau sur le toit, petite maison à 400 pts près de la piscine, etc.
+- [ ] AV6 Panneaux de direction (flèches) : tout recalculer et replacer (en ajouter, retirer les inutiles) pour toujours savoir où aller ; ajouter les boutiques, les Galeries… et renommer les Galeries « Centre commercial ».
+- [ ] AV8 Limiter à 2 maisons/terrains par joueur. Question : combien de terrains et de maisons à acheter aujourd'hui ?
+- [ ] AV10 Clic sur Nova en haut à gauche : seulement ce qui est porté ou déjà acheté (le reste dans les boutiques) ; garder ce qui change le physique.
+- [ ] AV11 On ne peut pas survoler les haies devant le palais.
+- [ ] AV12 Maisons à construire : palais petit, moyen et grand.
+- [ ] AV13 Piscine dans le jardin, où l'on nage et plonge.
+- [ ] AV14 Objets : catégorie « Jardin » avec des objets (à créer ou télécharger) ; acheter un carré de potager à poser dans le jardin.
+- [ ] AV15 Quartier des Bâtisseurs : 4 terrains de chaque côté au bout de l'allée (8 en tout), deux fois plus grands que les grands terrains.
+- [ ] AV18 Bouton « Vendre ma maison » aussi de l'extérieur (quand on clique sur « Modifier ma maison »).
+- [ ] AV19 Téléphone en paysage, dans la maison : le bouton 🏠 et les boutons zoom/dézoom se superposent.
+- [ ] AV20 Quand on vend une maison, la fumée de la cheminée reste.
+- [ ] AV21 Les tenues ne doivent pas permettre de voler.
+- [ ] AV22 Maisons à construire : cabane perchée dans un arbre (plusieurs étages possibles).
+- [ ] AV23 Parfois le jeu ferme la page, même seul sur la carte.
+- [ ] AV24 Maisons à construire : tous les types de maisons qui existent dans le jeu.
+- [ ] AV25 Maisons à construire : 3 étages possibles sur les petites et moyennes ; plus de textures de murs, colonnes, véranda, piscine… ; retirer l'option clôture blanche (déjà une à l'achat du terrain).
+
+### Questions à lui répondre (avec propositions)
+- [ ] AV7 Jeux coopératifs « à somme nulle » rigolos, où tout le monde gagne (son idée : course de relais ; jeu/événement dont la récompense arrive quand tous les joueurs l'ont fait).
+- [ ] AV9 Vaut-il mieux séparer le monde en plusieurs cartes (village, fête foraine, mer, montagne, piscine…) ? Justifier : mieux, moins bien, limites.
+- [ ] AV16 Ce qui manque ou pourrait être mieux selon Claude.
+- [ ] AV17 Forfait Firebase Spark : qu'est-ce qui limitera le nombre de joueurs, de requêtes, etc. ?
+
+### Suite possible d'AV1 (si elle le demande)
+- Vrai enregistrement de rugissement (Wikimedia Commons refusait les recherches le 14 déc. : rugissements fabriqués par le jeu pour l'instant).
+- Peluches de dragon (stuffed_dragon, sans animation) comme objets ou meubles.
+
+## Liste AU (14 déc., page Vérifications : réponses de 12 h 50) — AU1 validé le 14 déc.
+**Consignes (⭐ de l'onglet « Reste à faire », 14 déc.)** : AU11 aussi les petites ailes à 600 points, et lui dire s'il y a d'autres vêtements/accessoires/objets qui font voler ; AU13 faire caca sur demande (Actions) et sur les toilettes, + une fenêtre « envie de faire caca » toutes les 2 h de jeu réelles ; AU17 les autres ne voient pas non plus les bulles de l'objet « Bulles » ; AU6 trouver des bruitages pour toutes les autres interactions avec les objets ; AN+ (chaussures) : chaussures et tous les autres objets doivent pouvoir être donnés ; AI+ (fluidité) : attention à ne rien casser, certains objets sont interactifs.
 
 ### À corriger (réponses ❌, à faire quand elle le dira)
 - [ ] **AK3 Refaire toute la décoration de la maison** (murs, sols, escaliers, peinture, pose des objets : pas joli, pas pratique). Souhait : plus de plan ; vue du dessus avec changement d'étage, Nova disparaît le temps des travaux ; meubles, objets et escaliers en glisser-déposer ; peinture et texture en touchant la surface ; plus de trame de points, placement libre ; pas d'espace entre mur et escalier. Garder le bouton 🏠 et les fenêtres Placer un objet, Travaux… On traverse parfois certains objets (limites mal faites : canapé d'angle et d'autres).
@@ -57,7 +92,6 @@ Fait en v186 (à valider : AU1) : jeu figé « Maximum call stack size exceeded 
 Reste possible ensuite : terrasse aussi pour les autres maisons (seulement les toits plats du Quartier des Bâtisseurs pour l'instant) ; sol d'une pièce en forme de L (aujourd'hui : le rectangle autour de Nova).
 
 ## Liste AP (13 déc., demande dans la conversation : journal des connexions) — validée le 13 déc., reste :
-**À faire par l’utilisatrice** : recoller les règles Firebase (nouvelle place `connexions`).
 
 ## Liste AO (13 déc., demande dans la conversation : licornes, girafe, lampadaire) — validée le 13 déc., reste :
 Reste possible ensuite : bouton « Appeler ma licorne » séparé de « Siffler mon cheval » (aujourd’hui le sifflet appelle le plus proche, cheval ou licorne).
@@ -66,7 +100,6 @@ Reste possible ensuite : bouton « Appeler ma licorne » séparé de « Siffler 
 Reste possible ensuite : donner/échanger des chaussures entre joueurs (onglet Vêtements du sac, sacvet.js) ; chaussures sur les vignettes des tenues.
 
 ## Liste AM (13 déc., demande dans la conversation : meubles et jeux) — validée le 13 déc., reste :
-**À faire par l’utilisatrice** : recoller les règles Firebase (nouvelle place `monde/tables` pour jouer à deux).
 À surveiller : jeux en direct à deux (baby-foot, ping-pong, hockey) : la balle peut sauter un peu si le réseau est lent.
 
 ## Liste AK (13 déc., demande dans la conversation : maisons) — validée le 13 déc., reste :
@@ -81,10 +114,8 @@ Si elle veut encore plus de fluidité (AH2 validé) : identifier les ~11 800 obj
 ## Liste AE (10 déc., page Vérifications, réponses de 15 h)
 Reste :
 - [ ] AE9 Textures de nouveau noires sur son téléphone : deux fuites de mémoire corrigées (crottins, chevaux des copains) ; si ça revient, noter après combien de temps et où.
-- [ ] Si elle veut encore mieux : un vrai galop d'UN seul cheval (aucun enregistrement libre trouvé sur Wikimedia Commons ; seulement un galop de 6 chevaux mélangés).
 
 ## Liste AD (10 déc., page Vérifications, réponses de 14 h 30)
-- [ ] **À faire par l'utilisatrice** : recoller les règles Firebase (`firebase-regles.json` → console Firebase → Realtime Database → Règles → Publier) : nouvelles places `codes` (codes cadeaux), `monde/plage` (course de la plage à plusieurs), `diag` (diagnostics, v161) `monde/maisons` (maisons partagées, v172) et `monde/tables` (jeux à deux, v175).
 Demandes :
 - [ ] AD5 Mode développeur, seulement pour son compte (« le big boss ») : bouton dans Actions qui partage l'écran (Vérifications à gauche, jeu à droite) ; si possible deux comptes dans la même fenêtre ; dans Vérifications, boutons « me localiser », « capture d'écran », petit enregistrement de quelques secondes. Elle demande si c'est coûteux pour Claude → répondre avant de faire.
 
@@ -105,6 +136,7 @@ Demandes :
 - Décision de l'utilisatrice : pas de chat libre entre joueurs (phrases toutes faites + rendez-vous « Allons à… », envoyés aux copains choisis, 9-10 déc.).
 
 ## Petites choses
+- 14 déc. soir — Page Vérifications : AU1 validé ; règles Firebase recollées par elle (H1) ; « vrai galop » abandonné (AE+ : « ce que tu as fait me convient ») ; v187 (AV1) compagnons spéciaux.
 - 14 déc. — Page Vérifications : 12 points validés (AK6, AS4-8, AS10, AS11, AS13, AT1-3) ; AK3, AM3, AS9, AS12 à corriger ; beaucoup de demandes (liste AU).
 - 14 déc. — v186 (AU1) : licorne.js, getter `fly` du compagnon Alicorne : `aloftNow`→`flyCan`→`effOn`→`flyGear` relisait `pet.fly` → boucle sans fin ; garde `flyIn` (pendant la relecture, l'alicorne répond « oui »).
 - 14 déc. — Page Vérifications : nouvel onglet « 📋 Reste à faire » (dev/verifications.html : `#modes`, `#list2`, `renderT`, `save2`) ; 49 tâches à faire + 2 faites dans `taches` (codes AU2-AU27 pour ses nouvelles demandes, AS+/AO+/AN+/AJ+/AI+/AE+ pour les restes, C1-C4 cours, G1-G3 chantiers, H1 à faire par elle).
