@@ -16,7 +16,7 @@ const DGS=[
  {k:'etoile',n:'Dragon des étoiles',e:'✨',age:2,f:'dg_etoile',H:2.6,fly:1,fire:1,ride:1,v:'adulte',float:1,seat:{y:.5,z:.42},sx:-.07,
   rig:{cx:-.07,xin:.15,xout:1.3,yf:-1.24,lift:.15,legs:[{z0:-.8,z1:.35,zp:-.25,yh:0,fb:1},{z0:-2.4,z1:-1.15,zp:-1.75,yh:-.1,fb:0}],wing:{xi:1.05,xo:1.8,yl:.25,yb:.35,zm:-.7,px:.9,py:1,xc:-2.45}}},
  {k:'phenix',n:'Phénix géant',e:'🔥',age:2,f:'dg_phenix',L:4.6,rot:-PI/2,fly:1,fire:0,ride:1,v:'phenix',cl:{idle:'Take 001'},float:1,seatB:/^B_Spine/,rmc:2},
- {k:'trex',n:'T-rex',e:'🦖',age:2,f:'dg_trex',H:2.4,fly:0,fire:0,ride:1,v:'trex',cl:{bite:'Animation'},hip:/^bn_(Left|Right)UpLeg\d/,knee:/^bn_(Left|Right)Leg\d/,mouth:/^bn_Jaw/,seatB:/^bn_Spine2/,bind:1,olm:.014,jaw:[0,0,.652,.758]},
+ {k:'trex',n:'T-rex',e:'🦖',age:2,f:'dg_trex',H:2.4,fly:0,fire:0,ride:1,v:'trex',cl:{bite:'Animation'},hip:/^bn_(Left|Right)UpLeg\d/,knee:/^bn_(Left|Right)Leg\d/,foot:/^bn_(Left|Right)Foot\d/,mouth:/^bn_Jaw/,seatB:/^bn_Spine2/,bind:1,olm:.014,jaw:[0,0,.652,.758]},
 ];
 const DGAGE=['bébé','jeune','adulte'];
 const DG={me:null,gl:{},gw:{},petHid:null,net:new Map(),fireN:0,voiceN:0,emoN:0,emoK:0,menuOpen:false};
@@ -68,6 +68,7 @@ function dgInst(def,g){const root=G(null),piv=G(root);piv.rotation.y=def.rot||0;
     if(def.hip&&(m=nm.match(def.hip))&&!/Twist/.test(nm)&&!I.legs.find(l=>l.sd===side(m[1])))I.legs.push({h:n,sd:side(m[1]),k:null});
     if(def.wing&&(m=nm.match(def.wing))&&!I.wings.find(w=>w.sd===side(m[1])))I.wings.push({b:n,sd:side(m[1])});
     if(def.mouth&&!I.mouth&&def.mouth.test(nm))I.mouth=n;if(def.eyes&&def.eyes.test(nm))I.eyes.push(n);if(def.seatB&&!seatBone&&def.seatB.test(nm))seatBone=n});
+  if(def.foot)c.traverse(n=>{let m;if(n.isBone&&(m=n.name.match(def.foot))){const l=I.legs.find(l=>l.sd===side(m[1]));if(l&&!l.f)l.f=n}});/* v193 : chevilles (pieds à plat) */
   if(def.knee)c.traverse(n=>{let m;if(n.isBone&&(m=n.name.match(def.knee))&&!/Twist/.test(n.name)){const l=I.legs.find(l=>l.sd===side(m[1]));if(l&&!l.k)l.k=n}});
   if(def.flap)I.mats.forEach(o=>{if(!/Wing/i.test(o.m.name))return;const HX=.5,HY=6;o.m.onBeforeCompile=sh=>{sh.uniforms.uFlap=I.flapU;sh.vertexShader='uniform float uFlap;\n'+sh.vertexShader.replace('#include <begin_vertex>',
     `#include <begin_vertex>\nfloat sx_=transformed.x<0.?-1.:1.;float w_=smoothstep(${HX.toFixed(2)},${(HX+1).toFixed(2)},abs(transformed.x));float a_=uFlap*sx_*w_;vec2 pv_=vec2(sx_*${HX.toFixed(2)},${HY.toFixed(1)});vec2 p_=transformed.xy-pv_;transformed.xy=pv_+vec2(cos(a_)*p_.x-sin(a_)*p_.y,sin(a_)*p_.x+cos(a_)*p_.y);`)};o.m.customProgramCacheKey=()=>'dgflap'});
@@ -165,8 +166,8 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
     if(def.rig.wing)U.uWing.value=flying?Math.sin(t*(I.spd>1?8:6))*.55+.12:Math.sin(t*1.8)*.05}
   if(!I.mixer||I.legs.length||I.wings.length){root.updateMatrixWorld(true);
     const rx=_dgV.set(Math.cos(I.yaw),0,-Math.sin(I.yaw)).clone(),fw=new V3(Math.sin(I.yaw),0,Math.cos(I.yaw));
-    if(jmp)I.legs.forEach(l=>{dgTurn(l.h,rx,-.55);if(l.k)dgTurn(l.k,rx,.7)});
-    else if(!flying)I.legs.forEach(l=>{const q=I.ph+(l.sd>0?0:PI);dgTurn(l.h,rx,.55*mv*Math.sin(q));if(l.k)dgTurn(l.k,rx,-.6*mv*Math.max(0,Math.sin(q+1.3)))});
+    if(jmp)I.legs.forEach(l=>{dgTurn(l.h,rx,-.55);if(l.k)dgTurn(l.k,rx,.7);if(l.f)dgTurn(l.f,rx,-.15)});
+    else if(!flying)I.legs.forEach(l=>{const q=I.ph+(l.sd>0?0:PI),a=.55*mv*Math.sin(q),b=l.k?-.6*mv*Math.max(0,Math.sin(q+1.3)):0;dgTurn(l.h,rx,a);if(l.k)dgTurn(l.k,rx,b);if(l.f)dgTurn(l.f,rx,-(a+b))/* v193 : la cheville compense : pied à plat sur le sol */});
     else I.legs.forEach(l=>dgTurn(l.h,rx,-.5));
     const fl=flying?(I.spd>1?9:6):(I.emoK==='joy'?7:0);if(fl)I.wings.forEach(w=>dgTurn(w.b,fw,w.sd*Math.sin(t*fl)*.55))}
   if(def.flap)I.flapU.value=Math.sin(t*(flying?9:2.6))*(flying?.55:.18);
@@ -245,8 +246,15 @@ VILLAGE.anim.push(t=>{const I=DG.me;const dt=clamp(t-(DG.t||t),0,.05);DG.t=t;
   /* monté : un peu plus rapide que Nova à pied */
   if(DGR.on&&pl.position.y<groundNow+.5){const k=I.Ls>4?.7:.45;pl.position.x+=vel.x*dt*k;pl.position.z+=vel.z*dt*k;if(typeof collide==='function')collide(pl.position,.28,'out')}
   /* v189 : monté, la tête et la queue ne rentrent plus dans les bâtiments (avant : seule Nova s'arrêtait) */
-  if(DGR.on&&typeof collide==='function'&&pl.position.y<groundNow+2.5){const fx=Math.sin(yaw),fz=Math.cos(yaw),hd=I.Ls*.45-I.seat.z,tl=-(I.Ls*.3+I.seat.z);
-    [[hd,.45],[hd*.5,.45],[tl,.4]].forEach(([d,r])=>{if(Math.abs(d)<.5)return;const q=new V3(pl.position.x+fx*d,pl.position.y,pl.position.z+fz*d),x0=q.x,z0=q.z;collide(q,r,'out');pl.position.x+=q.x-x0;pl.position.z+=q.z-z0})}
+  /* v193 : vraie place de la tête (os de la bouche, mesurée à chaque image) + plusieurs points du cou ; on ne peut plus tourner la tête dans un mur */
+  if(DGR.on&&typeof collide==='function'&&pl.position.y<groundNow+3.5){
+    const hm=dgMouth(I,new V3()),fx0=Math.sin(I.yaw),fz0=Math.cos(I.yaw),hd=Math.max(I.Ls*.45-I.seat.z,(hm.x-pl.position.x)*fx0+(hm.z-pl.position.z)*fz0+.25),tl=-(I.Ls*.3+I.seat.z),hr=clamp(I.Ws*.12,.4,.8);
+    const pts=[[hd,hr],[hd*.75,hr],[hd*.5,hr],[hd*.25,.4],[tl,.4]].filter(([d])=>Math.abs(d)>=.3);
+    const pen=a=>{let n=0;const fx=Math.sin(a),fz=Math.cos(a);for(const [d,r] of pts){if(d<0)continue;const q=new V3(pl.position.x+fx*d,pl.position.y,pl.position.z+fz*d),x0=q.x,z0=q.z;collide(q,r,'out');n+=Math.hypot(q.x-x0,q.z-z0)}return n};
+    if(I.yOk!=null&&Math.abs(Math.atan2(Math.sin(yaw-I.yOk),Math.cos(yaw-I.yOk)))>1e-4&&pen(yaw)>pen(I.yOk)+.02)yaw=I.yOk;
+    const fx=Math.sin(yaw),fz=Math.cos(yaw);
+    for(let k=0;k<2;k++)pts.forEach(([d,r])=>{const q=new V3(pl.position.x+fx*d,pl.position.y,pl.position.z+fz*d),x0=q.x,z0=q.z;collide(q,r,'out');pl.position.x+=q.x-x0;pl.position.z+=q.z-z0});
+    I.yOk=yaw}else I.yOk=null
   dgStep(I,{pos:pl.position,yaw,ride:DGR.on,dt,t})});
 
 /* v192 : le rayon qui cherche les toits (vol.js) ne doit jamais trouver un compagnon spécial (le sien ou celui d'un copain) :

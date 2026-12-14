@@ -271,3 +271,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — validés sur la page Vérifications : AO+, AU2, AU6, AU7, AU8, AU9, AU10, AU11, AU12, AU13, AV1. v190 : AU16 corrigé (liste des lieux du courrier), AV1b (suite des remarques dragons), AU12b (pieds de la danse scuba) : à revalider.
 - 14 déc. — AU16 validé. v191 : AV1b (en ligne : assise en marchant, place du dragon ; ailes du grand dragon à l'arrêt) et AU12b (pieds de la danse scuba) : à revalider.
 - 14 déc. — v192 : AV1c (montée sans fin sur le grand dragon, ailes en vol immobile, morsure du T-rex visée, bouton Descendre après être descendue) : à valider.
+- 14 déc. — validés : AU12b, AV1b, AV1c. v193 : AV1d (tête du dragon monté contre les murs, chevilles du T-rex) : à valider.
