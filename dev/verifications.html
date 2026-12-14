@@ -241,7 +241,10 @@ const timer=setTimeout(()=>{if(!items.length&&!ready)fail('Impossible de charger
     const fresh=!(s.metadata&&s.metadata.fromCache);
     const n={};s.docs.forEach(d=>{n[d.id]=Object.assign({},d.data())});
     for(const id in busy2){if(ch[id])n[id]=ch[id]}
-    ch=n;if(fresh)ready2=true;if(tLoaded)renderT();
+    ch=n;if(fresh)ready2=true;if(!tLoaded)return;
+    /* ne pas tout redessiner (ça recréait la case de la consigne, vide, pendant l'enregistrement) ; seulement si la liste « Maintenant » change */
+    const vis=[...document.querySelectorAll('#list2 .card')].map(c=>c.dataset.id).join(),want=filter2==='now'?taches.filter(t=>tEtat(t)==='reste'&&(ch[t.id]||{}).s).sort((a,b)=>(a.ordre||0)-(b.ordre||0)).map(t=>t.id).join():vis;
+    if(filter2==='now'&&vis!==want&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#list2')))renderT();else applyCh();
   },()=>{});
 })();
 
@@ -281,7 +284,7 @@ function applyCh(){
     const id=c.dataset.id,r=ch[id]||{};
     c.classList.toggle('r-now',!!r.s);
     const b=c.querySelector('.star');if(b){b.setAttribute('aria-pressed',String(!!r.s));b.disabled=!ready2}
-    const t=c.querySelector('textarea');if(t){t.disabled=!ready2;if(document.activeElement!==t&&!busy2[id])t.value=r.note||''}
+    const t=c.querySelector('textarea');if(t){t.disabled=!ready2;if(document.activeElement!==t)t.value=r.note||''}
   });
   tCounts();
 }

@@ -4,6 +4,8 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
+**14 déc. : NE PAS faire les tâches cochées ⭐ pour l'instant** (consigne de l'utilisatrice : attendre qu'elle dise d'y aller).
+
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
 Codes des listes : liste en cours **AU** ; la prochaine s’appellera **AV** (puis AW…).
