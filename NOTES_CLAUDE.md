@@ -140,3 +140,5 @@
 - **Page qui se ferme toute seule** : lire les rapports de la boîte noire (boitenoire.js) avec `python dev/diag.py <dossier>` (blocs « PLANTAGE / RELANCE » : mémoire, objets, lieu, historique des 5 dernières minutes).
 - **Bouton d'action qui reste affiché** (AX1, v196) : game.js comparait la liste d'actions à `ctxKey` ; le clic remettait `ctxKey=''`, donc si plus AUCUNE action ensuite (liste vide = '') rien n'était rafraîchi. Après un clic, `ctxKey` prend une valeur impossible.
 - **`groundNow` sur un toit** (AV3, v196) : posée sur un toit, `groundNow` = hauteur du toit ; un test « loin au-dessus du sol » échoue donc toujours quand on est posé sur une maison.
+- **Collisions des meubles** (AS12, v201) : une seule boîte autour d’un meuble en L bloque le coin vide. `furnCols` (housing.js) découpe l’empreinte réelle en quelques rectangles (`it.cols`) ; `itColsSet` pour poser/reposer, toujours retirer `it.cols` de `COL` (pas seulement `it.col`).
+- **Ce qu’on fait doit être vu par les autres joueurs** (consigne du 14 déc.) : penser `RNET.ext`/partage.js à chaque nouveauté.
