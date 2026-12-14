@@ -129,12 +129,16 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
   if(c.ride){const co=Math.cos(c.yaw),si=Math.sin(c.yaw),sx=I.seat.x,sz=I.seat.z;root.position.set(P.x-(sx*co+sz*si),P.y+hov,P.z-(sz*co-sx*si));
     I.yaw=c.yaw;I.spd=lerp(I.spd,pspd,Math.min(1,dt*6));I.air=aloft}
   else{const f=new V3(Math.sin(c.yaw),0,Math.cos(c.yaw)),r=new V3(-Math.cos(c.yaw),0,Math.sin(c.yaw));
-    const fl0=I.air&&def.fly,tgt=P.clone().addScaledVector(f,-(.5+I.Ls*(fl0?.5:.42))).addScaledVector(r,-(fl0?1+Math.max(I.Ws*.55,I.Ls*.5)/* v190 : en vol, les ailes ouvertes ne touchent plus Nova */:I.Ls>4?.9+Math.max(I.Ws*.55,I.Ls*.45)/* grand dragon à l'arrêt : ailes aussi */:.6+I.Ws*.35));
+    const fl0=I.air&&def.fly,tgt=P.clone().addScaledVector(f,-(fl0&&I.Ls>4?1+I.Ls*.8/* v192 : ses ailes avancent en battant : plus en arrière */:.5+I.Ls*(fl0?.5:.42))).addScaledVector(r,-(fl0?1+Math.max(I.Ws*.55,I.Ls*.5)/* v190 : en vol, les ailes ouvertes ne touchent plus Nova */:I.Ls>4?.9+Math.max(I.Ws*.55,I.Ls*.45)/* grand dragon à l'arrêt : ailes aussi */:.6+I.Ws*.35));
+    /* v192 : morsure visée : le T-rex va jusqu'à l'endroit touché, s'y tourne puis mord */let bLook=null;
+    if(I.biteT){const bx=I.biteT.x-root.position.x,bz=I.biteT.z-root.position.z,bd=Math.hypot(bx,bz)||1,rch=I.Ls*.45;bLook=Math.atan2(bx,bz);
+      if(!I.biteOn){tgt.set(I.biteT.x-bx/bd*rch,P.y,I.biteT.z-bz/bd*rch);I.biteW=(I.biteW||0)+dt;if(bd<rch+.7||I.biteW>7){I.biteOn=1;dgEmote('bite');dgVoice(def.v,.8);DG.voiceN++}}
+      else{tgt.copy(root.position);if(I.emo<=0){I.biteT=null;I.biteOn=0}}}
     const to=new V3(tgt.x-root.position.x,0,tgt.z-root.position.z),d=to.length();
     const want=d>.35?clamp((d-.25)*2.2,0,Math.max(6,pspd*1.3)):0;I.spd=lerp(I.spd,want,Math.min(1,dt*5));
     if(d>.01){to.normalize();root.position.x+=to.x*I.spd*dt;root.position.z+=to.z*I.spd*dt}
     if(d>28){root.position.x=tgt.x;root.position.z=tgt.z}
-    const look=I.spd>.3?Math.atan2(to.x,to.z):c.yaw;let dy=look-I.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));I.yaw+=dy*Math.min(1,dt*(I.Ls>4?2.5:5));
+    const look=bLook!=null&&(I.biteOn||I.spd<=.3)?bLook:I.spd>.3?Math.atan2(to.x,to.z):c.yaw;let dy=look-I.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));I.yaw+=dy*Math.min(1,dt*(I.Ls>4?2.5:5));
     const gy=gH(root.position.x,root.position.z);let wy=gy;if(def.fly&&aloft)wy=Math.max(gy,P.y-.3);
     if(Math.abs(wy-I.y)>14)I.y=wy;else I.y+=(wy-I.y)*Math.min(1,dt*3);root.position.y=I.y+hov;I.air=I.y>gy+.8}
   root.rotation.y=I.yaw;
@@ -209,7 +213,7 @@ function dgDismiss(silent){DG.want=null;if(DGR.on)dgDismount(true);const I=DG.me
   if(DG.petHid&&typeof pet!=='undefined'&&pet===DG.petHid&&!pet.root.parent)S.add(pet.root);DG.petHid=null;dgBtnSync()}
 function dgMount(){const I=DG.me;if(!I||!I.def.ride)return;if(AREA!=='out'||inRoom||RIDE.on||SWIM.on||FRIDE.on){toast('Impossible de monter ici.');return}
   if(typeof ANTR!=='undefined'&&ANTR.a)antRideStop();DGR.on=true;act=null;toast('En selle sur '+I.def.n.toLowerCase()+' ! '+(I.def.fly?'Saute deux fois pour t’envoler.':'Dirige-le avec le joystick.'))}
-function dgDismount(silent){if(!DGR.on)return;DGR.on=false;if(!silent)toast('Tu descends.');const I=DG.me;
+function dgDismount(silent){if(!DGR.on)return;DGR.on=false;if(typeof FLY!=='undefined'&&pl.position.y<groundNow+2.5){FLY.h=null;vy=Math.min(vy,0)}/* v192 : on ne reste plus suspendue en l'air avec « ⬇️ Descendre » affiché */if(!silent)toast('Tu descends.');const I=DG.me;
   if(I&&pl.position.y<groundNow+1.2){const r=new V3(-Math.cos(yaw),0,Math.sin(yaw));pl.position.addScaledVector(r,-(.6+I.Ws*.35));if(typeof collide==='function')collide(pl.position,.28,'out')}}
 function dgFire(mode){const I=DG.me;if(!I||!I.def.fire)return;I.fire=2.4;I.fmode=mode?1:0;DG.fireN++;DG.fireM=I.fmode;dgWhoosh(.9)}
 function dgCry(){const I=DG.me;if(!I)return;DG.voiceN++;dgVoice(I.def.v,1);if(I.def.k==='trex')dgEmote('bite');else if(I.def.k==='bebe')dgEmote('joy')}
@@ -244,6 +248,24 @@ VILLAGE.anim.push(t=>{const I=DG.me;const dt=clamp(t-(DG.t||t),0,.05);DG.t=t;
   if(DGR.on&&typeof collide==='function'&&pl.position.y<groundNow+2.5){const fx=Math.sin(yaw),fz=Math.cos(yaw),hd=I.Ls*.45-I.seat.z,tl=-(I.Ls*.3+I.seat.z);
     [[hd,.45],[hd*.5,.45],[tl,.4]].forEach(([d,r])=>{if(Math.abs(d)<.5)return;const q=new V3(pl.position.x+fx*d,pl.position.y,pl.position.z+fz*d),x0=q.x,z0=q.z;collide(q,r,'out');pl.position.x+=q.x-x0;pl.position.z+=q.z-z0})}
   dgStep(I,{pos:pl.position,yaw,ride:DGR.on,dt,t})});
+
+/* v192 : le rayon qui cherche les toits (vol.js) ne doit jamais trouver un compagnon spécial (le sien ou celui d'un copain) :
+   sinon Nova se pose sur le dos du dragon, qui remonte avec elle… et on monte sans fin */
+function dgOwns(m){for(let q=m;q;q=q.parent){if(DG.me&&q===DG.me.root)return true;for(const N of DG.net.values())if(N.I&&q===N.I.root)return true}return false}
+if(typeof MESHOK==='function'){const _ok=MESHOK;window.MESHOK=m=>_ok(m)&&!dgOwns(m)}
+/* v192 : « Mordre » : toucher l'endroit (sol, objet, copain…) où le T-rex doit mordre ; sans toucher pendant 6 s, il mord devant lui */
+function dgBiteAim(){const I=DG.me;if(!I||I.def.k!=='trex')return;const cv=R.domElement;let d0=null;DG.aim=1;toast('🦷 Touche l’endroit où le T-rex doit mordre');
+  const end=()=>{DG.aim=0;cv.removeEventListener('pointerdown',dn,true);cv.removeEventListener('pointerup',up,true);clearTimeout(tm)};
+  const dn=e=>{d0={x:e.clientX,y:e.clientY,t:performance.now()}};
+  const up=e=>{if(!d0||Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>12||performance.now()-d0.t>600){d0=null;return}e.stopPropagation();end();
+    const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),C);
+    const hit=new V3();if(!rc.ray.intersectPlane(new THREE.Plane(new V3(0,1,0),-groundNow),hit)){dgBiteAt(null);return}dgBiteAt(hit)};
+  const tm=setTimeout(()=>{if(DG.aim){end();dgBiteAt(null)}},6000);
+  cv.addEventListener('pointerdown',dn,true);cv.addEventListener('pointerup',up,true)}
+function dgBiteAt(p){const I=DG.me;if(!I)return;
+  if(p){const o=DGR.on?pl.position:I.root.position,dx=p.x-o.x,dz=p.z-o.z,dd=Math.hypot(dx,dz);if(dd>30){p.x=o.x+dx/dd*30;p.z=o.z+dz/dd*30}}
+  if(!p||DGR.on){if(p&&DGR.on)yaw=Math.atan2(p.x-pl.position.x,p.z-pl.position.z);I.biteT=null;dgEmote('bite');dgVoice(I.def.v,1);DG.voiceN++;return}
+  I.biteT={x:p.x,z:p.z};I.biteOn=0;I.biteW=0;PA.burst(p.x,groundNow+.1,p.z,10,1,{c:0xff5a3a,s:.08,life:.6})}
 
 /* ---------- en ligne : les autres joueurs voient le compagnon, le feu, entendent le cri ---------- */
 function dgExt(){const I=DG.me;if(!I||I.hidden)return null;const r=v=>+v.toFixed(2),p=I.root.position;return [I.def.k,I.tint==null?-1:I.tint,I.mot|0,DGR.on?1:0,DG.fireN%100,DG.fireM|0,DG.voiceN%100,DG.emoN%100,DG.emoK|0,r(p.x-pl.position.x),r(p.y-pl.position.y),r(p.z-pl.position.z),r(I.yaw)]}/* v190 : place exacte du compagnon (par rapport au joueur) : les autres le voient au même endroit */
@@ -293,7 +315,7 @@ function dgMenu(){const I=DG.me;if(!I){toast('Aucun compagnon spécial sorti.');
   if(d.mot)h+=d.motN.map((n,i)=>`<button data-a="mot" data-v="${i}" aria-pressed="${(I.mot|0)===i}">Motif ${n}</button>`).join('');
   h+='<button class="red" data-a="away">Ranger</button></div><p style="font-size:12px;color:#6a6480;margin-top:10px">Modèle 3D : '+esc(DGCRED[d.k]||'')+' (CC BY 4.0, Sketchfab).</p>';
   m2Open('Compagnon spécial',h,(ds)=>{const a=ds.a;
-    if(a==='ff'||a==='fu'){dgFire(a==='fu');m2Close()}else if(a==='cry'){dgCry();m2Close()}else if(a==='joy'||a==='sad'||a==='bite'){dgEmote(a);if(a==='bite')dgVoice(d.v,1),DG.voiceN++;m2Close()}
+    if(a==='ff'||a==='fu'){dgFire(a==='fu');m2Close()}else if(a==='cry'){dgCry();m2Close()}else if(a==='bite'){m2Close();dgBiteAim()}else if(a==='joy'||a==='sad'){dgEmote(a);if(a==='bite')dgVoice(d.v,1),DG.voiceN++;m2Close()}
     else if(a==='on'){dgMount();m2Close()}else if(a==='off'){dgDismount();m2Close()}
     else if(a==='col'){m2Close();const k=d.k,i0=I.tint;cpOpen({title:'Couleur de '+d.n.toLowerCase(),hex:I.tint==null?0xffffff:I.tint,reset:'Couleur d’origine',
       onChange:hex=>{if(DG.me===I)dgTint(I,hex)},onEnd:hex=>{/* « Couleur d'origine » du panneau = hex null */if(DG.me===I)dgTint(I,hex);if(hex==null)delete SV.dg.c[k];else SV.dg.c[k]=hex;save()},onCancel:()=>{if(DG.me===I)dgTint(I,i0)}})}
