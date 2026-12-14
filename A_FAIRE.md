@@ -4,13 +4,53 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-Codes des listes : liste en cours **AT** ; la prochaine s’appellera **AU** (puis AV…).
+Codes des listes : liste en cours **AU** ; la prochaine s’appellera **AV** (puis AW…).
 
-## Liste AT (14 déc., demande dans la conversation)
-Fait en v184 (à valider sur la page Vérifications : AT1, AT2) : erreur « roofH is not defined » au lancement (maison2.js), bouton 🏠 de la maison caché derrière la boussole du plan. Fait en v185 (AT3) : erreur « NOVA_START is not defined » (compte.js pas arrivé) → la page le redemande toute seule.
+## Liste AU (14 déc., page Vérifications : réponses de 12 h 50)
+Fait en v186 (à valider : AU1) : jeu figé « Maximum call stack size exceeded » (licorne.js:160) avec le compagnon Alicorne (en achetant un 2e jetpack).
 
-## Liste AS (13 déc., page Vérifications : réponses de 17 h 50)
-Fait en v183 (à valider sur la page Vérifications : AK3, AK6, AM3 corrigés ; AS4 à AS13) : murs et sols un par un avec aperçu des textures, panneau de couleurs classique (objets, peau, tenues, cheveux, murs, sols), jeux à deux dans les deux sens + demandes périmées effacées, danse plus lente (saut toutes les 9,30 s), bouton 🏠 pour la fenêtre de la maison (Vendre dedans) + bouton 💡 seul, ailes cachées aux stands, licorne qui marche/vole comme toi, portes vues par tous, 7 sortes d'escaliers avec leur sens, terrasse sur les toits plats, assise des canapés, canapé d'angle contre le mur, « Maison de » une seule fois sur le plan.
+### À corriger (réponses ❌, à faire quand elle le dira)
+- [ ] **AK3 Refaire toute la décoration de la maison** (murs, sols, escaliers, peinture, pose des objets : pas joli, pas pratique). Souhait : plus de plan ; vue du dessus avec changement d'étage, Nova disparaît le temps des travaux ; meubles, objets et escaliers en glisser-déposer ; peinture et texture en touchant la surface ; plus de trame de points, placement libre ; pas d'espace entre mur et escalier. Garder le bouton 🏠 et les fenêtres Placer un objet, Travaux… On traverse parfois certains objets (limites mal faites : canapé d'angle et d'autres).
+- [ ] **AM3 Jeux de la maison à deux** : le copain voit « Rejoindre la partie de … » mais ne peut pas jouer.
+- [ ] **AS9 Escaliers** : colimaçon = balustrade qui ne tient pas + « planche » traversable là où on monte (enlever ou réduire) ; ajouter colimaçon moyen et grand, et un autre grand escalier plus classe. Placement : voir AK3.
+- [ ] **AS12 Canapé d'angle** : il faut encore être derrière pour s'asseoir ou changer la couleur ; doit marcher de tous les côtés. Placement : voir AK3.
+- [ ] AS8 (validé, remarque) : les portes intérieures sont trop petites pour le trou du mur (on voit le jour au-dessus et côté poignée).
+- [ ] AS10 (validé, remarque) : terrasse du toit : en arrivant en volant on doit pouvoir entrer dans la maison par là ; on ne doit pas pouvoir tomber par-dessus les balustrades.
+
+### Demandes « tout de suite » (champ « Autre chose », 14 déc.)
+- [ ] Pouvoir acheter plusieurs fois le même objet (ex. un 2e jetpack), pour le donner ou l'échanger.
+- [ ] Page Vérifications : ajouter la liste de tout ce qui reste à faire (ses demandes + A_FAIRE), chaque point à cocher/décocher avec une note, et une liste « fait » à part (pour donner ses consignes : quoi faire tout de suite ou pas). **Attendre son accord** (le 14 déc. elle a dit de ne rien toucher sauf l'erreur).
+
+### Demandes (champ « Autre chose », 14 déc.)
+- [ ] À deux : quand on allume/éteint la lumière de la maison, les autres joueurs le voient.
+- [ ] Bruit de chasse d'eau en quittant les toilettes (vérifier : il en existe peut-être déjà un, AM1).
+- [ ] Ouvrir le plan et se téléporter sans sortir des maisons.
+- [ ] Siffler son cheval : il arrive en 5 secondes, où qu'on soit sur la carte.
+- [ ] On ne peut pas survoler le ponton de la mer.
+- [ ] Plan : voir les autres joueurs comme « Tu es ici », avec leur nom et une couleur différente pour chacun.
+- [ ] Jetpack plus cher : 600 points.
+- [ ] Bouton Danse → fenêtre avec le nom des danses : Macarena (l'actuelle), moonwalk, danse scuba.
+- [ ] Faire caca aux toilettes = +2 points, dans la rue = -10 points (bouton dans Actions et près des toilettes).
+- [ ] Les meubles ne doivent jamais prendre de place dans le sac (posés puis repris, ou mis dans une malle puis repris).
+- [ ] Fusion : activer/désactiver chaque élément (oreilles, queue, nez, griffes…) selon le compagnon et la forme.
+- [ ] Courrier : pouvoir envoyer « Rejoins-moi à [tous les lieux] ».
+
+### Bugs à plusieurs (champ « Autre chose », 14 déc.)
+- [ ] Les autres ne voient pas les bulles quand on pète.
+- [ ] Les autres ne voient pas la fourmi qu'on monte (montrer seulement les fourmis montées).
+- [ ] Les autres ne voient pas la barque.
+- [ ] Dans les Galeries et les autres commerces, les joueurs ne se voient pas entre eux.
+- [ ] Autos tamponneuses, sur ordinateur, en conduite libre : les joueurs sont dans la même auto.
+- [ ] Autos tamponneuses : chacun sa couleur, et l'autre doit voir la bonne couleur.
+- [ ] Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur ; les téléphones restent connectés).
+
+### Plus tard (champ « Autre chose », 14 déc.)
+- [ ] Compétition de tir à l'arc avec les copains.
+- [ ] Jeu de tennis.
+- [ ] Portail vers un autre monde + compagnon extraterrestre (seulement dans l'autre monde).
+- [ ] Proposer des idées de sorts gentils et sympas avec la baguette.
+
+## Liste AS (13 déc.) — validée le 14 déc. sauf AK3, AM3, AS9, AS12 (dans « À corriger » ci-dessus), reste :
 Reste possible ensuite : terrasse aussi pour les autres maisons (seulement les toits plats du Quartier des Bâtisseurs pour l'instant) ; sol d'une pièce en forme de L (aujourd'hui : le rectangle autour de Nova).
 
 ## Liste AP (13 déc., demande dans la conversation : journal des connexions) — validée le 13 déc., reste :
@@ -62,3 +102,5 @@ Demandes :
 - Décision de l'utilisatrice : pas de chat libre entre joueurs (phrases toutes faites + rendez-vous « Allons à… », envoyés aux copains choisis, 9-10 déc.).
 
 ## Petites choses
+- 14 déc. — Page Vérifications : 12 points validés (AK6, AS4-8, AS10, AS11, AS13, AT1-3) ; AK3, AM3, AS9, AS12 à corriger ; beaucoup de demandes (liste AU).
+- 14 déc. — v186 (AU1) : licorne.js, getter `fly` du compagnon Alicorne : `aloftNow`→`flyCan`→`effOn`→`flyGear` relisait `pet.fly` → boucle sans fin ; garde `flyIn` (pendant la relecture, l'alicorne répond « oui »).
