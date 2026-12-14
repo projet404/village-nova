@@ -10,11 +10,13 @@ const DGS=[
  {k:'bebe',n:'Bébé dragon',e:'🐲',age:0,f:'dg_bebe',H:.95,fly:1,fire:1,ride:0,v:'bebe',cl:{idle:'Take 001',joy:'joie',sad:'triste'},
   hip:/Hip_J_([LR])_RK/,knee:/Knee_J_([LR])_RK/,wing:/^Wing_01_J_([LR])/,mouth:/Jaw_J/,mot:['dg_bebe_m2.webp','dg_bebe_m3.webp'],motN:['Vert','Rose','Bleu']},
  {k:'jeune',n:'Jeune dragon',e:'🐉',age:1,f:'dg_jeune',H:1.5,fly:1,fire:1,ride:1,v:'jeune',cl:{idle:'Take 001'},eyes:/^eye[LR]/,seat:{y:.62,z:.38},hop:1},
- {k:'adulte',n:'Grand dragon',e:'🐉',age:2,f:'dg_adulte',S:2.6,fly:1,fire:1,ride:1,v:'adulte',cl:{idle:'idle',run:'running',fly:'flying'},mouth:/fireBreath/,seatB:/^spine_03/},
- {k:'fee',n:'Dragon des fées',e:'🧚',age:2,f:'dg_fee',H:2.2,fly:1,fire:1,ride:1,v:'fee',float:1,flap:1,seat:{y:.42,z:.5}},
- {k:'etoile',n:'Dragon des étoiles',e:'✨',age:2,f:'dg_etoile',H:2.6,fly:1,fire:1,ride:1,v:'adulte',float:1,seat:{y:.5,z:.42}},
- {k:'phenix',n:'Phénix géant',e:'🔥',age:2,f:'dg_phenix',L:4.6,rot:-PI/2,fly:1,fire:0,ride:1,v:'phenix',cl:{idle:'Take 001'},float:1,seatB:/^B_Spine/},
- {k:'trex',n:'T-rex',e:'🦖',age:2,f:'dg_trex',H:2.4,fly:0,fire:0,ride:1,v:'trex',cl:{bite:'Animation'},hip:/^bn_(Left|Right)UpLeg\d/,knee:/^bn_(Left|Right)Leg\d/,mouth:/^bn_Jaw/,seatB:/^bn_Spine1/},
+ {k:'adulte',n:'Grand dragon',e:'🐉',age:2,f:'dg_adulte',S:2.6,fly:1,fire:1,ride:1,v:'adulte',cl:{idle:'idle',run:'running',fly:'flying'},mouth:/fireBreath/,seatB:/^spine_03/,rmc:1,flm:1.5},
+ {k:'fee',n:'Dragon des fées',e:'🧚',age:2,f:'dg_fee',H:2.2,fly:1,fire:1,ride:1,v:'fee',float:1,flap:1,seat:{y:.42,z:.5},
+  rig:{cx:0,xin:.003,xout:.02,yf:0,lift:.004,legs:[{z0:.004,z1:.05,zp:.028,yh:.032,fb:1},{z0:-.05,z1:-.006,zp:-.028,yh:.032,fb:0}]}},
+ {k:'etoile',n:'Dragon des étoiles',e:'✨',age:2,f:'dg_etoile',H:2.6,fly:1,fire:1,ride:1,v:'adulte',float:1,seat:{y:.5,z:.42},sx:-.07,
+  rig:{cx:-.07,xin:.15,xout:1.3,yf:-1.24,lift:.15,legs:[{z0:-.8,z1:.35,zp:-.25,yh:0,fb:1},{z0:-2.4,z1:-1.15,zp:-1.75,yh:-.1,fb:0}],wing:{xi:1.05,xo:1.8,yl:.25,yb:.35,zm:-.7,px:.9,py:1,xc:-2.45}}},
+ {k:'phenix',n:'Phénix géant',e:'🔥',age:2,f:'dg_phenix',L:4.6,rot:-PI/2,fly:1,fire:0,ride:1,v:'phenix',cl:{idle:'Take 001'},float:1,seatB:/^B_Spine/,rmc:2},
+ {k:'trex',n:'T-rex',e:'🦖',age:2,f:'dg_trex',H:2.4,fly:0,fire:0,ride:1,v:'trex',cl:{bite:'Animation'},hip:/^bn_(Left|Right)UpLeg\d/,knee:/^bn_(Left|Right)Leg\d/,mouth:/^bn_Jaw/,seatB:/^bn_Spine1/,bind:1,olm:.014},
 ];
 const DGAGE=['bébé','jeune','adulte'];
 const DG={me:null,gl:{},gw:{},petHid:null,net:new Map(),fireN:0,voiceN:0,emoN:0,emoK:0,menuOpen:false};
@@ -24,7 +26,7 @@ function dgAdm(){return typeof NET!=='undefined'&&!!NET&&!!NET.admin}
 function dgDef(k){return DGS.find(d=>d.k===k)||null}
 
 /* ---------- chargement : un fichier .glb par modèle, préparé une seule fois ---------- */
-function dgStyle(root){const box=sceneBox(root),sz=box.getSize(new V3()),W=Math.max(sz.x,sz.y,sz.z)*.009;const add=[];
+function dgStyle(root,s,def){const box=sceneBox(root),sz=box.getSize(new V3()),W=Math.min(Math.max(sz.x,sz.y,sz.z)*.009,((def&&def.olm)||.028)/(s||1))/* v189 : contour 2,8 cm au plus (T-rex : 1,4 cm) */;const add=[];
   root.traverse(n=>{if(!n.isMesh||n.userData.ol)return;
     const conv=m=>{const al=!!(m.transparent||m.alphaTest>0);let nm;
       if(m.isMeshBasicMaterial){nm=m.clone();if(nm.map){nm.map.encoding=THREE.LinearEncoding;nm.map.needsUpdate=true}}
@@ -35,16 +37,16 @@ function dgStyle(root){const box=sceneBox(root),sz=box.getSize(new V3()),W=Math.
     if(!n.geometry.boundingBox)n.geometry.computeBoundingBox();const gs=n.geometry.boundingBox.getSize(new V3()),ws=meshBox(n,new THREE.Box3()).getSize(new V3());
     const w=W*Math.max(gs.x,gs.y,gs.z)/Math.max(ws.x,ws.y,ws.z,1e-6);let sh;
     if(n.isSkinnedMesh){sh=new THREE.SkinnedMesh(n.geometry,olFor(w));sh.bind(n.skeleton,n.bindMatrix);sh.bindMode=n.bindMode}else sh=new THREE.Mesh(n.geometry,olFor(w));
-    sh.userData.ol=1;sh.frustumCulled=false;add.push([n,sh])});
+    sh.userData.ol=1;sh.userData.ow=w;sh.frustumCulled=false;add.push([n,sh])});
   add.forEach(([n,sh])=>{if(n.isSkinnedMesh){n.parent.add(sh);sh.position.copy(n.position);sh.quaternion.copy(n.quaternion);sh.scale.copy(n.scale)}else n.add(sh)})}
 function dgLoad(def){if(!DG.gw[def.k])DG.gw[def.k]=new Promise(res=>glbLoader.load('models/'+def.f+'.glb',g=>{try{
     /* certaines animations ne commencent qu'au bout de quelques secondes dans le fichier (bébé : joie, triste) : on les recale à 0 */
     g.animations.forEach(c=>{let t0=Infinity;c.tracks.forEach(tr=>{if(tr.times.length>1)t0=Math.min(t0,tr.times[0])});
       if(t0>.05&&t0<Infinity){c.tracks.forEach(tr=>tr.shift(-t0));c.resetDuration()}});
     /* taille mesurée dans la pose de départ de l'animation de repos */
-    const ic=def.cl&&(g.animations.find(a=>a.name===def.cl.idle)||g.animations[0]);let mx=null;
+    const ic=def.bind?null:def.cl&&(g.animations.find(a=>a.name===def.cl.idle)||g.animations[0]);/* T-rex : pose de repos du modèle (le début de la morsure est tordu) */let mx=null;
     if(ic){mx=new THREE.AnimationMixer(g.scene);mx.clipAction(ic).play();mx.update(0)}
-    g.scene.updateMatrixWorld(true);g.box=sceneBox(g.scene);dgStyle(g.scene);
+    g.scene.updateMatrixWorld(true);g.box=sceneBox(g.scene);{const z=g.box.getSize(new V3());dgStyle(g.scene,def.S||(def.L?def.L/Math.max(z.x,z.z):def.H/z.y),def)}
     if(mx){mx.stopAllAction();mx.uncacheRoot(g.scene)}
     DG.gl[def.k]=g;res(g)}catch(e){console.warn('compagnon spécial',def.k,e);DG.gl[def.k]=null;res(null)}},undefined,e=>{console.warn('modèle introuvable',def.f,e);DG.gl[def.k]=null;res(null)}));
   return DG.gw[def.k]}
@@ -70,9 +72,39 @@ function dgInst(def,g){const root=G(null),piv=G(root);piv.rotation.y=def.rot||0;
   if(def.flap)I.mats.forEach(o=>{if(!/Wing/i.test(o.m.name))return;const HX=.5,HY=6;o.m.onBeforeCompile=sh=>{sh.uniforms.uFlap=I.flapU;sh.vertexShader='uniform float uFlap;\n'+sh.vertexShader.replace('#include <begin_vertex>',
     `#include <begin_vertex>\nfloat sx_=transformed.x<0.?-1.:1.;float w_=smoothstep(${HX.toFixed(2)},${(HX+1).toFixed(2)},abs(transformed.x));float a_=uFlap*sx_*w_;vec2 pv_=vec2(sx_*${HX.toFixed(2)},${HY.toFixed(1)});vec2 p_=transformed.xy-pv_;transformed.xy=pv_+vec2(cos(a_)*p_.x-sin(a_)*p_.y,sin(a_)*p_.x+cos(a_)*p_.y);`)};o.m.customProgramCacheKey=()=>'dgflap'});
   dgPlay(I,'idle',0);if(I.mixer)I.mixer.update(0);root.updateMatrixWorld(true);
-  if(seatBone){seatBone.getWorldPosition(_dgV);I.seat=new V3(0,_dgV.y,_dgV.z)}
-  else{const st=def.seat||{y:.5,z:.5};I.seat=new V3(0,st.y*I.Hs,(st.z-.5)*I.Ls)}
+  if(def.bind){I.rest=[];c.traverse(n=>{if(n.isBone)I.rest.push({b:n,q:n.quaternion.clone(),p:n.position.clone()})})}
+  /* v189 : siège = os du dos AVEC son décalage sur le côté (avant : on était assis à côté) et posé sur le dos (avant : à hauteur de l'os, trop bas) */
+  if(seatBone){seatBone.getWorldPosition(_dgV);I.seat=_dgV.clone();I.tb=seatBone;I.tb0=_dgV.clone();const top=dgBackAt(c,_dgV,Math.max(.12,I.Ls*.035));if(top>I.seat.y)I.seat.y=top}
+  else{const st=def.seat||{y:.5,z:.5};I.seat=new V3(def.sx!=null?(def.sx-ctr.x)*s:0,st.y*I.Hs,(st.z-.5)*I.Ls)}
+  if(def.rig)dgRig(I,c);
   return I}
+/* hauteur du dos au-dessus d'un os : moitié des points du modèle situés au-dessus de l'os, juste à sa verticale (les piquants ne comptent pas) */
+function dgBackAt(c,b,r){const v=new V3(),ys=[];c.traverse(n=>{if(!n.isMesh||n.userData.ol)return;const p=n.geometry.attributes.position,st=Math.max(1,Math.floor(p.count/6000));
+    for(let i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i);if(n.isSkinnedMesh)n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);if(Math.abs(v.x-b.x)<r&&Math.abs(v.z-b.z)<r&&v.y>b.y)ys.push(v.y)}});
+  if(!ys.length)return -1e9;ys.sort((a,q)=>a-q);return ys[ys.length>>1]}
+/* modèles sans squelette (fée, étoiles) : pattes et ailes bougées dans le shader (zones mesurées dans le modèle d'origine : def.rig) */
+function dgRig(I,c){const R=I.def.rig,U=I.rigU={uWalk:{value:0},uAmp:{value:0},uLift:{value:0},uWing:{value:0}},f=v=>(+v).toFixed(4);
+  let gl='vec3 p_=(uR*vec4(transformed,1.)).xyz;float dx_=p_.x-('+f(R.cx)+');float sd_=dx_<0.?-1.:1.;float ax_=abs(dx_);\n';
+  R.legs.forEach(L=>{gl+=`if(p_.z>${f(L.z0)}&&p_.z<${f(L.z1)}&&ax_>${f(R.xin)}&&ax_<${f(R.xout)}&&p_.y<${f(L.yh)}){float w_=1.-smoothstep(${f(R.yf)},${f(L.yh)},p_.y);float ph_=uWalk+(sd_>0.?0.:3.1416)+${f(L.fb?PI:0)};float a_=uAmp*sin(ph_)*w_;vec2 q_=vec2(p_.y-(${f(L.yh)}),p_.z-(${f(L.zp)}));p_.y=${f(L.yh)}+cos(a_)*q_.x-sin(a_)*q_.y;p_.z=${f(L.zp)}+sin(a_)*q_.x+cos(a_)*q_.y;p_.y+=max(0.,cos(ph_))*uLift*w_;}\n`});
+  if(R.wing){const W=R.wing;gl+=`if(ax_>${f(W.xi)}&&p_.y>${f(W.yl)}&&p_.x>${f(W.xc)}&&p_.z<${f(W.zm)}){float w_=smoothstep(${f(W.xi)},${f(W.xo)},ax_)*smoothstep(${f(W.yl)},${f(W.yl+W.yb)},p_.y)*(1.-smoothstep(${f(W.zm-.5)},${f(W.zm)},p_.z));float a_=uWing*sd_*w_;vec2 pv_=vec2(${f(R.cx)}+sd_*${f(W.px)},${f(W.py)});vec2 q_=p_.xy-pv_;p_.xy=pv_+vec2(cos(a_)*q_.x-sin(a_)*q_.y,sin(a_)*q_.x+cos(a_)*q_.y);}\n`}
+  gl+='transformed=(uRi*vec4(p_,1.)).xyz;';const head='uniform float uWalk,uAmp,uLift,uWing;uniform mat4 uR,uRi;\n';
+  c.updateMatrixWorld(true);const ci=new THREE.Matrix4().copy(c.matrixWorld).invert();
+  const patch=(m,Mr,ow)=>{const Mi=Mr.clone().invert(),o=ow!=null;m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.uniforms.uR={value:Mr};sh.uniforms.uRi={value:Mi};if(o)sh.uniforms.uOW={value:ow};
+      sh.vertexShader=head+(o?'uniform float uOW;\n':'')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+gl+(o?'\ntransformed+=normalize(normal)*uOW;':''))};m.customProgramCacheKey=()=>'dgrig'+I.def.k+(o?'o':'')};
+  c.traverse(n=>{if(!n.isMesh||n.userData.ol)return;if(I.def.flap&&[].concat(n.material).some(m=>/Wing/i.test(m.name)))return;const Mr=ci.clone().multiply(n.matrixWorld);
+    [].concat(n.material).forEach(m=>patch(m,Mr,null));n.children.forEach(o=>{if(o.userData.ol&&o.userData.ow!=null){const m=olGlb.clone();o.material=m;patch(m,Mr,o.userData.ow)}})})}
+/* vraies flammes : un jet de flammes lumineuses (images qui grossissent, jaune → orange → rouge) */
+const DGFT={};function dgFlameTex(){if(DGFT.t)return DGFT.t;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return DGFT.t=new THREE.CanvasTexture(cv)}
+const _dgF=new V3(),_dgMi=new THREE.Matrix4();
+function dgFlames(I,on,m,dir,fs,t){let F=I.fl;if(!F){if(!on)return;const n=typeof GFX!=='undefined'&&GFX.low?10:18,tx=dgFlameTex();F=I.fl={g:G(I.root),sp:[],n};
+    for(let i=0;i<n;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.frustumCulled=false;F.g.add(sp);F.sp.push(sp)}}
+  F.g.visible=!!on;if(!on)return;const len=clamp(I.Hs*1.5,2.2,4.8)*(I.def.flm||1),k=clamp(I.fire/.35,0,1);_dgMi.copy(I.root.matrixWorld).invert();
+  F.sp.forEach((sp,i)=>{const u=(t*1.7+i/F.n)%1,d=u*len,wb=Math.sin(t*23+i*7.1)*.14*u*fs;
+    _dgF.set(m.x+dir.x*d-dir.z*wb,m.y+dir.y*d+u*u*.7*fs+Math.cos(t*19+i*3.3)*.1*u*fs,m.z+dir.z*d+dir.x*wb).applyMatrix4(_dgMi);sp.position.copy(_dgF);
+    const z=(.22+u*1.45)*fs*(.85+.3*Math.sin(t*31+i));sp.scale.set(z,z,1);const c=sp.material.color;
+    if(u<.15)c.setRGB(1,.96,.8);else if(u<.42)c.setRGB(1,.64,.16);else if(u<.72)c.setRGB(1,.32,.06);else c.setRGB(.45,.14,.05);
+    sp.material.opacity=Math.min(1,u*7)*(1-u)*(1-u)*1.7*k})}
 function dgPlay(I,k,fade){const cl=I.def.cl;if(!cl||!I.mixer)return;const nm=cl[k]||cl.idle;const a=I.acts[nm];if(!a||I.cur===a)return;
   if(k==='joy'||k==='sad'||k==='bite')a.setLoop(THREE.LoopOnce,1),a.clampWhenFinished=true;a.reset().fadeIn(fade).play();if(I.cur)I.cur.fadeOut(fade);I.cur=a}
 /* tourner un os autour d'un axe du monde (après l'animation) : marche des pattes, battements d'ailes */
@@ -93,8 +125,8 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
   const gH=(x,z)=>typeof outH==='function'?outH(x,z):0;
   const lp=I.lp||(I.lp=P.clone());const ms=Math.hypot(P.x-lp.x,P.z-lp.z)/Math.max(dt,1e-3);lp.copy(P);const pspd=ms>60?0:ms;
   const gN=gH(P.x,P.z),aloft=P.y>gN+1.2;
-  const hov=def.float?(.35+Math.sin(t*1.6)*.1):0;
-  if(c.ride){const f=_dgV.set(Math.sin(c.yaw),0,Math.cos(c.yaw));root.position.set(P.x-f.x*I.seat.z,P.y+hov,P.z-f.z*I.seat.z);
+  const hov=def.float&&(!def.rig||I.air)?(.35+Math.sin(t*1.6)*.1):0;/* fée, étoiles : pattes au sol quand ils marchent */
+  if(c.ride){const co=Math.cos(c.yaw),si=Math.sin(c.yaw),sx=I.seat.x,sz=I.seat.z;root.position.set(P.x-(sx*co+sz*si),P.y+hov,P.z-(sz*co-sx*si));
     I.yaw=c.yaw;I.spd=lerp(I.spd,pspd,Math.min(1,dt*6));I.air=aloft}
   else{const f=new V3(Math.sin(c.yaw),0,Math.cos(c.yaw)),r=new V3(-Math.cos(c.yaw),0,Math.sin(c.yaw));
     const tgt=P.clone().addScaledVector(f,-(.5+I.Ls*.42)).addScaledVector(r,-(.6+I.Ws*.35));
@@ -108,17 +140,23 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
   root.rotation.y=I.yaw;
   /* animation */
   const mv=clamp(I.spd/3,0,1),flying=I.air&&def.fly;
-  if(I.emo>0){I.emo-=dt;if(I.emo<=0){I.emoK='';if(I.def.k==='trex'&&I.acts.Animation){const a=I.acts.Animation;a.paused=true;a.time=0}}}
-  if(def.k==='trex'){const a=I.acts.Animation;if(a&&!a.isRunning()&&!a.paused){a.play()}if(a&&!I.emoK){a.paused=true;a.time=0}if(a&&I.cur!==a){a.play();I.cur=a}}
+  if(I.emo>0){I.emo-=dt;if(I.emo<=0)I.emoK=''}
+  if(def.bind){/* T-rex : pose de repos remise à chaque image (pas de pose tordue), morsure jouée seulement quand on la demande */const a=I.acts[def.cl.bite];if(I.rest)I.rest.forEach(r=>{r.b.quaternion.copy(r.q);r.b.position.copy(r.p)});
+    if(a){if(I.emoK==='bite'){if(I.biteGo){I.biteGo=0;I.bit=1;a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=false;a.fadeIn(.25).play()}}else if(I.bit){I.bit=0;a.stop()}}}
   else if(I.emoK)dgPlay(I,I.emoK,.25);
   else dgPlay(I,flying?'fly':(I.spd>.4&&def.cl&&def.cl.run)?'run':'idle',.3);
   if(I.cur&&def.cl&&I.cur===I.acts[def.cl.run]&&!flying)I.cur.timeScale=clamp(I.spd/5,.55,1.6);else if(I.cur&&I.cur.timeScale!==1)I.cur.timeScale=1;
   if(I.mixer)I.mixer.update(dt);
-  I.ph+=dt*(I.spd*5.5/Math.max(.6,I.Hs*.6));
-  const piv=I.piv;piv.position.y=0;piv.rotation.x=0;piv.rotation.z=0;
+  I.ph+=dt*(def.bind?I.spd*PI/(I.Hs*.52)/* T-rex : pas à la longueur de ses pattes */:I.spd*5.5/Math.max(.6,I.Hs*.6));
+  const piv=I.piv;piv.position.set(0,0,0);piv.rotation.x=0;piv.rotation.z=0;
+  /* v189 : le grand dragon ne s'éloigne plus (son animation de vol le montait de plusieurs mètres) : on garde le dos au même endroit */
+  if(def.rmc&&I.tb){root.updateMatrixWorld(true);I.tb.getWorldPosition(_dgA);root.worldToLocal(_dgA);piv.position.set(I.tb0.x-_dgA.x,def.rmc>1||flying?I.tb0.y-_dgA.y:0,I.tb0.z-_dgA.z)}
   if(def.hop&&!flying&&mv>.1)piv.position.y=Math.abs(Math.sin(I.ph))*.18*I.Hs*mv;
+  if(def.bind&&mv>.05){piv.position.y-=Math.abs(Math.sin(I.ph))*.025*I.Hs*mv;piv.rotation.z=Math.sin(I.ph)*.035*mv}
   if(flying&&!I.mixer)piv.rotation.x=-.12*mv;
-  if(def.float&&!I.mixer){piv.rotation.z=Math.sin(t*1.1)*.04;piv.position.y=Math.sin(t*2.2)*.03*I.Hs}
+  if(def.float&&!I.mixer&&(!def.rig||flying)){piv.rotation.z=Math.sin(t*1.1)*.04;piv.position.y=Math.sin(t*2.2)*.03*I.Hs}
+  if(I.rigU){const U=I.rigU;if(flying){U.uWalk.value=t*3;U.uAmp.value=.25;U.uLift.value=0}else{U.uWalk.value=I.ph;U.uAmp.value=.5*mv;U.uLift.value=def.rig.lift*mv;piv.position.y+=Math.abs(Math.sin(I.ph))*.025*I.Hs*mv}
+    if(def.rig.wing)U.uWing.value=flying?Math.sin(t*(I.spd>1?8:6))*.55+.12:Math.sin(t*1.8)*.05}
   if(!I.mixer||I.legs.length||I.wings.length){root.updateMatrixWorld(true);
     const rx=_dgV.set(Math.cos(I.yaw),0,-Math.sin(I.yaw)).clone(),fw=new V3(Math.sin(I.yaw),0,Math.cos(I.yaw));
     if(!flying)I.legs.forEach(l=>{const q=I.ph+(l.sd>0?0:PI);dgTurn(l.h,rx,.55*mv*Math.sin(q));if(l.k)dgTurn(l.k,rx,-.6*mv*Math.max(0,Math.sin(q+1.3)))});
@@ -128,9 +166,10 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
   /* feu */
   if(I.fire>0){I.fire-=dt;root.updateMatrixWorld(true);const m=dgMouth(I,new V3()),fs=clamp(I.Hs/2,.45,1.6),low=typeof GFX!=='undefined'&&GFX.low;
     const f=new V3(Math.sin(I.yaw),0,Math.cos(I.yaw)),dir=I.fmode?new V3(f.x*.35,.94,f.z*.35):new V3(f.x,-.06,f.z);dir.normalize();
-    const n=low?4:8;for(let i=0;i<n;i++){const v=(6+Math.random()*5)*fs,j=.18;
-      PA.emit(m.x+f.x*.1*fs,m.y,m.z+f.z*.1*fs,(dir.x+rnd(-j,j))*v,(dir.y+rnd(-j,j))*v,(dir.z+rnd(-j,j))*v,{c:[0xffe27a,0xffb02e,0xff6a1a,0xff3a1a][i%4],s:.11*fs,life:.55+Math.random()*.3,g:-1.2,dr:1.4,gr:3.2})}
+    dgFlames(I,true,m,dir,fs,t);const n=low?2:4;for(let i=0;i<n;i++){const v=(6+Math.random()*5)*fs,j=.18;
+      PA.emit(m.x+f.x*.1*fs,m.y,m.z+f.z*.1*fs,(dir.x+rnd(-j,j))*v,(dir.y+rnd(-j,j))*v,(dir.z+rnd(-j,j))*v,{c:[0xffe27a,0xffb02e,0xff6a1a,0xff3a1a][i%4],s:.07*fs,life:.55+Math.random()*.3,g:-1.2,dr:1.4,gr:3.2})}
     if(!low&&Math.random()<.5)PN.emit(m.x+dir.x*2.5*fs,m.y+dir.y*2.5*fs+.3,m.z+dir.z*2.5*fs,rnd(-.3,.3),.8,rnd(-.3,.3),{c:0x5a5260,s:.22*fs,life:1.2,g:-.4,gr:2})}
+  else if(I.fl&&I.fl.g.visible)dgFlames(I,false)
   if(def.k==='phenix'&&Math.random()<(flying?.6:.25)){const v=root.position;PA.emit(v.x+rnd(-.6,.6),v.y+I.Hs*rnd(.2,.6),v.z+rnd(-.6,.6),rnd(-.3,.3),rnd(-.6,-.1),rnd(-.3,.3),{c:Math.random()<.5?0xff7a1a:0xffd23a,s:.09,life:.8,h:1})}}
 
 /* ---------- sons : rugissement fabriqué (pas de vrai enregistrement de dragon libre trouvé) ---------- */
@@ -172,7 +211,7 @@ function dgDismount(silent){if(!DGR.on)return;DGR.on=false;if(!silent)toast('Tu 
 function dgFire(mode){const I=DG.me;if(!I||!I.def.fire)return;I.fire=2.4;I.fmode=mode?1:0;DG.fireN++;DG.fireM=I.fmode;dgWhoosh(.9)}
 function dgCry(){const I=DG.me;if(!I)return;DG.voiceN++;dgVoice(I.def.v,1);if(I.def.k==='trex')dgEmote('bite');else if(I.def.k==='bebe')dgEmote('joy')}
 function dgEmote(k){const I=DG.me;if(!I)return;I.emoK=k;I.emo=k==='bite'?4.2:(I.def.cl&&I.def.cl[k]&&I.acts[I.def.cl[k]]?Math.min(6,I.acts[I.def.cl[k]].getClip().duration):2);
-  if(k==='bite'&&I.acts.Animation){const a=I.acts.Animation;a.paused=false;a.time=0;a.timeScale=1}DG.emoN++;DG.emoK=['joy','sad','bite'].indexOf(k)}
+  if(k==='bite')I.biteGo=1;DG.emoN++;DG.emoK=['joy','sad','bite'].indexOf(k)}
 
 /* voler avec un compagnon spécial qui vole (comme un compagnon volant) */
 {const _fg=flyGear;flyGear=function(){const g=_fg();if(g)return g;return DG.me&&DG.me.def.fly&&!DG.me.hidden?'compagnon':null}}
@@ -196,6 +235,9 @@ VILLAGE.anim.push(t=>{const I=DG.me;const dt=clamp(t-(DG.t||t),0,.05);DG.t=t;
   /* un compagnon qui ne vole pas (T-rex) ne s'envole pas avec Nova (jetpack, ailes…) */if(DGR.on&&!I.def.fly&&pl.position.y>groundNow+1.6)dgDismount();
   /* monté : un peu plus rapide que Nova à pied */
   if(DGR.on&&pl.position.y<groundNow+.5){const k=I.Ls>4?.7:.45;pl.position.x+=vel.x*dt*k;pl.position.z+=vel.z*dt*k;if(typeof collide==='function')collide(pl.position,.28,'out')}
+  /* v189 : monté, la tête et la queue ne rentrent plus dans les bâtiments (avant : seule Nova s'arrêtait) */
+  if(DGR.on&&typeof collide==='function'&&pl.position.y<groundNow+2.5){const fx=Math.sin(yaw),fz=Math.cos(yaw),hd=I.Ls*.45-I.seat.z,tl=-(I.Ls*.3+I.seat.z);
+    [[hd,.45],[hd*.5,.45],[tl,.4]].forEach(([d,r])=>{if(Math.abs(d)<.5)return;const q=new V3(pl.position.x+fx*d,pl.position.y,pl.position.z+fz*d),x0=q.x,z0=q.z;collide(q,r,'out');pl.position.x+=q.x-x0;pl.position.z+=q.z-z0})}
   dgStep(I,{pos:pl.position,yaw,ride:DGR.on,dt,t})});
 
 /* ---------- en ligne : les autres joueurs voient le compagnon, le feu, entendent le cri ---------- */
@@ -211,7 +253,7 @@ VILLAGE.anim.push(t=>{if(typeof RNET==='undefined'||!RNET||!RNET.others)return;i
     const sig=a.slice(4).join(',');if(N.sig!=null&&N.sig!==sig){const old=N.sig.split(',');
       if(+old[0]!==+a[4]&&def.fire){I.fire=2.4;I.fmode=a[5]|0;dgWhoosh(dgVolAt(g.position)*.8)}
       if(+old[2]!==+a[6])dgVoice(def.v,dgVolAt(g.position));
-      if(+old[3]!==+a[7]){const k=['joy','sad','bite'][a[8]|0];if(k){I.emoK=k;I.emo=k==='bite'?4.2:3;if(k==='bite'&&I.acts.Animation){I.acts.Animation.paused=false;I.acts.Animation.time=0}}}}
+      if(+old[3]!==+a[7]){const k=['joy','sad','bite'][a[8]|0];if(k){I.emoK=k;I.emo=k==='bite'?4.2:3;if(k==='bite')I.biteGo=1;}}}
     N.sig=sig;
     if(vis)dgStep(I,{pos:g.position,yaw:g.rotation.y,ride:!!a[3],dt,t})});
   DG.net.forEach((N,o)=>{if(!seen.has(o)||!RNET.others.has(o.k)){if(N.I)freeObj(N.I.root);DG.net.delete(o)}})});

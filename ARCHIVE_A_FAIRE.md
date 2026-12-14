@@ -267,3 +267,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — AE+ vrai galop d'un seul cheval : abandonné (« ce que tu as fait me convient »).
 - 14 déc. — AV1 compagnons spéciaux de l'adulte responsable : fait en v187 (à valider).
 - 14 déc. — v188 (⭐ lot 1) : AU2 portes intérieures qui bouchent tout le trou ; AU6 bruitages des meubles + chasse d'eau (bruits.js) ; AU7 plan dans les maisons ; AU8 cheval sifflé en ~5 s ; AU9 survol du ponton ; AU10 copains sur le plan (nom + couleur) ; AU11 jetpack et petites ailes à 600 pts ; AU12 menu des danses (Macarena, moonwalk, scuba) ; AU13 faire caca ; AU16 courrier « Rejoins-moi à » ; AO+ bouton « Appeler ma licorne ».
+- 14 déc. — v189 : corrections des compagnons spéciaux d'après ses remarques sur AV1 (voir HISTORIQUE).
