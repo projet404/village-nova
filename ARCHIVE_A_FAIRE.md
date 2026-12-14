@@ -261,3 +261,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 13 déc. — AS (AK3 murs et sols un par un, AK6 panneau de couleurs, AM3 jeux à deux, AS4 danse 9,30 s, AS5 bouton 🏠 et 💡, AS6 ailes cachées aux stands, AS7 licorne marche/vole, AS8 portes partagées, AS9 sortes d'escaliers, AS10 terrasse du toit plat, AS11 assise des canapés, AS12 canapé d'angle, AS13 « Maison de » en double) → fait en v183, à valider.
 - 14 déc. — AT1 (erreur roofH), AT2 (bouton 🏠 sous la boussole), AT3 (erreur NOVA_START) → faits en v184-185, validés le 14 déc.
 - 14 déc. — AS validés le 14 déc. : AK6, AS4, AS5, AS6, AS7, AS8, AS10, AS11, AS13 (AK3, AM3, AS9, AS12 repassés dans « À corriger »).
+- 14 déc. — AU28 Page Vérifications : onglet « Reste à faire » avec ⭐ « à faire maintenant », consigne par point et liste « Fait » → fait (page republiée).

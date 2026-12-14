@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vérifications de Nova</title>
-<meta name="claude:search" content="Carnet de vérifications d'un jeu vidéo : une carte par point à tester, avec deux gros boutons OK et Pas OK et une zone pour écrire ce qui ne marche pas. Bandeau jaune orangé avec un compteur et une barre de progression colorée, filtres par état. Liste de recette, checklist de tests.">
+<meta name="claude:search" content="Carnet de vérifications d'un jeu vidéo : une carte par point à tester, avec deux gros boutons OK et Pas OK et une zone pour écrire ce qui ne marche pas. Bandeau jaune orangé avec un compteur et une barre de progression colorée, filtres par état. Un second onglet « Reste à faire » liste les tâches restantes : une étoile pour choisir ce qui est à faire maintenant, une note par tâche, et une liste « Fait ». Liste de recette, checklist de tests, liste de tâches.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
@@ -72,13 +72,29 @@ textarea{width:100%;font:16px/1.45 "M PLUS Rounded 1c",system-ui,sans-serif;colo
 .vd{font-size:14px;color:var(--ok);font-weight:700;white-space:nowrap}
 .autre{max-width:880px;margin:0 auto;padding-top:8px}
 .autre p{margin:0 0 10px;color:var(--soft)}
+.modes{max-width:880px;margin:0 auto 18px;display:flex;gap:8px;flex-wrap:wrap}
+.modes button{font:800 16px "M PLUS Rounded 1c",system-ui,sans-serif;border:2px solid #2a1a3a;border-radius:999px;padding:8px 18px;min-height:44px;background:transparent;color:#2a1a3a;cursor:pointer}
+.modes button[aria-pressed=true]{background:#2a1a3a;color:#ffd84a}
+.modes button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.star{font:800 17px "M PLUS Rounded 1c",system-ui,sans-serif;min-height:52px;border-radius:16px;border:3px solid #d99a00;color:#a86f00;background:transparent;cursor:pointer;padding:0 18px;transition:transform .12s}
+.star[aria-pressed=true]{background:#ffd84a;color:#2a1a3a;border-color:#e0a800}
+.star:active{transform:scale(.97)}
+.star:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.star:disabled{opacity:.45;cursor:wait}
+.card.r-now{border-color:#e0a800;background:color-mix(in srgb,#ffd84a 10%,var(--card))}
+.det{margin:8px 0 12px;color:var(--ink)}
+.vf{font-size:14px;color:var(--ok);font-weight:700;white-space:nowrap}
 @media(max-width:640px){.hd{grid-template-columns:minmax(0,1fr)}.meter{min-width:0}.filt button{padding:10px 12px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.b{transition:none}}
 </style>
 </head>
 <body>
 <header class="band top">
-  <div class="hd">
+  <nav class="modes" id="modes" aria-label="Partie de la page">
+    <button type="button" data-m="verif" aria-pressed="true">✅ Vérifications</button>
+    <button type="button" data-m="taches" aria-pressed="false">📋 Reste à faire</button>
+  </nav>
+  <div class="hd" id="hdV">
     <div>
       <h1>Vérifications de Nova</h1>
       <p class="sub">Teste chaque point dans le jeu, puis touche <b>OK</b> ou <b>Pas OK</b>. Si ça ne marche pas, écris ce que tu as vu. Tout s'enregistre tout seul et Claude le lit au début de chaque session.</p>
@@ -96,8 +112,25 @@ textarea{width:100%;font:16px/1.45 "M PLUS Rounded 1c",system-ui,sans-serif;colo
     <button type="button" data-f="done" aria-pressed="false">Validés <span id="cDone"></span></button>
     <button type="button" data-f="all" aria-pressed="false">Tout</button>
   </nav>
+  <div class="hd" id="hdT" hidden>
+    <div>
+      <h1>Reste à faire</h1>
+      <p class="sub">Tout ce qui reste, tes demandes et mes listes. Touche <b>⭐ À faire maintenant</b> pour ce que je dois faire à la prochaine session (touche encore pour l'enlever) et écris tes consignes si besoin. Ce qui est fini passe dans « Fait ».</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="big"><b id="tNow">0</b> <span>⭐</span></div>
+      <div class="lbl">à faire maintenant</div>
+      <div class="leg"><span>Restent <b id="tRest">0</b></span><span>Faits <b id="tDone">0</b></span></div>
+    </div>
+  </div>
+  <nav class="filt" id="filt2" aria-label="Filtrer ce qui reste" hidden>
+    <button type="button" data-f="reste" aria-pressed="true">Reste à faire <span id="dRest"></span></button>
+    <button type="button" data-f="now" aria-pressed="false">⭐ Maintenant <span id="dNow"></span></button>
+    <button type="button" data-f="fait" aria-pressed="false">Fait <span id="dDone"></span></button>
+  </nav>
 </header>
 <main class="band" id="list"><p class="msg" id="msg">Chargement des points à vérifier…</p></main>
+<section class="band" id="list2" hidden><p class="msg">Chargement de la liste…</p></section>
 <section class="band autre">
   <h2>Autre chose que tu as remarqué</h2>
   <p>Tout ce qui ne va pas ailleurs dans le jeu : où (le nom du lieu en haut à gauche), quoi, sur ordinateur ou téléphone.</p>
@@ -193,7 +226,7 @@ const timer=setTimeout(()=>{if(!items.length&&!ready)fail('Impossible de charger
 (async()=>{
   try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(_){db=null}
   if(!db){clearTimeout(timer);
-    document.querySelector('.meter').hidden=true;$('filt').hidden=true;document.querySelector('.autre').hidden=true;
+    document.querySelector('.meter').hidden=true;$('filt').hidden=true;$('modes').hidden=true;document.querySelector('.autre').hidden=true;
     $('list').innerHTML='<div class="card" style="border-color:var(--blue)"><h3 style="margin:0 0 8px">Ici, ce n’est que le fichier de la page</h3><p class="how">Tes points à vérifier et tes réponses sont gardés sur claude.ai. Ouvre la vraie page, connectée à ton compte Claude (sur l’ordinateur ou sur le téléphone) :</p><p><a href="https://claude.ai/artifact/DFSZY9HnQrHCZZ5RGh3hRt" style="display:inline-block;background:var(--blue);color:#fff;font-weight:800;text-decoration:none;border-radius:16px;padding:14px 20px">Ouvrir mes vérifications</a></p><p class="how" style="color:var(--soft)">Adresse : https://claude.ai/artifact/DFSZY9HnQrHCZZ5RGh3hRt</p></div>';return}
   db.collection('items').onSnapshot(s=>{clearTimeout(timer);items=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));renderList()},()=>{clearTimeout(timer);fail('Impossible de lire les points à vérifier. Rouvre la page dans un moment.')});
   db.collection('reponses').onSnapshot(s=>{
@@ -202,7 +235,81 @@ const timer=setTimeout(()=>{if(!items.length&&!ready)fail('Impossible de charger
     for(const id in busy){if(rep[id])n[id]=rep[id]}
     rep=n;if(fresh)ready=true;applyRep();
   },()=>{setSt('_autre','Impossible de lire tes réponses. Rouvre la page dans un moment.',true)});
+  db.collection('taches').onSnapshot(s=>{taches=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));tLoaded=true;renderT()},()=>{$('list2').innerHTML='<p class="msg">Impossible de lire la liste. Rouvre la page dans un moment.</p>'});
+  db.collection('choix').onSnapshot(s=>{
+    const fresh=!(s.metadata&&s.metadata.fromCache);
+    const n={};s.docs.forEach(d=>{n[d.id]=Object.assign({},d.data())});
+    for(const id in busy2){if(ch[id])n[id]=ch[id]}
+    ch=n;if(fresh)ready2=true;if(tLoaded)renderT();
+  },()=>{});
 })();
+
+/* ===== « Reste à faire » : taches/<id> écrits par Claude ; ses choix dans choix/<id> {s:true = à faire maintenant, note} ===== */
+let taches=[],ch={},ready2=false,tLoaded=false,filter2='reste';const busy2={};
+const tEtat=t=>t.etat==='fait'?'fait':'reste';
+function tCounts(){
+  const rest=taches.filter(t=>tEtat(t)==='reste'),now=rest.filter(t=>(ch[t.id]||{}).s).length,done=taches.length-rest.length;
+  $('tNow').textContent=now;$('tRest').textContent=rest.length;$('tDone').textContent=done;
+  $('dRest').textContent='('+rest.length+')';$('dNow').textContent='('+now+')';$('dDone').textContent='('+done+')';
+}
+function tCard(t){
+  const id=esc(t.id),f=tEtat(t)==='fait';
+  let h=`<article class="card${f?' done':''}" data-id="${id}"><div class="ch"><span class="code">${esc(t.code||t.id)}</span><h3>${esc(t.titre)}</h3>`;
+  if(f)h+=`<span class="vf">Fait${t.fait_le?' le '+esc(fmtD(t.fait_le)):''}${t.version?' ('+esc(t.version)+')':''}</span>`;
+  h+=`</div>`;
+  if(t.detail)h+=`<p class="det" style="${f?'margin:6px 0 0;color:var(--soft);display:block':''}">${esc(t.detail)}</p>`;
+  if(!f){
+    h+=`<button type="button" class="star" aria-pressed="false" disabled>⭐ À faire maintenant</button>`;
+    h+=`<label class="nl" for="c-${id}">Ta consigne (facultatif)</label><textarea id="c-${id}" rows="2" disabled placeholder="Comment tu le veux, ce qui est important…"></textarea><span class="st" id="s2-${id}"></span>`;
+  }
+  return h+`</article>`;
+}
+function renderT(){
+  const L=$('list2');tCounts();
+  if(!tLoaded)return;
+  const show=taches.filter(t=>filter2==='fait'?tEtat(t)==='fait':tEtat(t)==='reste'&&(filter2!=='now'||(ch[t.id]||{}).s))
+    .sort((a,b)=>filter2==='fait'?String(b.fait_le||'').localeCompare(String(a.fait_le||''))||(a.ordre||0)-(b.ordre||0):(a.ordre||0)-(b.ordre||0));
+  if(!show.length){L.innerHTML='<p class="msg">'+({reste:'Plus rien à faire. Bravo !',now:'Rien de choisi pour l’instant : touche ⭐ sur les points de « Reste à faire ».',fait:'Rien de fini pour l’instant.'}[filter2])+'</p>';return}
+  const groups=[],gi={};
+  show.forEach(t=>{const g=filter2==='fait'?'Fait':(t.groupe||'Autres');if(!(g in gi)){gi[g]=groups.length;groups.push([g,[]])}groups[gi[g]][1].push(t)});
+  L.innerHTML=groups.map(([g,l])=>`<h2>${esc(g)}</h2>`+l.map(tCard).join('')).join('');
+  applyCh();
+}
+function applyCh(){
+  document.querySelectorAll('#list2 .card').forEach(c=>{
+    const id=c.dataset.id,r=ch[id]||{};
+    c.classList.toggle('r-now',!!r.s);
+    const b=c.querySelector('.star');if(b){b.setAttribute('aria-pressed',String(!!r.s));b.disabled=!ready2}
+    const t=c.querySelector('textarea');if(t){t.disabled=!ready2;if(document.activeElement!==t&&!busy2[id])t.value=r.note||''}
+  });
+  tCounts();
+}
+function setSt2(id,txt,err){const s=$('s2-'+id);if(s){s.textContent=txt;s.classList.toggle('err',!!err)}}
+function save2(id){
+  const B=busy2[id]||(busy2[id]={timer:0,saving:false,again:false});
+  if(B.saving){B.again=true;return}
+  B.saving=true;setSt2(id,'Enregistrement…');
+  const r=ch[id]||{};
+  db.doc('choix/'+id).set({s:!!r.s,note:r.note||'',t:Date.now()}).then(()=>{
+    B.saving=false;if(B.again){B.again=false;save2(id);return}setSt2(id,'Enregistré');delete busy2[id];
+  }).catch(()=>{B.saving=false;B.again=false;setSt2(id,'Pas enregistré : vérifie ta connexion, puis touche à nouveau.',true)});
+}
+function later2(id){const B=busy2[id]||(busy2[id]={timer:0,saving:false,again:false});clearTimeout(B.timer);setSt2(id,'…');B.timer=setTimeout(()=>save2(id),700)}
+$('list2').addEventListener('click',e=>{
+  const b=e.target.closest('.star');if(!b||!ready2)return;
+  const id=b.closest('.card').dataset.id;ch[id]=Object.assign({},ch[id]||{},{s:!(ch[id]||{}).s});
+  if(filter2==='now'&&!ch[id].s)renderT();else applyCh();save2(id);
+});
+$('list2').addEventListener('input',e=>{
+  const t=e.target;if(t.tagName!=='TEXTAREA'||!ready2)return;
+  const id=t.closest('.card').dataset.id;ch[id]=Object.assign({},ch[id]||{},{note:t.value});later2(id);
+});
+$('filt2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter2=b.dataset.f;
+  document.querySelectorAll('#filt2 button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderT()});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m,T=m==='taches';
+  document.querySelectorAll('#modes button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('hdV').hidden=T;$('filt').hidden=T;$('list').hidden=T;$('hdT').hidden=!T;$('filt2').hidden=!T;$('list2').hidden=!T;
+  if(T)renderT()});
 }
 </script>
 </body>

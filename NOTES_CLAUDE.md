@@ -10,6 +10,7 @@
    - Après correction d'un point « a_corriger » → merge `items/<id>` : `etat:"a_verifier"`, `version:"vNNN"`, `test` mis à jour, retirer `retour` (`{"__delete__":true}`).
    - `_autre` non vide → recopier dans `A_FAIRE.md` (À corriger / Demandes), puis vider sa `note`.
    - Toujours `db_get`/`db_list` avant `db_write` (il faut `ifVersion` pour un doc existant).
+   - **Onglet « Reste à faire »** : `db_list` collection `choix` (ses ⭐ `s:true` = à faire à cette session, `note` = sa consigne ; recopier la consigne dans A_FAIRE). Quand une tâche est finie : merge `taches/<id>` `etat:"fait"`, `fait_le`, `version` (+ point à valider dans `items`) et supprimer `choix/<id>`. Toute nouvelle demande ajoutée à A_FAIRE = aussi `taches/<code>` (set : code, titre, detail, groupe, ordre, etat:"reste"), et l'inverse : retirée d'A_FAIRE = `etat:"fait"` ou supprimée.
 3. Lire `A_FAIRE.md` (court : seulement ce qui reste) et la fin de `HISTORIQUE.md` (`tail -5`). Ne pas lire `ARCHIVE_A_FAIRE.md` ni le début d'HISTORIQUE (anciens, gros).
 4. `JEUX.md` seulement si on touche un jeu de français ou un cours.
 5. Ne lire les fichiers .js qu'avec grep puis la zone utile (ils sont gros).

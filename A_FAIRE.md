@@ -4,6 +4,8 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
+**Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
+
 Codes des listes : liste en cours **AU** ; la prochaine s’appellera **AV** (puis AW…).
 
 ## Liste AU (14 déc., page Vérifications : réponses de 12 h 50)
@@ -14,41 +16,40 @@ Fait en v186 (à valider : AU1) : jeu figé « Maximum call stack size exceeded 
 - [ ] **AM3 Jeux de la maison à deux** : le copain voit « Rejoindre la partie de … » mais ne peut pas jouer.
 - [ ] **AS9 Escaliers** : colimaçon = balustrade qui ne tient pas + « planche » traversable là où on monte (enlever ou réduire) ; ajouter colimaçon moyen et grand, et un autre grand escalier plus classe. Placement : voir AK3.
 - [ ] **AS12 Canapé d'angle** : il faut encore être derrière pour s'asseoir ou changer la couleur ; doit marcher de tous les côtés. Placement : voir AK3.
-- [ ] AS8 (validé, remarque) : les portes intérieures sont trop petites pour le trou du mur (on voit le jour au-dessus et côté poignée).
-- [ ] AS10 (validé, remarque) : terrasse du toit : en arrivant en volant on doit pouvoir entrer dans la maison par là ; on ne doit pas pouvoir tomber par-dessus les balustrades.
+- [ ] AU2 (AS8 validé, remarque) : les portes intérieures sont trop petites pour le trou du mur (on voit le jour au-dessus et côté poignée).
+- [ ] AU3 (AS10 validé, remarque) : terrasse du toit : en arrivant en volant on doit pouvoir entrer dans la maison par là ; on ne doit pas pouvoir tomber par-dessus les balustrades.
 
 ### Demandes « tout de suite » (champ « Autre chose », 14 déc.)
-- [ ] Pouvoir acheter plusieurs fois le même objet (ex. un 2e jetpack), pour le donner ou l'échanger.
-- [ ] Page Vérifications : ajouter la liste de tout ce qui reste à faire (ses demandes + A_FAIRE), chaque point à cocher/décocher avec une note, et une liste « fait » à part (pour donner ses consignes : quoi faire tout de suite ou pas). **Attendre son accord** (le 14 déc. elle a dit de ne rien toucher sauf l'erreur).
+- [ ] AU4 Pouvoir acheter plusieurs fois le même objet (ex. un 2e jetpack), pour le donner ou l'échanger.
 
 ### Demandes (champ « Autre chose », 14 déc.)
-- [ ] À deux : quand on allume/éteint la lumière de la maison, les autres joueurs le voient.
-- [ ] Bruit de chasse d'eau en quittant les toilettes (vérifier : il en existe peut-être déjà un, AM1).
-- [ ] Ouvrir le plan et se téléporter sans sortir des maisons.
-- [ ] Siffler son cheval : il arrive en 5 secondes, où qu'on soit sur la carte.
-- [ ] On ne peut pas survoler le ponton de la mer.
-- [ ] Plan : voir les autres joueurs comme « Tu es ici », avec leur nom et une couleur différente pour chacun.
-- [ ] Jetpack plus cher : 600 points.
-- [ ] Bouton Danse → fenêtre avec le nom des danses : Macarena (l'actuelle), moonwalk, danse scuba.
-- [ ] Faire caca aux toilettes = +2 points, dans la rue = -10 points (bouton dans Actions et près des toilettes).
-- [ ] Les meubles ne doivent jamais prendre de place dans le sac (posés puis repris, ou mis dans une malle puis repris).
-- [ ] Fusion : activer/désactiver chaque élément (oreilles, queue, nez, griffes…) selon le compagnon et la forme.
-- [ ] Courrier : pouvoir envoyer « Rejoins-moi à [tous les lieux] ».
+- [ ] AU5 À deux : quand on allume/éteint la lumière de la maison, les autres joueurs le voient.
+- [ ] AU6 Bruit de chasse d'eau en quittant les toilettes (vérifier : il en existe peut-être déjà un, AM1).
+- [ ] AU7 Ouvrir le plan et se téléporter sans sortir des maisons.
+- [ ] AU8 Siffler son cheval : il arrive en 5 secondes, où qu'on soit sur la carte.
+- [ ] AU9 On ne peut pas survoler le ponton de la mer.
+- [ ] AU10 Plan : voir les autres joueurs comme « Tu es ici », avec leur nom et une couleur différente pour chacun.
+- [ ] AU11 Jetpack plus cher : 600 points.
+- [ ] AU12 Bouton Danse → fenêtre avec le nom des danses : Macarena (l'actuelle), moonwalk, danse scuba.
+- [ ] AU13 Faire caca aux toilettes = +2 points, dans la rue = -10 points (bouton dans Actions et près des toilettes).
+- [ ] AU14 Les meubles ne doivent jamais prendre de place dans le sac (posés puis repris, ou mis dans une malle puis repris).
+- [ ] AU15 Fusion : activer/désactiver chaque élément (oreilles, queue, nez, griffes…) selon le compagnon et la forme.
+- [ ] AU16 Courrier : pouvoir envoyer « Rejoins-moi à [tous les lieux] ».
 
 ### Bugs à plusieurs (champ « Autre chose », 14 déc.)
-- [ ] Les autres ne voient pas les bulles quand on pète.
-- [ ] Les autres ne voient pas la fourmi qu'on monte (montrer seulement les fourmis montées).
-- [ ] Les autres ne voient pas la barque.
-- [ ] Dans les Galeries et les autres commerces, les joueurs ne se voient pas entre eux.
-- [ ] Autos tamponneuses, sur ordinateur, en conduite libre : les joueurs sont dans la même auto.
-- [ ] Autos tamponneuses : chacun sa couleur, et l'autre doit voir la bonne couleur.
-- [ ] Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur ; les téléphones restent connectés).
+- [ ] AU17 Les autres ne voient pas les bulles quand on pète.
+- [ ] AU18 Les autres ne voient pas la fourmi qu'on monte (montrer seulement les fourmis montées).
+- [ ] AU19 Les autres ne voient pas la barque.
+- [ ] AU20 Dans les Galeries et les autres commerces, les joueurs ne se voient pas entre eux.
+- [ ] AU21 Autos tamponneuses, sur ordinateur, en conduite libre : les joueurs sont dans la même auto.
+- [ ] AU22 Autos tamponneuses : chacun sa couleur, et l'autre doit voir la bonne couleur.
+- [ ] AU23 Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur ; les téléphones restent connectés).
 
 ### Plus tard (champ « Autre chose », 14 déc.)
-- [ ] Compétition de tir à l'arc avec les copains.
-- [ ] Jeu de tennis.
-- [ ] Portail vers un autre monde + compagnon extraterrestre (seulement dans l'autre monde).
-- [ ] Proposer des idées de sorts gentils et sympas avec la baguette.
+- [ ] AU24 Compétition de tir à l'arc avec les copains.
+- [ ] AU25 Jeu de tennis.
+- [ ] AU26 Portail vers un autre monde + compagnon extraterrestre (seulement dans l'autre monde).
+- [ ] AU27 Proposer des idées de sorts gentils et sympas avec la baguette.
 
 ## Liste AS (13 déc.) — validée le 14 déc. sauf AK3, AM3, AS9, AS12 (dans « À corriger » ci-dessus), reste :
 Reste possible ensuite : terrasse aussi pour les autres maisons (seulement les toits plats du Quartier des Bâtisseurs pour l'instant) ; sol d'une pièce en forme de L (aujourd'hui : le rectangle autour de Nova).
@@ -104,3 +105,4 @@ Demandes :
 ## Petites choses
 - 14 déc. — Page Vérifications : 12 points validés (AK6, AS4-8, AS10, AS11, AS13, AT1-3) ; AK3, AM3, AS9, AS12 à corriger ; beaucoup de demandes (liste AU).
 - 14 déc. — v186 (AU1) : licorne.js, getter `fly` du compagnon Alicorne : `aloftNow`→`flyCan`→`effOn`→`flyGear` relisait `pet.fly` → boucle sans fin ; garde `flyIn` (pendant la relecture, l'alicorne répond « oui »).
+- 14 déc. — Page Vérifications : nouvel onglet « 📋 Reste à faire » (dev/verifications.html : `#modes`, `#list2`, `renderT`, `save2`) ; 49 tâches à faire + 2 faites dans `taches` (codes AU2-AU27 pour ses nouvelles demandes, AS+/AO+/AN+/AJ+/AI+/AE+ pour les restes, C1-C4 cours, G1-G3 chantiers, H1 à faire par elle).
