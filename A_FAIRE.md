@@ -8,14 +8,16 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **AX** ; la prochaine s’appellera **AY** (puis AZ…).
+Codes des listes : liste en cours **AY** ; la prochaine s’appellera **AZ** (puis BA…).
 
-## Liste AX (14 déc. soir, champ « Autre chose ») — AX1, AX2 faits (v196, à valider)
+## Liste AY (14 déc. nuit, champ « Autre chose ») — AY1, AY2 faits (v198, à valider)
+
+## Liste AX (14 déc. soir) — AX1, AX2 validés le 14 déc.
 
 ## Liste AW (14 déc. soir) — AW1 validé le 14 déc.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV11, AV18, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 ; AV3, AV19 refaits v196 (réponses ❌) ; AV5, AV8 faits v196 (à valider) ; AV10 fait v197 (à valider).
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 (à valider).
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
@@ -49,17 +51,13 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 - [ ] **AS12 Canapé d'angle** : il faut encore être derrière pour s'asseoir ou changer la couleur ; doit marcher de tous les côtés. Placement : voir AK3.
 - [ ] AU3 (AS10 validé, remarque) : terrasse du toit : en arrivant en volant on doit pouvoir entrer dans la maison par là ; on ne doit pas pouvoir tomber par-dessus les balustrades.
 
-### Demandes « tout de suite » (champ « Autre chose », 14 déc.)
-- [ ] AU4 Pouvoir acheter plusieurs fois le même objet (ex. un 2e jetpack), pour le donner ou l'échanger.
+### Demandes « tout de suite » (champ « Autre chose », 14 déc.) — AU4 fait v198 (à valider)
 
 ### Demandes (champ « Autre chose », 14 déc.)
-- [ ] AU5 À deux : quand on allume/éteint la lumière de la maison, les autres joueurs le voient.
 - [ ] AU15 Fusion : activer/désactiver chaque élément (oreilles, queue, nez, griffes…) selon le compagnon et la forme.
 
-### Bugs à plusieurs (champ « Autre chose », 14 déc.) — AU17, AU18, AU19 faits v197 (à valider)
+### Bugs à plusieurs (champ « Autre chose », 14 déc.) — AU17, AU18, AU19 validés ; AU5, AU21, AU22 faits v198 (à valider)
 - [ ] AU20 Dans les Galeries et les autres commerces, les joueurs ne se voient pas entre eux.
-- [ ] AU21 Autos tamponneuses, sur ordinateur, en conduite libre : les joueurs sont dans la même auto.
-- [ ] AU22 Autos tamponneuses : chacun sa couleur, et l'autre doit voir la bonne couleur.
 - [ ] AU23 Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur ; les téléphones restent connectés).
 
 ### Plus tard (champ « Autre chose », 14 déc.)
@@ -74,7 +72,7 @@ Reste possible ensuite : terrasse aussi pour les autres maisons (seulement les t
 ## Liste AP (13 déc., demande dans la conversation : journal des connexions) — validée le 13 déc., reste :
 
 ## Liste AN (13 déc., demande dans la conversation : garde-robe) — validée le 13 déc., reste :
-Reste possible ensuite : donner/échanger des chaussures entre joueurs (onglet Vêtements du sac, sacvet.js) ; chaussures sur les vignettes des tenues.
+Reste possible ensuite : chaussures sur les vignettes des tenues. (Donner les chaussures : fait v198.)
 
 ## Liste AM (13 déc., demande dans la conversation : meubles et jeux) — validée le 13 déc., reste :
 À surveiller : jeux en direct à deux (baby-foot, ping-pong, hockey) : la balle peut sauter un peu si le réseau est lent.

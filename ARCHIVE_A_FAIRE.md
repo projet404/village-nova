@@ -276,3 +276,6 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — validé : AV1d. v195 : AW1 version dans Mon compte ; AV23 page qui se fermait (fuites de mémoire + boîte noire) ; AV3 « brûlé les fesses » sur les cheminées ; AV11 haies du palais survolables ; AV17 réponse sur les limites de Firebase ; AV18 vendre depuis « Modifier ma maison » ; AV19 bouton 🏠 et zoom en paysage ; AV20 fumée d'une maison vendue.
 - 14 déc. — AV3 (cheminée qui brûle, refait), AV19 (bouton 🏠 à gauche d'Actions, refait), AX1 (bouton « Descendre » qui restait), AX2 (plus de couleur sur les compagnons spéciaux), AU14 (meubles sans place dans le sac), AV5 (lampadaires devant les entrées), AV8 (2 maisons/terrains au plus) : v196.
 - 14 déc. — AU17 bulles vues par les copains, AU18 fourmi montée vue par les copains, AU19 barque vue par les copains, AV10 garde-robe : seulement ce qu'on a hors des boutiques (v197).
+
+- 14 déc. — validés : AU14, AU17, AU18, AU19, AV3, AV5, AV8, AV10, AV19, AX1, AX2.
+- 14 déc. — v198 : AY1 chaussures dans les boutiques de vêtements ; AY2 caca dans la rue vu par les copains ; AU4 acheter un objet en double pour le donner ; AU5 lumière de la maison vue par les visiteurs ; AU21/AU22 autos tamponneuses : chacun son auto et sa couleur ; AN+ donner les chaussures.

@@ -10,7 +10,13 @@ if(NET.on&&typeof RNET!=='undefined'&&RNET.ref)(function(){
 const ref=RNET.ref,ME=RNET.ME,TS=RNET.TS,modal=RNET.modal;
 /* ---------- 1. ce que j'envoie ---------- */
 RNET.ext.hr=()=>RIDE.on&&RIDE.h?RIDE.h.id:null;
-RNET.ext.bc=()=>{const D=typeof BIGF!=='undefined'&&BIGF.drv;if(!D||!D.on||!D.me)return null;const p=D.me.g.position;return [+p.x.toFixed(2),+p.z.toFixed(2),+D.me.h.toFixed(2)]};
+RNET.ext.bc=()=>{const D=typeof BIGF!=='undefined'&&BIGF.drv;if(!D||!D.on||!D.me)return null;const p=D.me.g.position;return [+p.x.toFixed(2),+p.z.toFixed(2),+D.me.h.toFixed(2),BIGF.cars.indexOf(D.me)]};
+/* AU21/AU22 (v198) : chacun sa propre auto (numéro envoyé = même auto, donc même couleur, chez tous) */
+function bcUsed(){const u=new Set();RNET.others.forEach(o=>{const b=o.d&&o.d.bc;if(Array.isArray(b)&&!o.d.i&&b[3]!=null)u.add(b[3]|0)});return u}
+function bcSwitch(){const D=BIGF.drv,cars=BIGF.cars,u=bcUsed();if(!D.me)return;const i0=cars.indexOf(D.me);if(!u.has(i0))return;
+  const j=cars.findIndex((c,i)=>!u.has(i)&&!c.net);if(j<0)return;const o=D.me,n=cars[j];n.g.position.copy(o.g.position);n.h=o.h;n.vx=o.vx;n.vz=o.vz;n.word=null;n.flag.visible=false;
+  o.ai=true;o.g.position.x+=rnd(-3,3);D.me=n;n.ai=false}
+if(typeof DRVST!=='undefined')[DRVST,typeof DRVL!=='undefined'?DRVL:null].forEach(st=>{if(!st)return;const _s=st.start;st.start=function(){const r=_s.apply(this,arguments);try{bcSwitch()}catch(e){}return r}});
 RNET.ext.sb=()=>FRIDE.on==='voilier'&&SAIL.b?[+SAIL.b.g.position.x.toFixed(1),+SAIL.b.g.position.z.toFixed(1),+SAIL.yaw.toFixed(2),SAIL.b.i|0]:null;
 /* Y4 : compagnon sorti [numéro, forme] */RNET.ext.pt=()=>typeof pet!=='undefined'&&pet&&pet.root&&pet.root.parent&&pet.root.visible!==false&&pet.idx!=null?[pet.idx|0,pet.st|0]:null;
 /* X4 : taille (effets géant / mini) */RNET.ext.sc=()=>Math.abs(pl.scale.y-1)>.04?+pl.scale.y.toFixed(2):null;
@@ -33,7 +39,10 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
     /* assis (cheval ou auto tamponneuse) */if(c&&c.visible&&(d.hr||d.bc)){const B=c.userData.B;if(B.lh0){B.lh0.rotation.set(-1.35,0,-.35);B.lh1.rotation.set(-1.35,0,.35);B.lk0.rotation.x=1.3;B.lk1.rotation.x=1.3}
       if(B.as0){B.as0.rotation.set(-.8,0,-.1);B.as1.rotation.set(-.8,0,.1);B.ae0.rotation.x=-.5;B.ae1.rotation.x=-.5}}
     /* auto tamponneuse */if(typeof BIGF!=='undefined'){const cars=BIGF.cars;let car=cars.find(k=>k.net===o);
-      if(d.bc&&!d.i){if(!car){car=cars.find(k=>k.ai&&!k.net&&!k.word&&k!==BIGF.drv.me);if(car)car.net=o}if(car){const [x,z,hh]=d.bc;car.nt={x,z,h:hh}}}
+      if(d.bc&&!d.i){const wi=d.bc[3],me=BIGF.drv.me;
+        /* même numéro que moi : celui dont le nom de compte est le plus grand change d'auto (une seule fois de chaque côté) */if(me&&wi===cars.indexOf(me)&&NET.uid>o.k){try{bcSwitch()}catch(e){}}
+        const w=wi!=null?cars[wi]:null;if(w&&w!==BIGF.drv.me&&car!==w&&(!w.net||w.net===o)){if(car){car.net=null;car.nt=null}car=w;car.net=o}
+        if(!car){car=cars.find(k=>k.ai&&!k.net&&!k.word&&k!==BIGF.drv.me);if(car)car.net=o}if(car){const [x,z,hh]=d.bc;car.nt={x,z,h:hh}}}
       else if(car){car.net=null;car.nt=null}}
     /* voilier (X1 : même voilier que le copain, et celui du port est caché chez moi) */if(d.sb&&!d.i&&typeof BEACH!=='undefined'){const bi=d.sb[3]|0;if(o.boat&&o.boatI!==bi){freeObj(o.boat);o.boat=null}if(!o.boat){o.boat=boatOf(bi);o.boatI=bi;o.boat.position.x=d.sb[0];o.boat.position.z=d.sb[1]}const b=o.boat,[x,z,y]=d.sb;b.position.x+=(x-b.position.x)*Math.min(1,dt*6);b.position.z+=(z-b.position.z)*Math.min(1,dt*6);
       let dr=(y+PI/2)-b.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));b.rotation.y+=dr*Math.min(1,dt*6);b.visible=g.visible||Math.hypot(x-pl.position.x,z-pl.position.z)<160}

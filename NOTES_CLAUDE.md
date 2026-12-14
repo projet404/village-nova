@@ -45,6 +45,8 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Fins de ligne** (v198) : `open(p,'w')` de Python sous Windows transforme les LF en CRLF (tout le fichier apparaît changé). Toujours lire et écrire avec `newline=''`, puis `git diff --stat`.
+- **Objet partagé par numéro** (autos tamponneuses AU21) : chaque appareil prenait l'auto n°0 pour soi ; la copie d'un copain pouvait tomber sur MON auto. Envoyer le numéro de l'objet utilisé et choisir au départ un numéro libre.
 - **Chevaux du club** : bloqués à la carrière (x 62→123, z -18→70) par stable.js ; tout jeu à cheval ailleurs doit demander `ownHorse(h)` (course de la plage).
 - **Écouteur posé sur une fonction** (`addEventListener('click',checkCode)`) : remplacer la fonction globale ne change rien ; passer par un écouteur en capture sur `document` (codes cadeaux).
 - **Ajouter des points à `BIGF.poly`** décale les numéros de `BIGF.gaps` (entrée est, AD10).

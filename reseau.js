@@ -273,8 +273,8 @@ const tid=k=>[ME,k].sort().join('_');
 function inventory(){const a=[];Object.keys(SV.bag||{}).forEach(k=>{if(SV.bag[k]>0){let ic='🎁';try{ic=BAGV(k).ico}catch(e){}a.push(['b',k,SV.bag[k],ic+' '+k])}});
   Object.keys(SV.inv||{}).forEach(i=>{if(SV.inv[i]>0&&FURN[i])a.push(['f',+i,SV.inv[i],'🪑 '+FURN[i][0]])});
   /* J29 : vêtements, coiffures, accessoires achetés et compagnons (sacvet.js) */
-  if(typeof vetGivable==='function')['o','h','a','p'].forEach(k=>(SV.own[k]||[]).filter((v,i,A)=>A.indexOf(v)===i).forEach(i=>{if(vetGivable(k,i))a.push([k,i,1,itName(k,i)])}));return a}
-function itName(ty,k){if('ohap'.includes(ty)&&ty.length===1){const L={o:OUT,h:HAIRS,a:ACC,p:PETS}[ty];return ({o:'👗 ',h:'💇 ',a:'🎀 ',p:'🐾 '})[ty]+(L[k]?L[k].n:'?')}if(ty==='f')return '🪑 '+(FURN[k]?FURN[k][0]:'Meuble');let ic='🎁';try{ic=BAGV(k).ico}catch(e){}return ic+' '+k}
+  if(typeof vetGivable==='function')['o','h','a','p','s'].forEach(k=>(SV.own[k]||[]).filter((v,i,A)=>A.indexOf(v)===i).forEach(i=>{if(vetGivable(k,i)){const dn=typeof dupN==='function'?dupN(k,i):0;a.push([k,i,1,itName(k,i)+(dn?' (×'+(dn+1)+')':'')])}}));return a}
+function itName(ty,k){if('ohaps'.includes(ty)&&ty.length===1){const L={o:OUT,h:HAIRS,a:ACC,p:PETS,s:SHOES}[ty];return ({o:'👗 ',h:'💇 ',a:'🎀 ',p:'🐾 ',s:'👟 '})[ty]+(L[k]?L[k].n:'?')}if(ty==='f')return '🪑 '+(FURN[k]?FURN[k][0]:'Meuble');let ic='🎁';try{ic=BAGV(k).ico}catch(e){}return ic+' '+k}
 function tradeAsk(k){const o=RNET.others.get(k);if(!o)return;pan.hidden=true;if(RNET.trade){toast('Termine d’abord ton échange en cours');return}
   if(o.d.i||dist(o)>6){toast('Approche-toi de '+o.d.n+' pour échanger');return}
   ref('monde/echanges/'+tid(k)).set({a:ME,b:k,na:NET.nom,nb:o.d.n,st:'ask',t:TS}).then(()=>toast('Demande envoyée à '+o.d.n+'…')).catch(e=>toast('Échange impossible : '+e.code))}
@@ -311,8 +311,8 @@ document.addEventListener('click',e=>{const R_=RNET.trade;if(!R_||!R_.box.contai
   if(b.dataset.ad){const [ty,k0]=b.dataset.ad.split('|'),k=ty==='b'?k0:+k0;const u=it.find(y=>y[0]===ty&&y[1]===k);if(u){if(ty!=='b'&&ty!=='f'){toast('Tu ne l’as qu’une fois !');return}u[2]++}else it.push([ty,k,1]);push()}});
 function tradeApply(T,side){const oth=side==='a'?'b':'a',me=T['o'+side]||{},th=T['o'+oth]||{};let gave=0,got=0;
   let vmsg='';
-  (me.it||[]).forEach(([ty,k,n])=>{if('ohap'.includes(ty)&&ty.length===1){if(typeof vetTake==='function'&&vetTake(ty,k|0))gave++;return}const src=ty==='f'?SV.inv:SV.bag,h=src[k]||0,g=Math.min(h,n|0);if(g>0){src[k]=h-g;if(!src[k]&&ty==='b')delete src[k];gave+=g}});
-  (th.it||[]).forEach(([ty,k,n])=>{n=n|0;if(n<=0)return;if('ohap'.includes(ty)&&ty.length===1){const L={o:OUT,h:HAIRS,a:ACC,p:PETS}[ty];if(typeof vetGive==='function'&&L[k|0]){const p=vetGive(ty,k|0);got++;if(p)vmsg+=` (${L[k|0].n} : tu l’avais déjà, +${p} pts)`}return}if(ty==='f'){if(FURN[k]){SV.inv[k]=(SV.inv[k]||0)+n;got+=n}}else{let ok=true;try{ok=!!BAGV(k)}catch(e){ok=false}if(ok){SV.bag[k]=(SV.bag[k]||0)+n;got+=n}}});
+  (me.it||[]).forEach(([ty,k,n])=>{if('ohaps'.includes(ty)&&ty.length===1){if(typeof vetTake==='function'&&vetTake(ty,k|0))gave++;return}const src=ty==='f'?SV.inv:SV.bag,h=src[k]||0,g=Math.min(h,n|0);if(g>0){src[k]=h-g;if(!src[k]&&ty==='b')delete src[k];gave+=g}});
+  (th.it||[]).forEach(([ty,k,n])=>{n=n|0;if(n<=0)return;if('ohaps'.includes(ty)&&ty.length===1){const L={o:OUT,h:HAIRS,a:ACC,p:PETS,s:SHOES}[ty];if(typeof vetGive==='function'&&L[k|0]){const p=vetGive(ty,k|0);got++;if(p)vmsg+=` (${L[k|0].n} : tu l’avais déjà, +${p} pts)`}return}if(ty==='f'){if(FURN[k]){SV.inv[k]=(SV.inv[k]||0)+n;got+=n}}else{let ok=true;try{ok=!!BAGV(k)}catch(e){ok=false}if(ok){SV.bag[k]=(SV.bag[k]||0)+n;got+=n}}});
   const dp=(th.pts|0)-Math.min(me.pts|0,SV.pts|0);if(dp)addPts(dp);
   /* J29 : donner rapporte des points (3 cadeaux récompensés par jour) */
   let bonus=0;if(gave>0){const day=new Date().toDateString();const g=SV.netGift&&SV.netGift.d===day?SV.netGift:(SV.netGift={d:day,n:0});if(g.n<3){g.n++;bonus=10;addPts(bonus)}}

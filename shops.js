@@ -53,7 +53,7 @@ function furnishShop(kind,R){const L0=R.L[0],B=R.base,col=(x,z,hx,hz)=>colBox(B.
       col(3.8,1.6,.3,1);sp.push({x:2.9,z:1.6,r:1.4,label:'Portant : toutes les tenues',fn:()=>openSheet('tenues')})}
     /* accessory shelf */{const g=G(L0,[-5.35,0,1.2],[0,PI/2,0]);FM(rbox(2,1.9,.4,.03,1),WOOD(0xd8b48a),g,[0,.95,0],null,.004);for(let r=0;r<3;r++){FM(rbox(1.9,.04,.42,.01,1),WOOD(0xa8733a),g,[0,.5+r*.55,.02],null,0);
         for(let i=0;i<4;i++){const c=[0xe8cf8a,0x3a6ad8,0xb83a4a,0xffd84a,0x2a2733,0xff8ac8][(i+r*2)%6],x=-.7+i*.47,y=.52+r*.55;if((i+r)%2)FM(new THREE.SphereGeometry(.12,12,8,0,TAU,0,PI/2),FAB(c),g,[x,y,.05],null,.003);else{FM(CYL(.16,.16,.02,14),FAB(c),g,[x,y+.01,.05],null,.003);FM(CYL(.08,.09,.12,12),FAB(c),g,[x,y+.08,.05],null,.003)}}}
-      col(-5.35,1.2,.25,1.05);sp.push({x:-4.5,z:1.2,r:1.4,label:'Accessoires',fn:()=>openSheet('acc')})}
+      col(-5.35,1.2,.25,1.05);sp.push({x:-4.5,z:1.2,r:1.4,label:'Accessoires',fn:()=>openSheet('acc')},{x:-4.5,z:1.2,r:1.4,label:'👟 Chaussures',fn:()=>openSheet('chaus')})}
     /* dress forms */[[-1.6,3.1,0xffb7c9],[1.6,3.1,0x7fb8ff]].forEach(([x,z,c])=>{const m=G(L0,[x,0,z]);FM(CYL(.2,.25,.06,14),PLAIN(0x2a2733),m,[0,.03,0],null,0);FM(CYL(.03,.03,.9,8),PLAIN(0x2a2733),m,[0,.5,0],null,0);
       FM(lathe([[0,0],[.42,.02],[.26,.55],[.18,.85],[.12,1],[0,1.05]]),FAB(c),m,[0,.85,0],null,.006);FM(SPH(.12,12,10),PLAIN(0xf4efe8),m,[0,2.05,0],null,.004);col(x,z,.4,.4)})}
   else if(kind==='coiffeur'){counter(3.3,2.6,PI);plant(4.4,-3.2);rug(0,1.2,3,2,0xd0c0ff);

@@ -65,7 +65,7 @@ CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];const x=pl.position.x,z=pl.po
     else if(k==='fleuriste')fn=()=>{if(typeof openShop==='function')openShop('graines')};
     else if(k==='glacier')fn=()=>snackMenu(s.name,['glace','soda','jus']);
     else if(k==='salonthe')fn=()=>snackMenu(s.name,['the','cafe','choco','gaufre']);
-    else if(k==='chausseur')fn=()=>openSheet('acc');
+    else if(k==='chausseur')fn=()=>openSheet('chaus');/* AY1 : les chaussures */
     else if(k==='papeterie')fn=()=>{const q=QPAP[Math.floor(Math.random()*QPAP.length)];askQ(q,'Papeterie Plume · la dictée éclair · +6 pts',()=>{addPts(6);popText('+6',s.door.clone().setY(2));toast('Bravo ! « '+q[1]+' »')})};
     out.push({label:'Entrer · '+s.name,prio:6,fn})}return out});
 
@@ -132,7 +132,7 @@ function furnishMall(R){const L0=R.L[0],B=R.base,col=(x,z,hx,hz)=>colBox(B.x+x,B
     const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.36),fsignMat('Caisse',{w:600,h:144,bg}));m.position.set(0,.7,.36);c.add(m);col(x,z,.9,.4);
     sp.push({x,z:z+1.15,r:1.3,label:'Comptoir · tout le magasin '+n,fn});
     /* J14 : ampoules à la caisse de Déco & Maison */if(n==='Déco & Maison')sp.push({x:x+1.4,z:z+1.15,r:1,label:'Acheter une ampoule 💡 · 15 pts',fn:()=>{if(typeof lumBuy==='function')lumBuy()}})});
-  /* menus at the store fronts */sp.push({x:-13.3,z:-6.2,r:2.4,label:'Mode : toutes les tenues',fn:()=>openSheet('tenues')},{x:-9,z:-6.2,r:1.6,label:'Accessoires',fn:()=>openSheet('acc')},
+  /* menus at the store fronts */sp.push({x:-13.3,z:-6.2,r:2.4,label:'Mode : toutes les tenues',fn:()=>openSheet('tenues')},{x:-9,z:-6.2,r:1.6,label:'Accessoires',fn:()=>openSheet('acc')},{x:-9,z:-6.2,r:1.6,label:'👟 Chaussures',fn:()=>openSheet('chaus')},
     {x:0,z:-6.2,r:2.6,label:'Le Coffre à jouets (catalogue)',fn:()=>openSheet2('Jeux')},{x:13.3,z:-6.2,r:2.6,label:'Déco & Maison (catalogue)',fn:()=>openSheet2()})}
 /* frames (depend on the current character): outfits, toys, deco */
 function mallFrames(R){if(typeof SFR!=='undefined')SFR.list=[];if(R.frames)freeObj(R.frames);R.frames=G(R.L[0]);try{mallMannequins(R)}catch(e){console.warn('mannequins',e)}if(typeof frameItems!=='function')return;
