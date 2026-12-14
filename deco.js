@@ -44,7 +44,7 @@ function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=i
     html=q?`<p><b>Mur</b> touché${s.door!=null?' · près d’une porte':''}</p><div class="dRow">${s.door!=null?'<button data-wdd="1">Enlever cette porte</button>':'<button data-wdo="1">🚪 Mettre une porte ici</button>'}<button class="red" data-wdel="1">Enlever ce mur</button><button data-desel="1">✕</button></div>`
       :`<p>C’est un mur du tour de la maison : on ne peut pas l’enlever (tu peux le peindre avec 🖌️).</p><div class="dRow"><button data-desel="1">✕</button></div>`}
   else if(DECO.tool==='wall'){html=`<p>${DECO.draw?'<b>Glisse sur le sol</b> d’un point à un autre pour construire un mur (il se colle aux autres murs).':'Touche un mur pour l’enlever ou y mettre une porte. Pour construire un mur : « ✏️ Tracer un mur ».'} Glisse ailleurs pour tourner la vue.</p>`
-      +`<div class="dRow"><button data-draw="1" aria-pressed="${DECO.draw}">✏️ Tracer un mur</button><button data-more="1">📋 Autres travaux</button></div>`}
+      +`<div class="dRow"><button data-draw="1" aria-pressed="${DECO.draw}">✏️ Tracer un mur</button></div>`+decoMoreBtns()}
   else if(s&&s.k==='it'&&R_.items.includes(s.it)){const it=s.it;
     html=`<p><b>${esc(FURN[it.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-rot="1">↻ Tourner</button><button data-rot="-1">↺</button><button data-col="1">🎨 Couleur</button><button class="red" data-rem="1">📦 Ranger dans le sac</button><button data-desel="1">✕</button></div>`}
   else if(s&&s.k==='st'){const p=travStart(h),cur=p.sts[lv];if(!cur){DECO.sel=null;return decoBot()}
@@ -191,7 +191,8 @@ DBOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DEC
   if(d.add){openSheet2();return}if(d.desel){DECO.sel=null;decoSelBox();decoBot();return}
   if(d.pm){DECO.pm=d.pm;decoBot();return}
   if(d.draw){DECO.draw=!DECO.draw;decoBot();return}
-  if(d.more){decoEnd();if(typeof travMenu==='function')travMenu();return}
+  if(d.reset){if(!confirm('Remettre la maison comme au début (murs, portes, escaliers, peinture) ? Tes meubles restent.'))return;decoSnap();const q=travStart(h);Object.keys(q).forEach(k=>delete q[k]);travReset(h);DECO.sel=null;decoSelBox();decoTop();decoBot();toast('La maison est comme au début (↩ Annuler pour revenir)');return}
+  if(d.toit){const p=travStart(h),R0=h.room;decoSnap();if(p.toit){delete p.toit;travRebuild(h);toast('Escalier de la terrasse enlevé')}else{const [x,z]=decoAddAt();p.toit=[travR(clamp(x,-R0.w/2+.8,R0.w/2-.8)),travR(clamp(z,-R0.d/2+.8,R0.d/2-.8))];travRebuild(h);toast('☀️ Escalier vers la terrasse installé au milieu de la vue')}decoBot();return}
   if((d.wdel||d.wdo||d.wdd)&&DECO.sel&&DECO.sel.k==='w'){const p=travStart(h),q=p.parts[DECO.sel.pi];if(!q)return;
     if(d.wdel){decoSnap();p.parts.splice(DECO.sel.pi,1);toast('Mur enlevé')}
     else if(d.wdd){decoSnap();q[5].splice(DECO.sel.door,1);toast('Porte enlevée')}
@@ -216,11 +217,17 @@ DBOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DEC
   DECO.sel={k:'it',it};DECO.tool='move';decoTop();decoSelBox();decoBot();const v=R_.g.localToWorld(new V3(it.x,DECO.lv*R_.H+.5,it.z));PA.burst(v.x,v.y,v.z,24,1.4,{c:()=>hueC(Math.random()),s:.07,life:.7,h:1});toast(FURN[id][0]+' posé : glisse-le où tu veux')}}
 /* une maison reconstruite (travaux, peinture, escalier) : l'objet sélectionné n'existe plus */
 {const _tr=travRebuild;travRebuild=function(h){const r=_tr.apply(this,arguments);if(DECO.on){if(DECO.sel&&(DECO.sel.k==='it'||DECO.sel.k==='w'))DECO.sel=null;decoSelBox()}return r}}
+/* v202 (AZ1) : « Autres travaux » intégrés dans la vue : terrasse du toit, remettre comme au début */
+function decoMoreBtns(){const h=inRoom&&inRoom.h,R_=decoRoom();if(!h||!R_)return '';let o='';
+  if(typeof m2Flat==='function'&&m2Flat(h)&&SV.own.H.includes(h.type)&&DECO.lv===(R_.fl||1)-1)o+=`<button data-toit="1">${travStart(h).toit?'☀️ Enlever l’escalier de la terrasse':'☀️ Escalier vers la terrasse du toit'}</button>`;
+  return `<div class="dRow">${o}<button class="red" data-reset="1">♻️ Remettre la maison comme au début</button></div>`}
 /* ---------- entrées : fenêtre 🏠, « Placer un objet », Travaux → Murs et sols / Escalier ---------- */
 {const _uh=updateHouseBar;updateHouseBar=function(){_uh();const b=$('houseBar');if(!b||b.hidden||!decoMine()||!HBX.open)return;
   const o=$('hbObj');if(o)o.onclick=e=>{e&&e.stopPropagation();decoStart('move');openSheet2()};
   /* v201 (AK3) : « Travaux de la maison » = la même vue, outil Murs et portes */const tv=$('hbTrav');if(tv)tv.onclick=e=>{e&&e.stopPropagation();decoStart('wall')};
-  if(!$('hbDeco')){const d=document.createElement('button');d.id='hbDeco';d.textContent='🖌️ Décorer (vue du dessus)';d.style.background='#9a5cff';d.onclick=e=>{e.stopPropagation();decoStart('move')};
+  /* v202 (AZ1) : un seul bouton « Décorer et travaux » ; « Placer un objet », « Ma penderie » (penderie : en touchant le nom en haut à gauche) et « Travaux » cachés */
+  ['hbObj','hbWard','hbTrav'].forEach(k=>{const q=$(k);if(q)q.style.display='none'});
+  if(!$('hbDeco')){const d=document.createElement('button');d.id='hbDeco';d.textContent='🖌️ Décorer et travaux';d.style.background='#9a5cff';d.onclick=e=>{e.stopPropagation();decoStart('move')};
     const sp=b.querySelector('span');if(sp&&sp.nextSibling)b.insertBefore(d,sp.nextSibling);else b.prepend(d)}}}
 /* sur stage en capture : passe avant les écouteurs de TRM (maison2.js) */stage.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#travMenu button[data-t="co"],#travMenu button[data-t="st"]');if(!b||!inRoom||!decoMine())return;e.stopPropagation();e.stopImmediatePropagation();TRM.hidden=true;
   if(b.dataset.t==='co'){decoStart('paint');return}decoStart('move');const p=travStart(inRoom.h);if(p.sts[DECO.lv]){DECO.sel={k:'st'};decoSelBox();decoBot()}},true);

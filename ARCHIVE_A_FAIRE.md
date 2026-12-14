@@ -282,3 +282,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — v199 : AK3 décorer la maison en vue du dessus (deco.js : glisser-déposer meubles/objets/escalier, peindre en touchant, changer d'étage, Nova cachée) ; AS12 canapé d'angle utilisable de tous les côtés + objets qu'on traversait.
 - 14 déc. — v200 : AS9 colimaçon réparé (barreaux sur les marches, plus de planche, vrai palier en haut) + colimaçon moyen, grand colimaçon, grand escalier royal.
 - 14 déc. — Validés : AY1, AY2, AU4, AU5, AU21/AU22, AN+ (v198). AK3, AS12, AS9 refaits en v201.
+- 14 déc. — Validés : AK3, AS12 (v201). v202 : AZ1 un seul bouton « Décorer et travaux » dans la fenêtre 🏠, « Autres travaux » intégrés dans la vue ; AS9 refait (rampe solide dès la 1re marche, plus de bout de rampe en haut, dernière marche remplacée par le palier).

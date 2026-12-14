@@ -8,7 +8,9 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **AY** ; la prochaine s’appellera **AZ** (puis BA…).
+Codes des listes : liste en cours **AZ** ; la prochaine s’appellera **BA** (puis BB…).
+
+## Liste AZ (14 déc. nuit, remarque sur AK3) — AZ1 fait v202 (à valider)
 
 ## Liste AY (14 déc. nuit, champ « Autre chose ») — AY1, AY2 validés
 - **AY4** Réduire le décalage entre ce que fait un joueur et ce que voit l’autre (demande du 14 déc.).
@@ -46,7 +48,7 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 ## Liste AU (14 déc., page Vérifications : réponses de 12 h 50) — AU1 validé le 14 déc.
 **Consignes (⭐ de l'onglet « Reste à faire », 14 déc.)** : AU11 aussi les petites ailes à 600 points, et lui dire s'il y a d'autres vêtements/accessoires/objets qui font voler ; AU13 faire caca sur demande (Actions) et sur les toilettes, + une fenêtre « envie de faire caca » toutes les 2 h de jeu réelles ; AU17 les autres ne voient pas non plus les bulles de l'objet « Bulles » ; AU6 trouver des bruitages pour toutes les autres interactions avec les objets ; AN+ (chaussures) : chaussures et tous les autres objets doivent pouvoir être donnés ; AI+ (fluidité) : attention à ne rien casser, certains objets sont interactifs.
 
-### À corriger (réponses ❌, à faire quand elle le dira) — AK3 (vue qui tourne + murs/portes), AS12 (vraies formes), AS9 (rampe solide) refaits v201 (à valider)
+### À corriger (réponses ❌, à faire quand elle le dira) — AK3, AS12 validés le 14 déc. ; AS9 (rampe du bas, bout de rampe en haut, dernière marche) refait v202 (à valider)
 - [ ] **AM3 Jeux de la maison à deux** : le copain voit « Rejoindre la partie de … » mais ne peut pas jouer.
 - [ ] AU3 (AS10 validé, remarque) : terrasse du toit : en arrivant en volant on doit pouvoir entrer dans la maison par là ; on ne doit pas pouvoir tomber par-dessus les balustrades.
 

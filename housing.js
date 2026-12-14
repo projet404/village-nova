@@ -41,7 +41,7 @@ function stF(s){const r=(s.r|0)&3,cx=s.x,cz=(s.zb+s.zt)/2,ex=s.w,ez=s.zb-s.zt,A=
 /* hauteur (0 → 1) d'un point de l'escalier, ou null si on n'est pas dessus */
 function stAt(s,lx,lz){const F=stF(s),[a,b]=F.loc(lx,lz),A=F.A,B=F.B,k=s.k||'droit';if(a<0||a>A+.05||Math.abs(b)>B/2)return null;
   if(/^coli/.test(k)){const R0=B/2,xl=b,zl=A/2-a,rr=Math.hypot(xl,zl),an=(Math.atan2(xl,zl)+TAU)%TAU;
-    /* v200 (AS9) : palier du haut = le quart avant-gauche (sauf les dernières marches), coins compris : on ne tombe plus en sortant */if(xl<=0&&zl>=0&&(an>=TAU*.82||rr>R0))return 1;
+    /* v200 (AS9) : palier du haut = le quart avant-gauche (sauf les dernières marches), coins compris : on ne tombe plus en sortant *//* v202 (AS9) : le palier commence là où était la dernière marche */if(xl<=0&&zl>=0&&(an>=TAU*.775||rr>R0))return 1;
     if(rr>R0+.02||rr<.14)return null;return Math.min(1,an/(TAU*.82))}
   if(k==='demi'){const wl=B/2,L=A-wl;if(a>=L)return .5;return b>=0?.5*a/L:.5+.5*(L-a)/L}
   if(k==='angle'){const wl=Math.min(1.2,B*.43),L=A-wl,bb=B/2-wl;if(a>=L&&b>=bb)return .5;if(b>=bb)return .5*a/L;if(a>=L)return .5+.5*(bb-b)/(B-wl);return null}
@@ -65,17 +65,16 @@ function stBuild(R,st,k,Ld,Lu,fm){const H=R.H,base=R.base,area=R.area,F=stF(st),
     const m=FM(rbox(Math.abs(x1-x0)+.08,.06,Math.abs(z1-z0)+.08,.02,1),mk[1],gu,[(x0+x1)/2,H+.95,(z0+z1)/2],null,0);cb(Math.min(x0,x1)-.06,Math.max(x0,x1)+.06,Math.min(z0,z1)-.06,Math.max(z0,z1)+.06,k+1)};
   const hA=A/2,hB=B/2;
   if(/^coli/.test(kind)){const R0=hB,N=Math.round(n*1.1),TT=TAU*.82,pr=R0>1.5?.16:.12;FM(CYL(pr,pr,H+.95,14),mk[1],gd,[0,(H+.95)/2,0],null,0);cb(-pr-.02,pr+.02,-pr-.02,pr+.02,k);cb(-pr-.02,pr+.02,-pr-.02,pr+.02,k+1);
-    for(let i=0;i<N;i++){const an=(i+.5)/N*TT,y=(i+1)*H/N,wd=TT*R0/N*1.15;const t=G(gd,[0,y,0],[0,an,0]);FM(rbox(wd,.06,R0-.1,.01,1),mk[0],t,[0,-.03,(R0-.1)/2+.1],null,0);
-      /* v200 (AS9) : un barreau posé sur CHAQUE marche, jusqu'à la main courante (avant : barreaux qui flottaient entre les marches) */const yr=(i+.5)/N*H+.95;FM(CYL(.022,.022,yr-y,5),POST,gd,[Math.sin(an)*(R0-.06),(y+yr)/2,Math.cos(an)*(R0-.06)],null,0)}
-    /* palier du haut : le quart avant-gauche moins les dernières marches (même forme que stAt) */{const P_=a=>[Math.sin(a)*R0,-Math.cos(a)*R0],sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(...P_(TT));for(let i=1;i<=8;i++)sh.lineTo(...P_(TT-(TT-TAU*.75)*i/8));sh.lineTo(-hB,-hA);sh.lineTo(0,-hA);sh.lineTo(0,0);
+    /* v202 (AS9) : la dernière marche n'est plus dessinée (le palier la remplace : elle dépassait sur le palier) */const S=TT*(1-1/N);for(let i=0;i<N;i++){const an=(i+.5)/N*TT,y=(i+1)*H/N,wd=TT*R0/N*1.15;const t=G(gd,[0,y,0],[0,an,0]);if(i<N-1)FM(rbox(wd,.06,R0-.1,.01,1),mk[0],t,[0,-.03,(R0-.1)/2+.1],null,0);
+      /* v200 (AS9) : un barreau posé sur CHAQUE marche, jusqu'à la main courante (avant : barreaux qui flottaient entre les marches) */const yr=(i+.5)/N*H+.95;if(i<N-1)FM(CYL(.022,.022,yr-y,5),POST,gd,[Math.sin(an)*(R0-.06),(y+yr)/2,Math.cos(an)*(R0-.06)],null,0)}
+    /* palier du haut : le quart avant-gauche moins les dernières marches (même forme que stAt) */{const P_=a=>[Math.sin(a)*R0,-Math.cos(a)*R0],sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(...P_(S));for(let i=1;i<=8;i++)sh.lineTo(...P_(S-(S-TAU*.75)*i/8));sh.lineTo(-hB,-hA);sh.lineTo(0,-hA);sh.lineTo(0,0);
       const ge=new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:false});ge.rotateX(-PI/2);const m=new THREE.Mesh(ge,mk[0]);m.position.y=H-.08;m.receiveShadow=true;gd.add(m)}
-    /* main courante : hélice puis tour du palier, bien appuyée sur les barreaux */{const pts=[];for(let i=0;i<=30;i++){const an=i/30*TT;pts.push(new V3(Math.sin(an)*(R0-.06),an/TT*H+.95,Math.cos(an)*(R0-.06)))}
-      for(let i=1;i<=6;i++){const an=TT+(TAU*.96-TT)*i/6;pts.push(new V3(Math.sin(an)*(R0-.06),H+.95,Math.cos(an)*(R0-.06)))}FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.035,6),mk[1],gd,null,null,0)}
+    /* main courante : hélice puis tour du palier, bien appuyée sur les barreaux */{const pts=[];/* v202 (AS9) : plus de bout de rampe autour du palier : elle s'arrête au haut des marches */for(let i=0;i<=30;i++){const an=i/30*S;pts.push(new V3(Math.sin(an)*(R0-.06),an/TT*H+.95,Math.cos(an)*(R0-.06)))}FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.035,6),mk[1],gd,null,null,0)}
     /* v200 (AS9) : plus de grande planche au départ ; seulement une petite barrière EN HAUT, au bord du palier (on ne saute pas du haut sur la 1re marche) */
     /* v201 (AS9) : plus rien de visible au départ ; seulement un mur invisible au bord du palier, à l'étage du dessus */cb(-.05,.05,pr,R0,k+1);
     /* v201 (AS9) : rampe solide : anneau de petits murs invisibles le long de la rampe ; ouvert en bas devant (entrée) et en haut sur le palier (sortie) */
     {const M=Math.max(16,Math.round(R0*12));for(let i=0;i<M;i++){const am=(i+.5)/M*TAU,f=am/TAU,len=2*(R0+.03)*Math.sin(PI/M)+.03,x=Math.sin(am)*(R0+.03),z=Math.cos(am)*(R0+.03),wx=F.cx+x*c+z*sn,wz=F.cz-x*sn+z*c;
-      if(f>.12&&f<.88)colBox(base.x+wx,base.z+wz,len/2,.05,th+am,area,k);if(f<.75)colBox(base.x+wx,base.z+wz,len/2,.05,th+am,area,k+1)}}
+      /* v202 (AS9) : rampe solide dès la 1re marche (on entre par l'avant-gauche, sous le palier) */if(f>.015&&f<.86)colBox(base.x+wx,base.z+wz,len/2,.05,th+am,area,k);if(f<.75)colBox(base.x+wx,base.z+wz,len/2,.05,th+am,area,k+1)}}
     guard(-hB,-hA,hB,-hA);guard(hB,-hA,hB,hA);guard(0,hA,hB,hA);guard(-hB,-hA,-hB,0);return}
   if(kind==='demi'){const wl=hB,L=A-wl,z0=hA,zl=hA-L;flight(hB/2,hB-.05,z0,zl,0,H/2,mk[0]);const pd=new THREE.Mesh(rbox(B,H/2,wl,.015,1),mk[0]);pd.position.set(0,H/4,zl-wl/2);gd.add(pd);
     /* 2e volée : revient vers l'avant */{const N=Math.round(n/2),run=L/N;for(let i=0;i<N;i++){const hh=H/2+(i+1)*H/2/N,zc=zl+(i+.5)*run;const q=new THREE.Mesh(rbox(hB-.05,hh,run+.01,.015,1),mk[0]);q.position.set(-hB/2,hh/2,zc);gd.add(q);FM(new THREE.BoxGeometry(hB,.04,run*.4),mk[1],gd,[-hB/2,hh+.01,zl+(i+.8)*run],null,0)}}
@@ -188,7 +187,7 @@ function hRemote(t,v){const old=HREM[t],ok=JSON.stringify(old?[old.u,old.n,old.i
 function curLv(){if(!inRoom)return 0;const R=inRoom.room;return clamp(Math.floor(pl.position.y/R.H+.5),0,(R.fl||1)-1)}
 function enterHouse(h){const R=buildRoom(h);inRoom={h,room:R};AREA=R.area;pl.position.copy(R.spawn);vy=0;yaw=PI;cy=0;cp=.85;cd=Math.min(cd,6);camT.copy(pl.position);
   if(pet){pet.root.position.set(R.spawn.x+.8,0,R.spawn.z-.5)}const ot=hOther(h.type);$('sub').textContent=h.name+(ownsHouse(h.type)?' de '+CHN():ot?' de '+ot.n:' · visite');
-  toast(ownsHouse(h.type)?'Touche « Placer un objet » pour décorer':ot?'Tu visites la maison de '+ot.n:`Visite libre · achète-la (${h.price} pts) pour la décorer`);updateHouseBar()}
+  toast(ownsHouse(h.type)?'Touche 🏠 puis « Décorer et travaux »':ot?'Tu visites la maison de '+ot.n:`Visite libre · achète-la (${h.price} pts) pour la décorer`);updateHouseBar()}
 function exitHouse(){if(!inRoom)return;if(typeof FRIDE!=='undefined'&&FRIDE.on==='siege')seatEnd();cancelPlace();const h=inRoom.h;inRoom=null;AREA='out';pl.position.set(h.door.x+Math.sin(h.doorRot)*1.5,0,h.door.z+Math.cos(h.doorRot)*1.5);vy=0;yaw=h.doorRot;cy=yaw+.5;cp=.3;cd=Math.max(cd,4);camT.copy(pl.position);camT.y=1.15;
   if(pet)pet.root.position.set(h.door.x+Math.sin(h.doorRot)*1.5+.8,0,h.door.z+Math.cos(h.doorRot)*1.5);$('sub').textContent='Place de la vieille ville';updateHouseBar()}
 function updateHouseBar(){const b=$('houseBar');if(!inRoom||inRoom.h.shop||ownsHouse(inRoom.h.type)){b.hidden=true;return}const h=inRoom.h;b.hidden=false;{const ot=hOther(h.type);if(ot||(h.lot!=null&&!(SV.lots&&SV.lots[h.lot]))){b.innerHTML=`<span><b>${esc(h.name)}</b> · ${ot?'maison de '+esc(ot.n):'visite'}</span>`;return}}b.innerHTML=`<span><b>${esc(h.name)}</b> à vendre · ${h.price} pts</span><button id="hbBuy"${SV.pts>=h.price?'':' disabled'}>${SV.pts>=h.price?'Acheter':'Pas assez de points'}</button>`;
