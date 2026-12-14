@@ -43,8 +43,8 @@ function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=i
   else if(DECO.tool==='wall'&&s&&s.k==='w'){const q=s.pi>=0?travStart(h).parts[s.pi]:null;
     html=q?`<p><b>Mur</b> touché${s.door!=null?' · près d’une porte':''}</p><div class="dRow">${s.door!=null?'<button data-wdd="1">Enlever cette porte</button>':'<button data-wdo="1">🚪 Mettre une porte ici</button>'}<button class="red" data-wdel="1">Enlever ce mur</button><button data-desel="1">✕</button></div>`
       :`<p>C’est un mur du tour de la maison : on ne peut pas l’enlever (tu peux le peindre avec 🖌️).</p><div class="dRow"><button data-desel="1">✕</button></div>`}
-  else if(DECO.tool==='wall'){html=`<p>${DECO.draw?'<b>Glisse sur le sol</b> d’un point à un autre pour construire un mur (il se colle aux autres murs).':'Touche un mur pour l’enlever ou y mettre une porte. Pour construire un mur : « ✏️ Tracer un mur ».'} Glisse ailleurs pour tourner la vue.</p>`
-      +`<div class="dRow"><button data-draw="1" aria-pressed="${DECO.draw}">✏️ Tracer un mur</button></div>`+decoMoreBtns()}
+  else if(DECO.tool==='wall'){html=`<p>${DECO.draw?'<b>Glisse sur le sol</b> d’un point à un autre pour construire un mur (il se colle aux autres murs).':DECO.wm==='door'?'<b>Touche un mur</b> à l’endroit où tu veux la porte.':DECO.wm==='del'?'<b>Touche le mur</b> à supprimer.':'Choisis ce que tu veux faire, ou touche un mur.'} Glisse ailleurs pour tourner la vue.</p>`
+      +`<div class="dRow"><button data-draw="1" aria-pressed="${DECO.draw}">✏️ Tracer un mur</button><button data-wm="door" aria-pressed="${DECO.wm==='door'}">🚪 Faire une porte</button><button data-wm="del" aria-pressed="${DECO.wm==='del'}">❌ Supprimer un mur</button></div>`+decoMoreBtns()}
   else if(s&&s.k==='it'&&R_.items.includes(s.it)){const it=s.it;
     html=`<p><b>${esc(FURN[it.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-rot="1">↻ Tourner</button><button data-rot="-1">↺</button><button data-col="1">🎨 Couleur</button><button class="red" data-rem="1">📦 Ranger dans le sac</button><button data-desel="1">✕</button></div>`}
   else if(s&&s.k==='st'){const p=travStart(h),cur=p.sts[lv];if(!cur){DECO.sel=null;return decoBot()}
@@ -56,7 +56,7 @@ function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=i
 /* ---------- démarrer / finir ---------- */
 function decoStart(tool){if(!inRoom||!decoMine()){toast('Seulement dans une maison à toi');return}const R_=decoRoom();
   if(typeof cancelPlace==='function')cancelPlace();if(typeof FRIDE!=='undefined'&&FRIDE.on==='siege'&&typeof seatEnd==='function')seatEnd();if(typeof TRM!=='undefined')TRM.hidden=true;if(typeof m2Close==='function')m2Close();
-  if(!DECO.on){DECO.on=true;DECO.lv=curLv();DECO.cx=0;DECO.cz=0;DECO.yaw=0;DECO.tilt=1.3;DECO.und=[];DECO.draw=false;DECO.cd0=cd;DECO.prevFC=FAIRCAM;FAIRLOCK=true;act=null;
+  if(!DECO.on){DECO.on=true;DECO.lv=curLv();DECO.cx=0;DECO.cz=0;DECO.yaw=0;DECO.tilt=1.3;DECO.und=[];DECO.draw=false;DECO.wm=null;DECO.cd0=cd;DECO.prevFC=FAIRCAM;FAIRLOCK=true;act=null;
     DECO.pos.copy(C.position);DECO.tgt.copy(camT);document.body.classList.add('decoOn');
     const cam=(dt)=>{const R2=decoRoom();if(!R2)return;const asp=Math.max(.45,Math.min(1.6,C.aspect)),base=Math.max(R2.w,R2.d)*(asp<1?1.25/asp:1.05)+2;DECO.d0=base;
       const dist=clamp(base*cd/DECO.cd0,3,60),y0=DECO.lv*R2.H,tx=R2.base.x+DECO.cx,tz=R2.base.z+DECO.cz,k=1-Math.exp(-dt*10);
@@ -68,7 +68,7 @@ function decoStart(tool){if(!inRoom||!decoMine()){toast('Seulement dans une mais
   DECO.tool=tool==='paint'||tool==='wall'?tool:'move';DECO.sel=null;decoSelBox();decoTop();decoBot();DTOP.hidden=false}
 function decoEnd(){if(!DECO.on)return;DECO.on=false;DECO.sel=null;DECO.drag=null;DECO.pan=null;DECO.pts.clear();decoSelBox();decoGhost(null);
   {const R2=decoRoom();if(R2)R2.walls.forEach(w=>w.meshes.forEach(m=>{m.material.opacity=1;m.material.depthWrite=true}))}FAIRCAM=DECO.prevFC||null;FAIRLOCK=false;cd=DECO.cd0;document.body.classList.remove('decoOn');DTOP.hidden=true;DBOT.hidden=true;pl.visible=true;if(pet&&pet.root)pet.root.visible=true;
-  if(inRoom){camT.copy(pl.position);camT.y+=1.15;if(typeof m2Unstick==='function')try{m2Unstick()}catch(e){}if(typeof updateHouseBar==='function')updateHouseBar()}}
+  if(inRoom){camT.copy(pl.position);camT.y+=1.15;if(typeof m2Unstick==='function')try{m2Unstick()}catch(e){}/* v206 (AZ4) : retour à la vue normale, sans la fenêtre de la maison ouverte */if(typeof HBX!=='undefined')HBX.open=false;if(typeof updateHouseBar==='function')updateHouseBar()}}
 {const _ex=exitHouse;exitHouse=function(){decoEnd();return _ex.apply(this,arguments)}}
 /* chaque image : Nova et le compagnon cachés, étages au-dessus cachés, murs un peu transparents (devant : très) */
 {const _ht=housingTick;housingTick=function(dt,t){_ht(dt,t);if(!DECO.on)return;const R_=decoRoom();if(!R_||!decoMine()){decoEnd();return}
@@ -164,7 +164,9 @@ function decoWallHit(e){const R_=decoRoom(),ray=decoRay(e),fp=decoFloorPt(e),ms=
   const hit=ray.intersectObjects(ms,false)[0];if(!hit||(fp&&hit.distance>fp.d+.05))return null;const w=map.get(hit.object),pt=hit.point;return {w,x:pt.x-R_.base.x,z:pt.z-R_.base.z}}
 function decoWallTap(e){const H_=decoWallHit(e);if(!H_){if(DECO.sel){DECO.sel=null;decoSelBox();decoBot()}return}const p=travStart(inRoom.h),w=H_.w,pi=w.outer?-1:p.parts.findIndex(q=>decoKey(q)===w.key);
   let door=null;if(pi>=0){const q=p.parts[pi],al=q[1]==='x'?H_.x:H_.z;(q[5]||[]).forEach((dc,j)=>{if(Math.abs(dc-al)<.9)door=j})}
-  DECO.sel={k:'w',key:w.key,pi,door,al:pi>=0?(p.parts[pi][1]==='x'?H_.x:H_.z):0};decoSelBox();decoBot()}
+  DECO.sel={k:'w',key:w.key,pi,door,al:pi>=0?(p.parts[pi][1]==='x'?H_.x:H_.z):0};decoSelBox();decoBot();
+  /* v206 (AZ4) : mode choisi avant → on le fait tout de suite */const wm=DECO.wm;if(wm){if(pi<0){toast('C’est un mur du tour de la maison : on ne peut pas le supprimer ni y faire une porte ici');return}
+    if(wm==='door'&&door!=null){toast('Il y a déjà une porte ici');return}const b=DBOT.querySelector(wm==='door'?'[data-wdo]':'[data-wdel]');if(b)b.click()}}
 /* trait A→B → mur droit (le long de x ou de z), collé aux murs proches */
 function decoWallLine(A,B){const R_=decoRoom(),h=inRoom.h,p=travStart(h),lv=DECO.lv,ax=Math.abs(B.x-A.x)>=Math.abs(B.z-A.z)?'x':'z';
   const c=travR(ax==='x'?A.z:A.x),half=travChord(p,c,ax==='x'?R_.w/2:R_.d/2);let a0=Math.min(ax==='x'?A.x:A.z,ax==='x'?B.x:B.z),a1=Math.max(ax==='x'?A.x:A.z,ax==='x'?B.x:B.z);
@@ -190,7 +192,8 @@ DBOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DEC
   if(d.tool){DECO.tool=d.tool;DECO.sel=null;decoSelBox();decoTop();decoBot();return}
   if(d.add){openSheet2();return}if(d.desel){DECO.sel=null;decoSelBox();decoBot();return}
   if(d.pm){DECO.pm=d.pm;decoBot();return}
-  if(d.draw){DECO.draw=!DECO.draw;decoBot();return}
+  if(d.draw){DECO.draw=!DECO.draw;DECO.wm=null;decoBot();return}
+  /* v206 (AZ4) : modes « Faire une porte » / « Supprimer un mur » : on choisit puis on touche le mur */if(d.wm){DECO.wm=DECO.wm===d.wm?null:d.wm;DECO.draw=false;DECO.sel=null;decoSelBox();decoBot();return}
   if(d.reset){if(!confirm('Remettre la maison comme au début (murs, portes, escaliers, peinture) ? Tes meubles restent.'))return;decoSnap();const q=travStart(h);Object.keys(q).forEach(k=>delete q[k]);travReset(h);DECO.sel=null;decoSelBox();decoTop();decoBot();toast('La maison est comme au début (↩ Annuler pour revenir)');return}
   if(d.toit){const p=travStart(h),R0=h.room;decoSnap();if(p.toit){delete p.toit;travRebuild(h);toast('Escalier de la terrasse enlevé')}else{const [x,z]=decoAddAt();p.toit=[travR(clamp(x,-R0.w/2+.8,R0.w/2-.8)),travR(clamp(z,-R0.d/2+.8,R0.d/2-.8))];travRebuild(h);toast('☀️ Escalier vers la terrasse installé au milieu de la vue')}decoBot();return}
   if((d.wdel||d.wdo||d.wdd)&&DECO.sel&&DECO.sel.k==='w'){const p=travStart(h),q=p.parts[DECO.sel.pi];if(!q)return;

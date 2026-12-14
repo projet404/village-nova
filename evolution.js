@@ -74,11 +74,15 @@ let FUSCOPYOFF=null;
 function fusPartsOpen(){if(!FUS.on){toast('Fusionne d’abord avec un compagnon');return}const n=FUS.name,off=fusOffOf(n),all=new Set();
   (FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{const k=fusKind(o,FUS.wings);if(k)all.add(k)});if(FUS.parts&&FUS.parts.length){all.add('mains');all.add('pieds');all.add('couleurs')}
   const L=FUSK.filter(([k])=>all.has(k)||off.has(k));
-  m2Open('🧩 Fusion avec '+petNick(FUS.idx),`<p style="margin:0 0 8px">Touche une partie pour l’enlever ou la remettre. C’est retenu pour ce compagnon.</p><div style="display:flex;flex-wrap:wrap;gap:6px">`
+  m2Open('🧩 Fusion avec '+petNick(FUS.idx),`<div style="text-align:center;margin:0 0 6px"><img id="fpImg" alt="Ta fusion" style="width:150px;height:200px;object-fit:cover;border-radius:14px;background:#efeaf8;border:3px solid #9a5cff"></div><p style="margin:0 0 8px">Touche une partie pour l’enlever ou la remettre. C’est retenu pour ce compagnon.</p><div style="display:flex;flex-wrap:wrap;gap:6px">`
     +L.map(([k,t])=>`<button data-fp="${k}" style="flex:1 1 45%;padding:10px;border:0;border-radius:12px;font:700 14px system-ui;background:${off.has(k)?'#e4e0ee':'#9a5cff'};color:${off.has(k)?'#6a6680':'#fff'}">${off.has(k)?'⬜':'✅'} ${t}</button>`).join('')
     +`</div><div style="display:flex;gap:6px;margin-top:8px"><button data-fp="*on" style="flex:1;padding:10px;border:0;border-radius:12px;font:700 14px system-ui">Tout remettre</button></div>`,
     d=>{if(!d.fp)return;const s=fusOffOf(n);if(d.fp==='*on')s.clear();else if(s.has(d.fp))s.delete(d.fp);else s.add(d.fp);SV.fusOff[n]=[...s];save();
-      const i=FUS.idx,tq=toast;toast=()=>{};try{fuseEnd();FUS.free=1;FUS.pickI=i;fuseStart()}finally{FUS.free=0;FUS.pickI=null;toast=tq}fusPartsOpen()})}
+      const i=FUS.idx,tq=toast;toast=()=>{};try{fuseEnd();FUS.free=1;FUS.pickI=i;fuseStart()}finally{FUS.free=0;FUS.pickI=null;toast=tq}fusPartsOpen()});
+  fusPreview()}
+/* v206 (AZ3) : photo de Nova de face (là où elle est), mise dans la fenêtre */
+function fusPreview(){const im=$('fpImg');if(!im||typeof shot!=='function')return;try{pl.updateMatrixWorld(true);const sc=pl.scale.y||1,p=pl.position;THC.fov=30;
+  aimCam(new V3(p.x,p.y+.9*sc,p.z),3.6*sc,pl.rotation.y+.35,.25*sc);im.src=shot(150,200)}catch(e){console.warn('aperçu fusion',e)}}
 {const mv=$('moves');const b=document.createElement('button');b.dataset.fparts='1';b.textContent='🧩 Parties de la fusion';mv.appendChild(b);b.style.display='none';
  b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');fusPartsOpen()});
  VILLAGE.anim.push(()=>{const v=FUS.on?'':'none';if(b.style.display!==v)b.style.display=v})}

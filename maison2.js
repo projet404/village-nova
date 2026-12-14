@@ -281,7 +281,7 @@ CTXP.push(()=>{if(FRIDE.on||place||JARD.jpl)return [];const P=pl.position;let w=
 /* ---------- 10. rejoindre un copain qui est dans une maison ---------- */
 function joinRoom(o){const m=/^room(\d+)$/.exec((o&&o.d&&o.d.i)||'');if(!m)return;const rid=+m[1],d=o.d;
   if(FRIDE.on||FGM.st||RIDE.on||ACCRO.on||SWIM.game||(typeof CSO!=='undefined'&&CSO.on)){toast('Termine d’abord ce que tu fais');return}if(!CHEATON()&&SV.pts<5){toast('Il faut 5 points pour te téléporter');return}
-  let h=VILLAGE.houses.find(q=>hRid(q)===rid),go=null;if(h)go=()=>enterHouse(h);
+  let h=VILLAGE.houses.find(q=>hRid(q)===rid),go=null;/* v206 (AZ5) : maison fermée à clé */if(h&&!(typeof NET!=='undefined'&&NET.admin)){const ow=hOther(h.type);if(ow&&ow.lk){toast('🔒 La maison de '+(ow.n||d.n)+' est fermée à clé');return}}if(h)go=()=>enterHouse(h);
   else if(rid>=400){const id=rid-400,kind={60:'mode',61:'animalerie',62:'coiffeur'}[id],s=kind&&VILLAGE.shops&&VILLAGE.shops.find(q=>q.kind===kind);if(s&&typeof enterShop==='function')go=()=>enterShop(s);else if(id===70&&typeof enterMall==='function')go=()=>enterMall()}
   if(!go){toast('Impossible de rejoindre '+d.n+' ici');return}addPts(-5);if(aiming)setAim(false);if(inRoom)exitHouse();go();
   pl.position.set((d.x||0)+.7,d.y||0,(d.z||0)+.3);vy=0;camT.copy(pl.position);if(pet)pet.root.position.set(pl.position.x+.6,pl.position.y,pl.position.z);if(inRoom)m2Unstick();toast('Te voilà avec '+d.n+' !')}
@@ -313,7 +313,7 @@ TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="toit"]
   if(Math.abs(x)>R.w/2-.7||Math.abs(z)>R.d/2-.7){toast('Mets-toi un peu plus loin des murs');return}p.toit=[x,z];travRebuild(h);toast('☀️ Escalier vers la terrasse installé ! Approche-toi pour monter.')},true);
 function m2TerrIn(){const h=inRoom.h,R=inRoom.room,q=m2Roof(h);if(!q){toast('Le toit n’est pas prêt');return}const t=R.toit;exitHouse();const v=q.g.localToWorld(new V3(-q.w/2+1.7,0,-q.d/2+.9));
   pl.position.set(v.x,q.y+.02,v.z);vy=0;camT.copy(pl.position);TERR.on=true;TERR.h=h;TERR.q=q;TERR.t=t;FLY.roof=true;FLY.rh=q.y;FLY.rx=1e9;$('sub').textContent='Terrasse du toit';toast('☀️ Bienvenue sur la terrasse !')}
-function m2TerrOut(){const h=TERR.h,t=TERR.t;TERR.on=false;if(!h)return;enterHouse(h);const R=h.room,lv=(R.fl||1)-1,tt=R.toit||t;if(tt)pl.position.set(R.base.x+tt[0],lv*R.H,R.base.z+tt[1]+.95);
+function m2TerrOut(){const h=TERR.h,t=TERR.t;TERR.on=false;if(!h)return;enterHouse(h);if(!inRoom||inRoom.h!==h){TERR.on=true;return}const R=h.room,lv=(R.fl||1)-1,tt=R.toit||t;if(tt)pl.position.set(R.base.x+tt[0],lv*R.H,R.base.z+tt[1]+.95);
   /* v204 (AU3) : arrivé en volant sur une terrasse sans escalier : on entre au dernier étage, au milieu */else pl.position.set(R.base.x,lv*R.H,R.base.z);vy=0;camT.copy(pl.position)}
 /* v204 (AU3) : arriver en volant sur la terrasse d'un toit plat = on est sur la terrasse (balustrade solide, « Entrer dans la maison ») */
 {let tk=0;VILLAGE.anim.push(()=>{if(TERR.on||inRoom||AREA!=='out'||(tk=(tk+1)%8))return;const p=pl.position;
@@ -326,3 +326,15 @@ VILLAGE.anim.push(()=>{if(!TERR.on)return;const q=TERR.q;if(inRoom||!q||pl.posit
   if(Math.abs(l.x)>mx||Math.abs(l.z)>mz){l.x=clamp(l.x,-mx,mx);l.z=clamp(l.z,-mz,mz);const w=q.g.localToWorld(l);pl.position.x=w.x;pl.position.z=w.z}});
 CTXP.push(()=>{if(TERR.on&&!inRoom)return [{label:'⬇ Entrer dans la maison',prio:5,air:1,fn:m2TerrOut}];if(!inRoom||!inRoom.room.toit||FRIDE.on)return [];const R=inRoom.room,t=R.toit;
   if(curLv()!==(R.fl||1)-1||Math.hypot(pl.position.x-R.base.x-t[0],pl.position.z-R.base.z-t[1])>1.5)return [];return [{label:'☀️ Monter sur la terrasse',prio:5,fn:m2TerrIn}]});
+/* ===== v206 (AZ5) : fermer sa maison à clé (porte d'entrée et terrasse du toit). SV.lock[type]=1, envoyé aux autres (champ lk de monde/maisons/h_<type>).
+   En sortant de chez soi, une petite fenêtre demande si on ferme tout à clé. L'adulte responsable entre partout. ===== */
+SV.lock=SV.lock||{};
+{const _eh=enterHouse;enterHouse=function(h){if(h&&!h.shop&&typeof hOther==='function'){const o=hOther(h.type);if(o&&o.lk&&!(typeof NET!=='undefined'&&NET.admin)){
+  toast('🔒 La maison de '+(o.n||'ce joueur')+' est fermée à clé');if(typeof TERR!=='undefined')TERR.on=false;return}}return _eh.apply(this,arguments)}}
+function m2LockAsk(h){const t=h.type,on=!!SV.lock[t];
+  m2Open('🔑 '+h.name,`<p style="margin:0 0 8px">${on?'Ta maison est <b>fermée à clé</b> : personne ne peut entrer (porte et terrasse).':'Ta maison est <b>ouverte</b> : les autres joueurs peuvent la visiter.'} Tu veux :</p>`
+    +`<div style="display:flex;gap:6px"><button data-lk="1" style="flex:1;padding:12px;border:0;border-radius:12px;font:700 15px system-ui;background:${on?'#9a5cff':'#efeaf8'};color:${on?'#fff':'#2a2733'}">🔒 Tout fermer à clé</button>`
+    +`<button data-lk="0" style="flex:1;padding:12px;border:0;border-radius:12px;font:700 15px system-ui;background:${on?'#efeaf8':'#2f9a5a'};color:${on?'#2a2733':'#fff'}">🔓 Laisser ouvert</button></div>`,
+    d=>{if(d.lk==null)return;if(d.lk==='1')SV.lock[t]=1;else delete SV.lock[t];save();m2Close();toast(d.lk==='1'?'🔒 Maison fermée à clé':'🔓 Maison ouverte aux visiteurs')})}
+{const _ex=exitHouse;exitHouse=function(){const h=inRoom&&inRoom.h,mine=h&&!h.shop&&SV.own.H.includes(h.type);const r=_ex.apply(this,arguments);
+  if(mine)setTimeout(()=>{if(!inRoom&&AREA==='out'&&!(typeof TERR!=='undefined'&&TERR.on))m2LockAsk(h)},400);return r}}

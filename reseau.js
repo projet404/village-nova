@@ -130,7 +130,7 @@ setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPos
  MR.once('value').then(()=>{ready=true}).catch(()=>{});
  MR.on('child_added',s=>got(s.key,s.val()));MR.on('child_changed',s=>got(s.key,s.val()));MR.on('child_removed',s=>got(s.key,null));
  setInterval(()=>{if(!ready||!RNET.conn||NET.readonly)return;const want={};
-   (SV.own.H||[]).forEach(t=>{if(!/^[A-Za-z0-9_-]+$/.test(t))return;const s=SV.houses[t]||{};want['h_'+t]={it:JSON.stringify((s.items||[]).map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r,lv:i.lv|0},i.off?{off:1}:{},i.c!=null?{c:i.c}:{}))),pl:s.plan?JSON.stringify(s.plan):'',/* AK : jardin */j:SV.jard&&SV.jard[t]&&SV.jard[t].length?JSON.stringify(SV.jard[t]):''}});
+   (SV.own.H||[]).forEach(t=>{if(!/^[A-Za-z0-9_-]+$/.test(t))return;const s=SV.houses[t]||{};want['h_'+t]={it:JSON.stringify((s.items||[]).map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r,lv:i.lv|0},i.off?{off:1}:{},i.c!=null?{c:i.c}:{}))),pl:s.plan?JSON.stringify(s.plan):'',/* AK : jardin */j:SV.jard&&SV.jard[t]&&SV.jard[t].length?JSON.stringify(SV.jard[t]):'',/* v206 (AZ5) : maison fermée à clé */lk:SV.lock&&SV.lock[t]?1:''}});
    Object.keys(SV.lots||{}).forEach(i=>{const s=SV.lots[i];if(s)want['t'+i]={cfg:s.cfg?JSON.stringify(s.cfg):''}});
    const cur=k=>k.startsWith('h_')?HREM[k.slice(2)]:LREM[+k.slice(1)];
    for(const k in want){const c=cur(k);if(c&&c.u&&c.u!==ME)continue;/* déjà à quelqu'un d'autre : chez les autres, c'est la sienne qu'on voit */

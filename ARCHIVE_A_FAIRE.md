@@ -287,3 +287,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — AV21 clos : aucune tenue ne fait voler (confirmé par elle).
 - 14 déc. — v204 : AM3 jeux de la maison à deux (le copain peut rejoindre) ; AU3 terrasse du toit : arriver en volant, entrer dans la maison, balustrade solide.
 - 14 déc. — v205 : AU15 choisir les parties de la fusion (Actions → 🧩 Parties de la fusion), retenu par compagnon, vu par les copains.
+- 14 déc. — Validés : AM3, AS9, AU15, AU3, AV4, AZ1. AU20 clos (marche à deux dans les boutiques, déjà résolu). v206 : AZ2 jeux de la maison (fenêtre en paysage, pièces d'échecs dessinées), AZ3 photo de Nova dans « Parties de la fusion », AZ4 Décorer : « Faire une porte » / « Supprimer un mur » + Terminé sans la fenêtre 🏠, AZ5 fermer sa maison à clé.

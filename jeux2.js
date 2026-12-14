@@ -25,7 +25,7 @@ const GINFO={echecs:['♟️ Échecs',1,'ftable'],dames:['⚪ Dames',1,'ftable']
 /* ---------- fenêtre ---------- */
 {const d=document.createElement('div');d.className='plan';d.id='gmBox';d.hidden=true;d.innerHTML='<div style="max-width:560px"><header><h2 id="gmT"></h2><button class="x" id="gmX">Quitter</button></header><p class="bagHint" id="gmS" style="margin:0 0 6px;font-weight:700"></p><canvas id="gmC" width="520" height="520" style="width:100%;touch-action:none;border-radius:12px;display:block;background:#2a2733"></canvas><div id="gmB" style="margin-top:8px"></div></div>';
  $('stage').appendChild(d);d.addEventListener('pointerdown',e=>e.stopPropagation());
- const st=document.createElement('style');st.textContent='#gmB{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#gmB button{flex:1 1 auto;min-width:64px;padding:10px 12px;border:0;border-radius:12px;font:700 15px system-ui;background:#efeaf8;color:#2a2733}#gmB button.go{background:#9a5cff;color:#fff}';document.head.appendChild(st);$('gmX').addEventListener('click',()=>gmQuit(true))}
+ const st=document.createElement('style');st.textContent='#gmBox>div{max-height:calc(100svh - 16px);overflow-y:auto}#gmB{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#gmB button{flex:1 1 auto;min-width:64px;padding:10px 12px;border:0;border-radius:12px;font:700 15px system-ui;background:#efeaf8;color:#2a2733}#gmB button.go{background:#9a5cff;color:#fff}';document.head.appendChild(st);$('gmX').addEventListener('click',()=>gmQuit(true))}
 const GM={on:false};
 const gmS=t=>{$('gmS').textContent=t};
 function gmBtns(L){$('gmB').innerHTML=L.map(([k,t,c])=>`<button data-b="${k}" class="${c||''}">${t}</button>`).join('')}
@@ -37,7 +37,7 @@ const NETOK=()=>typeof RNET!=='undefined'&&RNET.ref&&RNET.conn&&typeof NET!=='un
 function gmOpen(it,by){const k=GAMEOF(it.id);if(!k)return;const I=GINFO[k],fd=furnTop(it.id),g=it.g,w=it.g.getWorldPosition(new V3());
   Object.assign(GM,{on:true,k,it,by,g,fd,side:0,net:null,key:(AREA+'_'+Math.round(w.x*10)+'_'+Math.round(w.z*10)).replace(/[.#$\[\]\/]/g,'_'),G:null,btn:null,loop:0});
   $('gmT').textContent=I[0];$('gmBox').hidden=false;const cv=$('gmC');const sq=['echecs','dames','p4','grappin','basket'].includes(k);cv.width=520;cv.height=sq?520:Math.round(520*1.45);
-  cv.style.width=sq?'100%':'min(100%,calc((100svh - 190px)/1.45))';cv.style.margin='0 auto';gmMenu()}
+  /* v206 (AZ2) : en paysage sur téléphone, le jeu tient dans la hauteur de l'écran (on voyait pas le bas) */cv.style.width=sq?'min(100%,calc(100svh - 170px))':'min(100%,calc((100svh - 190px)/1.45))';cv.style.margin='0 auto';gmMenu()}
 function gmMenu(){const I=GINFO[GM.k];gmDraw0();
   if(!I[1]){gmS('');gmBtns([['solo','▶ Jouer','go']]);GM.btn=k=>{if(k==='solo')gmStart(null)};return}
   const L=[['solo','🤖 Contre l’ordinateur','go']];if(NETOK())L.push(['host','👫 Avec un copain']);gmBtns(L);gmS(NETOK()?'Joue seul, ou invite un copain qui est près de toi.':'Connecte-toi en ligne pour jouer avec un copain.');
@@ -140,8 +140,12 @@ GT.echecs={init:()=>{const b=Array(64).fill(''),R='RNBQKBNR';for(let c=0;c<8;c++
      let rep=0;for(const q of T.moves(b2,0))if(b2[q[1]])rep=Math.max(rep,CHV[b2[q[1]][1]]);const sc=cap*1.1-rep*.9+((m[1]>>3)*.05)+Math.random()*.6;if(sc>bs){bs=sc;best=m}}T.play(G,best)},
  draw(){const G=GM.G,M=G.sel!=null&&myTurn()?GT.echecs.moves(G.b,G.tr).filter(m=>m[0]===G.sel).map(m=>m[1]):[];
    bdraw((x,i,X,Y,k,dk)=>{x.fillStyle=dk?'#8a6a4a':'#f4e6c8';x.fillRect(X,Y,k,k);if(G.last&&(G.last[0]===i||G.last[1]===i)){x.fillStyle='rgba(255,210,58,.35)';x.fillRect(X,Y,k,k)}if(M.includes(i)){x.fillStyle='rgba(120,255,140,.45)';x.fillRect(X,Y,k,k)}
-     if(i===G.sel){x.strokeStyle='#3346c8';x.lineWidth=4;x.strokeRect(X+2,Y+2,k-4,k-4)}const p=G.b[i];if(!p)return;x.font=`${k*.78}px system-ui`;x.textAlign='center';x.textBaseline='middle';
-     x.fillStyle=p[0]==='w'?'#ffffff':'#1f1a2b';x.strokeStyle=p[0]==='w'?'#1f1a2b':'#ffffff';x.lineWidth=1.5;x.fillText(CHG[p],X+k/2,Y+k/2+2);x.strokeText(CHG[p],X+k/2,Y+k/2+2)})}};
+     if(i===G.sel){x.strokeStyle='#3346c8';x.lineWidth=4;x.strokeRect(X+2,Y+2,k-4,k-4)}const p=G.b[i];if(!p)return;chPiece(x,p,X+k/2,Y+k/2,k)})}};
+/* v206 (AZ2) : sur téléphone, les symboles d'échecs s'affichaient parfois en émoji (pion noir en couleur, plus large : pièces superposées, blancs et noirs mélangés).
+   Chaque pièce est maintenant un pion rond de SA couleur (blanc ou noir) avec le dessin de la pièce dessus, toujours en « texte » (\uFE0E). */
+function chPiece(x,p,cx,cy,k){const w=p[0]==='w',fg=w?'#2a2733':'#fff6ea',bg=w?'#fffdf6':'#2a2733';x.beginPath();x.arc(cx,cy+k*.03,k*.4,0,TAU);x.fillStyle=bg;x.fill();x.lineWidth=Math.max(2,k*.05);x.strokeStyle=w?'#8a7a6a':'#000';x.stroke();
+  if(p[1]==='P'){x.beginPath();x.arc(cx,cy-k*.08,k*.1,0,TAU);x.fillStyle=fg;x.fill();x.beginPath();x.moveTo(cx-k*.15,cy+k*.2);x.quadraticCurveTo(cx,cy-k*.12,cx+k*.15,cy+k*.2);x.closePath();x.fill();return}
+  x.fillStyle=fg;x.font=`${Math.round(k*.52)}px "Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif`;x.textAlign='center';x.textBaseline='middle';x.fillText({K:'\u265A',Q:'\u265B',R:'\u265C',B:'\u265D',N:'\u265E'}[p[1]]+'\uFE0E',cx,cy+k*.04)}
 /* jeux en direct : baby-foot, ping-pong, hockey (terrain 1 × 1,6 ; joueur 0 en bas) */
 const RTC={foot:{bg:'#2f9a5a',line:'#e8fff0',goal:[.33,.67],rows:[[0,1.46,[0],.09],[0,.62,[-.3,0,.3],.08],[1,.14,[0],.09],[1,.98,[-.3,0,.3],.08]],c:['#e2384a','#3346c8']},
   pong:{bg:'#2a6ad8',line:'#ffffff',goal:null,rows:[[0,1.52,[0],.24],[1,.08,[0],.24]],c:['#e2384a','#ffd23a'],net:1},

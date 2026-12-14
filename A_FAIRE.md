@@ -10,7 +10,7 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 Codes des listes : liste en cours **AZ** ; la prochaine s’appellera **BA** (puis BB…).
 
-## Liste AZ (14 déc. nuit, remarque sur AK3) — AZ1 fait v202 (à valider)
+## Liste AZ (14 déc. nuit, remarques sur la page Vérifications) — AZ1 validé ; AZ2, AZ3, AZ4, AZ5 faits v206 (à valider)
 
 ## Liste AY (14 déc. nuit, champ « Autre chose ») — AY1, AY2 validés
 - **AY4** Réduire le décalage entre ce que fait un joueur et ce que voit l’autre (demande du 14 déc.).
@@ -21,7 +21,7 @@ Codes des listes : liste en cours **AZ** ; la prochaine s’appellera **BA** (pu
 ## Liste AW (14 déc. soir) — AW1 validé le 14 déc.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 (à valider) ; AV4 fait v203 (à valider).
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 (à valider) ; AV4 validé le 14 déc.
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
@@ -46,14 +46,13 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 ## Liste AU (14 déc., page Vérifications : réponses de 12 h 50) — AU1 validé le 14 déc.
 **Consignes (⭐ de l'onglet « Reste à faire », 14 déc.)** : AU11 aussi les petites ailes à 600 points, et lui dire s'il y a d'autres vêtements/accessoires/objets qui font voler ; AU13 faire caca sur demande (Actions) et sur les toilettes, + une fenêtre « envie de faire caca » toutes les 2 h de jeu réelles ; AU17 les autres ne voient pas non plus les bulles de l'objet « Bulles » ; AU6 trouver des bruitages pour toutes les autres interactions avec les objets ; AN+ (chaussures) : chaussures et tous les autres objets doivent pouvoir être donnés ; AI+ (fluidité) : attention à ne rien casser, certains objets sont interactifs.
 
-### À corriger (réponses ❌, à faire quand elle le dira) — AK3, AS12 validés le 14 déc. ; AS9 (rampe du bas, bout de rampe en haut, dernière marche) refait v202 (à valider) ; AM3, AU3 faits v204 (à valider)
+### À corriger (réponses ❌, à faire quand elle le dira) — AK3, AS12, AS9, AM3, AU3 validés le 14 déc.
 
 ### Demandes « tout de suite » (champ « Autre chose », 14 déc.) — AU4 fait v198 (à valider)
 
-### Demandes (champ « Autre chose », 14 déc.) — AU15 fait v205 (à valider)
+### Demandes (champ « Autre chose », 14 déc.) — AU15 validé le 14 déc.
 
 ### Bugs à plusieurs (champ « Autre chose », 14 déc.) — AU17, AU18, AU19 validés ; AU5, AU21, AU22 faits v198 (à valider)
-- [ ] AU20 Dans les Galeries et les autres commerces, les joueurs ne se voient pas entre eux. → 14 déc. : code relu (même pièce `room460`… chez tous, règles OK), cause pas trouvée : lui demander d’envoyer un diagnostic (🐞) pendant que deux joueurs sont dans la même boutique.
 - [ ] AU23 Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur ; les téléphones restent connectés).
 
 ### Plus tard (champ « Autre chose », 14 déc.)
