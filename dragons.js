@@ -129,7 +129,7 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
   if(c.ride){const co=Math.cos(c.yaw),si=Math.sin(c.yaw),sx=I.seat.x,sz=I.seat.z;root.position.set(P.x-(sx*co+sz*si),P.y+hov,P.z-(sz*co-sx*si));
     I.yaw=c.yaw;I.spd=lerp(I.spd,pspd,Math.min(1,dt*6));I.air=aloft}
   else{const f=new V3(Math.sin(c.yaw),0,Math.cos(c.yaw)),r=new V3(-Math.cos(c.yaw),0,Math.sin(c.yaw));
-    const fl0=I.air&&def.fly,tgt=P.clone().addScaledVector(f,-(.5+I.Ls*(fl0?.5:.42))).addScaledVector(r,-(fl0?1+Math.max(I.Ws*.55,I.Ls*.5)/* v190 : en vol, les ailes ouvertes ne touchent plus Nova */:.6+I.Ws*.35));
+    const fl0=I.air&&def.fly,tgt=P.clone().addScaledVector(f,-(.5+I.Ls*(fl0?.5:.42))).addScaledVector(r,-(fl0?1+Math.max(I.Ws*.55,I.Ls*.5)/* v190 : en vol, les ailes ouvertes ne touchent plus Nova */:I.Ls>4?.9+Math.max(I.Ws*.55,I.Ls*.45)/* grand dragon à l'arrêt : ailes aussi */:.6+I.Ws*.35));
     const to=new V3(tgt.x-root.position.x,0,tgt.z-root.position.z),d=to.length();
     const want=d>.35?clamp((d-.25)*2.2,0,Math.max(6,pspd*1.3)):0;I.spd=lerp(I.spd,want,Math.min(1,dt*5));
     if(d>.01){to.normalize();root.position.x+=to.x*I.spd*dt;root.position.z+=to.z*I.spd*dt}
@@ -246,7 +246,7 @@ VILLAGE.anim.push(t=>{const I=DG.me;const dt=clamp(t-(DG.t||t),0,.05);DG.t=t;
   dgStep(I,{pos:pl.position,yaw,ride:DGR.on,dt,t})});
 
 /* ---------- en ligne : les autres joueurs voient le compagnon, le feu, entendent le cri ---------- */
-function dgExt(){const I=DG.me;if(!I||I.hidden)return null;return [I.def.k,I.tint==null?-1:I.tint,I.mot|0,DGR.on?1:0,DG.fireN%100,DG.fireM|0,DG.voiceN%100,DG.emoN%100,DG.emoK|0]}
+function dgExt(){const I=DG.me;if(!I||I.hidden)return null;const r=v=>+v.toFixed(2),p=I.root.position;return [I.def.k,I.tint==null?-1:I.tint,I.mot|0,DGR.on?1:0,DG.fireN%100,DG.fireM|0,DG.voiceN%100,DG.emoN%100,DG.emoK|0,r(p.x-pl.position.x),r(p.y-pl.position.y),r(p.z-pl.position.z),r(I.yaw)]}/* v190 : place exacte du compagnon (par rapport au joueur) : les autres le voient au même endroit */
 VILLAGE.anim.push(t=>{if(typeof RNET==='undefined'||!RNET||!RNET.others)return;if(RNET.ext&&!RNET.ext.dg)RNET.ext.dg=dgExt;
   const dt=clamp(t-(DG.tn||t),0,.05);DG.tn=t;const seen=new Set();
   RNET.others.forEach(o=>{const d=o.d||{},a=d.dg;if(!Array.isArray(a)||d.i||!o.g)return;const def=dgDef(a[0]);if(!def)return;seen.add(o);
@@ -260,7 +260,10 @@ VILLAGE.anim.push(t=>{if(typeof RNET==='undefined'||!RNET||!RNET.others)return;i
       if(+old[2]!==+a[6])dgVoice(def.v,dgVolAt(g.position));
       if(+old[3]!==+a[7]){const k=['joy','sad','bite'][a[8]|0];if(k){I.emoK=k;I.emo=k==='bite'?4.2:3;if(k==='bite')I.biteGo=1;}}}
     N.sig=sig;
-    if(vis)dgStep(I,{pos:g.position,yaw:g.rotation.y,ride:!!a[3],dt,t})});
+    if(vis){dgStep(I,{pos:g.position,yaw:g.rotation.y,ride:!!a[3],dt,t});
+      if(!a[3]&&a.length>12){const k=1-Math.exp(-dt*8),X=g.position.x+a[9],Y=g.position.y+a[10],Z=g.position.z+a[11],R=I.root;
+        if(Math.hypot(R.position.x-X,R.position.y-Y,R.position.z-Z)>20)R.position.set(X,Y,Z);else{R.position.x+=(X-R.position.x)*k;R.position.y+=(Y-R.position.y)*k;R.position.z+=(Z-R.position.z)*k}
+        I.y=R.position.y;let dy=a[12]-I.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));I.yaw+=dy*k;R.rotation.y=I.yaw}}});
   DG.net.forEach((N,o)=>{if(!seen.has(o)||!RNET.others.has(o.k)){if(N.I)freeObj(N.I.root);DG.net.delete(o)}})});
 
 /* ---------- garde-robe : section « Compagnons spéciaux » (seulement l'adulte responsable) ---------- */

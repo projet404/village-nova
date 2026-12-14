@@ -8,10 +8,13 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **AV** ; la prochaine s’appellera **AW** (puis AX…).
+Codes des listes : liste en cours **AW** ; la prochaine s’appellera **AX** (puis AY…).
+
+## Liste AW (14 déc. soir, champ « Autre chose »)
+- [ ] AW1 Afficher la version en cours dans En ligne → Mon compte.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Fait en v187 (à valider : AV1) : compagnons spéciaux de l'adulte responsable (dragons.js, models/dg_*.glb). Ses remarques du 14 déc. (grand dragon trop haut / siège à côté / tête dans les murs / vraies flammes ; fée et étoiles qui glissent ; siège étoiles décentré, phénix trop bas ; T-rex contour, marche, pose) corrigées en v189 ; ses remarques suivantes (hauteur de vol, ailes, bouton Descendre, dos, T-rex gueule/siège/saut) corrigées en v190 : à revalider (AV1b). AV1 validé le 14 déc.
+Fait en v187 (à valider : AV1) : compagnons spéciaux de l'adulte responsable (dragons.js, models/dg_*.glb). Ses remarques du 14 déc. (grand dragon trop haut / siège à côté / tête dans les murs / vraies flammes ; fée et étoiles qui glissent ; siège étoiles décentré, phénix trop bas ; T-rex contour, marche, pose) corrigées en v189 ; ses remarques suivantes (hauteur de vol, ailes, bouton Descendre, dos, T-rex gueule/siège/saut) corrigées en v190 ; puis (v191) assise visible chez les autres en marchant, dragon au même endroit chez les autres, ailes du grand dragon à l'arrêt : à revalider (AV1b). AV1 validé le 14 déc.
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.

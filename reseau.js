@@ -112,8 +112,8 @@ setInterval(()=>{if(!RNET.conn)return;const now=performance.now();pl.getWorldPos
   const d={x:+wv.x.toFixed(2),y:+wv.y.toFixed(2),z:+wv.z.toFixed(2),r:+we.y.toFixed(2),vx:+vx_.toFixed(1),vz:+vz_.toFixed(1),a:act&&act.id||'',i:inside()?(AREA!=='out'?AREA:1):0/* pièce où l'on est : les joueurs dans la même maison se voient */,m:RIDE.on?'r':(typeof SWIM!=='undefined'&&SWIM.on?'s':'')},o=RNET.sent;
   /* champs ajoutés par d'autres fichiers (reseau2.js : cheval, auto tamponneuse, voilier…) */for(const k in RNET.ext){let v=null;try{v=RNET.ext[k]()}catch(e){}if(v!=null)d[k]=v}
   /* Y4 : posture exacte (sauf marche simple, refaite chez les autres) ; la danse est rejouée chez eux à partir de son temps */
-  try{if(act&&act.id==='danse')d.at=+act.t.toFixed(1);else{const air=pl.position.y>groundNow+.05,walk=spd>.4&&!air;
-    const simple=!act&&!useHold&&!carried&&!aiming&&!air&&!SWIM.on&&!RIDE.on&&!FRIDE.on&&!(typeof heldItem==='function'&&heldItem())&&!(typeof ANTR!=='undefined'&&ANTR.a);
+  try{if(act&&act.id==='danse')d.at=+act.t.toFixed(1);else{const dgr=typeof DGR!=='undefined'&&DGR.on/* v190 : assise sur un compagnon spécial : posture envoyée, pas de marche */,air=pl.position.y>groundNow+.05,walk=spd>.4&&!air&&!dgr;
+    const simple=!dgr&&!act&&!useHold&&!carried&&!aiming&&!air&&!SWIM.on&&!RIDE.on&&!FRIDE.on&&!(typeof heldItem==='function'&&heldItem())&&!(typeof ANTR!=='undefined'&&ANTR.a);
     if(!simple){d.P=poseEnc();if(walk)d.W=1}}if(useHold)d.uh=String(useHold)}catch(e){}
   const xs=JSON.stringify(Object.keys(RNET.ext).map(k=>d[k]));d._x=xs;
   const moved=d.P!==o.P||d.uh!==o.uh||d._x!==o._x||Math.hypot(d.x-(o.x||0),d.z-(o.z||0),d.y-(o.y||0))>.04||Math.abs(d.r-(o.r||0))>.05||Math.hypot(d.vx-(o.vx||0),d.vz-(o.vz||0))>.5||d.a!==o.a||d.i!==o.i||d.m!==o.m;
