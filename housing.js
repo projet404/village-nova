@@ -142,7 +142,9 @@ function heightAt(R,x,z,y){const lx=x-R.base.x,lz=z-R.base.z,H=R.H,sts=R.sts||(R
   for(let k=0;k<sts.length;k++){const s=sts[k];if(!s)continue;const q=stAt(s,lx,lz);if(q==null)continue;const n=Math.round(H/.2),ys=k*H+Math.min(H,Math.ceil(q*n-.15)*H/n);if(y>ys-.9&&y<(k+1)*H+.5){onStair=q>.02&&q<.98?1:0;return Math.max(0,ys)}}
   if(!sts.some(Boolean)||Math.abs(lx)>=R.w/2||Math.abs(lz)>=R.d/2)return 0;let lv=Math.min(R.fl-1,Math.floor((y+H*.5)/H));
   while(lv>0&&sts[lv-1]&&stHole(sts[lv-1],lx,lz))lv--;return lv*H}
-function placeItem(R,id,x,z,r,lv,saveIt=true){const g=G(R.L[lv],[x,lv*R.H,z],[0,r*PI/2,0]);FURN[id][3](g);g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g);
+/* v199 (AK3) : distance de Nova au BORD d'un objet (sa boîte), plus à son centre : un grand meuble (canapé d'angle) s'utilise de tous les côtés */
+function itDist(it,x,z){const c=it.col;if(c&&c.t==='b'){const dx=Math.max(0,Math.abs(x-c.x)-c.hx),dz=Math.max(0,Math.abs(z-c.z)-c.hz);const w=it.g.getWorldPosition(new V3());return Math.hypot(dx,dz)*.9+Math.hypot(w.x-x,w.z-z)*.1}const w=it.g.getWorldPosition(new V3());return Math.hypot(w.x-x,w.z-z)}
+function placeItem(R,id,x,z,r,lv,saveIt=true){const g=G(R.L[lv],[x,lv*R.H,z],[0,r*PI/2,0]);FURN[id][3](g);/* v199 (AK3) : la maison qui vient d'être construite n'a pas encore sa place dans le monde : sans ça, la boîte de collision des objets chargés tombait à côté (on les traversait) */R.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g);
   let col=null;if(bb.max.y-lv*R.H>.15){col={t:'b',x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2,hx:(bb.max.x-bb.min.x)/2,hz:(bb.max.z-bb.min.z)/2,c:1,s:0,area:R.area,lv};COL.push(col)}
   const it={id,x,z,r,lv,g,col};R.items.push(it);if(saveIt)persistRoom(R);return it}
 function persistRoom(R){const h=VILLAGE.houses.find(q=>q.room===R);/* AK : on garde les autres réglages de la maison (plan, portes fermées…) */const o=SV.houses[h.type]||(SV.houses[h.type]={});o.items=R.items.map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r,lv:i.lv},i.off?{off:1}:{},i.c!=null?{c:i.c}:{}));save()}
@@ -175,7 +177,7 @@ function confirmPlace(){if(!place)return;const {id,r,lv}=place,x=place.g.positio
 /* context actions */
 CTXP.push(()=>{const out=[];if(aiming||ACCRO.on)return out;
   if(inRoom){const R=inRoom.room;if(curLv()===0&&Math.hypot(pl.position.x-R.door.x,pl.position.z-R.door.z)<1.6)out.push({label:'Sortir',fn:exitHouse,prio:5});
-    if(!place&&ownsHouse(inRoom.h.type)){let best=null,bd=1.3;R.items.forEach(it=>{if(it.lv!==curLv())return;const w=R.g.localToWorld(new V3(it.x,0,it.z));const d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=it}});
+    if(!place&&ownsHouse(inRoom.h.type)){let best=null,bd=1.3;R.items.forEach(it=>{if(it.lv!==curLv())return;const d=itDist(it,pl.position.x,pl.position.z);if(d<bd){bd=d;best=it}});
       if(best)out.push({label:'Ranger l’objet',fn:()=>{removeItem(R,best);toast(`${FURN[best.id][0]} rangé dans l’inventaire`)},prio:3})}}
   else{const h=VILLAGE.houses.find(q=>!q.appt&&Math.hypot(pl.position.x-q.door.x,pl.position.z-q.door.z)<2.2);if(h)out.push({label:ownsHouse(h.type)?`Entrer · ${h.name}`:`Visiter · ${h.name}`,fn:()=>enterHouse(h),prio:6})}
   return out});

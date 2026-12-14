@@ -202,7 +202,7 @@ GT.danse={init:()=>({t:40,s:0,f:[],sp:0,ok:0,miss:0}),hud:()=>GM.G.over?'':`Poin
    G.f.forEach(o=>{x.fillStyle=C[o.l];x.fillText(A[o.l],(o.l+.5)*W/4,o.y*sy)});for(let i=0;i<4;i++){x.fillStyle='rgba(255,255,255,.35)';x.fillText(A[i],(i+.5)*W/4,1.2*sy)}}};
 /* ---------- actions ---------- */
 CTXP.push(()=>{if(aiming||FRIDE.on||GM.on||(typeof place!=='undefined'&&place)||(typeof JARD!=='undefined'&&JARD.jpl))return [];let best=null,bd=1.7,by=0;
-  if(inRoom){const R=inRoom.room,lv=curLv();R.items.forEach(it=>{if(it.lv!==lv||!GAMEOF(it.id))return;const w=it.g.localToWorld(new V3()),d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=it;by=lv*R.H}})}
+  if(inRoom){const R=inRoom.room,lv=curLv();R.items.forEach(it=>{if(it.lv!==lv||!GAMEOF(it.id))return;const d=itDist(it,pl.position.x,pl.position.z);if(d<bd){bd=d;best=it;by=lv*R.H}})}
   else if(AREA==='out'&&typeof JARD!=='undefined')Object.values(JARD.g).forEach(J=>J.items.forEach(it=>{if(!GAMEOF(it.id))return;const d=Math.hypot(it.g.position.x-pl.position.x,it.g.position.z-pl.position.z);if(d<bd){bd=d;best=it;by=it.g.position.y}}));
   if(!best)return [];const k=GAMEOF(best.id),it=best,y=by;return [{label:'🎮 Jouer · '+GINFO[k][0].replace(/^\S+\s/,''),prio:7,fn:()=>gmOpen(it,y)}]});
 

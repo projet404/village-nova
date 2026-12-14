@@ -148,7 +148,7 @@ VILLAGE.anim.push(()=>{const R=inRoom&&inRoom.room&&inRoom.room.doors&&inRoom.ro
 const M2OC=[0xffffff,0xf4e6c8,0xc8935a,0x8a5a3a,0x3a3a4a,0xe2384a,0xff8ac0,0xffd6e0,0xff8a3a,0xffd23a,0x9ad04a,0x2f9a5a,0x9ad0c0,0x3a8ae0,0x3346c8,0x9a5cff,0xeadcff,0xb8b8c0];
 function m2ColorPick(it,done){m2Open('Couleur : '+FURN[it.id][0],`<div class="row"><b>Choisis une couleur</b><div class="ch">${M2OC.map(c=>m2Sw('c',c,c===it.c)).join('')}</div></div><div class="ch"><button data-k="o">Couleurs d’origine</button></div>`,
   a=>{if(a.k==='c')furnColor(it,+a.v);else if(a.k==='o')furnColor(it,null);else return;done()})}
-function m2NearItem(){if(!inRoom||!ownsHouse(inRoom.h.type))return null;const R=inRoom.room,lv=curLv();let best=null,bd=1.3;R.items.forEach(it=>{if(it.lv!==lv)return;const w=R.g.localToWorld(new V3(it.x,0,it.z));const d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=it}});return best}
+function m2NearItem(){if(!inRoom||!ownsHouse(inRoom.h.type))return null;const R=inRoom.room,lv=curLv();let best=null,bd=1.3;R.items.forEach(it=>{if(it.lv!==lv)return;const d=itDist(it,pl.position.x,pl.position.z);if(d<bd){bd=d;best=it}});return best}
 /* AS2 : la couleur des objets se choisit avec la pastille 🎨 au-dessus des boutons (couleurs.js) */
 
 /* ---------- 6. Nova toujours dans la maison ---------- */

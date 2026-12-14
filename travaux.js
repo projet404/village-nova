@@ -32,9 +32,9 @@ function travChord(p,c,half){if(!p.round)return half;const r=p.w/2;return Math.m
 /* un escalier (de l'étage lv à lv+1) peut-il aller là ? '' = oui */
 function travStairOk(h,p,lv,s){const w=p.w,d=p.d,fl=(h.room&&h.room.fl)||PLANS[h.type].fl||1;if(lv>=fl-1)return 'Pas d’étage au-dessus';const x0=s.x-s.w/2,x1=s.x+s.w/2;
   if(p.round){const r=w/2-.15;if([[x0,s.zt],[x1,s.zt],[x0,s.zb],[x1,s.zb]].some(([a,b])=>Math.hypot(a,b)>r))return 'Pas assez de place ici'}
-  else if(x0<-w/2+.05||x1>w/2-.05||s.zt<-d/2+.1||s.zb>d/2-.1)return 'Pas assez de place ici';
+  else if(x0<-w/2+.05||x1>w/2-.05||s.zt<-d/2+.06||s.zb>d/2-.06)return 'Pas assez de place ici';/* v199 (AK3) : l'escalier peut toucher le mur */
   if(lv===0&&Math.abs(s.x)<s.w/2+1&&s.zb>d/2-1.6)return 'Ça bloquerait la porte d’entrée';
-  const X0=x0-.2,X1=x1+.2,Z0=s.zt-.3,Z1=s.zb+.2;
+  const X0=x0-.1,X1=x1+.1,Z0=s.zt-.1,Z1=s.zb+.1;
   if(p.parts.some(q=>(q[0]===lv||q[0]===lv+1)&&(q[1]==='x'?q[2]>Z0&&q[2]<Z1&&q[4]>X0&&q[3]<X1:q[2]>X0&&q[2]<X1&&q[4]>Z0&&q[3]<Z1)))return 'Un mur gêne : enlève-le d’abord';
   const ov=o=>!!o&&o.x-o.w/2-.3<x1&&o.x+o.w/2+.3>x0&&o.zt-.3<s.zb&&o.zb+.3>s.zt;if(ov(p.sts[lv-1])||ov(p.sts[lv+1]))return 'Trop près d’un autre escalier';return ''}
 function travStairLen(h,p){const B=PLANS[h.type],b=(B.sts||[B.st]).find(Boolean);return b?b.zb-b.zt:Math.min(4.4,p.d-2.4)}
@@ -44,7 +44,7 @@ const TSEL={k:null,r:null};
 function travStairAt(h,p,lv,px,pz){const old=p.sts[lv],k=TSEL.k||(old&&old.k)||'droit',r=TSEL.r!=null?TSEL.r:((old&&old.r)|0),D=STK[k]||STK.droit;
   let B=D[1],A=D[2]||travStairLen(h,p);if(k==='droit'&&old&&!old.k){B=(old.r|0)%2?old.zb-old.zt:old.w;A=(old.r|0)%2?old.w:old.zb-old.zt}
   const ex=r%2?A:B,ez=r%2?B:A,x=travR(px);let zb=travR(pz+ez/2);
-  if(lv===0&&Math.abs(x)<ex/2+1&&zb>p.d/2-1.6)zb=travR(p.d/2-1.6);if(!p.round)zb=Math.min(zb,travR(p.d/2-.15));
+  if(lv===0&&Math.abs(x)<ex/2+1&&zb>p.d/2-1.6)zb=travR(p.d/2-1.6);if(!p.round)zb=Math.min(zb,travR(p.d/2-.09));
   const ns={x,zb,zt:travR(zb-ez),w:ex};if(k!=='droit')ns.k=k;if(r)ns.r=r;const rr=travStairOk(h,p,lv,ns);if(rr)return rr;p.sts[lv]=ns;return ''}
 /* actions */
 function travWall(h,ax){const R=h.room,p=travStart(h),lv=curLv(),w=R.w,d=R.d,px=pl.position.x-R.base.x,pz=pl.position.z-R.base.z;

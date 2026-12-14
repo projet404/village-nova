@@ -41,7 +41,7 @@ const FH={};function furnTop(id){if(FH[id]!=null)return FH[id];const g=G(null);F
   return FH[id]=r}
 function seatH(fd){return fd.seat!=null&&fd.h>=.62?clamp(fd.seat,.3,.8):fd.h<.62?fd.h:clamp(fd.h*.47,.38,.55)}
 CTXP.push(()=>{if(!inRoom||aiming||FRIDE.on||place)return [];const R=inRoom.room,lv=curLv();let best=null,bd=1.5,use=null;
-  R.items.forEach(it=>{if(it.lv!==lv)return;const u=FUSE.find(f=>f[0].test(FURN[it.id][0]));if(!u)return;const w=it.g.localToWorld(new V3(0,0,0));const d=Math.hypot(w.x-pl.position.x,w.z-pl.position.z);if(d<bd){bd=d;best=it;use=u}});
+  R.items.forEach(it=>{if(it.lv!==lv)return;const u=FUSE.find(f=>f[0].test(FURN[it.id][0]));if(!u)return;const d=itDist(it,pl.position.x,pl.position.z);if(d<bd){bd=d;best=it;use=u}});
   if(!best)return [];const it=best,kind=use[1],fd=furnTop(it.id);return [{label:use[2],fn:()=>{const base=lv*R.H;let y=fd.h,z=0,sx=0;
     if(kind==='fseat'){if(/^(Télévision|Console|Meuble TV)/.test(FURN[it.id][0])){const st=it.g.localToWorld(new V3(0,0,1.6));seatBegin('ffloor',()=>{const p=it.g.localToWorld(new V3(0,0,1.6));p.y=base+.02;return p},()=>yawOf(it.g)+PI,{x:st.x,y:base,z:st.z},'Arrêter');toast('La télé s’allume : c’est l’heure des dessins animés !');return}
       y=seatH(fd);z=.04;

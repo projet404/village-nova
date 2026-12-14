@@ -45,6 +45,7 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Boîte d'un objet dans un groupe tout neuf** (v199, AK3) : `g.updateMatrixWorld(true)` ne met pas à jour les PARENTS ; dans une maison qui vient d'être construite, `Box3.setFromObject` donnait la boîte au mauvais endroit (objets traversables). Mettre à jour depuis la racine (`R.g.updateMatrixWorld(true)`).
 - **Fins de ligne** (v198) : `open(p,'w')` de Python sous Windows transforme les LF en CRLF (tout le fichier apparaît changé). Toujours lire et écrire avec `newline=''`, puis `git diff --stat`.
 - **Objet partagé par numéro** (autos tamponneuses AU21) : chaque appareil prenait l'auto n°0 pour soi ; la copie d'un copain pouvait tomber sur MON auto. Envoyer le numéro de l'objet utilisé et choisir au départ un numéro libre.
 - **Chevaux du club** : bloqués à la carrière (x 62→123, z -18→70) par stable.js ; tout jeu à cheval ailleurs doit demander `ownHorse(h)` (course de la plage).
