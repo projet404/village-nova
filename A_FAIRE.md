@@ -8,9 +8,13 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **AZ** ; la prochaine s’appellera **BA** (puis BB…).
+Codes des listes : liste en cours **BA** ; la prochaine s’appellera **BB** (puis BC…).
 
-## Liste AZ (14 déc. nuit, remarques sur la page Vérifications) — AZ1 validé ; AZ2, AZ3, AZ4, AZ5 faits v206 (à valider)
+## Liste BA (15 déc., demande dans la conversation + page Vérifications) — BA1-BA5 faits v209 (à valider)
+- [ ] BA6 Avatars des personnages du dossier « objet 3d/personnages » : **pas ajoutés** (personnages d'autres jeux/séries/films : Genshin Impact, Spy x Family, Konosuba, Umamusume, Sonic Boom, Star Wars, Higan Eruthyll ; même chose pour le Porg de Star Wars dans les compagnons). Proposé : avatars originaux à la place → attendre son choix.
+- ⭐ encore à faire (pas commencés en v209) : **AY4** décalage entre joueurs (choix à lui demander : envoyer les positions plus souvent = plus de données Firebase, ou réduire l'attente), **AI+** fluidité (mesurer sur son téléphone d'abord).
+
+## Liste AZ (14 déc. nuit) — validée le 15 déc.
 
 ## Liste AY (14 déc. nuit, champ « Autre chose ») — AY1, AY2 validés
 - **AY4** Réduire le décalage entre ce que fait un joueur et ce que voit l’autre (demande du 14 déc.).
@@ -21,7 +25,7 @@ Codes des listes : liste en cours **AZ** ; la prochaine s’appellera **BA** (pu
 ## Liste AW (14 déc. soir) — AW1 validé le 14 déc.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 (à valider) ; AV4 validé le 14 déc. ; AV15 fait v207 (à valider) ; AV2, AV6, AV12, AV13, AV14, AV22, AV24, AV25 faits v208 (à valider).
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 et AV15 validés le 15 déc. ; AV21 clos ; AV4 validé le 14 déc. ; AV2, AV6, AV12, AV13, AV14, AV22, AV24, AV25 faits v208 (à valider).
 
 ### Demandes
 
@@ -44,7 +48,7 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 ### Demandes (champ « Autre chose », 14 déc.) — AU15 validé le 14 déc.
 
 ### Bugs à plusieurs (champ « Autre chose », 14 déc.) — AU17, AU18, AU19 validés ; AU5, AU21, AU22 faits v198 (à valider)
-- [ ] AU23 Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur ; les téléphones restent connectés).
+- [ ] AU23 Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur) — **en stand-by** (15 déc. : « ça fonctionne pour le moment »).
 
 ### Plus tard (champ « Autre chose », 14 déc.)
 - [ ] AU24 Compétition de tir à l'arc avec les copains.
@@ -53,12 +57,12 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 - [ ] AU27 Proposer des idées de sorts gentils et sympas avec la baguette. → 10 idées proposées le 14 déc. dans la conversation : attendre son choix.
 
 ## Liste AS (13 déc.) — validée le 14 déc. sauf AK3, AM3, AS9, AS12 (dans « À corriger » ci-dessus), reste :
-Reste possible ensuite : terrasse aussi pour les autres maisons (seulement les toits plats du Quartier des Bâtisseurs pour l'instant) ; sol d'une pièce en forme de L (aujourd'hui : le rectangle autour de Nova).
+(15 déc. : pas de terrasses ailleurs, elle ne le veut pas ; sol en L fait v209.)
 
 ## Liste AP (13 déc., demande dans la conversation : journal des connexions) — validée le 13 déc., reste :
 
 ## Liste AN (13 déc., demande dans la conversation : garde-robe) — validée le 13 déc., reste :
-Reste possible ensuite : chaussures sur les vignettes des tenues. (Donner les chaussures : fait v198.)
+(Chaussures sur les vignettes : fait v209 ; donner les chaussures : fait v198.)
 
 ## Liste AM (13 déc., demande dans la conversation : meubles et jeux) — validée le 13 déc., reste :
 À surveiller : jeux en direct à deux (baby-foot, ping-pong, hockey) : la balle peut sauter un peu si le réseau est lent.
@@ -67,7 +71,7 @@ Reste possible ensuite : chaussures sur les vignettes des tenues. (Donner les ch
 À surveiller : maisons vendues par les anciens propriétaires de terrains remboursées au prix actuel (plus bas qu’avant) ; un plan déjà modifié de la Tour du mage repart de zéro (nouvelle tour ronde).
 
 ## Liste AJ (13 déc., demande dans la conversation : monde commun à tous les joueurs) — validée le 13 déc., reste :
-Reste possible ensuite : voir le potager / les lumières des maisons des autres ; décider s'il faut libérer les maisons de joueurs qui ne jouent plus (pour l'instant elles restent à eux).
+(Potager/lumières des autres : déjà fait, 15 déc.) Reste : décider s'il faut libérer les maisons de joueurs qui ne jouent plus (pour l'instant elles restent à eux).
 
 ## Liste AI (10 déc., page Vérifications, réponses de 19 h 30 et 19 h 35) — validée le 13 déc., reste :
 Si elle veut encore plus de fluidité (AH2 validé) : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.

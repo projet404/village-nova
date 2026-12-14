@@ -100,7 +100,7 @@ function m2Flash(R,key,lv){R.walls.forEach(e=>{if(key?e.key!==key:e.lv!==lv)retu
 function m2Deco(h,tab){if(!inRoom||inRoom.h!==h)return;const p=travStart(h),lv=curLv(),R=h.room,fl=R.fl||1;
   if(tab==='open'){M2.key=null;M2.rect=null}else if(tab&&tab.length===2){M2.tgt=tab;M2.key=null;M2.rect=null}M2.tgt=M2.tgt||'w1';const tg=M2.tgt;
   if(tg==='w1'&&(!M2.key||M2.klv!==lv)){if(R.round){M2.tgt='wa';return m2Deco(h)}const e=m2WallAhead(R,lv);M2.key=e?e.key:null;M2.klv=lv;if(!e){M2.tgt='wa';toast('Mets-toi face au mur à changer');return m2Deco(h)}m2Flash(R,M2.key)}
-  if(tg==='f1'&&(!M2.rect||M2.rlv!==lv)){if(R.round){M2.tgt='fa';return m2Deco(h)}M2.rect=m2RoomRect(R,lv);M2.rlv=lv}
+  if(tg==='f1'&&(!M2.rect||M2.rlv!==lv)){if(R.round){M2.tgt='fa';return m2Deco(h)}M2.rect=m2RoomRect(R,lv);M2.rects=null;if(typeof roomRects==='function'){try{M2.rects=roomRects(R,lv,pl.position.x-R.base.x,pl.position.z-R.base.z);const lx=pl.position.x-R.base.x,lz=pl.position.z-R.base.z;M2.rect=M2.rects.find(r=>lx>=r[0]-.1&&lx<=r[1]+.1&&lz>=r[2]-.1&&lz<=r[3]+.1)||M2.rects[0]}catch(e){M2.rects=null}}M2.rlv=lv}
   const wcL=p.wc[lv]!=null?p.wc[lv]:p.wc[0],wtL=(p.wt&&p.wt[lv])||'plaster',fcL=p.fc&&p.fc[lv]!=null?p.fc[lv]:0xc8935a,ftL=(p.ft&&p.ft[lv])||'planks';
   const fzI=()=>(p.fz||[]).findIndex(q=>q[0]===lv&&M2.rect&&Math.abs(q[1]-M2.rect[0])<.3&&Math.abs(q[2]-M2.rect[1])<.3&&Math.abs(q[3]-M2.rect[2])<.3&&Math.abs(q[4]-M2.rect[3])<.3);
   let cc,ct;if(tg==='w1'){const z=p.wz&&p.wz[M2.key];cc=z?z[0]:wcL;ct=z?z[1]:wtL}else if(tg==='wa'){cc=wcL;ct=wtL}else if(tg==='f1'){const k=fzI();cc=k>=0?p.fz[k][5]:fcL;ct=k>=0?p.fz[k][6]:ftL}else{cc=fcL;ct=ftL}
@@ -114,7 +114,7 @@ function m2Deco(h,tab){if(!inRoom||inRoom.h!==h)return;const p=travStart(h),lv=c
   const put=(c,t)=>{const q=travStart(h),arr=k=>q[k]||(q[k]=[]);M2.undo=M2.undo||[];M2.undo.push(JSON.stringify({wc:q.wc,wt:q.wt,fc:q.fc,ft:q.ft,inC:q.inC,wz:q.wz,fz:q.fz}));if(M2.undo.length>20)M2.undo.shift();
     if(tg==='w1'){(q.wz||(q.wz={}))[M2.key]=[c,t]}
     else if(tg==='wa'){q.wc[lv]=c;for(let k=0;k<lv;k++)if(q.wc[k]==null)q.wc[k]=q.wc[0];arr('wt')[lv]=t;q.inC=1;if(q.wz)Object.keys(q.wz).forEach(k=>{if(k.split('|')[0]==String(lv))delete q.wz[k]})}
-    else if(tg==='f1'){const k=fzI();const v=[lv,...M2.rect,c,t];if(k>=0)q.fz[k]=v;else arr('fz').push(v)}
+    else if(tg==='f1'){if(typeof roomFzSet==='function'&&M2.rects)roomFzSet(q,lv,M2.rects,c,t);else{const k=fzI();const v=[lv,...M2.rect,c,t];if(k>=0)q.fz[k]=v;else arr('fz').push(v)}}
     else{arr('fc')[lv]=c;arr('ft')[lv]=t;if(q.fz)q.fz=q.fz.filter(z=>z[0]!==lv)}
     travRebuild(h);m2Deco(h)};
   const live=c=>{if(!wall)return;R.walls.forEach(e=>{if(tg==='w1'?e.key!==M2.key:e.lv!==lv)return;const m=e.meshes[0];if(m&&m.material&&m.material.color)m.material.color.setHex(c)})};

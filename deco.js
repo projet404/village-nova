@@ -110,19 +110,37 @@ function decoStairFp(st,x,z){return {x,z,w:st.w,d:st.zb-st.zt}}
 /* ---------- peinture ---------- */
 function decoRect(R_,lv,lx,lz){let x0=-R_.w/2,x1=R_.w/2,z0=-R_.d/2,z1=R_.d/2;(R_.P.parts||[]).forEach(([l,axis,c,a0,a1])=>{if(l!==lv)return;if(axis==='x'){if(lx>=a0&&lx<=a1){if(c<=lz&&c>z0)z0=c;if(c>lz&&c<z1)z1=c}}else{if(lz>=a0&&lz<=a1){if(c<=lx&&c>x0)x0=c;if(c>lx&&c<x1)x1=c}}});
   const r=v=>Math.round(v*100)/100;return [r(x0+.09),r(x1-.09),r(z0+.09),r(z1-.09)]}
+/* ASr2 (v209) : sol d'une pièce de n'importe quelle forme (en L…). La maison est découpée en cases par les lignes des murs ;
+   on part de la case touchée et on avance tant qu'aucun mur ne sépare deux cases (les portes comptent comme mur : la pièce s'arrête à la porte).
+   Renvoie une liste de rectangles [x0,x1,z0,z1] (rentrés de 9 cm le long des murs) ; plan.fz garde une entrée par rectangle (même format qu'avant). */
+function roomRects(R_,lv,lx,lz){const P=(R_.P.parts||[]).filter(q=>q[0]===lv),W2=R_.w/2,D2=R_.d/2,u=a=>[...new Set(a.map(v=>Math.round(v*100)/100))].sort((a,b)=>a-b);
+  const XS=u([-W2,W2,...P.filter(q=>q[1]==='z').map(q=>q[2]),...P.filter(q=>q[1]==='x').flatMap(q=>[q[3],q[4]])]).filter(v=>v>=-W2&&v<=W2),ZS=u([-D2,D2,...P.filter(q=>q[1]==='x').map(q=>q[2]),...P.filter(q=>q[1]==='z').flatMap(q=>[q[3],q[4]])]).filter(v=>v>=-D2&&v<=D2);/* bouts des murs aussi : un passage au bout d'un mur reste ouvert */
+  const nx=XS.length-1,nz=ZS.length-1;if(nx<1||nz<1)return [decoRect(R_,lv,lx,lz)];
+  const wallX=(c,zm)=>Math.abs(c-W2)<.01||Math.abs(c+W2)<.01||P.some(q=>q[1]==='z'&&Math.abs(q[2]-c)<.01&&zm>=q[3]-.01&&zm<=q[4]+.01),/* mur à x=c au niveau z=zm */
+        wallZ=(c,xm)=>Math.abs(c-D2)<.01||Math.abs(c+D2)<.01||P.some(q=>q[1]==='x'&&Math.abs(q[2]-c)<.01&&xm>=q[3]-.01&&xm<=q[4]+.01);
+  let i0=XS.findIndex((v,i)=>i<nx&&lx>=v&&lx<=XS[i+1]),k0=ZS.findIndex((v,k)=>k<nz&&lz>=v&&lz<=ZS[k+1]);if(i0<0||k0<0)return [decoRect(R_,lv,lx,lz)];
+  const seen=new Set([i0+','+k0]),Q=[[i0,k0]],out=[];
+  while(Q.length){const [i,k]=Q.shift(),x0=XS[i],x1=XS[i+1],z0=ZS[k],z1=ZS[k+1],xm=(x0+x1)/2,zm=(z0+z1)/2;
+    const bW=wallX(x0,zm),bE=wallX(x1,zm),bN=wallZ(z0,xm),bS=wallZ(z1,xm);
+    out.push([x0+(bW?.09:0),x1-(bE?.09:0),z0+(bN?.09:0),z1-(bS?.09:0)].map(v=>Math.round(v*100)/100));
+    [[i-1,k,bW],[i+1,k,bE],[i,k-1,bN],[i,k+1,bS]].forEach(([a,b,wl])=>{if(wl||a<0||b<0||a>=nx||b>=nz)return;const key=a+','+b;if(seen.has(key))return;seen.add(key);Q.push([a,b])})}
+  return out.filter(r=>r[1]-r[0]>.05&&r[3]-r[2]>.05)}
+/* peindre un sol de pièce : remplace les anciens rectangles de cette pièce (ceux dont le milieu est dans un des rectangles) */
+function roomFzSet(q,lv,rects,c,t){const arr=q.fz||(q.fz=[]),inR=(x,z)=>rects.some(r=>x>=r[0]-.1&&x<=r[1]+.1&&z>=r[2]-.1&&z<=r[3]+.1);
+  q.fz=arr.filter(z=>!(z[0]===lv&&inR((z[1]+z[2])/2,(z[3]+z[4])/2)));rects.forEach(r=>q.fz.push([lv,...r,c,t]))}
 function decoSnap(){const q=travStart(inRoom.h);DECO.und.push(JSON.stringify(q));if(DECO.und.length>30)DECO.und.shift();decoTop()}
 function decoUndo(){if(!DECO.und.length)return;const h=inRoom.h,q=travStart(h),o=JSON.parse(DECO.und.pop());Object.keys(q).forEach(k=>delete q[k]);Object.assign(q,o);travRebuild(h);DECO.sel=null;decoSelBox();decoTop();decoBot();toast('Annulé')}
 function decoPaint(kind,key,rect){const h=inRoom.h,q=travStart(h),lv=DECO.lv,arr=k=>q[k]||(q[k]=[]);decoSnap();
   const W=DECO.pw,F=DECO.pf;
   if(kind==='w1')(q.wz||(q.wz={}))[key]=[W.c,W.t];
   else if(kind==='wa'){q.wc[lv]=W.c;for(let k=0;k<lv;k++)if(q.wc[k]==null)q.wc[k]=q.wc[0];arr('wt')[lv]=W.t;q.inC=1;if(q.wz)Object.keys(q.wz).forEach(k=>{if(k.split('|')[0]==String(lv))delete q.wz[k]})}
-  else if(kind==='f1'){const k=(q.fz||[]).findIndex(z=>z[0]===lv&&Math.abs(z[1]-rect[0])<.3&&Math.abs(z[2]-rect[1])<.3&&Math.abs(z[3]-rect[2])<.3&&Math.abs(z[4]-rect[3])<.3),v=[lv,...rect,F.c,F.t];if(k>=0)q.fz[k]=v;else arr('fz').push(v)}
+  else if(kind==='f1'){roomFzSet(q,lv,Array.isArray(rect[0])?rect:[rect],F.c,F.t)}
   else{arr('fc')[lv]=F.c;arr('ft')[lv]=F.t;if(q.fz)q.fz=q.fz.filter(z=>z[0]!==lv)}
   travRebuild(h);try{BRU.play('click',.8)}catch(e){}decoBot()}
 function decoPaintAt(e){const R_=decoRoom(),ray=decoRay(e),fp=decoFloorPt(e);const ms=[],map=new Map();R_.walls.forEach(w=>{if(w.lv!==DECO.lv)return;const m=w.meshes[0];if(m){ms.push(m);map.set(m,w)}});
   const hit=ray.intersectObjects(ms,false)[0];
   if(hit&&(!fp||hit.distance<fp.d-.05)){const w=map.get(hit.object);if(R_.round||!w.key)decoPaint('wa');else decoPaint('w1',w.key);DECO.pm='w';return}
-  if(!fp)return;if(R_.round||Math.abs(fp.x)>R_.w/2||Math.abs(fp.z)>R_.d/2){decoPaint('fa');DECO.pm='f';return}decoPaint('f1',null,decoRect(R_,DECO.lv,fp.x,fp.z));DECO.pm='f'}
+  if(!fp)return;if(R_.round||Math.abs(fp.x)>R_.w/2||Math.abs(fp.z)>R_.d/2){decoPaint('fa');DECO.pm='f';return}decoPaint('f1',null,roomRects(R_,DECO.lv,fp.x,fp.z));DECO.pm='f'}
 /* ---------- doigts et souris sur l'image ---------- */
 function decoDown(e){const P=DECO.pts;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(P.size===2){const [a,b]=[...P.values()];DECO.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,cd:cd,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:DECO.cx,cz:DECO.cz};decoDrop(true);DECO.pan=null;DECO.rot=null;DECO.wd=null;decoGhost(null);return}if(P.size>2)return;

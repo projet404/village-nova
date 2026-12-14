@@ -69,20 +69,21 @@ const fusOffOf=n=>new Set(SV.fusOff[n]||[]);
 /* copie d'un copain en fusion : fusStage est appelé en dernier dans la préparation de la copie (fusion.js) */
 let FUSCOPYOFF=null;
 {const _st=fusStage;fusStage=function(parts,st,name,wings){const add=_st.apply(this,arguments);if(FUSCOPYOFF){try{fusOffApply(parts.concat(add),wings,FUSCOPYOFF,false)}catch(e){}}return add}}
-{const _sn=snapNpc;snapNpc=function(cfg){const fo=cfg&&cfg.fus&&Array.isArray(cfg.fo)&&cfg.fo.length?new Set(cfg.fo):null;if(!fo)return _sn.apply(this,arguments);FUSCOPYOFF=fo;try{return _sn.apply(this,arguments)}finally{FUSCOPYOFF=null}}}
+{const _sn=snapNpc;snapNpc=function(cfg){const fo=cfg&&cfg.fus&&Array.isArray(cfg.fo)&&cfg.fo.length?new Set(cfg.fo):null;/* BA1 (v209) : la copie d'un copain en fusion ne doit pas écraser la mémoire de MA fusion (vraies mains/pieds, couleurs) ni mes yeux */
+  const lo=FUS._lo,lk=FUS._lk,ey=eye;if(!fo&&!(cfg&&cfg.fus))return _sn.apply(this,arguments);FUSCOPYOFF=fo;try{return _sn.apply(this,arguments)}finally{FUSCOPYOFF=null;FUS._lo=lo;FUS._lk=lk;eye=ey;lastFace='';try{face('normal')}catch(e){}}}}
 /* fenêtre « 🧩 Parties de la fusion » (menu Actions, et pendant la fusion) */
 function fusPartsOpen(){if(!FUS.on){toast('Fusionne d’abord avec un compagnon');return}const n=FUS.name,off=fusOffOf(n),all=new Set();
   (FUS.parts||[]).concat(FUS.wings?[FUS.wings]:[]).forEach(o=>{const k=fusKind(o,FUS.wings);if(k)all.add(k)});if(FUS.parts&&FUS.parts.length){all.add('mains');all.add('pieds');all.add('couleurs')}
   const L=FUSK.filter(([k])=>all.has(k)||off.has(k));
-  m2Open('🧩 Fusion avec '+petNick(FUS.idx),`<div style="text-align:center;margin:0 0 6px"><img id="fpImg" alt="Ta fusion" style="width:150px;height:200px;object-fit:cover;border-radius:14px;background:#efeaf8;border:3px solid #9a5cff"></div><p style="margin:0 0 8px">Touche une partie pour l’enlever ou la remettre. C’est retenu pour ce compagnon.</p><div style="display:flex;flex-wrap:wrap;gap:6px">`
-    +L.map(([k,t])=>`<button data-fp="${k}" style="flex:1 1 45%;padding:10px;border:0;border-radius:12px;font:700 14px system-ui;background:${off.has(k)?'#e4e0ee':'#9a5cff'};color:${off.has(k)?'#6a6680':'#fff'}">${off.has(k)?'⬜':'✅'} ${t}</button>`).join('')
-    +`</div><div style="display:flex;gap:6px;margin-top:8px"><button data-fp="*on" style="flex:1;padding:10px;border:0;border-radius:12px;font:700 14px system-ui">Tout remettre</button></div>`,
+  m2Open('🧩 Fusion avec '+petNick(FUS.idx),/* BA2 (v209) : photo à gauche (en entier, pieds compris), boutons à droite : pas besoin de faire défiler sur téléphone */`<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:0 0 44%;max-width:260px"><img id="fpImg" alt="Ta fusion" style="display:block;width:100%;aspect-ratio:2/3;max-height:62vh;object-fit:contain;border-radius:14px;background:#efeaf8;border:3px solid #9a5cff"></div><div style="flex:1;min-width:0"><p style="margin:0 0 6px;font-size:13px">Touche une partie pour l’enlever ou la remettre. C’est retenu pour ce compagnon.</p><div style="display:flex;flex-wrap:wrap;gap:5px">`
+    +L.map(([k,t])=>`<button data-fp="${k}" style="flex:1 1 100%;padding:8px 6px;border:0;border-radius:12px;font:700 13px system-ui;text-align:left;background:${off.has(k)?'#e4e0ee':'#9a5cff'};color:${off.has(k)?'#6a6680':'#fff'}">${off.has(k)?'⬜':'✅'} ${t}</button>`).join('')
+    +`</div><button data-fp="*on" style="display:block;width:100%;margin-top:6px;padding:8px;border:0;border-radius:12px;font:700 13px system-ui">Tout remettre</button></div></div>`,
     d=>{if(!d.fp)return;const s=fusOffOf(n);if(d.fp==='*on')s.clear();else if(s.has(d.fp))s.delete(d.fp);else s.add(d.fp);SV.fusOff[n]=[...s];save();
       const i=FUS.idx,tq=toast;toast=()=>{};try{fuseEnd();FUS.free=1;FUS.pickI=i;fuseStart()}finally{FUS.free=0;FUS.pickI=null;toast=tq}fusPartsOpen()});
   fusPreview()}
 /* v206 (AZ3) : photo de Nova de face (là où elle est), mise dans la fenêtre */
 function fusPreview(){const im=$('fpImg');if(!im||typeof shot!=='function')return;try{pl.updateMatrixWorld(true);const sc=pl.scale.y||1,p=pl.position;THC.fov=30;
-  aimCam(new V3(p.x,p.y+.9*sc,p.z),3.6*sc,pl.rotation.y+.35,.25*sc);im.src=shot(150,200)}catch(e){console.warn('aperçu fusion',e)}}
+  aimCam(new V3(p.x,p.y+.88*sc,p.z),4.1*sc,pl.rotation.y+.35,.22*sc);im.src=shot(240,360)}catch(e){console.warn('aperçu fusion',e)}}
 {const mv=$('moves');const b=document.createElement('button');b.dataset.fparts='1';b.textContent='🧩 Parties de la fusion';mv.appendChild(b);b.style.display='none';
  b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');fusPartsOpen()});
  VILLAGE.anim.push(()=>{const v=FUS.on?'':'none';if(b.style.display!==v)b.style.display=v})}
