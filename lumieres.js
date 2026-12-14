@@ -22,7 +22,7 @@ function lumToggle(){const h=lumHouse();if(!h)return;const t=performance.now()/1
   if(LUM.clicks.length>=5){LUM.clicks=[];delete SV.lum[h.type];SV.lumG[h.type]=1;save();const p=pl.position;PA.burst(p.x,p.y+2.4,p.z,30,1.4,{c:0xffe27a,s:.06,life:.7,h:2});
     lumPop('Pof ! L’ampoule a grillé !','À force d’allumer et d’éteindre, l’ampoule a lâché. Achète une ampoule au centre commercial « Les Galeries » (Déco & Maison), puis « Changer l’ampoule » ici.')}
   lumShow()}
-function lumChange(){const h=lumHouse();if(!h)return;if(!(SV.bag[LUM.AMP]>0)){toast('Il te faut une ampoule : Les Galeries, boutique Déco & Maison ('+LUM.PRIX+' pts).');return}
+function lumChange(){const h=lumHouse();if(!h)return;if(!(SV.bag[LUM.AMP]>0)){toast('Il te faut une ampoule : centre commercial, boutique Déco & Maison ('+LUM.PRIX+' pts).');return}
   SV.bag[LUM.AMP]--;if(SV.bag[LUM.AMP]<=0)delete SV.bag[LUM.AMP];if(typeof bagBadge==='function')bagBadge();delete SV.lumG[h.type];SV.lum[h.type]=1;LUM.since=performance.now()/1000;save();lumShow();toast('💡 Ampoule changée : la lumière est revenue !')}
 function lumBuy(){if(SV.pts<LUM.PRIX&&!CHEATON()){toast('Il te faut '+LUM.PRIX+' pts pour une ampoule.');return}if(bagCount()>=SV.bagCap){toast('Ton sac est plein !');return}addPts(-LUM.PRIX);bagAdd(LUM.AMP);toast('💡 Une ampoule dans ton sac ! Elle sert si une lumière grille chez toi.')}
 CTXP.push(()=>{const h=lumHouse();if(!h)return [];if(SV.lumG[h.type])return [{label:'💡 Changer l’ampoule'+(SV.bag[LUM.AMP]>0?'':' (il en faut une)'),prio:2,fn:lumChange}];

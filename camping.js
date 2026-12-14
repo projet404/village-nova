@@ -103,7 +103,8 @@ mergeCells(PK.n0,new Set([...GR.dyn,...GR.dynLac,PK.oakSw,...(typeof AJ!=='undef
    colCirc(x,z,.28);occ(x-1.4,z-1.4,x+1.4,z+1.4);CAMP.trees.push({x,z,kind,town:1});n++}}
 plantForest();
 /* ---------- panneaux de direction aux bouts des rues ---------- */
-addEventListener('load',()=>{const post=(x,z,L_)=>{const g=G(S,[x,0,z]);FM(CYL(.09,.11,3.4,10),WOOD(0x6b4a34),g,[0,1.7,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.45,0],null,.004);colCirc(x,z,.18);
+/* v208 (AV6) : remplacés par panneaux.js (calculés à partir des lieux du plan) */
+if(0)addEventListener('load',()=>{const post=(x,z,L_)=>{const g=G(S,[x,0,z]);FM(CYL(.09,.11,3.4,10),WOOD(0x6b4a34),g,[0,1.7,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.45,0],null,.004);colCirc(x,z,.18);
    L_.forEach(([t,tx,tz,c],i)=>arrowPlank(g,t,3.0-i*.42,Math.atan2(tx-x,tz-z)-PI/2,c))};
  post(57,-3.5,[['Écuries',88,50,'#8a5a3a'],['Carrière CSO',64,16,'#c8935a'],['Halte des Écuries',125,-18,'#2f5a4a'],['Fête foraine',FAIRC.x,FAIRC.z,'#e2384a']]);
  post(-57,3.5,[['Piscine',-85,0,'#3a8ae0'],['Gare',-67,-62,'#c8643a'],['Pré aux moutons',-82,-76,'#7a9a3a'],['Boutiques',PASS.x,-24,'#9a5cff'],['Camping des Pins',-34,140,'#d8743a']]);

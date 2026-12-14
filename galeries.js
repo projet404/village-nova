@@ -41,7 +41,7 @@ occ(-100,-136,100,-142.5);occ(-30,-154,30,-133);occ(-23,-179,23,-153);occ(-100,-
  /* sliding doors + canopy */{W(4.4,3.2,.12,PLAIN(0x2a2733),g,0,2,hd+.12,0,false);[-1,1].forEach(s=>{const d=new THREE.Mesh(new THREE.PlaneGeometry(2,2.9),gm);d.position.set(s*1.05,1.85,hd+.2);g.add(d)});
    W(11,.3,4.2,PLAIN(0xffffff),g,0,4.2,hd+2.1,0,true);[-4.8,4.8].forEach(x=>{W(.3,4,.3,PLAIN(0xffffff),g,x,2.1,hd+3.9,0,false);colCirc(M_.x+x,M_.z+hd+3.9,.25)});
    const sm=new THREE.Mesh(new THREE.PlaneGeometry(9,.7),fsignMat('Mode · Jouets · Déco · Épicerie · Café',{w:1400,h:110,bg:'#3a2a4a'}));sm.position.set(0,4.62,hd+4.23);g.add(sm)}
- /* big sign */{const sm=new THREE.Mesh(new THREE.PlaneGeometry(16,2),fsignMat('LES GALERIES',{w:1400,h:175,bg:'#e2384a'}));sm.position.set(0,7.3,hd+.1);g.add(sm)}
+ /* big sign */{const sm=new THREE.Mesh(new THREE.PlaneGeometry(16,2),fsignMat('CENTRE COMMERCIAL',{w:1400,h:175,bg:'#e2384a'}));sm.position.set(0,7.3,hd+.1);g.add(sm)}
  /* vertical banners */[-21.8,21.8].forEach((x,i)=>[-6,6].forEach((z,k)=>{const b=new THREE.Mesh(new THREE.PlaneGeometry(1.6,5),PLAIN([0x3a8ae0,0xffd23a,0x2fbf8a,0xff7ab0][i*2+k]));b.position.set(x+(x>0?.06:-.06),5,z);b.rotation.y=x>0?PI/2:-PI/2;g.add(b)}));
  /* flags */[-14,-7,7,14].forEach((x,k)=>{const p=G(g,[x,0,hd+5.6]);FM(CYL(.05,.06,6,8),SHINY(0xd8dde6),p,[0,3,0],null,.003);const f=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.9),new THREE.MeshBasicMaterial({map:funFlag(k),side:THREE.DoubleSide}));f.position.set(.72,5.4,0);p.add(f);colCirc(M_.x+x,M_.z+hd+5.6,.1)});
  colBox(M_.x,M_.z,hw+.3,hd+.3);GAL.door=new V3(M_.x,0,M_.z+hd+1.4)}
@@ -57,7 +57,7 @@ const QPAP=[['Il a ___ ses devoirs.','fini',['finit','finis']],['Elles se sont _
  ['« Rapidement » est un…','adverbe',['adjectif','nom']],['Quelle est la bonne orthographe ?','évidemment',['évidement','évidamment']],['Ils ___ (venir) hier — passé composé','sont venus',['ont venu','sont venu']],['Je ___ (savoir) — futur','saurai',['saverai','saurais']],
  ['Un antonyme de « généreux » ?','avare',['gentil','riche']],['La lettre que j’ai ___ (écrire)','écrite',['écrit','écrites']],['« Malgré » est une…','préposition',['conjonction','adverbe']],['Quel mot est un COD ? « Léa mange une pomme. »','une pomme',['Léa','mange']]];
 CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];const x=pl.position.x,z=pl.position.z;if(z>-128)return [];const out=[];
-  if(GAL.door&&Math.hypot(x-GAL.door.x,z-GAL.door.z)<3.2)out.push({label:'Entrer · Centre commercial Les Galeries',prio:9,fn:enterMall});
+  if(GAL.door&&Math.hypot(x-GAL.door.x,z-GAL.door.z)<3.2)out.push({label:'Entrer · Centre commercial',prio:9,fn:enterMall});
   for(const s of GAL.shops){if(Math.hypot(x-s.door.x,z-s.door.z)>2.6)continue;const k=s.kind;let fn;
     if(k==='librairie')fn=()=>{if(typeof readBook==='function')readBook();else toast('La librairie est fermée.')};
     else if(k==='patisserie')fn=()=>snackMenu(s.name,['crepe','gaufre','churros','choco']);
@@ -80,9 +80,9 @@ CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];const x=pl.position.x,z=pl.po
 
 /* ---------- interior of the mall ---------- */
 PLANS.shop_mall={w:40,d:24,fl:1,H:4.6,fc:0xe0d8cc,wc:[0xfaf6ee],parts:[],noWin:[0,1,2]};
-function mallHouse(){return GAL.h||(GAL.h={id:70,type:'shop_mall',name:'Les Galeries',door:GAL.door,doorRot:0,price:0,shop:'mall'})}
-function enterMall(){const h=mallHouse();const fresh=!h.room;enterHouse(h);const R=h.room;if(fresh)furnishMall(R);mallFrames(R);$('houseBar').hidden=true;$('sub').textContent='Centre commercial Les Galeries';
-  toast('Bienvenue aux Galeries ! Mode, jouets, déco, épicerie et café : approche-toi d’une boutique.')}
+function mallHouse(){return GAL.h||(GAL.h={id:70,type:'shop_mall',name:'Centre commercial',door:GAL.door,doorRot:0,price:0,shop:'mall'})}
+function enterMall(){const h=mallHouse();const fresh=!h.room;enterHouse(h);const R=h.room;if(fresh)furnishMall(R);mallFrames(R);$('houseBar').hidden=true;$('sub').textContent='Centre commercial';
+  toast('Bienvenue au centre commercial ! Mode, jouets, déco, épicerie et café : approche-toi d’une boutique.')}
 function furnishMall(R){const L0=R.L[0],B=R.base,col=(x,z,hx,hz)=>colBox(B.x+x,B.z+z,hx,hz,0,R.area,0),sp=SPOTS.mall=[];
   /* polished floor + atrium rug */{const f=new THREE.Mesh(wuv(new THREE.PlaneGeometry(39.6,23.6).rotateX(-PI/2),.5),tm(0xf6f2ea,'tiles'));f.position.y=.006;f.receiveShadow=true;L0.add(f);
     const r=new THREE.Mesh(new THREE.CircleGeometry(5.2,40).rotateX(-PI/2),tm(0xe8d8c0,'stone'));r.position.set(0,.01,1);L0.add(r)}
@@ -147,7 +147,7 @@ function galPlan(x,X,Y,k,road){const Z=GAL.streetZ,TZ=GAL.tilZ,M_=GAL.mall;road(
   if(typeof BEACH!=='undefined'){x.fillStyle='#f6e2b4';x.beginPath();x.moveTo(X(BEACH.x0),Y(BEACH.z0));for(let z=BEACH.z0;z<=BEACH.z1;z+=4)x.lineTo(X(BEACH.shore(z)),Y(z));x.lineTo(X(BEACH.x0),Y(BEACH.z1));x.fill();
     x.fillStyle='#7fc8ee';x.beginPath();x.moveTo(X(BEACH.shore(BEACH.z0)),Y(BEACH.z0));for(let z=BEACH.z0;z<=BEACH.z1;z+=4)x.lineTo(X(BEACH.shore(z)),Y(z));x.lineTo(X(210),Y(BEACH.z1));x.lineTo(X(210),Y(BEACH.z0));x.fill();
     const P=BEACH.pier;x.fillStyle='#b5814f';x.fillRect(X(P.x1),Y(P.z+P.w/2),(P.x1-P.x0)*k,P.w*k);road(118,-30,138,-30,3,'#f2e6cc')}
-  x.fillStyle='#e2384a';x.font=`800 ${Math.round(9*k)}px system-ui,sans-serif`;x.textAlign='center';x.fillText('Les Galeries',X(M_.x),Y(M_.z)+3*k)}
+  x.fillStyle='#e2384a';x.font=`800 ${Math.round(9*k)}px system-ui,sans-serif`;x.textAlign='center';x.fillText('Centre commercial',X(M_.x),Y(M_.z)+3*k)}
 /* real 3D mannequins: copies of the current character wearing shop outfits, faceless like shop dummies */
 function mannequin(oi){if(typeof snapNpc!=='function')return null;const L_=SV.lo;const c=snapNpc({ch:SV.ch,o:oi,h:L_.h,hc:L_.hc,acc:[],e:'#000',sc:1});
   c.traverse(o=>{if(!o.isMesh||!o.material)return;const u=o.material.uniforms;const t=u&&u.uFace&&u.uFace.value;if(t&&t.image){const x=t.image.getContext('2d');x.clearRect(0,0,t.image.width,t.image.height);t.needsUpdate=true}});return c}

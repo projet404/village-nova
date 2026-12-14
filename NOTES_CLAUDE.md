@@ -143,3 +143,5 @@
 - **Collisions des meubles** (AS12, v201) : une seule boîte autour d’un meuble en L bloque le coin vide. `furnCols` (housing.js) découpe l’empreinte réelle en quelques rectangles (`it.cols`) ; `itColsSet` pour poser/reposer, toujours retirer `it.cols` de `COL` (pas seulement `it.col`).
 - **Ce qu’on fait doit être vu par les autres joueurs** (consigne du 14 déc.) : penser `RNET.ext`/partage.js à chaque nouveauté.
 - **Transaction Firebase** (AM3, v204) : retirer l'écoute `on('value')` juste avant `transaction()` vide la copie locale ; la fonction reçoit `null` et, si elle renvoie `undefined`, la transaction est abandonnée sans demander au serveur. Garder l'écoute, et renvoyer `null` quand on voit `null` (Firebase réessaie avec la vraie valeur).
+
+- 15 déc. (v208) : nouveaux meubles = toujours dans un fichier chargé APRÈS tous ceux qui font déjà `FURN.push` (jeux2.js était le dernier, maintenant jardin.js), sinon les numéros des sauvegardes changent. Une fonction déclarée avec `const x=()=>` n'existe pas avant sa ligne : ne pas l'appeler plus haut au chargement.

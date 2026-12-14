@@ -291,12 +291,12 @@ function joinRoom(o){const m=/^room(\d+)$/.exec((o&&o.d&&o.d.i)||'');if(!m)retur
    « ☀️ Monter sur la terrasse » : on ressort sur le vrai toit de la maison, entouré d'un garde-corps (on ne peut pas tomber) ;
    « ⬇ Redescendre dans la maison » : on revient au pied de l'échelle. */
 function m2LotCfg(i){if(i==null)return null;const D=typeof LOTDEF!=='undefined'?LOTDEF:{};if(SV.lots&&SV.lots[i]&&SV.lots[i].cfg)return Object.assign({},D,SV.lots[i].cfg);const o=typeof LREM!=='undefined'&&LREM[i];if(o&&o.cfg){try{return Object.assign({},D,typeof o.cfg==='string'?JSON.parse(o.cfg):o.cfg)}catch(e){}}return null}
-function m2Flat(h){const c=h&&m2LotCfg(h.lot);return !!(c&&c.roof===2)}
+function m2Flat(h){const c=h&&m2LotCfg(h.lot);return !!(c&&c.roof===2&&!c.sty)}
 function m2Roof(h){const L=typeof LOTS!=='undefined'&&LOTS.list[h.lot],c=m2LotCfg(h.lot);if(!L||!L.house||!c)return null;const O=LOTOPT,s=O.size[c.size]||O.size[0],fl=(O.fl[c.fl]||O.fl[0])[1];
   return {L,g:L.house,w:s[1],d:s[2],y:.45+fl*2.8+.245}}
 const TERR={on:false,h:null,R:null};
 /* garde-corps et trappe sur tous les toits plats des terrains */
-function m2Rail(L,c){try{if(!c||c.roof!==2||!L.house||L.house.userData.rail)return;L.house.userData.rail=1;c=Object.assign({},LOTDEF,c);const O=LOTOPT,s=O.size[c.size]||O.size[0],fl=(O.fl[c.fl]||O.fl[0])[1],w=s[1],d=s[2],y=.45+fl*2.8+.245,g=G(L.house),P_=PLAIN(0xffffff),W_=WOOD(0x6b4a34);
+function m2Rail(L,c){try{if(!c||c.roof!==2||c.sty||!L.house||L.house.userData.rail)return;L.house.userData.rail=1;c=Object.assign({},LOTDEF,c);const O=LOTOPT,s=O.size[c.size]||O.size[0],fl=(O.fl[c.fl]||O.fl[0])[1],w=s[1],d=s[2],y=.45+fl*2.8+.245,g=G(L.house),P_=PLAIN(0xffffff),W_=WOOD(0x6b4a34);
   [[-1,0],[1,0],[0,-1],[0,1]].forEach(([sx,sz])=>{const len=sx?d:w,x=sx*(w/2-.08),z=sz*(d/2-.08);for(let t=-len/2;t<=len/2+.01;t+=.5)FM(CYL(.03,.03,.9,6),P_,g,sx?[x,y+.45,t]:[t,y+.45,z],null,0);FM(rbox(sx?.08:w,.07,sx?d:.08,.02,1),W_,g,[x,y+.92,z],null,0)});
   FM(rbox(1,.18,1,.04,1),WOOD(0x8a5a3a),g,[-w/2+.9,y+.09,-d/2+.9],null,0);FM(rbox(.9,.03,.9,.02,1),W_,g,[-w/2+.9,y+.2,-d/2+.9],null,0)}catch(e){console.warn('terrasse',e)}}
 {const _lb=lotBuild_;lotBuild_=function(L,c){_lb.apply(this,arguments);m2Rail(L,c)}}
@@ -338,3 +338,9 @@ function m2LockAsk(h){const t=h.type,on=!!SV.lock[t];
     d=>{if(d.lk==null)return;if(d.lk==='1')SV.lock[t]=1;else delete SV.lock[t];save();m2Close();toast(d.lk==='1'?'🔒 Maison fermée à clé':'🔓 Maison ouverte aux visiteurs')})}
 {const _ex=exitHouse;exitHouse=function(){const h=inRoom&&inRoom.h,mine=h&&!h.shop&&SV.own.H.includes(h.type);const r=_ex.apply(this,arguments);
   if(mine)setTimeout(()=>{if(!inRoom&&AREA==='out'&&!(typeof TERR!=='undefined'&&TERR.on))m2LockAsk(h)},400);return r}}
+/* ===== v208 (AV13) : piscine du jardin (lots.js GPOOLS) : on y nage (comme le lac : game.js appelle inLake) et on plonge du plongeoir ===== */
+function gpAt(x,z){if(typeof GPOOLS==='undefined')return null;for(const q of GPOOLS)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1)return q;return null}
+if(typeof inLake==='function'){const _il=inLake;inLake=function(x,z){if(!RIDE.on&&!FRIDE.on&&AREA==='out'&&!inRoom&&gpAt(x,z)&&pl.position.y<1.4)return true;return _il.apply(this,arguments)}}
+if(typeof swimGround==='function'){const _sg=swimGround;swimGround=function(moving,dt){const y=_sg.apply(this,arguments),q=gpAt(pl.position.x,pl.position.z);return q?y+(q.y-PL0.y):y}}
+CTXP.push(()=>{if(AREA!=='out'||inRoom||FRIDE.on||RIDE.on||SWIM.on||typeof GPOOLS==='undefined')return [];const p=pl.position;for(const q of GPOOLS){if(Math.hypot(p.x-q.board.x,p.z-q.board.z)<1.8)return [{label:'🤿 Plonger dans la piscine',prio:7,fn:()=>{
+  pl.position.set(q.board.x,1,q.board.z);yaw=Math.atan2(q.c.x-q.board.x,q.c.z-q.board.z);vy=6.5;const f=()=>{const k=Math.min(1,.05);pl.position.x+=(q.c.x-pl.position.x)*k;pl.position.z+=(q.c.z-pl.position.z)*k;if(SWIM.on||Math.hypot(pl.position.x-q.c.x,pl.position.z-q.c.z)<.3){const i=VILLAGE.anim.indexOf(f);if(i>=0)VILLAGE.anim.splice(i,1);PN.burst(pl.position.x,q.y+.1,pl.position.z,50,3,{c:0xffffff,s:.1,life:.8,g:6});addPts(2)}};VILLAGE.anim.push(f);toast('Plouf !')}}]}return []});
