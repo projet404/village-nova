@@ -171,10 +171,10 @@ function jardAt(x,z){if(AREA!=='out'||inRoom)return null;for(const h of VILLAGE.
   if(h.lot!=null&&typeof LOTS!=='undefined'){const L=LOTS.list[h.lot];if(!L||!SV.lots[h.lot]||!SV.lots[h.lot].cfg)continue;const q=L.P.worldToLocal(new V3(x,0,z));if(Math.abs(q.x)<L.lw/2-.7&&Math.abs(q.z)<L.ld/2-.7)return h}
   else if(h.door&&Math.hypot(x-h.door.x,z-h.door.z)<9)return h}return null}
 function jardData(t){if(SV.own.H.includes(t))return SV.jard[t]||[];const o=typeof hOther==='function'?hOther(t):null;if(!o||!o.j)return [];try{return JSON.parse(o.j)||[]}catch(e){return []}}
-function jardClear(t){const J=JARD.g[t];if(!J)return;J.items.forEach(i=>{if(i.col){const k=COL.indexOf(i.col);if(k>=0)COL.splice(k,1)}freeObj(i.g)});delete JARD.g[t]}
+function jardClear(t){const J=JARD.g[t];if(!J)return;J.items.forEach(i=>{(i.cols||(i.col?[i.col]:[])).forEach(o=>{const k=COL.indexOf(o);if(k>=0)COL.splice(k,1)});freeObj(i.g)});delete JARD.g[t]}
 function jardBuild(t){jardClear(t);const L_=jardData(t);if(!L_.length)return;const J=JARD.g[t]={items:[]};
   L_.forEach(d=>{if(!FURN[d.id])return;const y=typeof outH==='function'?outH(d.x,d.z):0;const g=G(S,[d.x,y,d.z],[0,(d.r||0)*PI/2,0]);try{FURN[d.id][3](g)}catch(e){return}g.updateMatrixWorld(true);
-    const bb=new THREE.Box3().setFromObject(g),it={id:d.id,x:d.x,z:d.z,r:d.r||0,g,col:null,t};if(bb.max.y-y>.15){it.col={t:'b',x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2,hx:(bb.max.x-bb.min.x)/2,hz:(bb.max.z-bb.min.z)/2,c:1,s:0,area:'out',ht:bb.max.y-y};COL.push(it.col)}
+    const bb=new THREE.Box3().setFromObject(g),it={id:d.id,x:d.x,z:d.z,r:d.r||0,g,col:null,t};/* v201 (AS12) : vraie forme */itColsSet(it,'out');it.cols.forEach(o=>{delete o.lv;o.ht=bb.max.y-y})
     if(d.c!=null)try{furnColor(it,d.c)}catch(e){}J.items.push(it)})}
 function jardAll(){const ts=new Set(Object.keys(SV.jard));Object.keys(JARD.g).forEach(t=>ts.add(t));if(typeof HREM!=='undefined')Object.keys(HREM).forEach(t=>ts.add(t));ts.forEach(jardBuild)}
 jardAll();
@@ -200,7 +200,7 @@ VILLAGE.anim.push(()=>{const J=JARD.jpl;if(!J)return;if(inRoom||AREA!=='out'||RI
 function jardNear(r=1.4){let best=null,bd=r;Object.keys(JARD.g).forEach(t=>{if(!SV.own.H.includes(t))return;JARD.g[t].items.forEach(i=>{const d=Math.hypot(i.g.position.x-pl.position.x,i.g.position.z-pl.position.z);if(d<bd){bd=d;best=i}})});return best}
 CTXP.push(()=>{if(inRoom||AREA!=='out'||FRIDE.on||RIDE.on||JARD.jpl)return [];const out=[],h=jardAt(pl.position.x,pl.position.z);
   if(h)out.push({label:'🪴 Placer un objet au jardin',prio:1,fn:()=>openSheet2(FCAT[0])});const it=jardNear();if(!it)return out;
-  out.push({label:'Ranger l’objet du jardin',prio:3,fn:()=>{const J=JARD.g[it.t];J.items.splice(J.items.indexOf(it),1);if(it.col){const k=COL.indexOf(it.col);if(k>=0)COL.splice(k,1)}freeObj(it.g);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;jardSave(it.t);toast(FURN[it.id][0]+' rangé dans ton sac')}});
+  out.push({label:'Ranger l’objet du jardin',prio:3,fn:()=>{const J=JARD.g[it.t];J.items.splice(J.items.indexOf(it),1);(it.cols||(it.col?[it.col]:[])).forEach(o=>{const k=COL.indexOf(o);if(k>=0)COL.splice(k,1)});freeObj(it.g);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;jardSave(it.t);toast(FURN[it.id][0]+' rangé dans ton sac')}});
   const u=typeof FUSE!=='undefined'&&FUSE.find(f=>f[0].test(FURN[it.id][0]));if(u&&u[1]==='fseat'&&!/^(Télévision|Console|Meuble TV)/.test(FURN[it.id][0])){const fd=furnTop(it.id),y=seatH(fd),g=it.g;
     out.push({label:'S’asseoir',prio:4,fn:()=>{const n=fd.w>=1.1?clamp(Math.floor(fd.w/.6),2,4):1,sx=seatPick(g,n,fd.w-.2,y,.04);if(sx==null){toast('Toutes les places sont prises !');return}const st=g.localToWorld(new V3(sx,0,Math.max((fd.z1!=null?fd.z1:fd.d/2)+.45,.8)));seatBegin('fseat',()=>g.localToWorld(new V3(sx,y,.04)),()=>yawOf(g),{x:st.x,y:st.y,z:st.z},'Se lever')}})}
   return out});

@@ -72,7 +72,10 @@ function stBuild(R,st,k,Ld,Lu,fm){const H=R.H,base=R.base,area=R.area,F=stF(st),
     /* main courante : hélice puis tour du palier, bien appuyée sur les barreaux */{const pts=[];for(let i=0;i<=30;i++){const an=i/30*TT;pts.push(new V3(Math.sin(an)*(R0-.06),an/TT*H+.95,Math.cos(an)*(R0-.06)))}
       for(let i=1;i<=6;i++){const an=TT+(TAU*.96-TT)*i/6;pts.push(new V3(Math.sin(an)*(R0-.06),H+.95,Math.cos(an)*(R0-.06)))}FM(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.035,6),mk[1],gd,null,null,0)}
     /* v200 (AS9) : plus de grande planche au départ ; seulement une petite barrière EN HAUT, au bord du palier (on ne saute pas du haut sur la 1re marche) */
-    for(let i=0;i<=3;i++)FM(CYL(.022,.022,.95,5),POST,gd,[0,H+.47,.18+i*(R0-.24)/3],null,0);FM(rbox(.06,.06,R0-.1,.02,1),mk[1],gd,[0,H+.95,(R0+.1)/2],null,0);cb(-.05,.05,pr,R0,k+1);
+    /* v201 (AS9) : plus rien de visible au départ ; seulement un mur invisible au bord du palier, à l'étage du dessus */cb(-.05,.05,pr,R0,k+1);
+    /* v201 (AS9) : rampe solide : anneau de petits murs invisibles le long de la rampe ; ouvert en bas devant (entrée) et en haut sur le palier (sortie) */
+    {const M=Math.max(16,Math.round(R0*12));for(let i=0;i<M;i++){const am=(i+.5)/M*TAU,f=am/TAU,len=2*(R0+.03)*Math.sin(PI/M)+.03,x=Math.sin(am)*(R0+.03),z=Math.cos(am)*(R0+.03),wx=F.cx+x*c+z*sn,wz=F.cz-x*sn+z*c;
+      if(f>.12&&f<.88)colBox(base.x+wx,base.z+wz,len/2,.05,th+am,area,k);if(f<.75)colBox(base.x+wx,base.z+wz,len/2,.05,th+am,area,k+1)}}
     guard(-hB,-hA,hB,-hA);guard(hB,-hA,hB,hA);guard(0,hA,hB,hA);guard(-hB,-hA,-hB,0);return}
   if(kind==='demi'){const wl=hB,L=A-wl,z0=hA,zl=hA-L;flight(hB/2,hB-.05,z0,zl,0,H/2,mk[0]);const pd=new THREE.Mesh(rbox(B,H/2,wl,.015,1),mk[0]);pd.position.set(0,H/4,zl-wl/2);gd.add(pd);
     /* 2e volée : revient vers l'avant */{const N=Math.round(n/2),run=L/N;for(let i=0;i<N;i++){const hh=H/2+(i+1)*H/2/N,zc=zl+(i+.5)*run;const q=new THREE.Mesh(rbox(hB-.05,hh,run+.01,.015,1),mk[0]);q.position.set(-hB/2,hh/2,zc);gd.add(q);FM(new THREE.BoxGeometry(hB,.04,run*.4),mk[1],gd,[-hB/2,hh+.01,zl+(i+.8)*run],null,0)}}
@@ -155,12 +158,25 @@ function heightAt(R,x,z,y){const lx=x-R.base.x,lz=z-R.base.z,H=R.H,sts=R.sts||(R
   if(!sts.some(Boolean)||Math.abs(lx)>=R.w/2||Math.abs(lz)>=R.d/2)return 0;let lv=Math.min(R.fl-1,Math.floor((y+H*.5)/H));
   while(lv>0&&sts[lv-1]&&stHole(sts[lv-1],lx,lz))lv--;return lv*H}
 /* v199 (AK3) : distance de Nova au BORD d'un objet (sa boîte), plus à son centre : un grand meuble (canapé d'angle) s'utilise de tous les côtés */
-function itDist(it,x,z){const c=it.col;if(c&&c.t==='b'){const dx=Math.max(0,Math.abs(x-c.x)-c.hx),dz=Math.max(0,Math.abs(z-c.z)-c.hz);const w=it.g.getWorldPosition(new V3());return Math.hypot(dx,dz)*.9+Math.hypot(w.x-x,w.z-z)*.1}const w=it.g.getWorldPosition(new V3());return Math.hypot(w.x-x,w.z-z)}
-function placeItem(R,id,x,z,r,lv,saveIt=true){const g=G(R.L[lv],[x,lv*R.H,z],[0,r*PI/2,0]);FURN[id][3](g);/* v199 (AK3) : la maison qui vient d'être construite n'a pas encore sa place dans le monde : sans ça, la boîte de collision des objets chargés tombait à côté (on les traversait) */R.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g);
-  let col=null;if(bb.max.y-lv*R.H>.15){col={t:'b',x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2,hx:(bb.max.x-bb.min.x)/2,hz:(bb.max.z-bb.min.z)/2,c:1,s:0,area:R.area,lv};COL.push(col)}
-  const it={id,x,z,r,lv,g,col};R.items.push(it);if(saveIt)persistRoom(R);return it}
+function itDist(it,x,z){const L=it.cols||(it.col?[it.col]:[]),w=it.g.getWorldPosition(new V3()),dc=Math.hypot(w.x-x,w.z-z);if(!L.length)return dc;let best=1e9;
+  L.forEach(o=>{if(o.t!=='b')return;const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;best=Math.min(best,Math.hypot(Math.max(0,Math.abs(lx)-o.hx),Math.max(0,Math.abs(lz)-o.hz)))});return best<1e8?best*.9+dc*.1:dc}
+/* v201 (AS12) : collisions qui suivent la VRAIE forme d'un objet (canapé d'angle en L, tables…) : on dessine son empreinte au sol (cases de 10 cm),
+   puis on la découpe en quelques rectangles tournés comme l'objet. Morceaux plus bas que 15 cm (tapis) ou plus hauts que 1,9 m (lustres) ignorés. */
+function furnCols(g,area,lv){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),m=new THREE.Matrix4(),bb=new THREE.Box3(),L=[];
+  g.traverse(o=>{if(!o.isMesh||o.userData.ol||!o.geometry||!o.visible)return;const ge=o.geometry;if(!ge.boundingBox)ge.computeBoundingBox();bb.copy(ge.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));
+    if(bb.max.y<.15||bb.min.y>1.9||!isFinite(bb.min.x))return;L.push([bb.min.x,bb.max.x,bb.min.z,bb.max.z])});
+  if(!L.length)return [];let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;L.forEach(r=>{X0=Math.min(X0,r[0]);X1=Math.max(X1,r[1]);Z0=Math.min(Z0,r[2]);Z1=Math.max(Z1,r[3])});
+  let rects=[[X0,X1,Z0,Z1]];for(const cs of [.1,.15,.25]){const nx=Math.max(1,Math.ceil((X1-X0)/cs-1e-6)),nz=Math.max(1,Math.ceil((Z1-Z0)/cs-1e-6));if(nx*nz>8000)continue;const gr=new Uint8Array(nx*nz);
+    L.forEach(([a0,a1,b0,b1])=>{const i0=clamp(Math.floor((a0-X0)/cs+.3),0,nx-1),i1=clamp(Math.ceil((a1-X0)/cs-.3)-1,i0,nx-1),j0=clamp(Math.floor((b0-Z0)/cs+.3),0,nz-1),j1=clamp(Math.ceil((b1-Z0)/cs-.3)-1,j0,nz-1);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)gr[j*nx+i]=1});
+    const R_=[];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(gr[j*nx+i]!==1)continue;let w=1;while(i+w<nx&&gr[j*nx+i+w]===1)w++;let h=1;grow:while(j+h<nz){for(let q=0;q<w;q++)if(gr[(j+h)*nx+i+q]!==1)break grow;h++}
+      for(let jj=j;jj<j+h;jj++)for(let q=0;q<w;q++)gr[jj*nx+i+q]=2;R_.push([X0+i*cs,Math.min(X1,X0+(i+w)*cs),Z0+j*cs,Math.min(Z1,Z0+(j+h)*cs)])}
+    rects=R_;if(R_.length<=8)break}
+  const e=g.matrixWorld.elements,ry=Math.atan2(e[8],e[10]),c=Math.cos(ry),sn=Math.sin(ry);
+  return rects.map(([a0,a1,b0,b1])=>{const v=new V3((a0+a1)/2,0,(b0+b1)/2).applyMatrix4(g.matrixWorld);return {t:'b',x:v.x,z:v.z,hx:Math.max(.04,(a1-a0)/2),hz:Math.max(.04,(b1-b0)/2),c,s:sn,area,lv}})}
+function itColsSet(it,area,lv){(it.cols||(it.col?[it.col]:[])).forEach(o=>{const k=COL.indexOf(o);if(k>=0)COL.splice(k,1)});it.cols=furnCols(it.g,area,lv);it.cols.forEach(o=>COL.push(o));it.col=it.cols[0]||null}
+function placeItem(R,id,x,z,r,lv,saveIt=true){const g=G(R.L[lv],[x,lv*R.H,z],[0,r*PI/2,0]);FURN[id][3](g);/* v199 (AK3) : la maison qui vient d'être construite n'a pas encore sa place dans le monde : sans ça, la boîte de collision des objets chargés tombait à côté (on les traversait) */R.g.updateMatrixWorld(true);const it={id,x,z,r,lv,g,col:null};itColsSet(it,R.area,lv);R.items.push(it);if(saveIt)persistRoom(R);return it}
 function persistRoom(R){const h=VILLAGE.houses.find(q=>q.room===R);/* AK : on garde les autres réglages de la maison (plan, portes fermées…) */const o=SV.houses[h.type]||(SV.houses[h.type]={});o.items=R.items.map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r,lv:i.lv},i.off?{off:1}:{},i.c!=null?{c:i.c}:{}));save()}
-function removeItem(R,it){it.g.parent.remove(it.g);if(it.col)COL.splice(COL.indexOf(it.col),1);R.items.splice(R.items.indexOf(it),1);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;persistRoom(R)}
+function removeItem(R,it){it.g.parent.remove(it.g);(it.cols||(it.col?[it.col]:[])).forEach(o=>{const k=COL.indexOf(o);if(k>=0)COL.splice(k,1)});R.items.splice(R.items.indexOf(it),1);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;persistRoom(R)}
 let inRoom=null,place=null;
 /* défaire l'intérieur d'une maison (refait à la prochaine entrée, ou tout de suite si on est dedans) : meubles d'un autre joueur qui ont changé */
 function hReset(h){const R=h.room;if(!R)return;const me=!!(inRoom&&inRoom.h===h),lp=pl.position.clone();if(me&&typeof cancelPlace==='function')cancelPlace();
