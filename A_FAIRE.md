@@ -15,13 +15,12 @@ Codes des listes : liste en cours **AX** ; la prochaine s’appellera **AY** (pu
 ## Liste AW (14 déc. soir) — AW1 validé le 14 déc.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV11, AV18, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 ; AV3, AV19 refaits v196 (réponses ❌) ; AV5, AV8 faits v196 (à valider).
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV11, AV18, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 ; AV3, AV19 refaits v196 (réponses ❌) ; AV5, AV8 faits v196 (à valider) ; AV10 fait v197 (à valider).
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
 - [ ] AV4 Le toit de la serre du potager libre est mal mis et mal fait.
 - [ ] AV6 Panneaux de direction (flèches) : tout recalculer et replacer (en ajouter, retirer les inutiles) pour toujours savoir où aller ; ajouter les boutiques, les Galeries… et renommer les Galeries « Centre commercial ».
-- [ ] AV10 Clic sur Nova en haut à gauche : seulement ce qui est porté ou déjà acheté (le reste dans les boutiques) ; garder ce qui change le physique.
 - [ ] AV12 Maisons à construire : palais petit, moyen et grand.
 - [ ] AV13 Piscine dans le jardin, où l'on nage et plonge.
 - [ ] AV14 Objets : catégorie « Jardin » avec des objets (à créer ou télécharger) ; acheter un carré de potager à poser dans le jardin.
@@ -57,10 +56,7 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 - [ ] AU5 À deux : quand on allume/éteint la lumière de la maison, les autres joueurs le voient.
 - [ ] AU15 Fusion : activer/désactiver chaque élément (oreilles, queue, nez, griffes…) selon le compagnon et la forme.
 
-### Bugs à plusieurs (champ « Autre chose », 14 déc.)
-- [ ] AU17 Les autres ne voient pas les bulles quand on pète.
-- [ ] AU18 Les autres ne voient pas la fourmi qu'on monte (montrer seulement les fourmis montées).
-- [ ] AU19 Les autres ne voient pas la barque.
+### Bugs à plusieurs (champ « Autre chose », 14 déc.) — AU17, AU18, AU19 faits v197 (à valider)
 - [ ] AU20 Dans les Galeries et les autres commerces, les joueurs ne se voient pas entre eux.
 - [ ] AU21 Autos tamponneuses, sur ordinateur, en conduite libre : les joueurs sont dans la même auto.
 - [ ] AU22 Autos tamponneuses : chacun sa couleur, et l'autre doit voir la bonne couleur.
@@ -121,3 +117,4 @@ Demandes :
 - 14 déc. — Page Vérifications : 12 points validés (AK6, AS4-8, AS10, AS11, AS13, AT1-3) ; AK3, AM3, AS9, AS12 à corriger ; beaucoup de demandes (liste AU).
 - 14 déc. — v186 (AU1) : licorne.js, getter `fly` du compagnon Alicorne : `aloftNow`→`flyCan`→`effOn`→`flyGear` relisait `pet.fly` → boucle sans fin ; garde `flyIn` (pendant la relecture, l'alicorne répond « oui »).
 - 14 déc. — Page Vérifications : nouvel onglet « 📋 Reste à faire » (dev/verifications.html : `#modes`, `#list2`, `renderT`, `save2`) ; 49 tâches à faire + 2 faites dans `taches` (codes AU2-AU27 pour ses nouvelles demandes, AS+/AO+/AN+/AJ+/AI+/AE+ pour les restes, C1-C4 cours, G1-G3 chantiers, H1 à faire par elle).
+- 14 déc. — v197 : nouveau fichier partage.js (après reseau2, en ligne) : bulles des copains (`bu`, AU17), barque (`lb`, AU19), fourmi montée (`an`, AU18) ; shop.js garde-robe ouverte depuis Nova/maison/armoire = seulement ce qu'on a (`WARDOWN`, `wardAll`, sauf adulte responsable, AV10).

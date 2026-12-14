@@ -43,4 +43,4 @@ function furnishDeco(R){const L0=R.L[0],B=R.base,col=(x,z,hx,hz)=>colBox(B.x+x,B
 {const fs=VILLAGE.shops.find(s=>s.kind==='deco');if(fs){CTXP.push(()=>{if(AREA!=='out'||FRIDE.on)return [];return Math.hypot(pl.position.x-fs.door.x,pl.position.z-fs.door.z)<2.6?[{label:'Entrer · Maison & Déco',fn:()=>enterShop(fs),prio:9}]:[]})}}
 /* ---------- in your own house: place objects / open your wardrobe ---------- */
 {const _uh=updateHouseBar;updateHouseBar=function(){_uh();const b=$('houseBar');if(inRoom&&!inRoom.h.shop&&ownsHouse(inRoom.h.type)){b.hidden=false;b.innerHTML=`<span><b>${esc(inRoom.h.name)}</b> · chez toi</span><button id="hbObj">Placer un objet</button><button id="hbWard" style="background:#ff6a9a">Ma penderie</button>`;
-  $('hbObj').onclick=()=>openSheet2();$('hbWard').onclick=()=>openSheet('tenues')}}}
+  $('hbObj').onclick=()=>openSheet2();$('hbWard').onclick=()=>openSheet('tenues',1)}}}

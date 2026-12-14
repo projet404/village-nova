@@ -87,7 +87,10 @@ const want=key=>{if(THUMB[key]==null&&!TQ.includes(key))TQ.push(key)};
 /* ---- wardrobe UI ---- */
 const TABS=[['perso','Personnage'],['tenues','Tenues'],['coiffures','Coiffures'],['acc','Accessoires'],['chaus','Chaussures'],['pet','Compagnon'],['yeux','Yeux']];let tab='tenues',pending=null;
 const hx=c=>'#'+new THREE.Color(c).getHexString();
-function card(kind,i,name,price,on,fx,key,wide){if(CHEAT())price=0;const own=price===0||owns(kind,kind==='e'?EYEC[i][0]:i);want(key);
+/* AV10 (v197) : hors des boutiques, la garde-robe ne montre que ce qu'on a (tenues, accessoires, chaussures, compagnons) ; le physique (peau, coiffure, yeux) reste ; l'adulte responsable voit tout (pour tester) */
+let WARDOWN=false;/* true = ouverte depuis Nova, le bouton maison ou une armoire (pas depuis une boutique) */
+function wardAll(){return CHEAT()||(typeof NET!=='undefined'&&NET&&NET.admin)||!WARDOWN||!['tenues','acc','chaus','pet'].includes(tab)}
+function card(kind,i,name,price,on,fx,key,wide){if(CHEAT())price=0;const own=price===0||owns(kind,kind==='e'?EYEC[i][0]:i);if(!own&&!on&&!wardAll())return '';want(key);
   const src=THUMB[key]?` src="${THUMB[key]}"`:'';const tag=own?(on?'<span class="tag on">Porté</span>':''):`<span class="tag">${price} pts</span>`;
   return `<button class="card${fx?' fx':''}${wide?' tall':''}${own?'':' locked'}" data-kind="${kind}" data-i="${i}" aria-pressed="${on}"><span class="ph"><img data-k="${key}" alt=""${src}${src?' class="ok"':''}></span><span class="nm">${esc(name)}</span>${tag}</button>`}
 const sw=(attr,list,cur)=>`<div class="sw">${list.map(([c,n])=>`<button data-${attr}="${c}" aria-label="${esc(n)}" aria-pressed="${c===cur}" style="background:${hx(c)}"></button>`).join('')}</div>`;
@@ -113,6 +116,7 @@ function renderBody(){let h='';
       h+=`<div class="evo">${[0,1,2].map(k=>{const key='p:'+i+':'+k;want(key);/* AG3 : chaque forme s'achète une fois pour ce compagnon (evolution.js) */const own=typeof pfOwn!=='function'||pfOwn(i,k)||CHEAT(),pr=own?'':`<em class="pf">${pfPrice(i,k)} pts</em>`;return `<button class="ev${k===pet.st?' on':''}${own?'':' locked'}" data-kind="f" data-i="${i*3+k}"><span class="ph"><img data-k="${key}" alt=""${THUMB[key]?` src="${THUMB[key]}" class="ok"`:''}></span><span>${esc(FORMS[i][k])}</span>${pr}</button>`}).join('<span class="arr">›</span>')}</div>`}
     h+='<h3>Compagnons</h3><div class="grid">'+PETS.map((p,i)=>card('p',i,p.n,PETP[i],i===cur,p.k==='glb'?p.fx:i>=5&&i!==5,'p:'+i+':0')).join('')+'</div><div class="petbar"><button class="alt" data-nopet="1">Aucun compagnon</button></div>'}
   else{h+='<h3>Couleur des yeux</h3><div class="grid">'+EYEC.map((e,i)=>card('e',i,e[1],EYEP[i],eye===e[0],0,'e:'+i)).join('')+'</div>'}
+  if(!wardAll())h='<p class="note">Ici, seulement ce que tu as déjà. Les autres articles sont en vente dans les boutiques (Boutique de mode, Salon de coiffure, Village des compagnons).</p>'+h.replace(/<h3>[^<]*<\/h3><div class="grid[^"]*"><\/div>/g,'');
   $('tabBody').innerHTML=h;renderBuy()}
 function priceOf(k,i){return k==='s'?(SHOES[i]?SHOES[i].p:0):k==='o'?OUTP[i]:k==='h'?HAIRP[i]:k==='a'?ACCP[i]:k==='p'?PETP[i]:EYEP[i]}
 function nameOf(k,i){return k==='s'?(SHOES[i]?SHOES[i].n:'Chaussures'):k==='o'?OUT[i].n:k==='h'?HAIRS[i].n:k==='a'?ACC[i].n:k==='p'?PETS[i].n:'Yeux '+EYEC[i][1]}
@@ -161,9 +165,9 @@ function hslLive(e,end){const r=e.target;if(!r||!r.dataset||!r.dataset.hsl)retur
   if(a==='oc'){applyOutfit(outfitIdx,c);if(!pending){SV.lo.oc=c;if(end)save()}}
   else if(a==='sk'){SV.lo.sk=c;skinSet(c);if(end){save();skinThumbs()}}}
 $('sheet').addEventListener('input',e=>hslLive(e,false));$('sheet').addEventListener('change',e=>hslLive(e,true));
-function openSheet(t){if(t){cancelPreview();tab=t}$('sheet').hidden=false;$('wardBtn').setAttribute('aria-expanded','true');renderTabs();renderBody()}
+function openSheet(t,mine){WARDOWN=!!mine;if(t){cancelPreview();tab=t}$('sheet').hidden=false;$('wardBtn').setAttribute('aria-expanded','true');renderTabs();renderBody()}
 function closeSheet(){cancelPreview();$('sheet').hidden=true;$('wardBtn').setAttribute('aria-expanded','false')}
-$('wardBtn').addEventListener('click',()=>$('sheet').hidden?openSheet():closeSheet());$('charName').addEventListener('click',()=>openSheet('perso'));$('closeSheet').addEventListener('click',closeSheet);
+$('wardBtn').addEventListener('click',()=>$('sheet').hidden?openSheet(null,1):closeSheet());$('charName').addEventListener('click',()=>openSheet('perso',1));$('closeSheet').addEventListener('click',closeSheet);
 /* warm the cache in the background: outfits first */
 setTimeout(()=>{OUT.forEach((o,i)=>want('o:'+i))},1500);
 
