@@ -9,23 +9,24 @@ const LOTOPT={size:[['Petite',8,6,250],['Moyenne',10,7,500],['Grande',12,8,1100]
  rc:[0x7a3a2a,0x3a4a6a,0x4a7a4a,0x5a5a6a,0xb8642a],dc:[0x6b4a34,0xd23b4b,0x3a6ad8,0x2f9a5a,0xffd23a],shut:[null,0x2f7a5a,0x3a5a9a,0xd23b4b,0xffffff],
  fence:[['Haie','haie',0],['Clôture blanche','blanche',40]],tree:60,swing:80,bench:30};
 /* lot classes: P = petit (15×14), M = moyen (22×20), G = grand (28×24) */
-const LOTCL={P:{n:'Petit terrain',maxS:2,maxF:1,maxR:2,price:150},M:{n:'Terrain moyen',maxS:3,maxF:2,maxR:3,price:300},G:{n:'Grand terrain',maxS:4,maxF:2,maxR:3,price:500}};
+const LOTCL={P:{n:'Petit terrain',maxS:2,maxF:1,maxR:2,price:150},M:{n:'Terrain moyen',maxS:3,maxF:2,maxR:3,price:300},G:{n:'Grand terrain',maxS:4,maxF:2,maxR:3,price:500},/* v207 (AV15) */T:{n:'Très grand terrain',maxS:4,maxF:2,maxR:3,price:900}};
 const lotCl=L=>LOTCL[L.sz||'P'];
 const LOTDEF={size:1,fl:0,rooms:1,wc:0,wt:0,roof:0,rc:0,dc:1,shut:1,fence:0,tree:1,swing:0,bench:1};
 const lotFlCost=c=>Math.round(LOTOPT.size[c.size][3]*LOTOPT.fl[c.fl][2]);
 function lotCost(c){const O=LOTOPT;return O.size[c.size][3]+lotFlCost(c)+O.rooms[c.rooms][2]+O.wt[c.wt][2]+O.roof[c.roof][2]+O.fence[c.fence][2]+(c.tree?O.tree:0)+(c.swing?O.swing:0)+(c.bench?O.bench:0)}
-occ(-196,-64,-133,64);occ(-133,28,-96,36);occ(-196,64,-133,122);occ(-196,-132,-133,-64);
+/* v207 (AV15) : très grands terrains aux deux bouts de l'allée */occ(-199,121,-121,199);occ(-199,-199,-104,-131);occ(-196,-64,-133,64);occ(-133,28,-96,36);occ(-196,64,-133,122);occ(-196,-132,-133,-64);
 /* ---------- the district: street, lamps, connection to the town across the rails ---------- */
 {const g=G(S),cob=tm(0xf2e6cc,'cobble');
  const strip=(x0,z0,x1,z1,w)=>{const L_=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.PlaneGeometry(w,L_).rotateX(-PI/2),cob);wuv(m.geometry,.45);m.position.set((x0+x1)/2,.017,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0);m.receiveShadow=true;g.add(m)};
- strip(LOTS.street,-130,LOTS.street,120,6);strip(-165,32,-96,32,4);strip(-96,32,-70,18,4);strip(-70,18,-64,4,4);
+ strip(LOTS.street,-197,LOTS.street,197,6);/* v207 (AV15) : l'allée va jusqu'aux très grands terrains */strip(-165,32,-96,32,4);strip(-96,32,-70,18,4);strip(-70,18,-64,4,4);
  const lamp=(x,z)=>{const l=G(g,[x,0,z]);FM(CYL(.06,.09,3.2,8),PLAIN(0x2a2733),l,[0,1.6,0],null,.004);FM(rbox(.34,.4,.34,.05,1),PLAIN(0x2a2733),l,[0,3.35,0],null,.004);const gl=new THREE.Mesh(new THREE.BoxGeometry(.24,.3,.24),LIT(0xffe6a0));gl.position.y=3.35;l.add(gl);colCirc(x,z,.1)};
  for(let z=-126;z<=116;z+=18){lamp(LOTS.street+3.4,z+9);lamp(LOTS.street-3.4,z)}
- /* signposts at the start of the new sections */[[66,'Terrains moyens ↑'],[-66,'Grands terrains ↓']].forEach(([z,t])=>{const sg=G(g,[LOTS.street+3.6,0,z],[0,-PI/2,0]);FM(CYL(.06,.07,2.2,8),WOOD(0x6b4a34),sg,[0,1.1,0],null,.003);[-1,1].forEach(k=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.42),new THREE.MeshBasicMaterial({map:signTex(t,'#c8843a','#fff6ea',512,96)}));m.position.set(0,2,k*.03);if(k<0)m.rotation.y=PI;sg.add(m)});colCirc(LOTS.street+3.6,z,.1)})
+ /* v207 (AV15) : lampadaires entre les très grands terrains (jamais devant une entrée) */[160,-165].forEach(z=>{lamp(LOTS.street+3.4,z);lamp(LOTS.street-3.4,z)});
+ /* signposts at the start of the new sections */[[66,'Terrains moyens ↑'],[-66,'Grands terrains ↓'],[120,'Très grands terrains ↑'],[-130,'Très grands terrains ↓']].forEach(([z,t])=>{const sg=G(g,[LOTS.street+3.6,0,z],[0,-PI/2,0]);FM(CYL(.06,.07,2.2,8),WOOD(0x6b4a34),sg,[0,1.1,0],null,.003);[-1,1].forEach(k=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.42),new THREE.MeshBasicMaterial({map:signTex(t,'#c8843a','#fff6ea',512,96)}));m.position.set(0,2,k*.03);if(k<0)m.rotation.y=PI;sg.add(m)});colCirc(LOTS.street+3.6,z,.1)})
  /* welcome arch */{const a=G(g,[LOTS.street+2,0,32],[0,PI/2,0]);[-2.4,2.4].forEach(x=>{W(.25,3.6,.25,WOOD(0x6b4a34),a,x,1.8,0,0,true);});W(5.2,.6,.2,WOOD(0x8a5a3a),a,0,3.6,0,0,true);
    [-1,1].forEach(k=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.5),new THREE.MeshBasicMaterial({map:signTex('Quartier des Bâtisseurs','#c8843a','#fff6ea',768,80)}));m.position.set(0,3.6,k*.11);m.rotation.y=k>0?0:PI;a.add(m)});colCirc(LOTS.street+2,32-2.4,.15);colCirc(LOTS.street+2,32+2.4,.15)}}
 /* ---------- the 10 lots ---------- */
-function mkLot(z,side,sz){const i=LOTS.list.length,dims={P:[15,14],M:[22,20],G:[28,24]}[sz],lw=dims[0],ld=dims[1],cx=LOTS.street+side*(6+ld/2),ry=side>0?-PI/2:PI/2;
+function mkLot(z,side,sz,dm){const i=LOTS.list.length,dims=dm||{P:[15,14],M:[22,20],G:[28,24]}[sz],lw=dims[0],ld=dims[1],cx=LOTS.street+side*(6+ld/2),ry=side>0?-PI/2:PI/2;
   const P=G(S,[cx,0,z],[0,ry,0]);P.updateMatrixWorld(true);lotFrame(P,lw,ld,{});const L={i,P,cx,cz:z,ry,lw,ld,type:'lot'+i,house:null,deco:null,cols:[]};
   const sg=G(P,[-lw/2+1.2,0,ld/2-.6]);BX(.08,1.3,.08,0x6b4a34,sg,0,.65,0,0,false);L.sign=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.5),new THREE.MeshBasicMaterial({map:signTex('Terrain à bâtir n°'+(i+1),'#fff6ea','#c8843a')}));L.sign.position.set(0,1.45,.05);sg.add(L.sign);
   L.sz=sz;L.price=LOTCL[sz].price;L.W2=(lx,lz)=>P.localToWorld(new V3(lx,0,lz));const sw=L.W2(-lw/2+1.2,ld/2-.6);L.signW=sw;colCirc(sw.x,sw.z,.1);
@@ -35,6 +36,11 @@ function mkLot(z,side,sz){const i=LOTS.list.length,dims={P:[15,14],M:[22,20],G:[
 [-48,-24,0,24,48].forEach(z=>[1,-1].forEach(side=>mkLot(z,side,'P')));
 [82,106].forEach(z=>[1,-1].forEach(side=>mkLot(z,side,'M')));
 [-84,-114].forEach(z=>[1,-1].forEach(side=>mkLot(z,side,'G')));
+/* v207 (AV15) : 8 très grands terrains (n° 19 à 26), 2 de chaque côté à chaque bout de l'allée. Côté est : deux fois un grand terrain ;
+   côté ouest : le bord du monde (x -200) limite la profondeur à 28 m. */
+[141,179].forEach(z=>{mkLot(z,1,'T',[36,36]);mkLot(z,-1,'T',[36,28])});
+[-149,-182].forEach(z=>{mkLot(z,1,'T',[31,43]);mkLot(z,-1,'T',[31,28])});
+/* v207 (AV15) : nom du lieu en haut à gauche sur les très grands terrains */if(typeof ZONEX!=='undefined')ZONEX.push((x,z)=>x>-200&&((x<-121&&z>=121)||(x<-104&&z<=-131))?'Quartier des Bâtisseurs':null);
 /* terrains partagés entre joueurs (reseau.js remplit LREM depuis Firebase monde/maisons/t<numéro> = {u,n,cfg}) :
    le terrain d'un autre joueur montre sa maison chez tout le monde et ne peut pas être acheté */
 const LREM={};

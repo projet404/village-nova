@@ -21,7 +21,7 @@ Codes des listes : liste en cours **AZ** ; la prochaine s’appellera **BA** (pu
 ## Liste AW (14 déc. soir) — AW1 validé le 14 déc.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 (à valider) ; AV4 validé le 14 déc.
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 (à valider) ; AV4 validé le 14 déc. ; AV15 fait v207 (à valider).
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
@@ -29,7 +29,6 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 - [ ] AV12 Maisons à construire : palais petit, moyen et grand.
 - [ ] AV13 Piscine dans le jardin, où l'on nage et plonge.
 - [ ] AV14 Objets : catégorie « Jardin » avec des objets (à créer ou télécharger) ; acheter un carré de potager à poser dans le jardin.
-- [ ] AV15 Quartier des Bâtisseurs : 4 terrains de chaque côté au bout de l'allée (8 en tout), deux fois plus grands que les grands terrains.
 - [ ] AV22 Maisons à construire : cabane perchée dans un arbre (plusieurs étages possibles).
 - [ ] AV24 Maisons à construire : tous les types de maisons qui existent dans le jeu.
 - [ ] AV25 Maisons à construire : 3 étages possibles sur les petites et moyennes ; plus de textures de murs, colonnes, véranda, piscine… ; retirer l'option clôture blanche (déjà une à l'achat du terrain).

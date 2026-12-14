@@ -102,7 +102,7 @@ function drawPlan(){const cv=$('planCv'),N=cv.width;if(!PV.base){PV.base=documen
   x.strokeStyle='#9a7a5a';x.lineWidth=.8*k;x.strokeRect(X(PEN.x1),Y(PEN.z1),(PEN.x1-PEN.x0)*k,(PEN.z1-PEN.z0)*k);x.fillStyle='#d8a078';x.fillRect(X(-69.1),Y(-58),5.4*k,12*k);
   /* accro */
   x.fillStyle='#2f9a5a';PLAT.forEach(p=>{x.beginPath();x.arc(X(p.x),Y(p.z),1.4*k,0,7);x.fill()});
-  /* Quartier des Bâtisseurs */if(typeof LOTS!=='undefined'){road(-165,-130,-165,120,6,'#f2e6cc');road(-165,32,-96,32,4,'#f2e6cc');road(-96,32,-64,4,4,'#f2e6cc');LOTS.list.forEach(L=>{x.save();x.translate(X(L.cx),Y(L.cz));x.fillStyle=SV.lots[L.i]?(SV.lots[L.i].cfg?'#ffd23a':'#d8f0b0'):'#b6dc98';x.fillRect(-L.ld/2*k,-L.lw/2*k,L.ld*k,L.lw*k);x.restore()})}
+  /* Quartier des Bâtisseurs */if(typeof LOTS!=='undefined'){road(-165,-197,-165,197,6,'#f2e6cc');road(-165,32,-96,32,4,'#f2e6cc');road(-96,32,-64,4,4,'#f2e6cc');LOTS.list.forEach(L=>{x.save();x.translate(X(L.cx),Y(L.cz));x.fillStyle=SV.lots[L.i]?(SV.lots[L.i].cfg?'#ffd23a':'#d8f0b0'):'#b6dc98';x.fillRect(-L.ld/2*k,-L.lw/2*k,L.ld*k,L.lw*k);x.restore()})}
   /* houses for sale / owned */
   VILLAGE.houses.forEach(h=>{const own=ownsHouse(h.type);x.fillStyle=own?'#ffd23a':'#ffffff';x.strokeStyle='#1f1a2b';x.lineWidth=.5*k;x.beginPath();x.arc(X(h.door.x),Y(h.door.z),1.3*k,0,7);x.fill();x.stroke()});
   /* destinations */
