@@ -247,13 +247,15 @@ VILLAGE.anim.push(t=>{const I=DG.me;const dt=clamp(t-(DG.t||t),0,.05);DG.t=t;
   if(DGR.on&&pl.position.y<groundNow+.5){const k=I.Ls>4?.7:.45;pl.position.x+=vel.x*dt*k;pl.position.z+=vel.z*dt*k;if(typeof collide==='function')collide(pl.position,.28,'out')}
   /* v189 : monté, la tête et la queue ne rentrent plus dans les bâtiments (avant : seule Nova s'arrêtait) */
   /* v193 : vraie place de la tête (os de la bouche, mesurée à chaque image) + plusieurs points du cou ; on ne peut plus tourner la tête dans un mur */
-  if(DGR.on&&typeof collide==='function'&&pl.position.y<groundNow+3.5){
+  /* v194 : aussi en vol : chaque point est testé à la place de Nova (même règle de hauteur qu'elle : on passe au-dessus de ce qui est plus bas que le dragon) */
+  const probe=(x,z,r)=>{const sx=pl.position.x,sz=pl.position.z;pl.position.x=x;pl.position.z=z;collide(pl.position,r,'out');const d=[pl.position.x-x,pl.position.z-z];pl.position.x=sx;pl.position.z=sz;return d};
+  if(DGR.on&&typeof collide==='function'){
     const hm=dgMouth(I,new V3()),fx0=Math.sin(I.yaw),fz0=Math.cos(I.yaw),hd=Math.max(I.Ls*.45-I.seat.z,(hm.x-pl.position.x)*fx0+(hm.z-pl.position.z)*fz0+.25),tl=-(I.Ls*.3+I.seat.z),hr=clamp(I.Ws*.12,.4,.8);
     const pts=[[hd,hr],[hd*.75,hr],[hd*.5,hr],[hd*.25,.4],[tl,.4]].filter(([d])=>Math.abs(d)>=.3);
-    const pen=a=>{let n=0;const fx=Math.sin(a),fz=Math.cos(a);for(const [d,r] of pts){if(d<0)continue;const q=new V3(pl.position.x+fx*d,pl.position.y,pl.position.z+fz*d),x0=q.x,z0=q.z;collide(q,r,'out');n+=Math.hypot(q.x-x0,q.z-z0)}return n};
+    const pen=a=>{let n=0;const fx=Math.sin(a),fz=Math.cos(a);for(const [d,r] of pts){if(d<0)continue;const q=probe(pl.position.x+fx*d,pl.position.z+fz*d,r);n+=Math.hypot(q[0],q[1])}return n};
     if(I.yOk!=null&&Math.abs(Math.atan2(Math.sin(yaw-I.yOk),Math.cos(yaw-I.yOk)))>1e-4&&pen(yaw)>pen(I.yOk)+.02)yaw=I.yOk;
     const fx=Math.sin(yaw),fz=Math.cos(yaw);
-    for(let k=0;k<2;k++)pts.forEach(([d,r])=>{const q=new V3(pl.position.x+fx*d,pl.position.y,pl.position.z+fz*d),x0=q.x,z0=q.z;collide(q,r,'out');pl.position.x+=q.x-x0;pl.position.z+=q.z-z0});
+    for(let k=0;k<2;k++)pts.forEach(([d,r])=>{const q=probe(pl.position.x+fx*d,pl.position.z+fz*d,r);pl.position.x+=q[0];pl.position.z+=q[1]});
     I.yOk=yaw}else I.yOk=null
   dgStep(I,{pos:pl.position,yaw,ride:DGR.on,dt,t})});
 

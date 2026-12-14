@@ -272,3 +272,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — AU16 validé. v191 : AV1b (en ligne : assise en marchant, place du dragon ; ailes du grand dragon à l'arrêt) et AU12b (pieds de la danse scuba) : à revalider.
 - 14 déc. — v192 : AV1c (montée sans fin sur le grand dragon, ailes en vol immobile, morsure du T-rex visée, bouton Descendre après être descendue) : à valider.
 - 14 déc. — validés : AU12b, AV1b, AV1c. v193 : AV1d (tête du dragon monté contre les murs, chevilles du T-rex) : à valider.
+- 14 déc. — v194 : AV1d, la tête du dragon monté s'arrête aussi aux murs en vol : à valider.

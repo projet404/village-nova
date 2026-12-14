@@ -14,7 +14,7 @@ Codes des listes : liste en cours **AW** ; la prochaine s’appellera **AX** (pu
 - [ ] AW1 Afficher la version en cours dans En ligne → Mon compte.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c validés le 14 déc. ; v193 (tête du dragon monté qui traversait les murs, chevilles du T-rex) : à valider (AV1d).
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c validés le 14 déc. ; v193 (tête du dragon monté qui traversait les murs, chevilles du T-rex), v194 (tête aussi en vol) : à valider (AV1d).
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
