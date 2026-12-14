@@ -15,8 +15,8 @@ SV.bagCap=SV.bagCap||5;const BAGUP={5:[10,150],10:[15,400],15:[20,900]};
 function bagAdd(n,k=1){const room=SV.bagCap-bagCount(),add=Math.max(0,Math.min(k,room));if(add>0){SV.bag[n]=(SV.bag[n]||0)+add;save();bagBadge()}
   if(add<k)setTimeout(()=>toast(`Ton sac est plein (${SV.bagCap} places) ! Vends, mange ou donne, ou achète un sac plus grand.`),700);return add}
 function bagTake(n){if(!(SV.bag[n]>0))return false;SV.bag[n]--;if(!SV.bag[n])delete SV.bag[n];save();bagBadge();return true}
-const bagCount=()=>{let n=Object.values(SV.bag).reduce((a,b)=>a+b,0)+Object.values(SV.inv||{}).reduce((a,b)=>a+Math.max(0,b||0),0);/* récoltes + meubles */
-  /* AK : ce qui revient d'une maison vendue ne prend pas de place (SV.bagF / SV.invF) */const F=SV.bagF||{},I=SV.invF||{};for(const k in F)n-=Math.min(F[k],SV.bag[k]||0);for(const k in I)n-=Math.min(I[k],Math.max(0,(SV.inv||{})[k]||0));return n};
+const bagCount=()=>{let n=Object.values(SV.bag).reduce((a,b)=>a+b,0);/* v196 (AU14) : les meubles (SV.inv) ne prennent jamais de place dans le sac */
+  /* AK : ce qui revient d'une maison vendue ne prend pas de place (SV.bagF / SV.invF) */const F=SV.bagF||{},I=SV.invF||{};for(const k in F)n-=Math.min(F[k],SV.bag[k]||0);return n};
 /* orchard and garden now fill the bag */
 /* ---------- UI: bag button + dialog box ---------- */
 {const b=document.createElement('button');b.className='pill';b.id='bagBtn';b.innerHTML='Sac<span class="tb" id="bagN" hidden></span>';$('taskBtn').after(b);

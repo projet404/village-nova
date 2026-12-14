@@ -274,3 +274,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 14 déc. — validés : AU12b, AV1b, AV1c. v193 : AV1d (tête du dragon monté contre les murs, chevilles du T-rex) : à valider.
 - 14 déc. — v194 : AV1d, la tête du dragon monté s'arrête aussi aux murs en vol : à valider.
 - 14 déc. — validé : AV1d. v195 : AW1 version dans Mon compte ; AV23 page qui se fermait (fuites de mémoire + boîte noire) ; AV3 « brûlé les fesses » sur les cheminées ; AV11 haies du palais survolables ; AV17 réponse sur les limites de Firebase ; AV18 vendre depuis « Modifier ma maison » ; AV19 bouton 🏠 et zoom en paysage ; AV20 fumée d'une maison vendue.
+- 14 déc. — AV3 (cheminée qui brûle, refait), AV19 (bouton 🏠 à gauche d'Actions, refait), AX1 (bouton « Descendre » qui restait), AX2 (plus de couleur sur les compagnons spéciaux), AU14 (meubles sans place dans le sac), AV5 (lampadaires devant les entrées), AV8 (2 maisons/terrains au plus) : v196.

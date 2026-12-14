@@ -234,7 +234,7 @@ function pose(t,dt,air){
 /* ---- start ---- */
 applyOutfit(0);applyHair(0);face('normal');buildPet(0,0);
 let last=performance.now()/1000,uiKey='',ctxKey='',ctxFns=[];
-['ctxA','ctxB'].forEach((id,i)=>$(id).addEventListener('click',()=>{const f=ctxFns[i];ctxKey='';if(f)f()}));
+['ctxA','ctxB'].forEach((id,i)=>$(id).addEventListener('click',()=>{const f=ctxFns[i];ctxKey='\u0001';/* v196 (AX1) : forcer la mise à jour, même si plus aucune action (le bouton restait affiché) */if(f)f()}));
 function gameEnd(title,sub,again){$('geT').textContent=title;$('geS').textContent=sub;$('gameEnd').hidden=false;$('geA').onclick=()=>{$('gameEnd').hidden=true;again()};$('geQ').onclick=()=>{$('gameEnd').hidden=true}}
 /* O6/O12 : bâtiments où la caméra reste dedans quand on y est (écurie, étable) : {x0,x1,z0,z1} */const CAMBOX=[];
 function camBoxClamp(){if(inRoom)return;const q=pl.position;for(const b of CAMBOX){if(q.x<b.x0||q.x>b.x1||q.z<b.z0||q.z>b.z1||q.y>(b.h||3.4))continue;/* AD7 : en vol au-dessus, caméra libre */const m=.4,dx=C.position.x-camT.x,dz=C.position.z-camT.z;let t=1;

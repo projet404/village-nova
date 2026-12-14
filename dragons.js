@@ -111,7 +111,7 @@ function dgPlay(I,k,fade){const cl=I.def.cl;if(!cl||!I.mixer)return;const nm=cl[
 /* tourner un os autour d'un axe du monde (après l'animation) : marche des pattes, battements d'ailes */
 function dgTurn(b,ax,ang){if(!b.parent)return;_dgM.extractRotation(b.parent.matrixWorld);_dgQ.setFromRotationMatrix(_dgM).invert();_dgA.copy(ax).applyQuaternion(_dgQ).normalize();
   _dgQ2.setFromAxisAngle(_dgA,ang);b.quaternion.premultiply(_dgQ2)}
-function dgTint(I,hex){I.tint=hex==null||hex<0?null:hex;const t=I.tint==null?null:new THREE.Color(I.tint);
+function dgTint(I,hex){hex=null;/* v196 (AX2) : plus de changement de couleur (ça effaçait les textures) : toujours les couleurs d'origine */I.tint=null;const t=I.tint==null?null:new THREE.Color(I.tint);
   I.mats.forEach(o=>{if(o.c0){o.m.color.copy(o.c0);if(t)o.m.color.multiply(t)}if(o.e0&&o.m.emissive){o.m.emissive.copy(o.e0);if(t)o.m.emissive.multiply(t)}})}
 function dgMotif(I,k){const def=I.def;if(!def.mot)return;I.mot=k|0;const tx=I.mot>0?dgTex(def.mot[I.mot-1]):null;
   I.mats.forEach(o=>{if(!o.map0||!/Dragon_Shader/.test(o.m.name))return;const t=tx||o.map0;o.m.map=t;if(o.m.emissiveMap)o.m.emissiveMap=t;o.m.needsUpdate=true})}
@@ -321,7 +321,7 @@ function dgMenu(){const I=DG.me;if(!I){toast('Aucun compagnon spécial sorti.');
   if(d.k==='bebe')h+='<button data-a="joy">😊 Joie</button><button data-a="sad">😢 Triste</button>';
   if(d.k==='trex')h+='<button data-a="bite">🦷 Mordre</button>';
   if(d.ride)h+=DGR.on?'<button data-a="off">⬇️ Descendre</button>':'<button data-a="on">🐉 Monter dessus</button>';
-  h+='<button data-a="col">🎨 Couleur</button>';if(I.tint!=null)h+='<button data-a="col0">Couleur d’origine</button>';
+  /* v196 (AX2) : bouton Couleur retiré */
   if(d.mot)h+=d.motN.map((n,i)=>`<button data-a="mot" data-v="${i}" aria-pressed="${(I.mot|0)===i}">Motif ${n}</button>`).join('');
   h+='<button class="red" data-a="away">Ranger</button></div><p style="font-size:12px;color:#6a6480;margin-top:10px">Modèle 3D : '+esc(DGCRED[d.k]||'')+' (CC BY 4.0, Sketchfab).</p>';
   m2Open('Compagnon spécial',h,(ds)=>{const a=ds.a;

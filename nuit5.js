@@ -55,9 +55,9 @@ addEventListener('load',()=>{setTimeout(()=>{try{chunkInstances()}catch(e){conso
   if(Math.random()<.5)PN.emit(c.w.x+rnd(-.1,.1),c.w.y,c.w.z+rnd(-.1,.1),rnd(-.05,.15),rnd(.4,.7),rnd(-.05,.05),{c:0xe8e6f0,s:.35,life:3.2,gr:2.2,sw:.2})}})}
 /* v195 (AV20, AV3) : une cheminée fume tant que sa maison est dans la scène ; se poser sur une cheminée qui fume = « Tu t'es brûlé les fesses ! » et -5 points */
 function chimOn(c){let o=c.g;while(o.parent)o=o.parent;return o===S}
-{let bt=-9,ck=0;VILLAGE.anim.push(t=>{if(t-ck<.1||!VILLAGE.chims||AREA!=='out'||RIDE.on)return;ck=t;const P=pl.position;if(P.y<groundNow+2.5||t-bt<4)return;
-  for(const c of VILLAGE.chims){if(!c.w||Math.abs(c.w.x-P.x)>.85||Math.abs(c.w.z-P.z)>.85)continue;const dy=P.y-c.w.y;if(dy<-1.6||dy>.9)continue;
-    bt=t;addPts(-5);vy=Math.max(vy||0,6);try{BRU.play('sizzle');BRU.play('boing')}catch(e){}PA.burst(P.x,P.y+.3,P.z,24,1.4,{c:()=>Math.random()<.5?0xff7a2a:0x6a6470});
+{let bt=-9,ck=0;VILLAGE.anim.push(t=>{if(t-ck<.1||!VILLAGE.chims||AREA!=='out'||RIDE.on)return;ck=t;const P=pl.position;if(t-bt<4)return;/* v196 (AV3) : posée sur un toit, groundNow = le toit : ne plus exiger d'être loin au-dessus du « sol » */
+  for(const c of VILLAGE.chims){if(!c.w||Math.abs(c.w.x-P.x)>1.1||Math.abs(c.w.z-P.z)>1.1)continue;const dy=P.y-c.w.y;if(dy<-2.4||dy>.9)continue;if(!(P.y>groundNow-.3&&vy<=.5)&&dy<-.4)continue;/* v196 (AV3) : posée sur le toit à côté de la cheminée, ou dans la fumée */
+    bt=t;addPts(-5);vy=Math.max(vy||0,6);if(typeof FLY!=='undefined'&&FLY.h!=null)FLY.h=P.y+3;jumped=true;try{BRU.play('sizzle');BRU.play('boing')}catch(e){}PA.burst(P.x,P.y+.3,P.z,24,1.4,{c:()=>Math.random()<.5?0xff7a2a:0x6a6470});
     const msg='<p style="font-size:40px;text-align:center;margin:4px 0">🔥🍑</p><p style="text-align:center"><b>Aïe ! Tu t’es brûlé les fesses !</b><br>Une cheminée qui fume, c’est chaud. <b>−5 points</b>.</p>';
     if(typeof m2Open==='function')m2Open('Tu t’es brûlé les fesses !',msg);else toast('🔥 Aïe ! Tu t’es brûlé les fesses ! −5 points');break}})}
 /* ===== performances (téléphones) : les grands maillages fusionnés couvraient tout le village (rayon ~200 m) et étaient

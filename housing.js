@@ -220,7 +220,7 @@ $('tabs2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('sheet2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k2){sel2={k:d.k2,i:+d.i}}
   else if(d.buy2&&sel2){if(sel2.k==='H'){const q=VILLAGE.houses[sel2.i];buyHouse(q)}
-    else{const f=FURN[sel2.i];if(SV.pts<f[2])return;if(typeof bagCount==='function'&&bagCount()>=SV.bagCap){toast('Ton sac est plein ('+SV.bagCap+' places) : place un meuble, range dans une malle ou achète un plus grand sac.');return}SV.pts-=f[2];SV.inv[sel2.i]=(SV.inv[sel2.i]||0)+1;save();showPts();toast(`${f[0]} ajouté à ton stock`)}}
+    else{const f=FURN[sel2.i];if(SV.pts<f[2])return;SV.pts-=f[2];/* v196 (AU14) : meubles sans place dans le sac */SV.inv[sel2.i]=(SV.inv[sel2.i]||0)+1;save();showPts();toast(`${f[0]} ajouté à ton stock`)}}
   else if(d.place&&sel2){startPlace(sel2.i);return}
   else if(d.go&&sel2){const q=VILLAGE.houses[sel2.i];closeSheet2();if(inRoom)exitHouse();pl.position.set(q.door.x,0,q.door.z);yaw=q.doorRot+PI;cy=q.doorRot;camT.copy(pl.position);return}
   else return;renderBody2()});

@@ -31,6 +31,6 @@ function renderChest(){const t=inRoom.h.type,c=chestOf(t),n=inRoom.room.items.fi
 $('chestBox').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b||!inRoom)return;const c=chestOf(inRoom.h.type),k=b.dataset.k,ty=b.dataset.t,n=inRoom.room.items.filter(i=>i.id===MALLE).length;
   const from=b.dataset.w==='b'?(ty==='bag'?SV.bag:SV.inv):(c[ty]),to=b.dataset.w==='b'?c[ty]:(ty==='bag'?SV.bag:SV.inv);
   if(b.dataset.w==='b'&&chestCount(c)>=CHESTCAP*Math.max(1,n)){toast('La malle est pleine : ajoute une autre malle dans ta maison.');return}
-  if(b.dataset.w==='c'&&bagCount()>=SV.bagCap){toast('Ton sac est plein !');return}
+  if(b.dataset.w==='c'&&ty==='bag'&&bagCount()>=SV.bagCap){toast('Ton sac est plein !');return}/* v196 (AU14) : un meuble repris de la malle ne prend pas de place */
   if(!(from[k]>0))return;from[k]--;if(!from[k])delete from[k];to[k]=(to[k]||0)+1;save();bagBadge();renderChest()});
 CTXP.push(()=>{if(!inRoom||!ownsHouse(inRoom.h.type)||place)return [];const v=new V3();for(const it of inRoom.room.items){if(it.id!==MALLE)continue;it.g.getWorldPosition(v);if(Math.hypot(v.x-pl.position.x,v.z-pl.position.z)<1.6)return [{label:'Ouvrir la malle',prio:9,fn:()=>{$('chestBox').hidden=false;renderChest()}}]}return []});

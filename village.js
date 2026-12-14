@@ -210,7 +210,7 @@ Object.keys(ST).forEach(k=>{const [ux,uz]=ST[k].u,L0=12.4,L1=STREET_END,len=L1-L
     const cb=new THREE.Mesh(new THREE.BoxGeometry(ax?len:.14,.14,ax?.14:len),vm(0xd2cabe));cb.position.set(cx+(ax?0:s*SW_),.07,cz+(ax?s*SW_:0));S.add(cb)});
   occ(cx-(ax?len/2:SW_+1.2),cz-(ax?SW_+1.2:len/2),cx+(ax?len/2:SW_+1.2),cz+(ax?SW_+1.2:len/2));
   /* lamps */
-  for(let d=16;d<L1;d+=11)[-1,1].forEach(s=>{if(k==='E'&&s===1&&d===27)return;const px=ux*d+(ax?0:s*(SW_+.75)),pz=uz*d+(ax?s*(SW_+.75):0);lampPost(px,pz)});
+  for(let d=16;d<L1;d+=11)[-1,1].forEach(s=>{if(k==='E'&&s===1&&d===27)return;const px=ux*d+(ax?0:s*(SW_+.75)),pz=uz*d+(ax?s*(SW_+.75):0);(VILLAGE.lampQ||(VILLAGE.lampQ=[])).push([px,pz,ux,uz])});/* v196 (AV5) : posés plus bas, une fois les terrains connus */
   /* bunting near the plaza */
   const bp=[ux*15,uz*15];const pts=[];for(let i=0;i<=12;i++){const t=i/12,o=-SW_-.6+t*(2*SW_+1.2);pts.push(new V3(bp[0]+(ax?0:o),4.2-Math.sin(t*PI)*.6,bp[1]+(ax?o:0)))}
   const cv=new THREE.CatmullRomCurve3(pts);S.add(new THREE.Mesh(new THREE.TubeGeometry(cv,24,.012,4),vm(0x3a3046)));
@@ -286,6 +286,9 @@ homeLot('S',23,-1,'cabane',{hedge:true});homeLot('S',35,-1,'maison',{c:0xe9b8a8}
   [-1,1].forEach(s=>{colBox(s*8.5,-66,5.3,.4);COL[COL.length-1].ht=1.2/* v195 (AV11) : hauteur des haies connue : on les survole */});const h={type:'palace',P,ry:0,door:new V3(0,0,-78.2),doorRot:0,price:SALE.palace,name:HNAME.palace,id:VILLAGE.houses.length};
   const sg=G(S,[3,0,-74.5]);BX(.08,1.2,.08,0x6b4a34,sg,0,.6,0,0,false);h.sign=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.42),new THREE.MeshBasicMaterial({map:signTex(`À vendre · ${h.price} pts`,'#fff6ea','#e2384a')}));h.sign.position.set(0,1.35,.05);sg.add(h.sign);VILLAGE.houses.push(h);
   occ(-18,-98,18,-62)}
+/* v196 (AV5) : lampadaires des 4 rues posés après les terrains : jamais devant l'entrée d'un terrain (maison, mairie, potager, école…) ; sinon décalés le long du trottoir */
+{const gates=(VILLAGE.lotInfo||[]).map(o=>[o.cx+Math.sin(o.ry)*o.ld/2,o.cz+Math.cos(o.ry)*o.ld/2]);const far=(x,z)=>gates.every(([gx,gz])=>Math.hypot(gx-x,gz-z)>=3.2);
+  (VILLAGE.lampQ||[]).forEach(([x,z,ux,uz])=>{for(const k of [0,3,-3,4.5,-4.5,6,-6]){const X=x+ux*k,Z=z+uz*k;if(Math.hypot(X,Z)<14||Math.abs(ux?X:Z)>STREET_END)continue;if(far(X,Z)){lampPost(X,Z);return}}});VILLAGE.lampQ=null}
 /* walkable palace steps: outdoor ground height (game.js uses it for the player) */
 function doorStepH(x,z){let h=0;const v=new V3();for(const D of DOORSTEPS){if(!D.m){D.g.updateMatrixWorld(true);D.p=D.g.getWorldPosition(new V3());D.m=D.g.matrixWorld.clone().invert()}if(Math.abs(D.p.x-x)>2.5||Math.abs(D.p.z-z)>2.5)continue;v.set(x,0,z).applyMatrix4(D.m);
   if(Math.abs(v.x)<(D.w+.9)/2&&v.z>.05&&v.z<.95)h=Math.max(h,.42);if(Math.abs(v.x)<(D.w+.7)/2&&v.z>.1&&v.z<.8)h=Math.max(h,.53)}

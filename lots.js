@@ -95,9 +95,13 @@ $('lotOk').addEventListener('click',()=>{const L=LUI.L;if(!L)return;const tot=lo
   {const s0=SV.lots[L.i]||{};/* AK : ce qui a été payé (rendu à la revente) */if(s0.hp==null)s0.hp=LUI.old?lotCost(LUI.old):0;s0.hp+=pay;s0.cfg=Object.assign({},LUI.c);SV.lots[L.i]=s0}save();lotSign(L);if(typeof refreshSigns==='function')refreshSigns();$('lotUI').hidden=true;LUI.L=null;const v=L.W2(0,0);PA.burst(v.x,3,v.z,90,4,{c:()=>hueC(Math.random()),s:.12,life:1.4,h:2});
   toast('Ta maison est construite ! Entre par la porte pour la décorer.')});
 CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||LUI.L)return [];const x=pl.position.x,z=pl.position.z;for(const L of LOTS.list){const lx=L.P.worldToLocal(new V3(x,0,z));if(Math.abs(lx.x)>L.lw/2+1.2||Math.abs(lx.z)>L.ld/2+1.6)continue;const s=SV.lots[L.i];
-    if(!s){if(lotOther(L.i))return [];if(Math.hypot(x-L.signW.x,z-L.signW.z)<2.6)return [{label:`Acheter le ${lotCl(L).n.toLowerCase()} n°${L.i+1} (${L.price} pts)`,prio:8,fn:()=>{if(!CHEATON()&&SV.pts<L.price){toast('Il faut '+L.price+' points pour ce terrain');return}addPts(-L.price);SV.lots[L.i]={lp:L.price};save();lotSign(L);toast('Le terrain est à toi ! Touche « Construire ma maison ».')}}];return []}
+    if(!s){if(lotOther(L.i))return [];if(Math.hypot(x-L.signW.x,z-L.signW.z)<2.6)return [{label:`Acheter le ${lotCl(L).n.toLowerCase()} n°${L.i+1} (${L.price} pts)`,prio:8,fn:()=>{if(!CHEATON()&&SV.pts<L.price){toast('Il faut '+L.price+' points pour ce terrain');return}if(!propOk())return;addPts(-L.price);SV.lots[L.i]={lp:L.price};save();lotSign(L);toast('Le terrain est à toi ! Touche « Construire ma maison ».')}}];return []}
     return [{label:s.cfg?'Modifier ma maison':'Construire ma maison',prio:s.cfg?3:8,fn:()=>lotOpen(L)}]}return []});
 /* un terrain partagé a changé (reseau.js) : on construit (ou retire) la maison de l'autre joueur ; pas pendant qu'on est dedans */
+/* v196 (AV8) : 2 maisons ou terrains au plus par joueur (maison du village, appartement ou terrain : un terrain avec sa maison compte pour 1). Ceux qu'on avait déjà sont gardés. */
+const PROPMAX=2;function propCount(){const lt=new Set(LOTS.list.map(L=>L.type));return (SV.own.H||[]).filter(t=>!lt.has(t)).length+Object.keys(SV.lots||{}).filter(i=>SV.lots[i]).length}
+function propOk(){if(propCount()<PROPMAX)return true;toast('Tu as déjà '+PROPMAX+' maisons ou terrains (c’est le maximum) : vends-en un pour en acheter un autre.');return false}
+{const _bh=buyHouse;buyHouse=function(h){if(h&&!ownsHouse(h.type)&&!hOther(h.type)&&!propOk())return;return _bh.apply(this,arguments)}}
 function lotRemote(i,v){if(v)LREM[i]=v;else delete LREM[i];const L=LOTS.list[i];if(!L||SV.lots[i]||LUI.L===L)return;const ot=lotOther(i),cs=ot&&ot.cfg||null,nm=ot?ot.n:null;
   if(inRoom&&inRoom.h&&inRoom.h.type===L.type){clearTimeout(L.remT);L.remT=setTimeout(()=>lotRemote(i,LREM[i]),3000);return}
   if(cs!==(L.remCfg||null)||nm!==(L.foreign||null)){L.remCfg=cs;

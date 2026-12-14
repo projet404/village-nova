@@ -8,19 +8,19 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **AW** ; la prochaine s’appellera **AX** (puis AY…).
+Codes des listes : liste en cours **AX** ; la prochaine s’appellera **AY** (puis AZ…).
 
-## Liste AW (14 déc. soir, champ « Autre chose ») — AW1 fait (v195, à valider)
+## Liste AX (14 déc. soir, champ « Autre chose ») — AX1, AX2 faits (v196, à valider)
+
+## Liste AW (14 déc. soir) — AW1 validé le 14 déc.
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. v195 : AV3, AV11, AV17 (répondu), AV18, AV19, AV20, AV23 faits (à valider).
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV11, AV18, AV20 validés le 14 déc. ; AV17 répondu ; AV23 fait v195 ; AV3, AV19 refaits v196 (réponses ❌) ; AV5, AV8 faits v196 (à valider).
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
 - [ ] AV4 Le toit de la serre du potager libre est mal mis et mal fait.
-- [ ] AV5 Lampadaires qui bloquent des entrées : potager, maison en pierre à colonnes avec un drapeau sur le toit, petite maison à 400 pts près de la piscine, etc.
 - [ ] AV6 Panneaux de direction (flèches) : tout recalculer et replacer (en ajouter, retirer les inutiles) pour toujours savoir où aller ; ajouter les boutiques, les Galeries… et renommer les Galeries « Centre commercial ».
-- [ ] AV8 Limiter à 2 maisons/terrains par joueur. Question : combien de terrains et de maisons à acheter aujourd'hui ?
 - [ ] AV10 Clic sur Nova en haut à gauche : seulement ce qui est porté ou déjà acheté (le reste dans les boutiques) ; garder ce qui change le physique.
 - [ ] AV12 Maisons à construire : palais petit, moyen et grand.
 - [ ] AV13 Piscine dans le jardin, où l'on nage et plonge.
@@ -55,7 +55,6 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. v
 
 ### Demandes (champ « Autre chose », 14 déc.)
 - [ ] AU5 À deux : quand on allume/éteint la lumière de la maison, les autres joueurs le voient.
-- [ ] AU14 Les meubles ne doivent jamais prendre de place dans le sac (posés puis repris, ou mis dans une malle puis repris).
 - [ ] AU15 Fusion : activer/désactiver chaque élément (oreilles, queue, nez, griffes…) selon le compagnon et la forme.
 
 ### Bugs à plusieurs (champ « Autre chose », 14 déc.)

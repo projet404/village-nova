@@ -56,8 +56,12 @@ CTXP.push(()=>{if(AREA!=='out'||FRIDE.on||typeof LOTS==='undefined'||(typeof LUI
 /* AS5 : « Vendre » est maintenant dans la fenêtre de la maison (plus dans Travaux) ; la fenêtre est repliée en un bouton 🏠 */
 const HBX={open:false};
 {const _e=enterHouse;enterHouse=function(){HBX.open=false;return _e.apply(this,arguments)}}
-{const _uh=updateHouseBar;updateHouseBar=function(){_uh();const b=$('houseBar');b.classList.remove('hbMini');if(b.hidden||!(inRoom&&!inRoom.h.shop&&ownsHouse(inRoom.h.type))||!$('hbObj'))return;const h=inRoom.h;
-  if(!HBX.open){b.innerHTML='';b.classList.add('hbMini');const o=document.createElement('button');o.textContent='🏠';o.title='Ma maison';o.setAttribute('aria-label','Ma maison : placer un objet, penderie, travaux, vendre');o.onclick=e=>{e.stopPropagation();HBX.open=true;updateHouseBar()};b.appendChild(o);return}
+/* v196 (AV19) : téléphone en paysage : le rond 🏠 se met juste à gauche du bouton Actions (mesuré), plus sur l'ampoule ni le zoom */
+function m2HbPlace(){const b=$('houseBar');if(!b)return;const m=$('movesBtn');if(!b.classList.contains('hbMini')||innerHeight>540||!m||!m.offsetParent){b.style.left=b.style.top=b.style.right='';return}
+  const r=m.getBoundingClientRect();b.style.right='auto';b.style.left=Math.max(4,r.left-62)+'px';b.style.top=Math.max(4,r.top+r.height/2-28)+'px'}
+addEventListener('resize',()=>setTimeout(m2HbPlace,60));
+{const _uh=updateHouseBar;updateHouseBar=function(){_uh();const b=$('houseBar');b.classList.remove('hbMini');b.style.left=b.style.top=b.style.right='';if(b.hidden||!(inRoom&&!inRoom.h.shop&&ownsHouse(inRoom.h.type))||!$('hbObj'))return;const h=inRoom.h;
+  if(!HBX.open){b.innerHTML='';b.classList.add('hbMini');const o=document.createElement('button');o.textContent='🏠';o.title='Ma maison';o.setAttribute('aria-label','Ma maison : placer un objet, penderie, travaux, vendre');o.onclick=e=>{e.stopPropagation();HBX.open=true;updateHouseBar()};b.appendChild(o);m2HbPlace();return}
   if(SV.own.H.includes(h.type)){const s_=document.createElement('button');s_.id='hbSell';s_.textContent=(h.lot!=null?'💰 Vendre maison et terrain':'💰 Vendre la maison')+' (+'+m2Refund(h)+' pts)';s_.style.background='#2f9a5a';s_.onclick=e=>{e.stopPropagation();m2Sell(h)};b.appendChild(s_)}
   const x=document.createElement('button');x.textContent='✕ Fermer';x.style.background='#7a7690';x.onclick=e=>{e.stopPropagation();HBX.open=false;if(typeof TRM!=='undefined')TRM.hidden=true;updateHouseBar()};b.appendChild(x)}}
 /* v195 (AV18) : « Vendre ma maison » aussi depuis « Modifier ma maison » (dehors, terrains du Quartier des Bâtisseurs) */
