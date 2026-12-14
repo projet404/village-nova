@@ -4,37 +4,30 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
 
-**14 déc. : NE PAS faire les tâches cochées ⭐ pour l'instant** (consigne de l'utilisatrice : attendre qu'elle dise d'y aller).
+**14 déc. soir : elle a dit de continuer les tâches ⭐** (« continue les reste à faire de vérifications »). Urgentes faites en v195 (AW1, AV23, AV17) ; suivantes : voir ⭐ de `choix`.
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
 Codes des listes : liste en cours **AW** ; la prochaine s’appellera **AX** (puis AY…).
 
-## Liste AW (14 déc. soir, champ « Autre chose »)
-- [ ] AW1 Afficher la version en cours dans En ligne → Mon compte.
+## Liste AW (14 déc. soir, champ « Autre chose ») — AW1 fait (v195, à valider)
 
 ## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
-Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c validés le 14 déc. ; v193 (tête du dragon monté qui traversait les murs, chevilles du T-rex), v194 (tête aussi en vol) : à valider (AV1d).
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. v195 : AV3, AV11, AV17 (répondu), AV18, AV19, AV20, AV23 faits (à valider).
 
 ### Demandes
 - [ ] AV2 Chemins du Quartier des Bâtisseurs : un chemin passe sous le panneau ; le chemin d'accès est coupé par un terrain (mal centré entre les terrains) ; chemin entre l'entrée de la piscine et le quartier mal placé, angle mal fait.
-- [ ] AV3 Fumée qui sort de quelques cheminées ; se poser en volant sur une cheminée qui fume = fenêtre « Tu t'es brûlé les fesses ! » et -5 points.
 - [ ] AV4 Le toit de la serre du potager libre est mal mis et mal fait.
 - [ ] AV5 Lampadaires qui bloquent des entrées : potager, maison en pierre à colonnes avec un drapeau sur le toit, petite maison à 400 pts près de la piscine, etc.
 - [ ] AV6 Panneaux de direction (flèches) : tout recalculer et replacer (en ajouter, retirer les inutiles) pour toujours savoir où aller ; ajouter les boutiques, les Galeries… et renommer les Galeries « Centre commercial ».
 - [ ] AV8 Limiter à 2 maisons/terrains par joueur. Question : combien de terrains et de maisons à acheter aujourd'hui ?
 - [ ] AV10 Clic sur Nova en haut à gauche : seulement ce qui est porté ou déjà acheté (le reste dans les boutiques) ; garder ce qui change le physique.
-- [ ] AV11 On ne peut pas survoler les haies devant le palais.
 - [ ] AV12 Maisons à construire : palais petit, moyen et grand.
 - [ ] AV13 Piscine dans le jardin, où l'on nage et plonge.
 - [ ] AV14 Objets : catégorie « Jardin » avec des objets (à créer ou télécharger) ; acheter un carré de potager à poser dans le jardin.
 - [ ] AV15 Quartier des Bâtisseurs : 4 terrains de chaque côté au bout de l'allée (8 en tout), deux fois plus grands que les grands terrains.
-- [ ] AV18 Bouton « Vendre ma maison » aussi de l'extérieur (quand on clique sur « Modifier ma maison »).
-- [ ] AV19 Téléphone en paysage, dans la maison : le bouton 🏠 et les boutons zoom/dézoom se superposent.
-- [ ] AV20 Quand on vend une maison, la fumée de la cheminée reste.
-- [ ] AV21 Les tenues ne doivent pas permettre de voler.
+- [ ] AV21 Les tenues ne doivent pas permettre de voler. → 14 déc. : question posée (aucune tenue ne fait voler dans le code : jetpack, petites ailes, compagnon volant, fusion, dragons, nourriture/potions) : attendre sa réponse.
 - [ ] AV22 Maisons à construire : cabane perchée dans un arbre (plusieurs étages possibles).
-- [ ] AV23 Parfois le jeu ferme la page, même seul sur la carte.
 - [ ] AV24 Maisons à construire : tous les types de maisons qui existent dans le jeu.
 - [ ] AV25 Maisons à construire : 3 étages possibles sur les petites et moyennes ; plus de textures de murs, colonnes, véranda, piscine… ; retirer l'option clôture blanche (déjà une à l'achat du terrain).
 
@@ -42,7 +35,6 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c validés le 14 déc. ; v193 
 - [ ] AV7 Jeux coopératifs « à somme nulle » rigolos, où tout le monde gagne (son idée : course de relais ; jeu/événement dont la récompense arrive quand tous les joueurs l'ont fait).
 - [ ] AV9 Vaut-il mieux séparer le monde en plusieurs cartes (village, fête foraine, mer, montagne, piscine…) ? Justifier : mieux, moins bien, limites.
 - [ ] AV16 Ce qui manque ou pourrait être mieux selon Claude.
-- [ ] AV17 Forfait Firebase Spark : qu'est-ce qui limitera le nombre de joueurs, de requêtes, etc. ?
 
 ### Suite possible d'AV1 (si elle le demande)
 - Vrai enregistrement de rugissement (Wikimedia Commons refusait les recherches le 14 déc. : rugissements fabriqués par le jeu pour l'instant).

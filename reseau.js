@@ -63,7 +63,7 @@ function renderPan(){if(pan.hidden)return;const T=[['j','Joueurs'],['d','Discute
       <p class="sm">Le message s’ouvre seulement chez les copains choisis.</p>`}}
   else{h+=`<p class="sm">Connecté(e) en tant que <b>${esc(NET.nom)}</b> (pseudo : ${esc(NET.p)}).</p><p class="sm">Ta partie est sauvegardée en ligne toute seule : tu la retrouves sur n’importe quel téléphone ou ordinateur.</p>
       <h3>Changer de mot de passe</h3><input type="password" id="npO" placeholder="Mot de passe actuel" autocomplete="current-password"><input type="password" id="npN" placeholder="Nouveau mot de passe (6 caractères ou plus)" autocomplete="new-password">
-      <button id="npGo" style="width:100%;margin-top:4px">Changer</button><p class="sm" id="npMsg"></p><h3>Quitter</h3><button class="alt" id="nOut" style="width:100%">Se déconnecter (changer de joueur)</button>`;
+      <button id="npGo" style="width:100%;margin-top:4px">Changer</button><p class="sm" id="npMsg"></p><h3>Version du jeu</h3><p class="sm">Version ${NET.v||(typeof NOVA_V!=='undefined'?NOVA_V:'?')}</p><h3>Quitter</h3><button class="alt" id="nOut" style="width:100%">Se déconnecter (changer de joueur)</button>`;
     if(!NET.admin)h+=`<p class="sm" id="admHint"></p>`}
   pan.innerHTML=h;
   if(tab==='c'){q('npGo').onclick=changePw;q('nOut').onclick=logout;

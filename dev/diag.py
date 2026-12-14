@@ -12,6 +12,13 @@ for uid in top:
     if uid == '_req': continue
     envs = json.load(urllib.request.urlopen(f'{URL}/{uid}.json')) or {}
     for k, e in sorted(envs.items()):
+        if e.get('crash'):  # boîte noire (boitenoire.js, v195)
+            print(f"\n=== PLANTAGE / RELANCE  appareil {uid} ({e.get('p')}) envoi {k} v{e.get('v')}")
+            for c in json.loads(e.get('L') or '[]'):
+                print(f"  {'relance : '+c['relance'] if c.get('relance') else 'page fermée toute seule'} · v{c.get('v')} low={c.get('low')} joué {(c.get('last',0)-c.get('t0',0))//60000} min · mémoire {c.get('heap')}/{c.get('lim')} Mo · géom {c.get('geo')} tex {c.get('tex')} objets {c.get('obj')} · {c.get('fps')} img/s · {c.get('zone')} ({c.get('x')},{c.get('z')}) · copains {c.get('copains')}")
+                print(f"    {c.get('ua')}")
+                for h in c.get('h', []): print('    ', h)
+            continue
         print(f"\n=== appareil {uid} envoi {k} v{e.get('v')} low={e.get('low')} écran {e.get('scr')} req {e.get('req')}\n    {e.get('ua')}")
         for i, s in enumerate(e.get('shots', [])):
             open(os.path.join(out, f'{uid}_{k}_{i}.jpg'), 'wb').write(base64.b64decode(s.split(',', 1)[1]))

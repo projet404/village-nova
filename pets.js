@@ -205,7 +205,9 @@ function buildPetModel(i,st){
   }
   P.fly=D.k==='bird'||(D.wings&&st===2)||D.ex2==='alicorn';
   P.drawFace('normal');return P}
-function buildPet(i,stage,pos){if(pet)S.remove(pet.root);const P=buildPetModel(i,stage);S.add(P.root);
+/* v195 (AV23) : libère un modèle de compagnon retiré pour de bon (avant : restait en mémoire à chaque changement). Modèles .glb : seulement retirés (pièces partagées, comme les vignettes de shop.js). Mettre pet=null AVANT (freeObj garde ce qu'utilise pet). */
+function petFree(P){if(!P||!P.root)return;if(P.glb){if(P.root.parent)P.root.parent.remove(P.root)}else freeObj(P.root)}
+function buildPet(i,stage,pos){if(pet){const o=pet;pet=null;petFree(o)}const P=buildPetModel(i,stage);S.add(P.root);
   if(pos)P.root.position.set(pos.x,0,pos.z);else P.root.position.set(pl.position.x+.8,0,pl.position.z-.6);pet=P;return P}
 function petTrick(){if(pet)pet.trick=1.2}
 function evolvePet(){if(!pet)return;const i=pet.idx,pos=pet.root.position.clone();buildPet(i,(pet.st+1)%3,pos);const v=pos.clone().add(new V3(0,.4,0));

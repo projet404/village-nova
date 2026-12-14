@@ -51,8 +51,15 @@ function chunkInstances(){const list=S.children.filter(o=>o.isInstancedMesh&&o.c
     S.remove(im)});return made}
 addEventListener('load',()=>{setTimeout(()=>{try{chunkInstances()}catch(e){console.warn('chunkInstances',e)}},120)});
 /* chimney smoke near the camera */
-{let ct=0;const v=new V3();VILLAGE.anim.push(t=>{if(t-ct<.12||!VILLAGE.chims||AREA!=='out')return;ct=t;for(const c of VILLAGE.chims){if(!c.w){c.g.updateMatrixWorld(true);c.w=c.g.localToWorld(c.p.clone())}if(Math.abs(c.w.x-C.position.x)>70||Math.abs(c.w.z-C.position.z)>70)continue;
+{let ct=0;const v=new V3();VILLAGE.anim.push(t=>{if(t-ct<.12||!VILLAGE.chims||AREA!=='out')return;ct=t;for(let i=VILLAGE.chims.length-1;i>=0;i--){const c=VILLAGE.chims[i];/* v195 (AV20) : maison vendue ou refaite = plus dans la scène : plus de fumée */if(!chimOn(c)){VILLAGE.chims.splice(i,1);continue}if(!c.w){c.g.updateMatrixWorld(true);c.w=c.g.localToWorld(c.p.clone())}if(Math.abs(c.w.x-C.position.x)>70||Math.abs(c.w.z-C.position.z)>70)continue;
   if(Math.random()<.5)PN.emit(c.w.x+rnd(-.1,.1),c.w.y,c.w.z+rnd(-.1,.1),rnd(-.05,.15),rnd(.4,.7),rnd(-.05,.05),{c:0xe8e6f0,s:.35,life:3.2,gr:2.2,sw:.2})}})}
+/* v195 (AV20, AV3) : une cheminée fume tant que sa maison est dans la scène ; se poser sur une cheminée qui fume = « Tu t'es brûlé les fesses ! » et -5 points */
+function chimOn(c){let o=c.g;while(o.parent)o=o.parent;return o===S}
+{let bt=-9,ck=0;VILLAGE.anim.push(t=>{if(t-ck<.1||!VILLAGE.chims||AREA!=='out'||RIDE.on)return;ck=t;const P=pl.position;if(P.y<groundNow+2.5||t-bt<4)return;
+  for(const c of VILLAGE.chims){if(!c.w||Math.abs(c.w.x-P.x)>.85||Math.abs(c.w.z-P.z)>.85)continue;const dy=P.y-c.w.y;if(dy<-1.6||dy>.9)continue;
+    bt=t;addPts(-5);vy=Math.max(vy||0,6);try{BRU.play('sizzle');BRU.play('boing')}catch(e){}PA.burst(P.x,P.y+.3,P.z,24,1.4,{c:()=>Math.random()<.5?0xff7a2a:0x6a6470});
+    const msg='<p style="font-size:40px;text-align:center;margin:4px 0">🔥🍑</p><p style="text-align:center"><b>Aïe ! Tu t’es brûlé les fesses !</b><br>Une cheminée qui fume, c’est chaud. <b>−5 points</b>.</p>';
+    if(typeof m2Open==='function')m2Open('Tu t’es brûlé les fesses !',msg);else toast('🔥 Aïe ! Tu t’es brûlé les fesses ! −5 points');break}})}
 /* ===== performances (téléphones) : les grands maillages fusionnés couvraient tout le village (rayon ~200 m) et étaient
    donc toujours dessinés en entier, même hors de vue : on les recoupe en carrés de 50 m que la caméra peut ignorer ===== */
 function chunkBig(CELL,MINR){CELL=CELL||50;MINR=MINR||45;const list=[];

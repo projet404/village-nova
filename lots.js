@@ -66,7 +66,7 @@ function lotBuild_(L,c){lotClear(L);const O=LOTOPT,[,w,d]=O.size[c.size],fl=O.fl
   else{h.door=door;if(h.room){const area=h.room.area;h.room.g.parent&&h.room.g.parent.remove(h.room.g);for(let k=COL.length-1;k>=0;k--)if(COL[k].area===area)COL.splice(k,1);h.room=null}}
   h.name=L.foreign?'Maison de '+L.foreign+' (terrain '+(L.i+1)+')':'Ma maison (terrain '+(L.i+1)+')';
   if(!L.foreign&&!SV.own.H.includes(L.type))SV.own.H.push(L.type)}
-function lotClear(L){if(L.house){L.P.remove(L.house);L.house=null}if(L.deco){L.P.remove(L.deco);L.deco=null}(L.dec||[]).forEach(m=>L.P.remove(m));L.dec=[];L.cols.forEach(c=>{const k=COL.indexOf(c);if(k>=0)COL.splice(k,1)});L.cols=[];
+function lotClear(L){/* v195 (AV23) : freeObj libère la mémoire (avant : chaque essai dans « Modifier ma maison » gardait l'ancienne maison en mémoire) */if(L.house){freeObj(L.house);L.house=null}if(L.deco){freeObj(L.deco);L.deco=null}if((L.dec||[]).length)freeObj(L.dec);L.dec=[];L.cols.forEach(c=>{const k=COL.indexOf(c);if(k>=0)COL.splice(k,1)});L.cols=[];
   if(L.swing){const k=VILLAGE.swings.indexOf(L.swing);if(k>=0)VILLAGE.swings.splice(k,1);L.swing=null}if(typeof CAMP!=='undefined')CAMP.trees=CAMP.trees.filter(t=>t.lot!==L.i)}
 /* rebuild the saved houses */
 LOTS.list.forEach(L=>{const s=SV.lots[L.i];if(s&&s.cfg)try{lotBuild(L,s.cfg)}catch(e){console.warn('lot',e)}lotSign(L)});

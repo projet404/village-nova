@@ -41,5 +41,9 @@ function ask(){DIAG.mine=1;toast('🐞 Enregistrement envoyé dans 1 seconde (au
  VILLAGE.anim.push(()=>{const h=!NET.admin;if(b.hidden!==h)b.hidden=h});
  b.addEventListener('click',e=>{e.stopPropagation();q('moves').hidden=true;q('movesBtn').setAttribute('aria-expanded','false');ask()})}
 /* ménage : mes envois de plus de 3 jours */
+/* v195 (AV23) : rapports de la boîte noire (boitenoire.js) : la page s'était fermée toute seule ou le jeu s'est relancé faute de mémoire */
+setTimeout(()=>{let L=null;try{L=JSON.parse(localStorage.getItem('nova-plantages')||'null')}catch(e){}if(!L||!L.length)return;
+  const d={crash:1,p:NET.p||'',v:typeof NOVA_V!=='undefined'?NOVA_V:0,L:JSON.stringify(L).slice(0,60000)};
+  ref('diag/'+ME+'/'+Date.now()).set(d).then(()=>{try{localStorage.removeItem('nova-plantages')}catch(e){}}).catch(()=>{})},12000);
 setTimeout(()=>{ref('diag/'+ME).get().then(s=>{const v=s.val()||{};Object.keys(v).forEach(k=>{if(+k<Date.now()-3*864e5)ref('diag/'+ME+'/'+k).remove().catch(()=>{})})}).catch(()=>{})},8000);
 })();

@@ -21,6 +21,6 @@ $('bagL').addEventListener('click',e=>{const b=e.target.closest('button[data-vet
 function vetTake(k,i){/* on le donne : on ne l'a plus ; si on le portait, on remet la tenue / coiffure de base */
   const L=SV.own[k]||[];const j=L.indexOf(i);if(j<0)return false;L.splice(j,1);
   if(k==='o'&&SV.lo.o===i){wear('o',0,true)}else if(k==='h'&&SV.lo.h===i){wear('h',0,true)}else if(k==='a'&&EQ[ACC[i].s]&&EQ[ACC[i].s].i===i){wear('a',i,true)}
-  else if(k==='p'){if(pet&&pet.idx===i){S.remove(pet.root);pet=null}if(SV.lo.p===i)SV.lo.p=-1;delete SV.pnm[i]}return true}
+  else if(k==='p'){if(pet&&pet.idx===i){const o=pet;pet=null;petFree(o)}if(SV.lo.p===i)SV.lo.p=-1;delete SV.pnm[i]}return true}
 function vetGive(k,i){/* on le reçoit ; si on l'avait déjà, on reçoit la moitié de son prix en points */
   const L=SV.own[k]||(SV.own[k]=[]);if(L.includes(i)||(k!=='p'&&priceOf(k,i)===0)){const p=Math.max(10,Math.round((priceOf(k,i)||40)/2));addPts(p);return p}L.push(i);return 0}

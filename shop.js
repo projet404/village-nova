@@ -20,7 +20,7 @@ const ptsEl=$('pts');
 function showPts(){if(CHEATON())SV.pts=CHEATPTS;ptsEl.textContent=CHEATON()?'∞ pts':SV.pts.toLocaleString('fr-FR')+' pts'}
 function addPts(n){if(!n)return;SV.pts=CHEATON()?CHEATPTS:Math.max(0,SV.pts+n);save();showPts();ptsEl.classList.remove('bump');void ptsEl.offsetWidth;ptsEl.classList.add('bump')}
 function applyLO(){const L_=SV.lo;applyOutfit(L_.o,L_.oc);lookX(L_);/* AN : peau + chaussures (garde.js) */hairCol=L_.hc;applyHair(L_.h);SLOTS.forEach(unequip);Object.keys(L_.a).forEach(s=>equip(L_.a[s]));
-  if(L_.p>=0){const pos=pet?pet.root.position.clone():null;buildPet(L_.p,L_.ps,pos)}else if(pet){S.remove(pet.root);pet=null}eye=L_.e;lastFace=''}
+  if(L_.p>=0){const pos=pet?pet.root.position.clone():null;buildPet(L_.p,L_.ps,pos)}else if(pet){const o=pet;pet=null;petFree(o)}eye=L_.e;lastFace=''}
 showPts();applyChar(charIdx(SV.ch));applyLO();
 
 /* ---- thumbnails rendered with the game renderer ---- */
@@ -145,7 +145,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.skd){SV.lo.sk=null;skinSet(null);save();skinThumbs()}
   else if(d.shd){cancelPreview();shoeSet(-1);SV.lo.sh=-1;save()}
   else if(d.clear){cancelPreview();SLOTS.forEach(unequip);SV.lo.a={};save();if(aiming)setAim(false)}
-  else if(d.nopet){cancelPreview();if(pet){S.remove(pet.root);pet=null}SV.lo.p=-1;save()}
+  else if(d.nopet){cancelPreview();if(pet){const o=pet;pet=null;petFree(o)}SV.lo.p=-1;save()}
   else if(d.evo){evolvePet();return}/* AG3 : evolution.js (essai + Acheter si la forme n'est pas à toi) */
   else if(d.trick)petTrick();
   else return;

@@ -209,7 +209,7 @@ function dgSummon(k,quiet){const def=dgDef(k);if(!def||!dgAdm())return;if(DG.me&
     if(typeof outH==='function')I.y=outH(I.root.position.x,I.root.position.z);
     dgTint(I,SV.dg.c[k]);dgMotif(I,SV.dg.m[k]|0);S.add(I.root);DG.me=I;
     const v=I.root.position;PA.burst(v.x,v.y+I.Hs*.5,v.z,40,2,{c:()=>hueC(Math.random()),s:.09,life:1,h:1});dgBtnSync()})}
-function dgDismiss(silent){DG.want=null;if(DGR.on)dgDismount(true);const I=DG.me;if(I){S.remove(I.root);DG.me=null}
+function dgDismiss(silent){DG.want=null;if(DGR.on)dgDismount(true);const I=DG.me;if(I){DG.me=null;freeObj(I.root)/* v195 (AV23) */}
   if(!silent){SV.dg.k=null;save()}
   if(DG.petHid&&typeof pet!=='undefined'&&pet===DG.petHid&&!pet.root.parent)S.add(pet.root);DG.petHid=null;dgBtnSync()}
 function dgMount(){const I=DG.me;if(!I||!I.def.ride)return;if(AREA!=='out'||inRoom||RIDE.on||SWIM.on||FRIDE.on){toast('Impossible de monter ici.');return}

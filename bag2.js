@@ -16,7 +16,7 @@ let BAGTAB='rec';
   else{const own=(SV.own.p||[]).filter((v,i,a)=>a.indexOf(v)===i);L.innerHTML=own.length?own.map(i=>{const out=pet&&pet.idx===i;return `<div class="it"><i>🐾</i><div><b>${esc(petNick(i))}</b><span>${out?'Il te suit':'Rangé dans ton sac'}</span></div>${out?`<button data-petin="1">Ranger dans le sac</button>`:`<button class="give" data-petout="${i}">Sortir</button>`}</div>`}).join(''):'<p class="bagHint">Pas encore de compagnon : va à l’animalerie !</p>'}}}
 $('bagL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.place){e.stopImmediatePropagation();$('bagBox').hidden=true;startPlace(+b.dataset.place)}
-  else if(b.dataset.petin){e.stopImmediatePropagation();if(pet){S.remove(pet.root);pet=null}SV.lo.p=-1;save();renderBag();toast('Ton compagnon se repose dans ton sac.')}
+  else if(b.dataset.petin){e.stopImmediatePropagation();if(pet){const o=pet;pet=null;petFree(o)}SV.lo.p=-1;save();renderBag();toast('Ton compagnon se repose dans ton sac.')}
   else if(b.dataset.petout){e.stopImmediatePropagation();const i=+b.dataset.petout;SV.lo.p=i;SV.lo.ps=SV.lo.ps??1;buildPet(i,SV.lo.ps,new V3(pl.position.x+.8,0,pl.position.z+.6));save();renderBag();toast(petNick(i)+' sort du sac !')}},true);
 /* ---------- chests ---------- */
 {const d=document.createElement('div');d.className='plan';d.id='chestBox';d.hidden=true;d.innerHTML='<div><header><h2>Malle de rangement</h2><button class="x" id="chestX">Fermer</button></header><p class="bagHint" id="chestHint"></p><div class="cols"><div><h4 id="chestH1">Mon sac</h4><div class="li" id="chestA"></div></div><div><h4 id="chestH2">Dans la malle</h4><div class="li" id="chestB"></div></div></div></div>';$('stage').appendChild(d);

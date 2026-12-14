@@ -282,8 +282,8 @@ homeLot('S',23,-1,'cabane',{hedge:true});homeLot('S',35,-1,'maison',{c:0xe9b8a8}
 /* palace at the end of the south street */
 {const P=G(S,[0,0,-84]);P.updateMatrixWorld(true);const info=BLD.palace.b(P);info.col.forEach(([x,z,hx,hz])=>colBox(x,z-84,hx,hz));
   const gp=new THREE.PlaneGeometry(26,18);gp.rotateX(-PI/2);gp.translate(0,0,-70);wuv(gp,.45);const gm=new THREE.Mesh(gp,tm(0xf2e6cc,'cobble'));gm.position.y=.013;S.add(gm);
-  for(let i=0;i<6;i++)[-1,1].forEach(s=>{inst('hedge',G_hedge,PLAIN(0x4f9a52),S,[s*(4+i*1.6),.5,-66],null,[1.4,1,.7]);});[-1,1].forEach(s=>{planter(S,s*3,-64);colCirc(s*3,-64,.6);inst('topi',SPH(.7,14,10),PLAIN(0x4f9a52),S,[s*12,1.2,-72]);inst('topt',CYL(.12,.15,.8,8),WOOD(0x7a5a44),S,[s*12,.4,-72]);colCirc(s*12,-72,.6)});
-  [-1,1].forEach(s=>colBox(s*8.5,-66,5.3,.4));const h={type:'palace',P,ry:0,door:new V3(0,0,-78.2),doorRot:0,price:SALE.palace,name:HNAME.palace,id:VILLAGE.houses.length};
+  for(let i=0;i<6;i++)[-1,1].forEach(s=>{inst('hedge',G_hedge,PLAIN(0x4f9a52),S,[s*(4+i*1.6),.5,-66],null,[1.4,1,.7]);});[-1,1].forEach(s=>{planter(S,s*3,-64);colCirc(s*3,-64,.6);COL[COL.length-1].ht=1.3;inst('topi',SPH(.7,14,10),PLAIN(0x4f9a52),S,[s*12,1.2,-72]);inst('topt',CYL(.12,.15,.8,8),WOOD(0x7a5a44),S,[s*12,.4,-72]);colCirc(s*12,-72,.6);COL[COL.length-1].ht=2.1});
+  [-1,1].forEach(s=>{colBox(s*8.5,-66,5.3,.4);COL[COL.length-1].ht=1.2/* v195 (AV11) : hauteur des haies connue : on les survole */});const h={type:'palace',P,ry:0,door:new V3(0,0,-78.2),doorRot:0,price:SALE.palace,name:HNAME.palace,id:VILLAGE.houses.length};
   const sg=G(S,[3,0,-74.5]);BX(.08,1.2,.08,0x6b4a34,sg,0,.6,0,0,false);h.sign=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.42),new THREE.MeshBasicMaterial({map:signTex(`À vendre · ${h.price} pts`,'#fff6ea','#e2384a')}));h.sign.position.set(0,1.35,.05);sg.add(h.sign);VILLAGE.houses.push(h);
   occ(-18,-98,18,-62)}
 /* walkable palace steps: outdoor ground height (game.js uses it for the player) */
