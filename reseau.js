@@ -355,5 +355,5 @@ function cnxPanel(){pan.hidden=true;const box=modal('<h2>📅 Journal des connex
       const cb=box.querySelector('#cnxMoi');if(cb)cb.onchange=()=>{moi=cb.checked;draw()}};
     draw();box.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.cl)close()}})
    .catch(e=>{box.firstChild.innerHTML=`<h2>Erreur</h2><p>${esc(e.code||e)}</p><p class="sm">Les règles Firebase ont-elles été recollées ?</p><div class="row"><button>Fermer</button></div>`;box.onclick=close})}
-RNET.upload=upload;RNET.sayPhrase=sayPhrase;RNET.tradeAsk=tradeAsk;RNET.ref=ref;RNET.ME=ME;RNET.TS=TS;RNET.modal=modal;RNET.label=label;RNET.netPop=netPop;RNET.dropSprite=dropSprite;
+RNET.upload=upload;RNET.chatPlaces=chatPlaces;window.chatPlaces=chatPlaces;RNET.sayPhrase=sayPhrase;RNET.tradeAsk=tradeAsk;RNET.ref=ref;RNET.ME=ME;RNET.TS=TS;RNET.modal=modal;RNET.label=label;RNET.netPop=netPop;RNET.dropSprite=dropSprite;
 })();

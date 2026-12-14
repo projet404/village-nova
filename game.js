@@ -179,7 +179,7 @@ function pose(t,dt,air){
       if(AREA==='out'||inRoom){pl.position.x-=Math.sin(yaw)*.75*dt;pl.position.z-=Math.cos(yaw)*.75*dt;collide(pl.position,.28,AREA)}ex=Math.sin(tt*.7)>.7?'wink':'happy'}
     /* AU12 : danse scuba : une main pince le nez, l'autre en l'air, on « plonge » en pliant les genoux puis on remonte */
     else if(id==='scuba'){const tt=act.t,k=(1-Math.cos(TAU*tt/3))/2,w=Math.sin(tt*7);
-      body.position.y=.8-.34*k;legs.forEach(l=>{l.h.rotation.x=-.85*k;l.k.rotation.x=1.55*k;l.a.rotation.x=-.4*k});
+      body.position.y=.8-.24*k;/* v190 : descente = vraie hauteur perdue par les jambes pliées (avant .34 : pieds dans le sol) */legs.forEach(l=>{l.h.rotation.x=-.85*k;l.k.rotation.x=1.55*k;l.a.rotation.x=-.4*k});
       ARM_R.sh.rotation.set(-1.35,0,-.2);ARM_R.e.rotation.set(-2.25,0,0);ARM_L.sh.rotation.set(-.15,0,2.55+.25*w);ARM_L.e.rotation.set(0,0,.3*w);
       pel.rotation.z=.12*w;sp.rotation.z=-.08*w;hg.rotation.set(.12,0,.06*w);ex=k>.6?'blink':'happy'}
     else if(id==='assise'){body.position.y=FLOORY;legs.forEach((l,i)=>{l.h.rotation.set(-1.5,0,(i?1:-1)*.12);l.k.rotation.x=.12+.05*Math.sin(t+i)});

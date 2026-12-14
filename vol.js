@@ -22,7 +22,8 @@ VILLAGE.anim.push(t=>{const g=flyGear();
    T2 : la caméra suit complètement la hauteur en vol (game.js). */
 const FLY={h:null,down:false,tilt:0,roof:false,rc:new THREE.Raycaster(),rx:1e9,rz:1e9,ry:1e9,rh:-Infinity,t:0};
 {const _fg=flyGear;flyGear=function(){const g=_fg();if(g)return g;if(typeof FUS!=='undefined'&&FUS.on&&FUS.ab&&FUS.ab.fly)return 'fusion';return null}}
-function flyMax(){return inRoom?groundNow+1.6:groundNow+45}
+function flyMax(){return inRoom?groundNow+1.6:Math.max(groundNow+3,Math.min(groundNow+45,FLYTOP))}
+const FLYTOP=50;/* v190 (AV1b) : plafond du ciel, 50 m au-dessus de la mer (anneaux du ciel jusqu'à 46 m, licorne 48 m) */
 function flyCan(){return effOn('vol')&&!FAIRLOCK&&!RIDE.on&&!SWIM.on&&!(act&&!act.loop&&act.lock)&&!(typeof ACCRO!=='undefined'&&ACCRO.on)}
 {const _dj=doJump;doJump=function(){
   /* licorne ailée : même principe (RIDE.hh = hauteur visée) */

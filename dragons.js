@@ -16,7 +16,7 @@ const DGS=[
  {k:'etoile',n:'Dragon des étoiles',e:'✨',age:2,f:'dg_etoile',H:2.6,fly:1,fire:1,ride:1,v:'adulte',float:1,seat:{y:.5,z:.42},sx:-.07,
   rig:{cx:-.07,xin:.15,xout:1.3,yf:-1.24,lift:.15,legs:[{z0:-.8,z1:.35,zp:-.25,yh:0,fb:1},{z0:-2.4,z1:-1.15,zp:-1.75,yh:-.1,fb:0}],wing:{xi:1.05,xo:1.8,yl:.25,yb:.35,zm:-.7,px:.9,py:1,xc:-2.45}}},
  {k:'phenix',n:'Phénix géant',e:'🔥',age:2,f:'dg_phenix',L:4.6,rot:-PI/2,fly:1,fire:0,ride:1,v:'phenix',cl:{idle:'Take 001'},float:1,seatB:/^B_Spine/,rmc:2},
- {k:'trex',n:'T-rex',e:'🦖',age:2,f:'dg_trex',H:2.4,fly:0,fire:0,ride:1,v:'trex',cl:{bite:'Animation'},hip:/^bn_(Left|Right)UpLeg\d/,knee:/^bn_(Left|Right)Leg\d/,mouth:/^bn_Jaw/,seatB:/^bn_Spine1/,bind:1,olm:.014},
+ {k:'trex',n:'T-rex',e:'🦖',age:2,f:'dg_trex',H:2.4,fly:0,fire:0,ride:1,v:'trex',cl:{bite:'Animation'},hip:/^bn_(Left|Right)UpLeg\d/,knee:/^bn_(Left|Right)Leg\d/,mouth:/^bn_Jaw/,seatB:/^bn_Spine2/,bind:1,olm:.014,jaw:[0,0,.652,.758]},
 ];
 const DGAGE=['bébé','jeune','adulte'];
 const DG={me:null,gl:{},gw:{},petHid:null,net:new Map(),fireN:0,voiceN:0,emoN:0,emoK:0,menuOpen:false};
@@ -72,7 +72,7 @@ function dgInst(def,g){const root=G(null),piv=G(root);piv.rotation.y=def.rot||0;
   if(def.flap)I.mats.forEach(o=>{if(!/Wing/i.test(o.m.name))return;const HX=.5,HY=6;o.m.onBeforeCompile=sh=>{sh.uniforms.uFlap=I.flapU;sh.vertexShader='uniform float uFlap;\n'+sh.vertexShader.replace('#include <begin_vertex>',
     `#include <begin_vertex>\nfloat sx_=transformed.x<0.?-1.:1.;float w_=smoothstep(${HX.toFixed(2)},${(HX+1).toFixed(2)},abs(transformed.x));float a_=uFlap*sx_*w_;vec2 pv_=vec2(sx_*${HX.toFixed(2)},${HY.toFixed(1)});vec2 p_=transformed.xy-pv_;transformed.xy=pv_+vec2(cos(a_)*p_.x-sin(a_)*p_.y,sin(a_)*p_.x+cos(a_)*p_.y);`)};o.m.customProgramCacheKey=()=>'dgflap'});
   dgPlay(I,'idle',0);if(I.mixer)I.mixer.update(0);root.updateMatrixWorld(true);
-  if(def.bind){I.rest=[];c.traverse(n=>{if(n.isBone)I.rest.push({b:n,q:n.quaternion.clone(),p:n.position.clone()})})}
+  if(def.bind){I.rest=[];c.traverse(n=>{if(n.isBone)I.rest.push({b:n,q:n===I.mouth&&def.jaw?new THREE.Quaternion(...def.jaw).normalize()/* v190 : bouche fermée (le modèle a la gueule ouverte au repos) */:n.quaternion.clone(),p:n.position.clone()})})}
   /* v189 : siège = os du dos AVEC son décalage sur le côté (avant : on était assis à côté) et posé sur le dos (avant : à hauteur de l'os, trop bas) */
   if(seatBone){seatBone.getWorldPosition(_dgV);I.seat=_dgV.clone();I.tb=seatBone;I.tb0=_dgV.clone();const top=dgBackAt(c,_dgV,Math.max(.12,I.Ls*.035));if(top>I.seat.y)I.seat.y=top}
   else{const st=def.seat||{y:.5,z:.5};I.seat=new V3(def.sx!=null?(def.sx-ctr.x)*s:0,st.y*I.Hs,(st.z-.5)*I.Ls)}
@@ -129,7 +129,7 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
   if(c.ride){const co=Math.cos(c.yaw),si=Math.sin(c.yaw),sx=I.seat.x,sz=I.seat.z;root.position.set(P.x-(sx*co+sz*si),P.y+hov,P.z-(sz*co-sx*si));
     I.yaw=c.yaw;I.spd=lerp(I.spd,pspd,Math.min(1,dt*6));I.air=aloft}
   else{const f=new V3(Math.sin(c.yaw),0,Math.cos(c.yaw)),r=new V3(-Math.cos(c.yaw),0,Math.sin(c.yaw));
-    const tgt=P.clone().addScaledVector(f,-(.5+I.Ls*.42)).addScaledVector(r,-(.6+I.Ws*.35));
+    const fl0=I.air&&def.fly,tgt=P.clone().addScaledVector(f,-(.5+I.Ls*(fl0?.5:.42))).addScaledVector(r,-(fl0?1+Math.max(I.Ws*.55,I.Ls*.5)/* v190 : en vol, les ailes ouvertes ne touchent plus Nova */:.6+I.Ws*.35));
     const to=new V3(tgt.x-root.position.x,0,tgt.z-root.position.z),d=to.length();
     const want=d>.35?clamp((d-.25)*2.2,0,Math.max(6,pspd*1.3)):0;I.spd=lerp(I.spd,want,Math.min(1,dt*5));
     if(d>.01){to.normalize();root.position.x+=to.x*I.spd*dt;root.position.z+=to.z*I.spd*dt}
@@ -149,6 +149,8 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
   if(I.mixer)I.mixer.update(dt);
   I.ph+=dt*(def.bind?I.spd*PI/(I.Hs*.52)/* T-rex : pas à la longueur de ses pattes */:I.spd*5.5/Math.max(.6,I.Hs*.6));
   const piv=I.piv;piv.position.set(0,0,0);piv.rotation.x=0;piv.rotation.z=0;
+  /* v190 : saut du T-rex monté (Saut) : pattes repliées, corps qui bascule, poussière à l'atterrissage */
+  const jmp=c.ride&&!def.fly&&P.y>gN+.08;if(jmp)piv.rotation.x=clamp(-vy*.05,-.15,.15);if(I.wasJ&&!jmp&&c.ride)PA.burst(root.position.x,gN+.1,root.position.z,12,1.4,{c:0xcbb79a,s:.09,life:.6});I.wasJ=jmp;
   /* v189 : le grand dragon ne s'éloigne plus (son animation de vol le montait de plusieurs mètres) : on garde le dos au même endroit */
   if(def.rmc&&I.tb){root.updateMatrixWorld(true);I.tb.getWorldPosition(_dgA);root.worldToLocal(_dgA);piv.position.set(I.tb0.x-_dgA.x,def.rmc>1||flying?I.tb0.y-_dgA.y:0,I.tb0.z-_dgA.z)}
   if(def.hop&&!flying&&mv>.1)piv.position.y=Math.abs(Math.sin(I.ph))*.18*I.Hs*mv;
@@ -159,7 +161,8 @@ function dgStep(I,c){const def=I.def,root=I.root,dt=c.dt,t=c.t,P=c.pos;
     if(def.rig.wing)U.uWing.value=flying?Math.sin(t*(I.spd>1?8:6))*.55+.12:Math.sin(t*1.8)*.05}
   if(!I.mixer||I.legs.length||I.wings.length){root.updateMatrixWorld(true);
     const rx=_dgV.set(Math.cos(I.yaw),0,-Math.sin(I.yaw)).clone(),fw=new V3(Math.sin(I.yaw),0,Math.cos(I.yaw));
-    if(!flying)I.legs.forEach(l=>{const q=I.ph+(l.sd>0?0:PI);dgTurn(l.h,rx,.55*mv*Math.sin(q));if(l.k)dgTurn(l.k,rx,-.6*mv*Math.max(0,Math.sin(q+1.3)))});
+    if(jmp)I.legs.forEach(l=>{dgTurn(l.h,rx,-.55);if(l.k)dgTurn(l.k,rx,.7)});
+    else if(!flying)I.legs.forEach(l=>{const q=I.ph+(l.sd>0?0:PI);dgTurn(l.h,rx,.55*mv*Math.sin(q));if(l.k)dgTurn(l.k,rx,-.6*mv*Math.max(0,Math.sin(q+1.3)))});
     else I.legs.forEach(l=>dgTurn(l.h,rx,-.5));
     const fl=flying?(I.spd>1?9:6):(I.emoK==='joy'?7:0);if(fl)I.wings.forEach(w=>dgTurn(w.b,fw,w.sd*Math.sin(t*fl)*.55))}
   if(def.flap)I.flapU.value=Math.sin(t*(flying?9:2.6))*(flying?.55:.18);
@@ -214,15 +217,17 @@ function dgEmote(k){const I=DG.me;if(!I)return;I.emoK=k;I.emo=k==='bite'?4.2:(I.
   if(k==='bite')I.biteGo=1;DG.emoN++;DG.emoK=['joy','sad','bite'].indexOf(k)}
 
 /* voler avec un compagnon spécial qui vole (comme un compagnon volant) */
-{const _fg=flyGear;flyGear=function(){const g=_fg();if(g)return g;return DG.me&&DG.me.def.fly&&!DG.me.hidden?'compagnon':null}}
+{const _fg=flyGear;flyGear=function(){if(DGR.on&&DG.me&&!DG.me.def.fly)return null;/* v190 : sur le T-rex on saute, on ne s'envole pas */const g=_fg();if(g)return g;return DG.me&&DG.me.def.fly&&!DG.me.hidden?'compagnon':null}}
 /* posture de Nova à cheval sur le dragon (appelée par game.js comme pour la fourmi) */
 {const _fp=flyPose;flyPose=function(dt,w,r){if(!DGR.on||!DG.me)return _fp(dt,w,r);const I=DG.me,s=pl.scale.x||1,big=I.Ws>2.2;
-  const seatY=I.root.position.y-pl.position.y+I.seat.y;body.rotation.set(0,0,0);body.position.y=(seatY+.06)/s-.15;pel.position.y=.95;sp.rotation.set(-.08,0,0);hg.rotation.x=-.05;
+  /* v190 : Nova suit les mouvements du dos (os du siège, ou balancement du corps) */let dy=I.piv.position.y,dz=0;if(I.tb){I.root.updateMatrixWorld(true);I.tb.getWorldPosition(_dgA);I.root.worldToLocal(_dgA);dy=_dgA.y-I.tb0.y;dz=clamp(_dgA.z-I.tb0.z,-.3,.3)}
+  I.sdy=lerp(I.sdy||0,dy,Math.min(1,dt*18));I.sdz=lerp(I.sdz||0,dz,Math.min(1,dt*18));
+  const seatY=I.root.position.y-pl.position.y+I.seat.y+I.sdy;body.rotation.set(0,0,I.piv.rotation.z);body.position.y=(seatY+.06)/s-.15;body.position.z=I.sdz/s;pel.position.y=.95;sp.rotation.set(-.08,0,0);hg.rotation.x=-.05;
   legs.forEach((l,i)=>{l.h.rotation.set(-1.3,0,(i?1:-1)*(big?.6:.42));l.k.rotation.x=1.25;l.a.rotation.x=.3});
   arms.forEach(a=>{a.sh.rotation.set(-.95,0,-a.s*.18);a.e.rotation.set(-.55,0,0)});return true}}
 /* sauter sur un compagnon qui ne vole pas = descendre */
-{const _dj=doJump;doJump=function(){if(DGR.on&&DG.me&&!DG.me.def.fly&&pl.position.y<groundNow+.3){dgDismount();vy=2.5;jumped=true;return}return _dj.apply(this,arguments)}}
-CTXP.push(()=>DGR.on?[{label:'🐉 Descendre',prio:8,air:1,fn:()=>dgDismount()}]:[]);
+{const _dj=doJump;doJump=function(){if(DGR.on&&DG.me&&!DG.me.def.fly){/* v190 : le T-rex saute avec Nova sur le dos */if(!FAIRLOCK&&pl.position.y<groundNow+.12&&vy<=.5){vy=5*Math.sqrt(JUMPMUL);jumped=true;dgVoice('trex',.35)}return}return _dj.apply(this,arguments)}}
+CTXP.push(()=>DGR.on&&DG.me&&pl.position.y<groundNow+.5?[{label:DG.me.def.e+' Descendre ('+DG.me.def.n+')',prio:8,fn:()=>dgDismount()}]:[]);/* v190 : seulement posé au sol (en vol : « ⬇️ Descendre » fait atterrir) */
 
 VILLAGE.anim.push(t=>{const I=DG.me;const dt=clamp(t-(DG.t||t),0,.05);DG.t=t;
   /* le compagnon habituel se cache tant qu'un compagnon spécial est sorti ; en choisir un autre dans la garde-robe range le spécial */
@@ -232,7 +237,7 @@ VILLAGE.anim.push(t=>{const I=DG.me;const dt=clamp(t-(DG.t||t),0,.05);DG.t=t;
   const out=AREA==='out'&&!inRoom;if(!out){if(DGR.on)dgDismount(true);if(I.root.visible){I.root.visible=false;I.hidden=true}return}
   if(!I.root.visible){I.root.visible=true;I.hidden=false;I.lp=null;const f=new V3(Math.sin(yaw),0,Math.cos(yaw));I.root.position.set(pl.position.x-f.x*(1+I.Ls*.4),0,pl.position.z-f.z*(1+I.Ls*.4))}
   if(DGR.on&&(RIDE.on||SWIM.on||FRIDE.on||FAIRLOCK))dgDismount(true);
-  /* un compagnon qui ne vole pas (T-rex) ne s'envole pas avec Nova (jetpack, ailes…) */if(DGR.on&&!I.def.fly&&pl.position.y>groundNow+1.6)dgDismount();
+  /* un compagnon qui ne vole pas (T-rex) ne s'envole pas avec Nova (jetpack, ailes…) */if(DGR.on&&!I.def.fly&&pl.position.y>groundNow+3.5)dgDismount();
   /* monté : un peu plus rapide que Nova à pied */
   if(DGR.on&&pl.position.y<groundNow+.5){const k=I.Ls>4?.7:.45;pl.position.x+=vel.x*dt*k;pl.position.z+=vel.z*dt*k;if(typeof collide==='function')collide(pl.position,.28,'out')}
   /* v189 : monté, la tête et la queue ne rentrent plus dans les bâtiments (avant : seule Nova s'arrêtait) */
