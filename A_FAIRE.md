@@ -30,7 +30,6 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 - [ ] AV13 Piscine dans le jardin, où l'on nage et plonge.
 - [ ] AV14 Objets : catégorie « Jardin » avec des objets (à créer ou télécharger) ; acheter un carré de potager à poser dans le jardin.
 - [ ] AV15 Quartier des Bâtisseurs : 4 terrains de chaque côté au bout de l'allée (8 en tout), deux fois plus grands que les grands terrains.
-- [ ] AV21 Les tenues ne doivent pas permettre de voler. → 14 déc. : question posée (aucune tenue ne fait voler dans le code : jetpack, petites ailes, compagnon volant, fusion, dragons, nourriture/potions) : attendre sa réponse.
 - [ ] AV22 Maisons à construire : cabane perchée dans un arbre (plusieurs étages possibles).
 - [ ] AV24 Maisons à construire : tous les types de maisons qui existent dans le jeu.
 - [ ] AV25 Maisons à construire : 3 étages possibles sur les petites et moyennes ; plus de textures de murs, colonnes, véranda, piscine… ; retirer l'option clôture blanche (déjà une à l'achat du terrain).
@@ -47,9 +46,7 @@ Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. A
 ## Liste AU (14 déc., page Vérifications : réponses de 12 h 50) — AU1 validé le 14 déc.
 **Consignes (⭐ de l'onglet « Reste à faire », 14 déc.)** : AU11 aussi les petites ailes à 600 points, et lui dire s'il y a d'autres vêtements/accessoires/objets qui font voler ; AU13 faire caca sur demande (Actions) et sur les toilettes, + une fenêtre « envie de faire caca » toutes les 2 h de jeu réelles ; AU17 les autres ne voient pas non plus les bulles de l'objet « Bulles » ; AU6 trouver des bruitages pour toutes les autres interactions avec les objets ; AN+ (chaussures) : chaussures et tous les autres objets doivent pouvoir être donnés ; AI+ (fluidité) : attention à ne rien casser, certains objets sont interactifs.
 
-### À corriger (réponses ❌, à faire quand elle le dira) — AK3, AS12 validés le 14 déc. ; AS9 (rampe du bas, bout de rampe en haut, dernière marche) refait v202 (à valider)
-- [ ] **AM3 Jeux de la maison à deux** : le copain voit « Rejoindre la partie de … » mais ne peut pas jouer.
-- [ ] AU3 (AS10 validé, remarque) : terrasse du toit : en arrivant en volant on doit pouvoir entrer dans la maison par là ; on ne doit pas pouvoir tomber par-dessus les balustrades.
+### À corriger (réponses ❌, à faire quand elle le dira) — AK3, AS12 validés le 14 déc. ; AS9 (rampe du bas, bout de rampe en haut, dernière marche) refait v202 (à valider) ; AM3, AU3 faits v204 (à valider)
 
 ### Demandes « tout de suite » (champ « Autre chose », 14 déc.) — AU4 fait v198 (à valider)
 

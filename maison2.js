@@ -313,10 +313,16 @@ TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="toit"]
   if(Math.abs(x)>R.w/2-.7||Math.abs(z)>R.d/2-.7){toast('Mets-toi un peu plus loin des murs');return}p.toit=[x,z];travRebuild(h);toast('☀️ Escalier vers la terrasse installé ! Approche-toi pour monter.')},true);
 function m2TerrIn(){const h=inRoom.h,R=inRoom.room,q=m2Roof(h);if(!q){toast('Le toit n’est pas prêt');return}const t=R.toit;exitHouse();const v=q.g.localToWorld(new V3(-q.w/2+1.7,0,-q.d/2+.9));
   pl.position.set(v.x,q.y+.02,v.z);vy=0;camT.copy(pl.position);TERR.on=true;TERR.h=h;TERR.q=q;TERR.t=t;FLY.roof=true;FLY.rh=q.y;FLY.rx=1e9;$('sub').textContent='Terrasse du toit';toast('☀️ Bienvenue sur la terrasse !')}
-function m2TerrOut(){const h=TERR.h,t=TERR.t;TERR.on=false;if(!h)return;enterHouse(h);const R=h.room,lv=(R.fl||1)-1,tt=R.toit||t;if(tt)pl.position.set(R.base.x+tt[0],lv*R.H,R.base.z+tt[1]+.95);camT.copy(pl.position)}
+function m2TerrOut(){const h=TERR.h,t=TERR.t;TERR.on=false;if(!h)return;enterHouse(h);const R=h.room,lv=(R.fl||1)-1,tt=R.toit||t;if(tt)pl.position.set(R.base.x+tt[0],lv*R.H,R.base.z+tt[1]+.95);
+  /* v204 (AU3) : arrivé en volant sur une terrasse sans escalier : on entre au dernier étage, au milieu */else pl.position.set(R.base.x,lv*R.H,R.base.z);vy=0;camT.copy(pl.position)}
+/* v204 (AU3) : arriver en volant sur la terrasse d'un toit plat = on est sur la terrasse (balustrade solide, « Entrer dans la maison ») */
+{let tk=0;VILLAGE.anim.push(()=>{if(TERR.on||inRoom||AREA!=='out'||(tk=(tk+1)%8))return;const p=pl.position;
+  for(const h of VILLAGE.houses){if(h.lot==null||!m2Flat(h))continue;const q=m2Roof(h);if(!q)continue;if(Math.abs(p.y-q.y)>.7)continue;const l=q.g.worldToLocal(p.clone());
+    if(Math.abs(l.x)>q.w/2-.3||Math.abs(l.z)>q.d/2-.3)continue;TERR.on=true;TERR.h=h;TERR.q=q;const s_=hData(h.type)||(SV.houses&&SV.houses[h.type]),pp=s_&&s_.plan;TERR.t=pp&&pp.toit;$('sub').textContent='Terrasse du toit';break}})}
 /* sur la terrasse : le garde-corps garde Nova dessus (le toit qui la porte : enveloppe de roofH à la fin de vol.js, chargé après) */
 VILLAGE.anim.push(()=>{if(!TERR.on)return;const q=TERR.q;if(inRoom||!q||pl.position.y<q.y-1.2){TERR.on=false;return}const l=q.g.worldToLocal(pl.position.clone()),mx=q.w/2-.35,mz=q.d/2-.35;
-  if(Math.abs(l.x)>mx+3||Math.abs(l.z)>mz+3){TERR.on=false;return}/* parti en volant */if(pl.position.y>q.y+1.5)return;
+  if(Math.abs(l.x)>mx+3||Math.abs(l.z)>mz+3){TERR.on=false;return}
+  /* v204 (AU3) : on ne passe plus par-dessus la balustrade en sautant ; seulement en volant vraiment (ailes, jetpack…) */if(typeof flyCan==='function'&&flyCan()&&pl.position.y>q.y+1.2)return;if(Math.abs(l.x)>mx+.6||Math.abs(l.z)>mz+.6)return;
   if(Math.abs(l.x)>mx||Math.abs(l.z)>mz){l.x=clamp(l.x,-mx,mx);l.z=clamp(l.z,-mz,mz);const w=q.g.localToWorld(l);pl.position.x=w.x;pl.position.z=w.z}});
-CTXP.push(()=>{if(TERR.on&&!inRoom)return [{label:'⬇ Redescendre dans la maison',prio:5,fn:m2TerrOut}];if(!inRoom||!inRoom.room.toit||FRIDE.on)return [];const R=inRoom.room,t=R.toit;
+CTXP.push(()=>{if(TERR.on&&!inRoom)return [{label:'⬇ Entrer dans la maison',prio:5,air:1,fn:m2TerrOut}];if(!inRoom||!inRoom.room.toit||FRIDE.on)return [];const R=inRoom.room,t=R.toit;
   if(curLv()!==(R.fl||1)-1||Math.hypot(pl.position.x-R.base.x-t[0],pl.position.z-R.base.z-t[1])>1.5)return [];return [{label:'☀️ Monter sur la terrasse',prio:5,fn:m2TerrIn}]});

@@ -45,7 +45,7 @@ function gmMenu(){const I=GINFO[GM.k];gmDraw0();
   /* AS3 : la demande d'un copain s'affiche en direct (avant : lue une seule fois à l'ouverture → rien si le copain invitait après) ;
      une demande d'un joueur qui n'est plus en ligne est effacée */
   gmWatchOff();if(NETOK()){const ref=RNET.ref('monde/tables/'+GM.key),k0=GM.k;
-    const f=s=>{if(!GM.on||GM.G||GM.k!==k0||GM.host)return;const v=s.val();
+    const f=s=>{if(!GM.on||GM.G||GM.k!==k0||GM.host||GM.joining)return;const v=s.val();
       if(v&&v.p0&&v.p0!==RNET.ME&&!v.p1&&!(RNET.others&&RNET.others.has(v.p0))&&(!v.t||NOWS()-v.t>15000)){ref.remove().catch(()=>{});return}
       const L2=L.slice();if(v&&v.g===k0&&v.p0&&v.p0!==RNET.ME&&!v.p1){L2.unshift(['join','▶ Rejoindre la partie de '+String(v.n0||'?').slice(0,16),'go']);gmBtns(L2);gmS(v.n0+' t’attend pour jouer !')}
       else{gmBtns(L2);gmS('Joue seul, ou invite un copain qui est près de toi.')}};
@@ -77,8 +77,10 @@ function gmHost(){gmWatchOff();const ref=RNET.ref('monde/tables/'+GM.key),T=GT[G
     GM.btn=k=>{if(k==='cancel'){ref.off();ref.remove().catch(()=>{});GM.host=null;gmMenu()}};
     ref.on('value',s=>{const v=s.val();if(!GM.on)return;if(!v){if(GM.net){toast('La partie est terminée');gmLeave();GM.G=null;gmMenu()}return}
       if(!GM.net&&v.p1){GM.host=null;gmStart({ref,side:0,n:v.n1});toast(v.n1+' joue avec toi !');gmNetStart()}if(GM.net)gmNetIn(v)})}).catch(()=>toast('Jeu à deux pas encore activé : l’adulte doit recoller les règles Firebase.'))}
-function gmJoin(){gmWatchOff();const ref=RNET.ref('monde/tables/'+GM.key);ref.transaction(v=>{if(v&&v.g===GM.k&&v.p0&&v.p0!==RNET.ME&&!v.p1){v.p1=RNET.ME;v.n1=NET.nom;return v}return}).then(r=>{if(!r.committed){toast('La partie n’est plus libre');gmMenu();return}const v=r.snapshot.val();
-    ref.child('q1').onDisconnect().set(1);gmStart({ref,side:1,n:v.n0});gmNetStart();ref.on('value',s=>{const w=s.val();if(!GM.on||!GM.net)return;if(!w){toast(v.n0+' a quitté la partie');gmLeave();GM.G=null;gmMenu();return}gmNetIn(w)})}).catch(()=>toast('Impossible de rejoindre'))}
+/* v204 (AM3) : le copain ne pouvait pas rejoindre : gmWatchOff() AVANT la transaction vidait la copie locale de la table, la transaction voyait « rien » et abandonnait.
+   Maintenant on garde l'écoute pendant la transaction, et une table vue vide est renvoyée telle quelle (Firebase recommence alors avec la vraie valeur du serveur). */
+function gmJoin(){const ref=RNET.ref('monde/tables/'+GM.key);GM.joining=1;ref.transaction(v=>{if(v==null)return null;if(v.g===GM.k&&v.p0&&v.p0!==RNET.ME&&(!v.p1||v.p1===RNET.ME)){v.p1=RNET.ME;v.n1=NET.nom;v.q1=null;return v}return}).then(r=>{GM.joining=0;gmWatchOff();const v=r.snapshot.val();if(!r.committed||!v||v.p1!==RNET.ME){toast('La partie n’est plus libre');gmMenu();return}
+    ref.child('q1').onDisconnect().set(1);gmStart({ref,side:1,n:v.n0});gmNetStart();ref.on('value',s=>{const w=s.val();if(!GM.on||!GM.net)return;if(!w){toast(v.n0+' a quitté la partie');gmLeave();GM.G=null;gmMenu();return}gmNetIn(w)})}).catch(()=>{GM.joining=0;toast('Impossible de rejoindre');gmMenu()})}
 function gmNetStart(){const n=GM.net,T=GT[GM.k];if(T.rt)n.iv=setInterval(()=>{if(!GM.net||!GM.G)return;if(n.side===0)n.ref.update({live:T.live()}).catch(()=>{});else n.ref.update({i1:Math.round(GM.G.p[1]*1000)/1000}).catch(()=>{})},110)}
 function gmNetIn(v){const n=GM.net,T=GT[GM.k];if(n.side===0&&v.q1){toast((n.n||'Ton copain')+' a quitté la partie');gmLeave();GM.G=null;gmMenu();return}
   if(T.rt){if(n.side===0){if(v.i1!=null)GM.G.p1t=v.i1}else if(v.live)T.recv(v.live);if(v.s&&n.side===1&&v.s!==n.ls){n.ls=v.s;if(GM.G.over){GM.G=T.init();GM.G.over=false;gmBtns([]);gmHud()}}return}
