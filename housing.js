@@ -102,7 +102,7 @@ function buildRoom(h){if(h.room)return h.room;hRid(h);
     ds.forEach(dc=>{last=seg(lv,axis,c,s,dc-doorW/2,y0,WH,mat,outer);seg(lv,axis,c,dc-doorW/2,dc+doorW/2,y0+2.25,WH-2.25,mat,outer,true);if(!outer||lv>0)doorLeaf(lv,axis,c,dc,doorW,y0);s=dc+doorW/2});last=seg(lv,axis,c,s,a1,y0,WH,mat,outer);for(let k=n0;k<walls.length;k++)walls[k].key=key};
   const doorLeaf=(lv,axis,c,dc,dw,y0)=>{const dg=G(R.L[lv],[axis==='x'?dc:c,y0,axis==='x'?c:dc],[0,axis==='x'?0:PI/2,0]);
     [-1,1].forEach(s=>FM(rbox(.1,2.3,.24,.02,1),PLAIN(0xffffff),dg,[s*(dw/2+.05),1.15,0],null,0));FM(rbox(dw+.3,.12,.24,.02,1),PLAIN(0xffffff),dg,[0,2.3,0],null,0);
-    const leaf=G(dg,[-dw/2,0,.08],[0,-1.4,0]);FM(rbox(dw-.05,2.18,.05,.02,1),WOOD(0xc8935a),leaf,[dw/2-.02,1.1,0],null,0);FM(SPH(.035,8,6),SHINY(0xd9a441),leaf,[dw-.15,1.05,.05],null,0);
+    const leaf=G(dg,[-dw/2,0,.08],[0,-1.4,0]);/* AU2 : le battant recouvre tout le trou (il passe un peu derrière le cadre), plus de jour au-dessus ni côté poignée */FM(rbox(dw+.07,2.28,.05,.02,1),WOOD(0xc8935a),leaf,[dw/2+.01,1.14,0],null,0);FM(SPH(.035,8,6),SHINY(0xd9a441),leaf,[dw-.12,1.05,.05],null,0);
     const e=walls[walls.length-1];if(e)dg.traverse(o=>{if(o.isMesh&&!o.userData.ol){o.material=o.material.clone();o.material.transparent=true;e.meshes.push(o)}});
     /* AK : porte qu'on peut fermer/ouvrir (maison2.js) */R.doors.push({leaf,lv,axis,c,dc,dw,col:null,open:true,a:-1.4})};
   /* AK : tour ronde : mur circulaire en segments (porte d'entrée au segment 0, devant) */

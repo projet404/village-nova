@@ -122,7 +122,7 @@ function planOwners(){const me=(typeof NET!=='undefined'&&NET&&NET.nom)||CHN(),M
   const out=[];M_.forEach((ns,key)=>{const [t,v]=key.split(':');const who=ns.length>2?ns.slice(0,2).join(', ')+'…':ns.join(' et ');if(t==='h')VILLAGE.houses.forEach(h=>{/* AS13 : maison d'un terrain = déjà comptée par « l: » */if(h.type===v&&h.lot==null)out.push([who,h.door.x,h.door.z])});else if(t==='l'&&typeof LOTS!=='undefined'){const L=LOTS.list[+v];if(L)out.push([who,L.cx,L.cz])}});return out}
 function planFrame(){const cv=$('planCv');if(!cv||!PV.base)return;const x=cv.getContext('2d'),N=cv.width,kk=N/410*PV.z,k=N/410*Math.min(PV.z,2.2);x.clearRect(0,0,N,N);x.drawImage(PV.base,0,0);
   /* Nova : gros marqueur avec halo qui pulse et « Tu es ici » */
-  const px=N/2+(PV.cx-pl.position.x)*kk,pz=N/2+(PV.cz-pl.position.z)*kk,t=performance.now()/1000,u=(t*1.2)%1;
+  const _me=planPos(),px=N/2+(PV.cx-_me.x)*kk,pz=N/2+(PV.cz-_me.z)*kk,t=performance.now()/1000,u=(t*1.2)%1;
   x.strokeStyle=`rgba(255,58,106,${1-u})`;x.lineWidth=2.2*k;x.beginPath();x.arc(px,pz,(4+12*u)*k,0,7);x.stroke();
   x.fillStyle='rgba(255,58,106,.22)';x.beginPath();x.arc(px,pz,7*k,0,7);x.fill();
   x.save();x.translate(px,pz);x.rotate(-yaw);x.fillStyle='#ff3a6a';x.strokeStyle='#fff';x.lineWidth=1.4*k;x.beginPath();x.moveTo(0,-6.5*k);x.lineTo(4.6*k,4.6*k);x.lineTo(0,2.4*k);x.lineTo(-4.6*k,4.6*k);x.closePath();x.fill();x.stroke();x.restore();
@@ -142,8 +142,10 @@ function planFrame(){const cv=$('planCv');if(!cv||!PV.base)return;const x=cv.get
 function planHorses(){return typeof HORSES==='undefined'?[]:HORSES.filter(h=>(h.stay||h.call)&&!(RIDE.on&&RIDE.h===h))}
 function planLoop(){if($('planBox').hidden){PV.raf=0;return}planFrame();PV.raf=requestAnimationFrame(planLoop)}
 function planZoom(f,px,pz){/* garde le point (px,pz) du canvas sous le doigt */const cv=$('planCv'),N=cv.width;if(px==null){px=N/2;pz=N/2}const k0=N/410*PV.z,wx=PV.cx-(px-N/2)/k0,wz=PV.cz-(pz-N/2)/k0;PV.z*=f;planClamp();const k1=N/410*PV.z;PV.cx=wx+(px-N/2)/k1;PV.cz=wz+(pz-N/2)/k1;drawPlan()}
-function planMe(){PV.z=Math.max(PV.z,3);PV.cx=pl.position.x;PV.cz=pl.position.z;drawPlan()}
-function openPlan(){if(inRoom){toast('Sors d’abord de la maison pour voir le plan');return}const box=$('planBox');box.hidden=false;drawPlan();if(!PV.raf)PV.raf=requestAnimationFrame(planLoop);
+function planMe(){PV.z=Math.max(PV.z,3);const _me=planPos();PV.cx=_me.x;PV.cz=_me.z;drawPlan()}
+/* AU7 : le plan s'ouvre aussi dans une maison (« Tu es ici » = la porte de la maison ; se téléporter fait sortir) */
+function planPos(){const h=inRoom&&inRoom.h;if(h){const d=h.exitP||h.door;if(d&&d.x!=null)return d}return pl.position}
+function openPlan(){const box=$('planBox');box.hidden=false;drawPlan();if(!PV.raf)PV.raf=requestAnimationFrame(planLoop);
   $('planDest').innerHTML=DEST().map(([n,x,z,c],i)=>`<button data-i="${i}" style="--c:${c}"><i></i>${esc(n)}</button>`).join('')}
 $('planDest').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=DEST()[+b.dataset.i];if(d)planGo(d[1],d[2])});
 {const cv=$('planCv'),P=new Map();let moved=0,pinch=0;const loc=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height,cv.width/r.width]};

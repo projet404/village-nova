@@ -10,7 +10,7 @@ function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toa
 let cy=0,cp=.18,cd=3.3,drag=null,onStair=0;let FAIRCAM=null,FAIRLOCK=false;
 let AREA='out';let yaw=0,spd=0,phase=0,vy=0,act=null,useHold=null,aiming=false,aimP=.05,kick=0,jumped=false,nextBlink=2,balloonBack=0,cyT=0,aimPT=.05,baseFov=42,hitT=0;
 const ONE={dab:1.6,roulade:.85,roue:1.0,salto:.95,lancer:.5,swing:.55,cast:.8,eat:1.3,drink:1.3,fan:1.2,offer:1.2,photo:1.0,sing:1.4,blow:1.0,let:.8};
-let FLOORY=.08;const LOOP=new Set(['salut','pose','danse','assise']),ACRO=new Set(['roulade','roue','salto']);
+let FLOORY=.08;const LOOP=new Set(['salut','pose','danse','assise','moonwalk','scuba']),ACRO=new Set(['roulade','roue','salto']);
 const HOLD=new Set(['umbrella','read','raise','hug']);
 const USEL={aim:'Viser',swing:'Frapper',cast:'Lancer un sort',umbrella:'Ouvrir',read:'Lire',raise:'Lever',hug:'Câliner',eat:'Croquer',drink:'Boire',fan:'Éventer',offer:'Offrir',photo:'Photo',sing:'Chanter',blow:'Souffler',let:'Lâcher'};
 const ARM_R=arms[0],ARM_L=arms[1];
@@ -171,6 +171,17 @@ function pose(t,dt,air){
     else if(id==='pose'){ARM_R.sh.rotation.set(-1.25,0,-.35);ARM_R.e.rotation.set(-1.9,0,0);ARM_L.sh.rotation.set(.15,0,.85);ARM_L.e.rotation.set(0,0,-1.9);
       pel.rotation.z=.07;sp.rotation.z=-.1;hg.rotation.set(-.05,.15,.15);legs[0].k.rotation.x=.2;legs[0].h.rotation.set(-.12,0,.05);ex='wink'}
     else if(id==='danse'){const b=danseApply(DR0,act.t/DANSEB);ex=b%4===3?'wink':'happy'}
+    /* AU12 : moonwalk (on glisse en arrière, une jambe après l'autre) */
+    else if(id==='moonwalk'){const T=.9,tt=act.t,i=Math.floor(tt/T)%2,u=(tt%T)/T;
+      legs.forEach((l,j)=>{if(j===i){l.h.rotation.x=lerp(-.3,.35,u);l.k.rotation.x=.05;l.a.rotation.x=0}else{l.h.rotation.x=-.12;l.k.rotation.x=.75;l.a.rotation.x=.55}});
+      pel.position.y=.93;sp.rotation.x=.1;hg.rotation.x=-.08;hg.rotation.y=.12*Math.sin(tt*1.2);
+      arms.forEach((a,j)=>{a.sh.rotation.set(.25*Math.sin(PI*tt/T+j*PI),0,a.s*-.18);a.e.rotation.set(-1.15,0,0)});
+      if(AREA==='out'||inRoom){pl.position.x-=Math.sin(yaw)*.75*dt;pl.position.z-=Math.cos(yaw)*.75*dt;collide(pl.position,.28,AREA)}ex=Math.sin(tt*.7)>.7?'wink':'happy'}
+    /* AU12 : danse scuba : une main pince le nez, l'autre en l'air, on « plonge » en pliant les genoux puis on remonte */
+    else if(id==='scuba'){const tt=act.t,k=(1-Math.cos(TAU*tt/3))/2,w=Math.sin(tt*7);
+      body.position.y=.8-.34*k;legs.forEach(l=>{l.h.rotation.x=-.85*k;l.k.rotation.x=1.55*k;l.a.rotation.x=-.4*k});
+      ARM_R.sh.rotation.set(-1.35,0,-.2);ARM_R.e.rotation.set(-2.25,0,0);ARM_L.sh.rotation.set(-.15,0,2.55+.25*w);ARM_L.e.rotation.set(0,0,.3*w);
+      pel.rotation.z=.12*w;sp.rotation.z=-.08*w;hg.rotation.set(.12,0,.06*w);ex=k>.6?'blink':'happy'}
     else if(id==='assise'){body.position.y=FLOORY;legs.forEach((l,i)=>{l.h.rotation.set(-1.5,0,(i?1:-1)*.12);l.k.rotation.x=.12+.05*Math.sin(t+i)});
       sp.rotation.x=-.04;arms.forEach(a=>{a.sh.rotation.set(-.35,0,0);a.e.rotation.set(-.7,0,0);a.hd.rotation.set(.25,0,0)});hg.rotation.z=.08*Math.sin(t*.7);if(Math.sin(t*.5)>.6)ex='happy'}
   }else{pel.rotation.z=.03;sp.rotation.z=-.03;legs[1].k.rotation.x=.14;legs[1].h.rotation.x=-.06;pel.position.y=.947}
@@ -312,3 +323,8 @@ function loopIn(now){
 camT.set(pl.position.x,1.15,pl.position.z);
 /* NOVA_LATE : jeu chargé après la connexion (compte.js) : on attend que tous les fichiers soient là (évènement « load » relancé) */
 if(document.readyState==='complete'&&!window.NOVA_LATE)requestAnimationFrame(loop);else addEventListener('load',()=>requestAnimationFrame(loop),{once:true});
+/* AU12 : le bouton « Danse » ouvre le choix de la danse (Macarena = la danse d'origine) ; re-cliquer pendant une danse l'arrête */
+const DANSES=[['danse','💃 Macarena'],['moonwalk','🕺 Moonwalk'],['scuba','🤿 Danse scuba']];
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-m="danse"]');if(!b)return;e.stopPropagation();e.preventDefault();$('moves').hidden=true;$('movesBtn').setAttribute('aria-expanded','false');
+  if(act&&act.loop&&DANSES.some(d=>d[0]===act.id)){act=null;return}if(typeof m2Open!=='function'){startAct('danse');return}
+  m2Open('Quelle danse ?','<div style="display:flex;flex-wrap:wrap;gap:8px">'+DANSES.map(([k,n])=>`<button class="go" data-d="${k}">${n}</button>`).join('')+'</div>',ds=>{if(!ds.d)return;m2Close();act=null;startAct(ds.d)})},true);

@@ -187,6 +187,7 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||ACCRO.on)return [];const out=[];
     h.wp=W_;h.wk=(eh?eh.n:'-')+'/'+(ep?ep.n:'-')};
   const dt=clamp(t-(B.ct||t),0,.05);B.ct=t;
   HORSES.forEach(h=>{if(!h.call||RIDE.h===h)return;const p=h.root.position,d=Math.hypot(pl.position.x-p.x,pl.position.z-p.z);if(d<2.4||AREA!=='out'||(h.stuckTot>2.5&&d<6)){h.call=false;h.stay=true;h.spd=0;h.stuck=0;h.stuckTot=0;h.dodgeT=0;h.wp=null;return}
+    /* AU8 : le cheval sifflé arrive en 5 s où qu'on soit : loin, il réapparaît à 7 m tout de suite (et encore si ce n'est pas fini au bout de 4,5 s) */if(h.callT&&(d>14||performance.now()-h.callT>4500)&&d>4){h.stuckTot=5.1;h.callT=d>14?h.callT:0}
     /* bloqué depuis trop longtemps (clôture, enclos…) : il réapparaît discrètement à quelques mètres derrière toi et finit au trot */
     if(h.stuckTot>5){const v=new V3(),ca=Math.atan2(C.position.x-pl.position.x,C.position.z-pl.position.z);let ok=false;
       for(let k=0;k<16&&!ok;k++){const a=ca+(k%2?1:-1)*Math.floor((k+1)/2)*.4,r=7;v.set(pl.position.x+Math.sin(a)*r,0,pl.position.z+Math.cos(a)*r);const w=v.clone();collide(w,.8,'out');if(w.distanceTo(v)<.02&&!encOf(v)&&!(typeof inPool==='function'&&inPool(v.x,v.z)))ok=true}
@@ -203,11 +204,12 @@ CTXP.push(()=>{if(AREA!=='out'||aiming||ACCRO.on)return [];const out=[];
     if(h.stuck>.35&&!(h.dodgeT>0)){const a0=Math.atan2(tg.x-p.x,tg.z-p.z);const fr=k=>{const a=a0+k*1.25;return !VILLAGE.free||VILLAGE.free(p.x+Math.sin(a)*1.8,p.z+Math.cos(a)*1.8,.6)};h.dodge=fr(1)&&!fr(-1)?1:fr(-1)&&!fr(1)?-1:-(h.dodge||-1);h.dodgeT=1.1;h.stuck=0}
     h.root.rotation.y=h.yaw;h.root.position.y=0})})}
 {const b=document.createElement('button');b.dataset.m='siffler';b.textContent='Siffler mon cheval';$('moves').appendChild(b);
- const _sa=startAct;startAct=function(id){if(id!=='siffler')return _sa(id);if(RIDE.on){toast('Tu es déjà à cheval !');return}if(inRoom){toast('Sors d’abord de la maison');return}
-   const mine=HORSES.filter(h=>SV.horses.includes(h.id)),pick=(mine.length?mine:HORSES.filter(h=>h.stay)).sort((a,b)=>a.root.position.distanceTo(pl.position)-b.root.position.distanceTo(pl.position))[0];
-   if(!pick){toast('Achète ton propre cheval aux écuries (ou laisse un cheval du club quelque part) pour pouvoir le siffler !');return}
+ const _sa=startAct;startAct=function(id){if(id!=='siffler'&&id!=='licorne')return _sa(id);const U_=id==='licorne'/* AO+ : licorne appelée à part */;if(RIDE.on){toast('Tu es déjà à cheval !');return}if(inRoom){toast('Sors d’abord de la maison');return}
+   const hasH=HORSES.some(h=>!h.uni&&(SV.horses.includes(h.id)||h.stay)),kOk=h=>U_?!!h.uni:(!h.uni||!hasH),mine=HORSES.filter(h=>SV.horses.includes(h.id)&&kOk(h)),pick=(mine.length?mine:HORSES.filter(h=>h.stay&&kOk(h))).sort((a,b)=>a.root.position.distanceTo(pl.position)-b.root.position.distanceTo(pl.position))[0];
+   if(!pick&&U_){toast('Tu n’as pas encore de licorne : adopte-en une aux écuries ou au Pré de la licorne !');return}if(!pick){toast('Achète ton propre cheval aux écuries (ou laisse un cheval du club quelque part) pour pouvoir le siffler !');return}
    if(!ownHorse(pick)&&Math.hypot(pick.root.position.x-AR.x,pick.root.position.z-AR.z)>60){toast(pick.name+' est un cheval du club : il ne quitte pas les écuries.');return}
-   act={id:'salut',t:0,dur:1.2,fired:1};try{SFX.play('whistle')}catch(_){}pick.stay=false;pick.call=true;pick.wp=null;pick.stuckTot=0;pick.dodgeT=0;pick.tk=null;pick.noProg=0;toast('Fiouuu ! '+pick.name+' arrive au trot.')}}
+   act={id:'salut',t:0,dur:1.2,fired:1};try{SFX.play('whistle')}catch(_){}pick.stay=false;pick.call=true;pick.callT=performance.now();pick.wp=null;pick.stuckTot=0;pick.dodgeT=0;pick.tk=null;pick.noProg=0;toast((U_?'🦄 ':'Fiouuu ! ')+pick.name+(U_?' arrive en volant !':' arrive au trot.'))}}
+{const b=document.createElement('button');b.dataset.m='licorne';b.textContent='🦄 Appeler ma licorne';$('moves').appendChild(b)}
 /* lancer un objet porté depuis le cheval */
 {const _rp=ridePose;ridePose=function(t){const r=_rp(t);if(act&&act.id==='lancer'&&RIDE.h){const p=act.t/act.dur;ARM_R.sh.rotation.set(-1-1.8*Math.min(1,p/.4),0,-.2);ARM_R.e.rotation.set(-.5,0,0);
   if(p>=.42&&!act.fired){act.fired=1;if(carried)throwProp(new V3(Math.sin(RIDE.h.yaw),0,Math.cos(RIDE.h.yaw)),1.3)}}else if(carried){ARM_L.sh.rotation.set(-1.1,0,.2);ARM_L.e.rotation.set(-.4,0,0)}return r}}

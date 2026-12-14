@@ -48,7 +48,7 @@ BEACH.towels=[];
  W(L_,.18,P.w,tm(0xb5814f,'planks'),g,(P.x0+P.x1)/2,.42,0,0,true,.8);for(let x=P.x0+1;x<P.x1;x+=3)[-1,1].forEach(k=>{FM(CYL(.14,.16,1.4,8),WOOD(0x6b4a34),g,[x,-.15,k*(P.w/2-.1)],null,.003)});
  [-1,1].forEach(k=>{for(let x=P.x0+4;x<P.x1;x+=2.5)FM(CYL(.03,.03,.9,6),PLAIN(0xfff6ea),g,[x,.95,k*(P.w/2-.05)],null,0);W(L_-4,.06,.06,PLAIN(0xfff6ea),g,(P.x0+P.x1)/2+2,1.4,k*(P.w/2-.05),0,false)});
  VILLAGE.ground.push((x,z)=>Math.abs(z-P.z)<P.w/2&&x>P.x0&&x<P.x1?.51:0);
- VILLAGE.block.push(p=>{if(p.x>BEACH.shore(p.z)+4.4&&p.x<P.x1+1&&Math.abs(p.z-P.z)<P.w/2+1){p.z=clamp(p.z,P.z-P.w/2+.35,P.z+P.w/2-.35);if(p.x>P.x1-.4)p.x=P.x1-.4}});
+ VILLAGE.block.push(p=>{/* AU9 : en vol (au-dessus du ponton), on n'est pas ramené sur les planches */if(p.y>1.6)return;if(p.x>BEACH.shore(p.z)+4.4&&p.x<P.x1+1&&Math.abs(p.z-P.z)<P.w/2+1){p.z=clamp(p.z,P.z-P.w/2+.35,P.z+P.w/2-.35);if(p.x>P.x1-.4)p.x=P.x1-.4}});
  /* lighthouse at the end */{const l=G(S,[P.x1+2.5,0,P.z]);FM(CYL(2.2,2.6,1.2,16),tm(0xd8d0c4,'stone'),l,[0,.4,0],null,.004);for(let i=0;i<5;i++)FM(CYL(1.3-i*.12,1.42-i*.12,1.6,16),PLAIN(i%2?0xffffff:0xe2384a),l,[0,1.8+i*1.6,0],null,.004);
    FM(CYL(.9,.9,.12,16),PLAIN(0x2a2733),l,[0,9.8,0],null,.003);const lamp=new THREE.Mesh(CYL(.55,.55,.9,12),LIT(0xfff2a0));lamp.position.y=10.3;l.add(lamp);FM(new THREE.ConeGeometry(.85,.8,12),PLAIN(0xe2384a),l,[0,11.15,0],null,.003);
    const beam=new THREE.Mesh(new THREE.ConeGeometry(1.6,14,16,1,true),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.z=PI/2;beam.position.set(7,0,0);const bp=G(l,[0,10.3,0]);bp.add(beam);

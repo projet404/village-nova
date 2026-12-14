@@ -53,7 +53,6 @@ Fait en v187 (à valider : AV1) : compagnons spéciaux de l'adulte responsable (
 - [ ] **AM3 Jeux de la maison à deux** : le copain voit « Rejoindre la partie de … » mais ne peut pas jouer.
 - [ ] **AS9 Escaliers** : colimaçon = balustrade qui ne tient pas + « planche » traversable là où on monte (enlever ou réduire) ; ajouter colimaçon moyen et grand, et un autre grand escalier plus classe. Placement : voir AK3.
 - [ ] **AS12 Canapé d'angle** : il faut encore être derrière pour s'asseoir ou changer la couleur ; doit marcher de tous les côtés. Placement : voir AK3.
-- [ ] AU2 (AS8 validé, remarque) : les portes intérieures sont trop petites pour le trou du mur (on voit le jour au-dessus et côté poignée).
 - [ ] AU3 (AS10 validé, remarque) : terrasse du toit : en arrivant en volant on doit pouvoir entrer dans la maison par là ; on ne doit pas pouvoir tomber par-dessus les balustrades.
 
 ### Demandes « tout de suite » (champ « Autre chose », 14 déc.)
@@ -61,17 +60,8 @@ Fait en v187 (à valider : AV1) : compagnons spéciaux de l'adulte responsable (
 
 ### Demandes (champ « Autre chose », 14 déc.)
 - [ ] AU5 À deux : quand on allume/éteint la lumière de la maison, les autres joueurs le voient.
-- [ ] AU6 Bruit de chasse d'eau en quittant les toilettes (vérifier : il en existe peut-être déjà un, AM1).
-- [ ] AU7 Ouvrir le plan et se téléporter sans sortir des maisons.
-- [ ] AU8 Siffler son cheval : il arrive en 5 secondes, où qu'on soit sur la carte.
-- [ ] AU9 On ne peut pas survoler le ponton de la mer.
-- [ ] AU10 Plan : voir les autres joueurs comme « Tu es ici », avec leur nom et une couleur différente pour chacun.
-- [ ] AU11 Jetpack plus cher : 600 points.
-- [ ] AU12 Bouton Danse → fenêtre avec le nom des danses : Macarena (l'actuelle), moonwalk, danse scuba.
-- [ ] AU13 Faire caca aux toilettes = +2 points, dans la rue = -10 points (bouton dans Actions et près des toilettes).
 - [ ] AU14 Les meubles ne doivent jamais prendre de place dans le sac (posés puis repris, ou mis dans une malle puis repris).
 - [ ] AU15 Fusion : activer/désactiver chaque élément (oreilles, queue, nez, griffes…) selon le compagnon et la forme.
-- [ ] AU16 Courrier : pouvoir envoyer « Rejoins-moi à [tous les lieux] ».
 
 ### Bugs à plusieurs (champ « Autre chose », 14 déc.)
 - [ ] AU17 Les autres ne voient pas les bulles quand on pète.
@@ -86,15 +76,12 @@ Fait en v187 (à valider : AV1) : compagnons spéciaux de l'adulte responsable (
 - [ ] AU24 Compétition de tir à l'arc avec les copains.
 - [ ] AU25 Jeu de tennis.
 - [ ] AU26 Portail vers un autre monde + compagnon extraterrestre (seulement dans l'autre monde).
-- [ ] AU27 Proposer des idées de sorts gentils et sympas avec la baguette.
+- [ ] AU27 Proposer des idées de sorts gentils et sympas avec la baguette. → 10 idées proposées le 14 déc. dans la conversation : attendre son choix.
 
 ## Liste AS (13 déc.) — validée le 14 déc. sauf AK3, AM3, AS9, AS12 (dans « À corriger » ci-dessus), reste :
 Reste possible ensuite : terrasse aussi pour les autres maisons (seulement les toits plats du Quartier des Bâtisseurs pour l'instant) ; sol d'une pièce en forme de L (aujourd'hui : le rectangle autour de Nova).
 
 ## Liste AP (13 déc., demande dans la conversation : journal des connexions) — validée le 13 déc., reste :
-
-## Liste AO (13 déc., demande dans la conversation : licornes, girafe, lampadaire) — validée le 13 déc., reste :
-Reste possible ensuite : bouton « Appeler ma licorne » séparé de « Siffler mon cheval » (aujourd’hui le sifflet appelle le plus proche, cheval ou licorne).
 
 ## Liste AN (13 déc., demande dans la conversation : garde-robe) — validée le 13 déc., reste :
 Reste possible ensuite : donner/échanger des chaussures entre joueurs (onglet Vêtements du sac, sacvet.js) ; chaussures sur les vignettes des tenues.

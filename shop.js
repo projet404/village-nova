@@ -5,7 +5,7 @@ const HAIRP=[0,100,120,140,120,450,500,450,600,550];
 const SLOTP={tete:70,visage:60,cou:60,dos:110,main:90,aura:220};
 const ACCP=ACC.map((a,i)=>a.u==='aim'?0:SLOTP[a.s]+((i*37)%5)*20+(a.n.match(/laser|Couronne|Auréole|Sceptre|Jetpack|Anneaux|Boule/)?150:0));
 const PETP=[0,250,300,250,350,400,900,800,1000,1200];
-OUT.forEach((o,i)=>{if(o.p!=null)OUTP[i]=o.p});HAIRS.forEach((o,i)=>{if(o.p!=null)HAIRP[i]=o.p});ACC.forEach((o,i)=>{if(o.p!=null)ACCP[i]=o.p});PETS.forEach((o,i)=>{if(o.p!=null)PETP[i]=o.p});
+/* AU11 : jetpack et petites ailes à 600 points */ACC.forEach((a,i)=>{if(a.n==='Jetpack fusée'||a.n==='Petites ailes')ACCP[i]=600});OUT.forEach((o,i)=>{if(o.p!=null)OUTP[i]=o.p});HAIRS.forEach((o,i)=>{if(o.p!=null)HAIRP[i]=o.p});ACC.forEach((o,i)=>{if(o.p!=null)ACCP[i]=o.p});PETS.forEach((o,i)=>{if(o.p!=null)PETP[i]=o.p});
 const EYEC=[['#f0a030','ambre'],['#9a5cff','violet'],['#e0344a','rouge'],['#3a7bff','bleu'],['#2fbf8a','vert'],['#ff6ab0','rose'],['#5a3a2a','brun'],['#c0c8d8','gris']];
 const EYEP=EYEC.map((e,i)=>i?50:0);
 const MAINC=[[0x2f3445,'ardoise'],[0xd23b4b,'rouge'],[0x3a6ad8,'bleu'],[0x2fbf8a,'vert'],[0xffb7c9,'rose'],[0xf2c94c,'or'],[0x9a5cff,'violet'],[0x1a1824,'noir'],[0xf4f2f0,'blanc'],[0x7fd8ff,'cyan']];

@@ -48,6 +48,17 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
   /* nettoyage : joueur parti */if(typeof BIGF!=='undefined')BIGF.cars.forEach(k=>{if(k.net&&![...RNET.others.values()].includes(k.net)){k.net=null;k.nt=null}})});
 {const _del=RNET.others.delete.bind(RNET.others);RNET.others.delete=function(k){const o=RNET.others.get(k);if(o&&o.boat){freeObj(o.boat);o.boat=null}if(o&&o.pet){freeObj(o.pet.root);o.pet=null}return _del(k)}}
 /* ---------- 3. les copains sur le plan ---------- */
+/* AU10 : chaque copain dessiné sur le plan comme « Tu es ici » : flèche + étiquette avec son nom, une couleur par joueur (toujours la même) */
+const CPCOL=['#3346c8','#2f9a5a','#e27a1a','#9a5cff','#0aa3b8','#c8357a','#7a5a2a','#d4a20a'];
+function cpColOf(n){let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return CPCOL[h%CPCOL.length]}
+{const _pf=planFrame;planFrame=function(){_pf.apply(this,arguments);const cv=$('planCv');if(!cv||!PV.base||!RNET.others)return;const x=cv.getContext('2d'),N=cv.width,kk=N/410*PV.z,k=N/410*Math.min(PV.z,2.2);
+  const fs=Math.round(Math.max(4.5*N/410*Math.min(PV.z,1.6),11*N/(cv.getBoundingClientRect().width||600)));
+  RNET.others.forEach(o=>{const d=o.d||{};if(d.x==null)return;const nm=String(d.n||'?').slice(0,16),col=cpColOf(nm),px=N/2+(PV.cx-(+d.x))*kk,pz=N/2+(PV.cz-(+d.z))*kk;
+    if(px<-20||px>N+20||pz<-20||pz>N+20)return;const r=(o.g&&o.g.rotation.y)||+d.r||0;
+    x.fillStyle=col+'33';x.beginPath();x.arc(px,pz,6*k,0,7);x.fill();
+    x.save();x.translate(px,pz);x.rotate(-r);x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=1.3*k;x.beginPath();x.moveTo(0,-5.5*k);x.lineTo(3.9*k,3.9*k);x.lineTo(0,2*k);x.lineTo(-3.9*k,3.9*k);x.closePath();x.fill();x.stroke();x.restore();
+    x.font=`900 ${fs}px ${FFONT}`;x.textAlign='center';x.textBaseline='top';const lb=nm+(d.i?' 🏠':''),tw=x.measureText(lb).width,ty=pz+6*k;
+    x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(px-tw/2-5,ty-2,tw+10,fs+5,fs/2):x.rect(px-tw/2-5,ty-2,tw+10,fs+5);x.fill();x.fillStyle='#fff';x.fillText(lb,px,ty+1)})}}
 DESTX.push(()=>{const a=[];RNET.others.forEach(o=>{const d=o.d||{};if(d.x==null)return;a.push(['👫 '+(d.n||'?'),+d.x+1.2,+d.z+1.2,'#3346c8'])});return a});
 /* ---------- 4. course de voiliers en ligne ---------- */
 const CR=ref('monde/course');let crsSeen=0,crsAsk=null;
@@ -88,24 +99,28 @@ function letBtn(){const b=document.querySelector('#moves [data-let]');if(b)b.tex
 {const mv=$('moves');const b=document.createElement('button');b.dataset.let='1';mv.appendChild(b);letBtn();b.addEventListener('click',e=>{e.stopPropagation();mv.hidden=true;$('movesBtn').setAttribute('aria-expanded','false');letInbox()})}
 function letInbox(){const box=modal('');const draw=()=>{box.firstChild.innerHTML=`<h2>📬 Mon courrier</h2>${LET.off?'<p>Le courrier n’est pas encore activé : l’adulte responsable doit mettre à jour les règles Firebase.</p>':''}
    <div style="text-align:left;display:grid;gap:8px;max-height:46vh;overflow:auto">${LET.box.length?LET.box.map(l=>`<div style="background:${l.lu?'#f7f6fb':'#fff4c8'};border-radius:12px;padding:8px 10px"><b>De ${esc(String(l.n||'?'))}</b><div>${esc(String(l.m||''))}</div>${l.bug&&NET.admin?bugView(l):''}
-     <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="alt" data-rep="${esc(String(l.de||''))}" data-n="${esc(String(l.n||''))}">Répondre</button><button class="alt" data-del="${l.k}">Jeter</button></div></div>`).join(''):'<p>Ta boîte aux lettres est vide.</p>'}</div>
+     <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="alt" data-rep="${esc(String(l.de||''))}" data-n="${esc(String(l.n||''))}">Répondre</button><button class="alt" data-del="${l.k}">Jeter</button>${Array.isArray(l.l)&&l.l.length===3?`<button data-lgo="${l.k}">📍 Y aller</button>`:''}</div></div>`).join(''):'<p>Ta boîte aux lettres est vide.</p>'}</div>
    <div class="row"><button data-new="1">✉️ Écrire une lettre</button><button class="alt" data-x="1">Fermer</button></div>`};draw();
   LET.box.forEach(l=>{if(!l.lu)ref('courrier/'+ME+'/'+l.k+'/lu').set(true).catch(()=>{})});
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){box.remove();return}if(b.dataset.new){box.remove();letWrite();return}
-    if(b.dataset.del){ref('courrier/'+ME+'/'+b.dataset.del).remove().then(()=>setTimeout(draw,200)).catch(()=>{});return}if(b.dataset.bugo){const l=LET.box.find(q=>q.k===b.dataset.bugo);if(l){box.remove();bugGo(l)}return}if(b.dataset.rep){box.remove();letWrite(b.dataset.rep,b.dataset.n)}})}
-function letWrite(toUid,toN){const box=modal('<h2>✉️ Écrire une lettre</h2><p>Chargement des joueurs…</p>');let to=toUid?{uid:toUid,nom:toN}:null;const pick=new Set();
+    if(b.dataset.del){ref('courrier/'+ME+'/'+b.dataset.del).remove().then(()=>setTimeout(draw,200)).catch(()=>{});return}if(b.dataset.lgo){const l=LET.box.find(q=>q.k===b.dataset.lgo);if(l&&Array.isArray(l.l)&&typeof planGo==='function'){box.remove();planGo(+l.l[1],+l.l[2])}return}if(b.dataset.bugo){const l=LET.box.find(q=>q.k===b.dataset.bugo);if(l){box.remove();bugGo(l)}return}if(b.dataset.rep){box.remove();letWrite(b.dataset.rep,b.dataset.n)}})}
+function letWrite(toUid,toN){const box=modal('<h2>✉️ Écrire une lettre</h2><p>Chargement des joueurs…</p>');let to=toUid?{uid:toUid,nom:toN}:null;const pick=new Set();let place=null,showPl=false;/* AU16 : « Rejoins-moi à … » (tous les lieux du plan) */
   const draw=P=>{box.firstChild.innerHTML=`<h2>✉️ Écrire une lettre</h2><p style="text-align:left;margin-bottom:4px"><b>À :</b></p>
    <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:20vh;overflow:auto">${P.map(p=>`<button class="${to&&to.uid===p.uid?'':'alt'}" data-to="${esc(p.uid)}" data-n="${esc(p.nom)}">${esc(p.nom)}</button>`).join('')||'<span>Personne d’autre pour l’instant.</span>'}</div>
+   <p style="text-align:left;margin:10px 0 4px"><b>📍 Rendez-vous</b> :</p><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="${place?'':'alt'}" data-pls="1">${place?'Rejoins-moi à '+esc(place[0])+' ✏️':'📍 Rejoins-moi à… (choisir un lieu)'}</button>${place?'<button class="alt" data-pl0="1">Sans lieu</button>':''}</div>
+   ${showPl?`<div style="display:flex;flex-wrap:wrap;gap:6px;max-height:24vh;overflow:auto;margin-top:6px">${(typeof chatPlaces==='function'?chatPlaces():[]).map((d,i)=>`<button class="alt" data-pli="${i}">${esc(d[0])}</button>`).join('')}</div>`:''}
    <p style="text-align:left;margin:10px 0 4px"><b>Ta lettre</b> (choisis jusqu’à 3 phrases) :</p><div style="display:flex;flex-wrap:wrap;gap:6px;max-height:28vh;overflow:auto">${LETP.map((m,i)=>`<button class="${pick.has(i)?'':'alt'}" data-p="${i}">${esc(m)}</button>`).join('')}</div>
-   <div class="row"><button data-send="1"${to&&pick.size?'':' disabled'}>Envoyer</button><button class="alt" data-x="1">Annuler</button></div>`};
+   <div class="row"><button data-send="1"${to&&(pick.size||place)?'':' disabled'}>Envoyer</button><button class="alt" data-x="1">Annuler</button></div>`};
   ref('pseudos').get().then(s=>{const v=s.val()||{};const P=Object.keys(v).map(k=>({uid:v[k]&&v[k].uid,nom:String(v[k]&&v[k].nom||k).slice(0,16)})).filter(p=>p.uid&&p.uid!==ME).sort((a,b)=>a.nom.localeCompare(b.nom));
     if(to&&!P.some(p=>p.uid===to.uid))P.unshift(to);box._P=P;draw(P)}).catch(()=>{box._P=to?[to]:[];draw(box._P)});
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){box.remove();return}
     if(b.dataset.to){to={uid:b.dataset.to,nom:b.dataset.n};draw(box._P);return}
+    if(b.dataset.pls){showPl=!showPl;draw(box._P);return}if(b.dataset.pl0){place=null;draw(box._P);return}
+    if(b.dataset.pli!=null){const d=chatPlaces()[+b.dataset.pli];if(d)place=[String(d[0]).slice(0,40),Math.round(d[1]),Math.round(d[2])];showPl=false;draw(box._P);return}
     if(b.dataset.p!=null){const i=+b.dataset.p;if(pick.has(i))pick.delete(i);else if(pick.size<3)pick.add(i);else toast('3 phrases au plus');draw(box._P);return}
-    if(b.dataset.send){if(!to||!pick.size)return;if(LET.sent.n>=15){toast('Tu as déjà envoyé 15 lettres aujourd’hui : reviens demain !');return}
-      const m=[...pick].sort((a,b)=>a-b).map(i=>LETP[i]).join(' ');
-      ref('courrier/'+to.uid).push({de:ME,n:NET.nom,m,t:TS}).then(()=>{LET.sent.n++;SV.letSent=LET.sent;save();box.remove();toast('📮 Lettre envoyée à '+to.nom+' !');
+    if(b.dataset.send){if(!to||!(pick.size||place))return;if(LET.sent.n>=15){toast('Tu as déjà envoyé 15 lettres aujourd’hui : reviens demain !');return}
+      const m=((place?'Rejoins-moi à '+place[0]+' ! ':'')+[...pick].sort((a,b)=>a-b).map(i=>LETP[i]).join(' ')).trim().slice(0,400);
+      ref('courrier/'+to.uid).push(Object.assign({de:ME,n:NET.nom,m,t:TS},place?{l:place}:{})).then(()=>{LET.sent.n++;SV.letSent=LET.sent;save();box.remove();toast('📮 Lettre envoyée à '+to.nom+' !');
         const day=new Date().toDateString();SV.letPts=SV.letPts&&SV.letPts.d===day?SV.letPts:{d:day,n:0};if(SV.letPts.n<3){SV.letPts.n++;addPts(5);toast('📮 Lettre envoyée à '+to.nom+' ! +5 pts')}})
        .catch(()=>toast('Envoi impossible : le courrier n’est pas encore activé (règles Firebase à mettre à jour par l’adulte).'))}})}
 /* ---------- 5 bis. AL : bouton « 🐞 Signaler un bug » (tous les joueurs sauf l'adulte responsable) ----------
