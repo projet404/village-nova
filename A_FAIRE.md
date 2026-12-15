@@ -4,10 +4,10 @@ Seulement ce qui n'est **pas fini**. Une liste entièrement validée sort d'ici 
 Points faits en attente de validation : sur la page « Vérifications de Nova » (pas recopiés ici). Ses ❌ arrivent dans « À corriger ».
 Chaque point ouvert ci-dessous est aussi dans l'onglet « Reste à faire » de la page (collection `taches`, mêmes codes ; ses ⭐ et consignes dans `choix`).
 
-Codes des listes : dernière liste **BN** (BN1 icônes de l’objet choisi à gauche, 15 déc.) ; la prochaine s’appellera **BO** (puis BP…).
+Codes des listes : dernière liste **BO** (BO1 meubles 3D de son dossier, 15 déc.) ; la prochaine s’appellera **BP** (puis BQ…).
 
 ## En attente de validation (page Vérifications)
-- v228 : BN1 suite (escalier choisi, y compris celui de la terrasse = icônes à gauche ↻ ⏫ 🔄 🗑️ ; icônes visibles même menus réduits) (15 déc.).
+- v229 : BO1 43 meubles 3D de son dossier « objet 3d/meubles » (Décorer > Objets : Salon, Chambre, Cuisine, Salle de bain, Lumières, Déco, Plantes) (15 déc.).
 ## À corriger (ses ❌)
 (rien pour l'instant)
 
@@ -22,6 +22,7 @@ Codes des listes : dernière liste **BN** (BN1 icônes de l’objet choisi à ga
 - [ ] AI+ Fluidité : mesurer sur son téléphone d’abord ; attention, certains objets sont interactifs (piste : ~11 800 objets recalculés à chaque image, figer ceux qui ne bougent jamais).
 - [ ] AD5 Mode développeur pour son compte : écran partagé Vérifications / jeu, « me localiser », capture, petit enregistrement.
 - [ ] AU24 Compétition de tir à l'arc avec les copains. AU25 Jeu de tennis. AU26 Portail vers un autre monde + compagnon extraterrestre.
+- [ ] BO2 Les 529 meubles de la collection Sketchfab « furniture » (alexwerndesign) : téléchargement impossible sans son compte Sketchfab ; proposé : qu’elle télécharge ceux qu’elle préfère (.glb) dans « objet 3d/meubles », je les intègre comme BO1.
 - Idées si elle le demande : vrai rugissement de dragon, peluches de dragon (meubles) ; collisions des objets de la terrasse ; ancienne véranda du constructeur en murs modifiables.
 
 ## À surveiller / en stand-by
@@ -42,5 +43,3 @@ Codes des listes : dernière liste **BN** (BN1 icônes de l’objet choisi à ga
 ## Notes ouvertes
 - N1 bis : si d'autres chemins semblent mal faits, elle note OÙ (nom du lieu en haut à gauche).
 - Décisions : pas de chat libre entre joueurs (phrases toutes faites ; texte libre seulement « Signaler un bug » et courrier avec l'adulte, v222). Pas de terrasses ailleurs que sur les toits plats.
-- 2026-12-15 v227 : validés BL2b BM1 BM2. BL1 (❌ : zoom trop près sous l’herbe, Nova à moitié dans les murs) fondmarin.js : sous l’eau, plus de limite de caméra (seulement au-dessus du fond, `camMinY`) ; `poolSeeOn/Off` (POOLSEE) rend transparents l’herbe, les allées et tout ce qui est autour de la piscine ; `VILLAGE.block` garde tout le corps couché (tête 0,9 m devant, pieds 0,5 m derrière) dans l’eau. BN1 (sa remarque sur BM2) deco.js `decoSideBtns` + classe `.side` de #decoBot/#jdBot ; plus de texte d’aide en bas (deco.js et jardeco.js). Testés hors écran.
-- 2026-12-15 v228 : validé BL1. BN1 (❌ : pas d’icônes en choisissant l’escalier) deco.js : `decoBot` escalier (k:'st') et escalier de la terrasse (k:'toit') en icônes `.side` ; `body.menuMin` ne cache plus `#decoBot.side`. Testé hors écran.

@@ -438,3 +438,4 @@ Demandes :
 - 2026-12-15 validés BJ4 (v224), BL2 (glisser), BL3, BL4 (v225). BL1 revenu ❌ (herbe sous l’eau, bord qui fait sortir) et demande « pouvoir tourner » pour BL2 : refaits en v226.
 - 2026-12-15 : validés v226 BL2b (tourner l’escalier de la terrasse), BM1 (copain plus vu à travers le plancher), BM2 (bouton Réduire les menus).
 - 2026-12-15 : validé v227 BL1 (nager sous l’eau dans une piscine : vue normale, herbe et bord transparents).
+- 2026-12-15 : validé v228 BN1 (icônes de l’objet choisi à gauche, escaliers compris).

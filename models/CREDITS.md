@@ -44,3 +44,9 @@ Avatars (v211, licence CC BY 4.0 indiquée par les auteurs sur Sketchfab ; perso
 - `av12.glb` : « Zooey The Fox (Sonic Boom) (No Rig) » par Guilherme Navarro (https://sketchfab.com/guinavarro.al) — https://sketchfab.com/3d-models/zooey-the-fox-sonic-boom-no-rig-94de8f62651d4ef19994cc07ea44788c
 - `av13.glb` : « ( spy x family ) yor_forger » par HLfilmsboi (https://sketchfab.com/HLfilmsboi) — https://sketchfab.com/3d-models/spy-x-family-yor-forger-84aa90e6e6084868966e09aab6abe43c
 - `av14.glb` : « Anya Forger (Spy x Family) » par Hasksoft (https://sketchfab.com/Hasksoft) — https://sketchfab.com/3d-models/anya-forger-spy-x-family-470b41ca5e074f1493a26940fa371ec3
+
+Meubles 3D (v229, BO1, licence CC BY 4.0, fichiers reçus d'elle ; packs découpés en un fichier par meuble et allégés) :
+- `fu_ti0.glb` à `fu_ti31.glb` : « TinyLivingPack » par Irene (https://sketchfab.com/Maniac1) — https://sketchfab.com/3d-models/tinylivingpack-e192841259554d1cabb08c7a8180be9f
+- `fu_sofa.glb` : « Modern Sofa » par 3dimentionalben (https://sketchfab.com/3dimentionalben) — https://sketchfab.com/3d-models/modern-sofa-ac92f6e97eaa43c4ad6cb8f7c65ac43f
+- `fu_go*.glb` : « Gothic Interior Kit (Mid-Poly) » par Zver 3D (https://sketchfab.com/zver.3d) — https://sketchfab.com/3d-models/gothic-interior-kit-mid-poly-cd988423f3ff4cec8193cb1abfa11b8f
+- `fu_bal.glb` : « Air Balloons » par leha_pu (https://sketchfab.com/leha_pu) — https://sketchfab.com/3d-models/air-balloons-72fedbfe779d475586e31f2ef2920d2e
