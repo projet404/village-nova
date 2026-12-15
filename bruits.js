@@ -76,7 +76,7 @@ VILLAGE.anim.push(()=>{const n=performance.now();
     if(Math.random()<.05){const p=o.g.position;PN.emit(p.x+rnd(-.2,.2),p.y+.35,p.z+rnd(-.2,.2),rnd(-.4,.4),rnd(-.1,.2),rnd(-.4,.4),{c:0x222222,s:.03,life:1,sw:2})}}
   /* toutes les 2 h de jeu (page ouverte), envie de faire caca */
   const dt=Math.min(1,(n-(CACA.lt||n))/1000);CACA.lt=n;if(document.hidden)return;SV.cacaT+=dt;
-  if(SV.cacaT>=7200&&!CACA.ask){CACA.ask=true;if(typeof m2Open==='function')m2Open('💩 Oh oh…','<p>Nova a très envie de faire caca ! Va vite sur des toilettes (+2 points)… ou fais-le dans la rue (-10 points).</p><div style="display:flex;gap:8px"><button class="go" data-c="go">💩 Faire caca maintenant</button><button data-c="x">J’attends</button></div>',ds=>{if(ds.c==='go'){m2Close();cacaDo()}else if(ds.c==='x')m2Close()});else toast('💩 Nova a très envie de faire caca !')}
+  if(SV.cacaT>=7200&&!CACA.ask){CACA.ask=true;/* v220 : 10 minutes pour aller aux toilettes (toilettes.js, tâche dans le menu Tâches) */if(!(SV.cacaW>0)){SV.cacaW=600;save()}if(typeof m2Open==='function')m2Open('💩 Oh oh…','<p>Nova a très envie de faire caca ! Tu as <b>10 minutes</b> pour aller sur des toilettes (+2 points) : celles de ta maison ou les toilettes publiques (sur le plan et les panneaux). Sinon : accident (-10 points) !</p><div style="display:flex;gap:8px"><button class="go" data-c="go">💩 Faire caca maintenant</button><button data-c="x">J’attends</button></div>',ds=>{if(ds.c==='go'){m2Close();cacaDo()}else if(ds.c==='x')m2Close()});else toast('💩 Nova a très envie de faire caca !')}
   if(n-(CACA.sv||0)>30000){CACA.sv=n;save()}});
 /* bouton dans Actions */
 {const mv=$('moves');if(mv){const b=document.createElement('button');b.dataset.m='caca';b.textContent='💩 Faire caca';mv.appendChild(b)}

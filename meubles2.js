@@ -86,7 +86,7 @@ function mUse(it,by){const r=mRule(it.id),[,lab,mode,pose,fn,o={}]=r,g=it.g,fd=f
   if(mode==='s')ptF=()=>{const p=g.localToWorld(new V3(lat,0,front));p.y=by;return p};
   else if(mode==='f'){ptF=()=>{const p=g.localToWorld(new V3(lat,0,front+.1));p.y=by+.02;return p}}
   else if(mode==='o'){const y=o.y!=null?o.y:fd.h;ptF=()=>g.localToWorld(new V3(0,y,.05));yawF=()=>yawOf(g)}
-  else if(mode==='l'||mode==='lf'){const y=mode==='lf'?.03:(o.y!=null?o.y:fd.h);ptF=()=>g.localToWorld(new V3(0,y,0));yawF=()=>yawOf(g)}
+  else if(mode==='l'||mode==='lf'){const y=mode==='lf'?.03:(o.y!=null?o.y:fd.h);ptF=()=>g.localToWorld(new V3(0,y,o.z||0));yawF=()=>yawOf(g)}
   seatBegin(pose,ptF,yawF,{x:st.x,y:by,z:st.z},'Arrêter');run();
   if(o.end){const k=pose;const iv=setInterval(()=>{if(!(FRIDE.on==='siege'&&SEAT.kind===k)){clearInterval(iv);o.end(it)}},300)}}
 /* actions : maison et jardin */

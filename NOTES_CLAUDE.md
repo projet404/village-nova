@@ -45,6 +45,8 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Objet choisi perdu après une reconstruction** (BF2, v220) : `jardBuild` peut être relancé par la sauvegarde en ligne ou un terrain refait pendant qu'on décore ; l'objet gardé (`JD.sel`) devient un ancien objet supprimé → le menu retombe sur l'aide. Toujours retrouver l'objet vivant (même id, le plus proche : `jdLive`).
+- **Fonction d'un fichier chargé PLUS TARD** (toilettes.js et `seaFloor`) : vérifier l'ordre dans `NOVA_LIST` avant d'appeler une fonction au chargement.
 - **Accessoire ajouté à `ACC` par un fichier chargé après shop.js** (v219, bouteilles de plongée) : shop.js remet le look au chargement → `ACC[i]` inconnu → plantage de shop.js, et ses `let` (ex. `pending`) restent « non initialisés » pour toute la partie. `equip` ignore un ACC inconnu, retour.js rééquipe après coup. Un `let` « before initialization » hors démarrage = le fichier a planté plus haut.
 - **Modèle .glb sans normales** (BA6, v214) : matériaux « KHR_materials_unlit » exportés sans attribut NORMAL → avec le toon du jeu ils sont presque noirs (« pas de texture »). Vérifier les attributs avec un petit script Python (JSON du .glb) ; `cp3Load` calcule maintenant les normales manquantes.
 - **Modèles MMD** (Jean, BA6) : la peau suit les os « 足D/ひざD » (déformation), pas « 足 » (IK) ; ces modèles regardent vers -z.

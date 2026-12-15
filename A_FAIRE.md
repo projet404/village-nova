@@ -8,13 +8,11 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **BG** ; la prochaine s’appellera **BH** (puis BI…).
+Codes des listes : liste en cours **BH** ; la prochaine s’appellera **BI** (puis BJ…).
 
-## Liste BG (15 déc., champ « Autre chose ») — v219 : BG1 trois tailles des objets, BG2 plus de fenêtre maison chez un copain, BG3 erreurs shop.js/items.js au démarrage : à valider.
+## Liste BH (15 déc., champ « Autre chose » + remarques) — v220 : BH1 escaliers jusqu’en haut, BH2 caca « J’attends » = 10 min + tâche, BH3 2 toilettes publiques (plan, panneaux), BH4 tête dans le transat, BH5 nom du lieu « Maison de … » ; BF2 corrigé (menu du jardin qui sautait) : à valider.
 
-## Liste BF (15 déc.) — BF1, BF5, BF6 validés ; BF3, BF4 bloqués par l’erreur BG3, corrigée v219 : à revalider ; BF2 sans réponse.
-
-## Liste BE (15 déc.) — validée le 15 déc. (BE1-BE7, BD16, BD17) ; BA6 (v218) encore à valider.
+## Listes BG, BF, BE — validées le 15 déc. (sauf BF2, refait v220).
 
 ## Liste BD (15 déc.) — tout fait en v214/v215 : à valider sur la page Vérifications (BA6, BC1, BD1-BD17).
 
