@@ -16,6 +16,7 @@ for uid in top:
             print(f"\n=== PLANTAGE / RELANCE  appareil {uid} ({e.get('p')}) envoi {k} v{e.get('v')}")
             for c in json.loads(e.get('L') or '[]'):
                 print(f"  {'relance : '+c['relance'] if c.get('relance') else 'page fermée toute seule'} · v{c.get('v')} low={c.get('low')} joué {(c.get('last',0)-c.get('t0',0))//60000} min · mémoire {c.get('heap')}/{c.get('lim')} Mo · géom {c.get('geo')} tex {c.get('tex')} objets {c.get('obj')} · {c.get('fps')} img/s · {c.get('zone')} ({c.get('x')},{c.get('z')}) · copains {c.get('copains')}")
+                if c.get('cache'): print(f"    page cachée {(c.get('last',0)-c['cache'])//1000 if c.get('last',0)>c['cache'] else 0} s avant la dernière note (v213)")
                 print(f"    {c.get('ua')}")
                 for h in c.get('h', []): print('    ', h)
             continue

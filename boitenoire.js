@@ -36,8 +36,17 @@ function safeRestart(why){let last=0;try{last=+sessionStorage.getItem('nova-bn-r
 BN.restart=safeRestart;
 /* images par seconde (moyenne sur 10 s) */
 VILLAGE.anim.push(()=>{BN.fr++;const n=performance.now();if(n-BN.ft>=10000){BN.fps=Math.round(BN.fr*1000/(n-BN.ft));BN.fr=0;BN.ft=n}});
-setTimeout(beat,3000);setInterval(beat,10000);
+setTimeout(beat,1000);setInterval(beat,10000);
 const okNow=()=>{if(rec){rec.ok=1;rec.last=Date.now();ls.set(BN.k,rec)}};
-addEventListener('pagehide',okNow);addEventListener('beforeunload',okNow);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)okNow();else if(rec){rec.ok=0;ls.set(BN.k,rec)}});
+/* v213 : journal « nova-evt » (le même que diag.js) même hors ligne */
+const ev=m=>{try{const L=JSON.parse(localStorage.getItem('nova-evt')||'[]');L.push([new Date().toLocaleString('fr-FR'),m]);while(L.length>60)L.shift();localStorage.setItem('nova-evt',JSON.stringify(L))}catch(e){}};
+addEventListener('pagehide',()=>{okNow();ev('page quittée')});addEventListener('beforeunload',okNow);
+/* v213 : sur ordinateur, « page cachée » n'est plus une fermeture normale (seule la vraie fermeture compte) ;
+   sur téléphone on garde l'ancien comportement (le téléphone ferme souvent les pages cachées sans prévenir) */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GFX.low)okNow();else if(rec){rec.cache=Date.now();ls.set(BN.k,rec)}}else if(rec){rec.ok=0;rec.cache=0;ls.set(BN.k,rec)}});
+/* v213 (15 déc.) : le retour arrière (Alt+←, bouton « précédent » de la souris, glisser à deux doigts sur le pavé tactile)
+   ramenait à la page d'accueil de Chrome : on le bloque et on prévient. */
+try{history.pushState({nova:1},'',location.href);
+  addEventListener('popstate',()=>{history.pushState({nova:1},'',location.href);ev('retour arrière bloqué');
+    if(typeof toast==='function')toast('Pour quitter le jeu, ferme l’onglet 🙂')})}catch(e){}
 })();

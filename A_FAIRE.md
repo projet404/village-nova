@@ -13,6 +13,7 @@ Codes des listes : liste en cours **BC** ; la prochaine s’appellera **BD** (pu
 ## Liste BC (15 déc. nuit, page Vérifications) — faits v212 (à valider sur la page)
 BA6 corrigé (avatars dans l’onglet Personnage, tailles, animations, Anya, Grogu), BB5 refait (véranda tracée dans « Modifier l’extérieur »), BB6 (vue qui tourne, ＋ Objet = catalogue), BB8 (mêmes boutons que la maison, ranger dans le sac), BC1 voler/nager jusqu’aux bouées, BC2 onglet Escaliers, BC3 fermer à clé en sortant par terrasse/véranda, BC4 journal des connexions dans le diagnostic.
 - [ ] BC5 Question à lui poser : « choisir les personnages spéciaux au début du jeu » = un écran de choix au tout début d’une nouvelle partie ? (pour l’instant : onglet Personnage).
+- [ ] BC6 (v213, à valider) la page du jeu se fermait toute seule sur l’ordinateur : c’était le retour arrière (vers l’accueil de Chrome) ; bloqué + boîte noire plus attentive. Si ça revient : `python dev/diag.py`.
 - [ ] BC4 suite : si la déconnexion revient, lire le journal (`python dev/diag.py`, bloc « journal (connexions) »).
 - Idées pour plus tard (si elle le demande) : collisions des objets posés sur la terrasse ; transformer l’ancienne véranda (constructeur) en murs modifiables.
 
