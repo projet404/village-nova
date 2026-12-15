@@ -8,7 +8,9 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **BD** ; la prochaine s’appellera **BE** (puis BF…).
+Codes des listes : liste en cours **BE** ; la prochaine s’appellera **BF** (puis BG…).
+
+## Liste BE (15 déc.) — BE1/BE2 fond marin + coffre au trésor faits en v216 : à valider sur la page Vérifications.
 
 ## Liste BD (15 déc.) — tout fait en v214/v215 : à valider sur la page Vérifications (BA6, BC1, BD1-BD17).
 

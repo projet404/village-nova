@@ -105,6 +105,6 @@ ACC.push({n:'Bouteilles de plongée',s:'dos',p:180,b:g=>{[-1,1].forEach(s=>{cons
 const BOUT={i:ACC.length-1,dy:0,said:0};
 function boutOn(){return !!(EQ.dos&&EQ.dos.i===BOUT.i)}
 {const _sg=swimGround;swimGround=function(moving,dt){const b=boutOn(),now=performance.now()/1000;if(SWIM.under&&b){SWIM.under=now+8;if(!BOUT.said){BOUT.said=1;toast('🤿 Avec tes bouteilles, tu restes sous l’eau autant que tu veux ! « Remonter » pour revenir.')}}if(!SWIM.under)BOUT.said=0;
-  const y=_sg(moving,dt);BOUT.dy=lerp(BOUT.dy,SWIM.under&&b&&SEA.on?1.8:0,Math.min(1,dt*2));return y-BOUT.dy}}
+  const y=_sg(moving,dt);/* v216 : jamais sous le sable (seaFloor, fondmarin.js) */const fl=typeof seaFloor==='function'?seaFloor(pl.position.x,pl.position.z)+.5:-9;BOUT.dy=lerp(BOUT.dy,SWIM.under&&b&&SEA.on?clamp(y-fl,0,1.8):0,Math.min(1,dt*2));return y-BOUT.dy}}
 VILLAGE.anim.push(()=>{const w=typeof BEACH!=='undefined'&&BEACH.water;if(!w||!w.material.uniforms||!w.material.uniforms.uCl)return;const u=w.material.uniforms.uCl,h=C.position.y-SEA.y;
   const want=SWIM.on&&SEA.on&&SWIM.under?1:h<0?1:Math.min(.8,Math.max(0,(h-4)/22)*.8);u.value+=(want-u.value)*.08});
