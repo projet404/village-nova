@@ -42,7 +42,7 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(FLY.t||t),0,.05);FLY.t=t;
   const down=FLY.down||!!(keys.KeyC||keys.ControlLeft||keys.ControlRight);
   /* licorne ailée */
   if(RIDE.on&&RIDE.h&&RIDE.h.ailee){FLY.h=null;if(RIDE.hh!=null){if(down)RIDE.hh-=7*dt;if(RIDE.hh<=.35){RIDE.hh=null}}FLYB.hidden=RIDE.hh==null;return}
-  if(RIDE.on||!flyCan()){FLY.h=null;if(!FLYB.hidden)FLYB.hidden=true;return}
+  if(RIDE.on||!flyCan()){FLY.h=null;/* v218 : sous l'eau de la mer, le même bouton « Descendre » (fondmarin.js) */const uw=typeof uwOn==='function'&&uwOn();if(FLYB.hidden===uw)FLYB.hidden=!uw;return}
   if(FLY.h!=null){if(down)FLY.h-=6*dt;FLY.h=Math.min(FLY.h,flyMax());
     if(FLY.h<=groundNow+.25){FLY.h=null}
     else{const d=clamp((FLY.h-pl.position.y)*2.4,-6,6);vy=d+12*dt}}

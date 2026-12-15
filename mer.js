@@ -104,9 +104,9 @@ ACC.push({n:'Bouteilles de plongée',s:'dos',p:180,b:g=>{[-1,1].forEach(s=>{cons
   A(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(.048,.18,-.07),new V3(.09,.26,-.02),new V3(.11,.2,.06)]),10,.008,6),0x2a2a30,g,null,null,0)}});
 const BOUT={i:ACC.length-1,dy:0,said:0};if(typeof ACCP!=='undefined')ACCP[BOUT.i]=150;/* v217 : prix (avant : « undefined pts ») */
 function boutOn(){return !!(EQ.dos&&EQ.dos.i===BOUT.i)}
-{const _sg=swimGround;swimGround=function(moving,dt){const b=boutOn(),now=performance.now()/1000;if(SWIM.under&&b){SWIM.under=now+8;if(!BOUT.said){BOUT.said=1;toast('🤿 Avec tes bouteilles, tu restes sous l’eau autant que tu veux ! « Remonter » pour revenir.')}}if(!SWIM.under)BOUT.said=0;
+{const _sg=swimGround;swimGround=function(moving,dt){const b=boutOn(),now=performance.now()/1000;if(SWIM.under&&b){SWIM.under=now+8;if(!BOUT.said){BOUT.said=1;toast('🤿 Avec tes bouteilles, tu restes sous l’eau autant que tu veux ! Saut = monter, ⬇️ Descendre = descendre.')}}if(!SWIM.under)BOUT.said=0;
   const y=_sg(moving,dt);/* v217 (BE1) : sous l'eau, on monte et on descend (UWV : -1 monter, +1 descendre ; boutons de fondmarin.js), jamais sous le sable */const fl=typeof seaFloor==='function'?seaFloor(pl.position.x,pl.position.z)+.5:-9;
-  if(SWIM.under&&SEA.on){BOUT.dy+=UWV.v*1.7*dt;if(UWV.v<0&&BOUT.dy<-.95){SWIM.under=0;UWV.v=0}BOUT.dy=clamp(BOUT.dy,-1,Math.max(0,y-fl))}else BOUT.dy=lerp(BOUT.dy,0,Math.min(1,dt*3));return y-BOUT.dy}}
-const UWV={v:0};
+  if(SWIM.under&&SEA.on){BOUT.dy+=UWV.v*1.7*dt;/* v218 : Saut = monter d'un coup (UWV.up), comme en vol */if(UWV.up>0){const s_=Math.min(UWV.up,3.2*dt);BOUT.dy-=s_;UWV.up-=s_}if((UWV.v<0||UWV.up>0)&&BOUT.dy<-.95){SWIM.under=0;UWV.v=0;UWV.up=0}BOUT.dy=clamp(BOUT.dy,-1,Math.max(0,y-fl))}else BOUT.dy=lerp(BOUT.dy,0,Math.min(1,dt*3));return y-BOUT.dy}}
+const UWV={v:0,k:0,up:0};
 VILLAGE.anim.push(()=>{const w=typeof BEACH!=='undefined'&&BEACH.water;if(!w||!w.material.uniforms||!w.material.uniforms.uCl)return;const u=w.material.uniforms.uCl,h=C.position.y-SEA.y;
   /* v217 (BD17) : en vol, dès le bas aussi claire qu'avant tout en haut, et presque invisible tout en haut (on voit les baleines) */const want=SWIM.on&&SEA.on&&SWIM.under||h<0?1:h>3?.6+.4*clamp((h-4)/40,0,1):SWIM.on&&SEA.on?.45:0;u.value+=(want-u.value)*.08});

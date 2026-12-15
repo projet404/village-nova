@@ -54,6 +54,8 @@ function jdOk(it){it.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFrom
   if(JD.m==='terr'){const q=m2Roof(JD.h);if(!q)return false;return [[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>{const l=q.g.worldToLocal(new V3(cx+a*hx,q.y,cz+b*hz));return Math.abs(l.x)<q.w/2-.25&&Math.abs(l.z)<q.d/2-.25&&!(l.x<-q.w/2+1.5&&l.z<-q.d/2+1.5)/* trappe */})}
   const inG=[[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>jardAt(cx+a*hx,cz+b*hz)===JD.h);if(!inG)return false;
   const mine=new Set(it.cols||[]),V=VD[JD.t],vc=new Set(V?V.cols:[]);return !COL.some(o=>!mine.has(o)&&!vc.has(o)&&o.area==='out'&&o.t==='b'&&o.c===1&&Math.abs(cx-o.x)<hx+o.hx-.05&&Math.abs(cz-o.z)<hz+o.hz-.05&&!((JARD.g[JD.t]||{items:[]}).items).some(i=>i!==it&&(i.cols||[]).includes(o)))&&!m2Blocked(cx,cz,'out',undefined,0)}
+/* BF2 (v218) : après avoir tourné un objet près d'un bord (mur, clôture, maison), on cherche tout près une place où il tient au lieu de refuser */
+function jdNudge(it){const p=it.g.position,x0=p.x,z0=p.z;for(let d=.25;d<=2.01;d+=.25)for(let k=0;k<16;k++){const a=k/16*TAU;p.x=x0+Math.cos(a)*d;p.z=z0+Math.sin(a)*d;if(jdOk(it))return true}p.x=x0;p.z=z0;return false}
 function jdRegion(){const h=JD.h;if(JD.m==='terr'){const q=m2Roof(h);JD.c.copy(q.g.localToWorld(new V3(0,0,0)));JD.y0=q.y;JD.ext=Math.max(q.w,q.d)/2+1.5;return}
   if(h.lot!=null&&typeof LOTS!=='undefined'){const L=LOTS.list[h.lot];JD.c.copy(L.P.localToWorld(new V3(0,0,0)));JD.ext=Math.max(L.lw,L.ld)/2+1}else{JD.c.set(h.door.x+Math.sin(h.doorRot)*3,0,h.door.z+Math.cos(h.doorRot)*3);JD.ext=10}
   JD.y0=typeof outH==='function'?outH(JD.c.x,JD.c.z):0}
@@ -247,7 +249,7 @@ JDB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!JD.o
     vSet(JD.t,V);JD.wsel=null;jdBoxOf(null);jdUI();return}
   if(j==='add'){openSheet2('Jardin');return}if(j==='zi'){JD.zoom=clamp(JD.zoom*.8,.3,2.2);return}if(j==='zo'){JD.zoom=clamp(JD.zoom*1.25,.3,2.2);return}
   if(j==='desel'){jdSel(null);jdUI();return}if(!it)return;
-  if(j==='rot'||j==='rotb'){const r0=it.r,s=j==='rot'?1:-1;it.r=jIsPool(it.id)?((Math.round(it.r)+s+4)%4):((Math.round(it.r*3)+s+12)%12)/3;it.g.rotation.y=it.r*PI/2;if(!jdOk(it)){it.r=r0;it.g.rotation.y=r0*PI/2;toast('Pas la place de le tourner ici');return}jdCommit(it)}
+  if(j==='rot'||j==='rotb'){const r0=it.r,s=j==='rot'?1:-1;it.r=jIsPool(it.id)?((Math.round(it.r)+s+4)%4):((Math.round(it.r*3)+s+12)%12)/3;it.g.rotation.y=it.r*PI/2;if(!jdOk(it)&&!jdNudge(it)){it.r=r0;it.g.rotation.y=r0*PI/2;toast('Pas la place de le tourner ici');return}jdCommit(it)}
   else if(j==='away'){const J=JARD.g[JD.t];J.items.splice(J.items.indexOf(it),1);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;jdSel(null);jardSave(JD.t);jardBuild(JD.t);jdUI();toast(FURN[it.id][0]+' rangé dans ton sac (Sac → Meubles)')}
   else if(j==='col'&&typeof cpOpen==='function'){const c0=it.c;cpOpen({title:'Couleur : '+FURN[it.id][0],hex:c0==null?null:c0,reset:()=>{furnColor(it,null)},onChange:c=>furnColor(it,c),onEnd:c=>{furnColor(it,c);jardSave(JD.t)},onCancel:()=>furnColor(it,c0==null?null:c0)})}});
 /* « Placer » (catalogue Objets ou Sac → Meubles) quand on est dehors chez soi : l'objet arrive dans la vue « Modifier l'extérieur » */
@@ -300,16 +302,59 @@ const JARDX0=FURN.length;FURN.push(...JARDXL);
 if(!SV.mig217){SV.mig217=1;try{const f=id=>id===JARDX0||id===JARDX0+1?id-2:id,fx=L=>(L||[]).forEach(it=>{if(it&&typeof it.id==='number')it.id=f(it.id)});
   Object.values(SV.houses||{}).forEach(h=>h&&fx(h.items));Object.values(SV.jard||{}).forEach(fx);
   if(SV.inv)[JARDX0,JARDX0+1].forEach(i=>{if(SV.inv[i]){SV.inv[i-2]=(SV.inv[i-2]||0)+SV.inv[i];delete SV.inv[i]}});save()}catch(e){console.warn('mig217',e)}}
+/* BE7 (v218) : en v215-v216 le décalage était de 3 (pas 2) : la « Grande piscine » achetée alors (numéro JARDX0+2 d'aujourd'hui) était devenue un banc.
+   Une fois : les bancs posés dans le jardin ou rangés avant cette version redeviennent des grandes piscines. */
+if(!SV.mig218){SV.mig218=1;try{const B=JARDX0+2,P=JPOOL0+2;let n=0;Object.values(SV.jard||{}).forEach(L=>(L||[]).forEach(it=>{if(it&&it.id===B){it.id=P;n++}}));
+  if(SV.inv&&SV.inv[B]){SV.inv[P]=(SV.inv[P]||0)+SV.inv[B];delete SV.inv[B];n++}if(n)save()}catch(e){console.warn('mig218',e)}}
 /* ===== v217 : dehors chez soi (jardin, véranda, terrasse) : le même petit bouton rond 🏠 que dans la maison (au lieu de « Modifier l'extérieur »),
-   qui ouvre le même menu : 🖌️ Décorer et travaux, 🪴 Objets, 🪟 Véranda, 💰 Vendre, ✕ Fermer. ===== */
+   qui ouvre le même menu : 🖌️ Décorer et travaux, 💰 Vendre, ✕ Fermer. ===== */
 const JHB={open:false,k:''};
 function jhbWhere(){return inRoom||JD.on||(typeof SWIM!=='undefined'&&SWIM.on)||RIDE.on||FRIDE.on?null:jdWhere()}
 {const _u=updateHouseBar;updateHouseBar=function(){_u.apply(this,arguments);try{if(inRoom)return;const b=$('houseBar'),w=jhbWhere();if(!b)return;b.classList.remove('hbMini');b.style.left=b.style.top=b.style.right='';
   if(!w){b.hidden=true;return}const h=w.h;b.hidden=false;b.innerHTML='';
   if(!JHB.open){b.classList.add('hbMini');const o=document.createElement('button');o.textContent='🏠';o.title='Ma maison';o.setAttribute('aria-label','Ma maison : décorer et travaux');o.onclick=e=>{e.stopPropagation();JHB.open=true;updateHouseBar()};b.appendChild(o);if(typeof m2HbPlace==='function')m2HbPlace();return}
   const add=(t,c,fn)=>{const x=document.createElement('button');x.textContent=t;if(c)x.style.background=c;x.onclick=e=>{e.stopPropagation();JHB.open=false;fn()};b.appendChild(x)};
-  add('🖌️ Décorer et travaux','#9a5cff',()=>{JD.pl=w.m;jdStart(h,w.m,'move')});add('🪴 Objets',null,()=>{jdStart(h,w.m,'move');if(JD.on)openSheet2('Jardin')});
-  if(h.lot!=null&&w.m==='jard')add('🪟 Véranda','#d0883a',()=>{JD.pl='ver';jdStart(h,'jard','ver')});
+  /* BE6 (v218) : comme dans la maison, seulement Décorer et travaux / Vendre / Fermer (objets et véranda : dans Décorer et travaux) */
+  add('🖌️ Décorer et travaux','#9a5cff',()=>{JD.pl=w.m;jdStart(h,w.m,'move')});
   if(typeof m2Sell==='function')add((h.lot!=null?'💰 Vendre maison et terrain':'💰 Vendre la maison')+(typeof m2Refund==='function'?' (+'+m2Refund(h)+' pts)':''),'#2f9a5a',()=>m2Sell(h));
   add('✕ Fermer','#7a7690',()=>updateHouseBar())}catch(e){console.warn('bouton maison dehors',e)}}}
 {let nt=0;VILLAGE.anim.push(()=>{const now=performance.now();if(now<nt)return;nt=now+300;if(inRoom)return;const w=jhbWhere(),k=w?w.h.type+'|'+w.m:'';if(k!==JHB.k){JHB.k=k;JHB.open=false;updateHouseBar()}})}
+/* ===== v218 (BF3, BF4) : tous les objets du jardin deviennent interactifs, avec une animation de Nova (dehors ET dans la maison) =====
+   Règles ajoutées EN TÊTE de MUSE (meubles2.js) : avant la règle « Arbre → Admirer ». Transat = s'allonger. */
+MUSE.unshift(
+ [/^Transat/,'S’allonger','l','flie','Ahh, on est bien au soleil ☀️',{y:.4}],
+ [/^Salon de jardin/,'Prendre le goûter','s','fdrinkL','🍹 Un petit goûter au jardin !'],
+ [/^Parasol/,'Se mettre à l’ombre','f','ffloor','😎 Bien au frais à l’ombre'],
+ [/^Barbecue/,'Faire un barbecue','s','fcook',it=>{const v=it.g.localToWorld(new V3(0,1.1,0));for(let i=0;i<24;i++)setTimeout(()=>PA.emit(v.x+rnd(-.2,.2),v.y,v.z+rnd(-.2,.2),rnd(-.1,.1),.7,rnd(-.1,.1),{c:0xb8b8c0,s:.09,life:1.2,h:0}),i*110);setTimeout(()=>toast('🌭 Ça grille… Miam, c’est prêt !'),2500)}],
+ [/^Nain de jardin/,'Caresser le bonnet du nain','s','fpet',it=>{mFx(it,0xe2384a,14);toast('Le nain te fait un clin d’œil 😉')}],
+ [/^(Brouette de fleurs|Bac à fleurs)/,'Arroser les fleurs','s','fwater',it=>{const v=it.g.localToWorld(new V3(0,.9,.3));for(let i=0;i<16;i++)setTimeout(()=>PA.emit(v.x,v.y,v.z,rnd(-.1,.1),-.5,rnd(-.1,.1),{c:0x7ac8ff,s:.05,life:.6,h:0}),i*80);toast('💧 Les fleurs te disent merci !')}],
+ [/^Cabane à oiseaux/,'Donner des graines aux oiseaux','s','ffeed',it=>{mFx(it,0xffd08a,18);toast('🐦 Cui-cui ! Les oiseaux se régalent.')}],
+ [/^Arbre fruitier/,'Cueillir un fruit','s','fpick',()=>{if(MCD('arbreF',120))EFF.saut=Math.max(EFF.saut||0,performance.now()/1000)+10;toast('🍎 Une belle pomme ! Croquante : super saut 10 s.')}]);
+/* trampoline, lit, hamac, cheval à bascule posés DEHORS (plan.js ne s'en occupe que dans la maison) */
+CTXP.push(()=>{if(inRoom||AREA!=='out'||FRIDE.on||RIDE.on||aiming||(typeof JARD==='undefined')||JARD.jpl||typeof jardNear!=='function')return [];const it=jardNear(1.6);if(!it||typeof FUSE==='undefined')return [];
+  const u=FUSE.find(f=>f[0].test(FURN[it.id][0]));if(!u||u[1]==='fseat')return [];const kind=u[1],fd=furnTop(it.id),g=it.g,by=g.position.y;
+  const y=kind==='flie'?(fd.h<.9?fd.h:.58):kind==='ftramp'?Math.min(fd.h,.6):kind==='frock'?Math.min(fd.h*.55,.6):kind==='fbath'?.25:kind==='fshower'?.05:.5;
+  return [{label:u[2],prio:5,fn:()=>{const st=g.localToWorld(new V3(0,0,Math.max(fd.d/2+.45,.8)));seatBegin(kind,()=>g.localToWorld(new V3(0,y,0)),()=>yawOf(g),{x:st.x,y:by,z:st.z},kind==='flie'?'Se lever':'Arrêter')}}]});
+/* lanterne de jardin : allumer / éteindre */
+CTXP.push(()=>{if(inRoom||AREA!=='out'||FRIDE.on||typeof jardNear!=='function'||(typeof JARD!=='undefined'&&JARD.jpl))return [];const it=jardNear(1.6);if(!it||!/^Lanterne/.test(FURN[it.id][0]))return [];const off=!!it.g.userData.off;
+  return [{label:off?'💡 Allumer la lanterne':'🌙 Éteindre la lanterne',prio:5,fn:()=>{it.g.userData.off=!off;it.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshBasicMaterial&&o.geometry&&o.geometry.type==='SphereGeometry')o.visible=off})}}]});
+/* BF3 : carré potager posé DANS la maison : planter, arroser, récolter comme au jardin (clé « i:<maison>:<étage> ») */
+function jpIn(it){if(!it._jp)it._jp={t:'i:'+inRoom.h.type+':'+it.lv,x:it.x,z:it.z,g:it.g};it._jp.g=it.g;return it._jp}
+VILLAGE.anim.push(()=>{if(!inRoom||!SV.own.H.includes(inRoom.h.type))return;const n=performance.now();if(n<(jpIn.nt||0))return;jpIn.nt=n+500;inRoom.room.items.forEach(it=>{if(it.id===JPOT0)try{jpDraw(jpIn(it))}catch(e){}})});
+CTXP.push(()=>{if(!inRoom||FRIDE.on||aiming||(typeof place!=='undefined'&&place)||!SV.own.H.includes(inRoom.h.type))return [];const lv=curLv();let it=null,bd=1.6;
+  inRoom.room.items.forEach(i=>{if(i.id!==JPOT0||i.lv!==lv)return;const d=itDist(i,pl.position.x,pl.position.z);if(d<bd){bd=d;it=i}});if(!it)return [];const P=jpIn(it),k=jpKey(P),s=SV.jpot[k],wp=it.g.getWorldPosition(new V3());
+  if(!s)return [{label:'🌱 Planter dans le carré potager',prio:6,fn:()=>{const L_=CROPS.map((c,i)=>i).filter(i=>(SV.seeds[i]||0)>0);if(!L_.length){toast('Tu n’as pas de graines : achète-en chez le marchand de graines du potager');return}
+    m2Open('Que veux-tu planter ?','<p>Choisis une de tes graines :</p>'+L_.map(i=>`<button data-c="${i}" style="display:block;width:100%;margin:0 0 6px">${esc(CROPS[i][0])} · ${SV.seeds[i]} graine${SV.seeds[i]>1?'s':''}</button>`).join(''),d=>{if(d.c==null)return;const c=+d.c;if(!(SV.seeds[c]>0))return;SV.seeds[c]--;SV.jpot[k]={c,t:Date.now()};save();m2Close();P.jpk=null;jpDraw(P);toast(CROPS[c][0]+' planté ! Reviens quand ça a poussé.')})}}];
+  const p=jpProg(s),c=CROPS[s.c];if(p<1)return [{label:`💧 Arroser · ${c?c[0]:'Plant'} (${Math.round(p*100)} %)`,prio:6,fn:()=>{const st=it.g.localToWorld(new V3(0,0,1.1));seatBegin('fwater',()=>{const q=it.g.localToWorld(new V3(0,0,.95));q.y=wp.y;return q},()=>yawOf(it.g)+PI,{x:st.x,y:wp.y,z:st.z},'Arrêter');PN.burst(wp.x,wp.y+.8,wp.z,20,1.2,{c:0x4ab8ea,s:.06,life:.6,g:6});toast('Tu arroses le carré potager')}}];
+  return [{label:`🧺 Récolter · ${c[0]}`,prio:7,fn:()=>{delete SV.jpot[k];const pts=Math.max(2,Math.round(c[6]*.25));addPts(pts);if(typeof bagAdd==='function')bagAdd(c[0],2);save();P.jpk=null;jpDraw(P);PA.burst(wp.x,wp.y+.8,wp.z,24,1.4,{c:()=>hueC(Math.random()),s:.07,life:.7,h:1});toast(c[0]+' récolté !')}}]});
+/* BF5 : en entrant chez soi (par la porte), la petite fenêtre « fermer à clé ? » (comme en sortant) */
+{const _eh=enterHouse;enterHouse=function(h){const was=inRoom,terr=typeof TERR!=='undefined'&&TERR.on,vd=performance.now()<VDW.t,deco=(typeof JD!=='undefined'&&JD.on)||(typeof DECO!=='undefined'&&DECO.on);const r=_eh.apply(this,arguments);
+  try{if(!was&&!terr&&!vd&&!deco&&h&&!h.shop&&inRoom&&inRoom.h===h&&SV.own.H.includes(h.type)&&performance.now()>15000&&typeof m2LockAsk==='function')setTimeout(()=>{if(inRoom&&inRoom.h===h&&!(typeof DECO!=='undefined'&&DECO.on))m2LockAsk(h)},500)}catch(e){}return r}}
+/* BF6 (v218) : couleur des canapés, fauteuils, poufs, lits : c'est le TISSU qui prend la couleur (tous les coussins, avec leurs nuances),
+   au lieu de la seule plus grande pièce (avant : coussins et plaid gardaient leur couleur, ou le bois du lit changeait). */
+{const _fc=furnColor,SOFT=/^(Canapé|Fauteuil|Pouf|Banquette|Méridienne|Lit|Lits)/;
+ furnColor=function(it,c){if(!it||!it.g||c==null||!FURN[it.id]||!SOFT.test(FURN[it.id][0]))return _fc.apply(this,arguments);
+  _fc(it,null);const fab=typeof TEX!=='undefined'&&TEX.fabric,L=[],W=new Map();
+  it.g.traverse(o=>{if(!o.isMesh||o.userData.ol||!o.material||o.material.isMeshBasicMaterial||!o.material.color||o.material.map!==fab)return;L.push(o);if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius;W.set(o.material,(W.get(o.material)||0)+r*r)});
+  if(!L.length)return _fc.apply(this,arguments);let ref=null,bw=-1;W.forEach((w,m)=>{if(w>bw){bw=w;ref=m}});const hr={},ho={};ref.color.getHSL(hr);it.c=c;it.orig=[];const mm=new Map();
+  L.forEach(o=>{const om=o.material;let m=mm.get(om);if(!m){m=om.clone();om.color.getHSL(ho);m.color.set(c).offsetHSL(0,0,clamp(ho.l-hr.l,-.22,.22));mm.set(om,m)}it.orig.push([o,om]);o.material=m})}}

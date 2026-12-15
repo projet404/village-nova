@@ -8,15 +8,16 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **BE** ; la prochaine s’appellera **BF** (puis BG…).
+Codes des listes : liste en cours **BF** ; la prochaine s’appellera **BG** (puis BH…).
 
-## Liste BE (15 déc.) — v216 fond marin + coffre ; v217 corrections (BA6 avatars, BD16 prix bouteilles, BD17 eau claire en vol, BE1 sous l’eau, BE3-BE7) : à valider. BC1, BD1-BD15 validés le 15 déc.
-- [ ] BA6 : si des personnages gardent les bras écartés ou ne bougent pas, elle dira lesquels.
+## Liste BF (15 déc., champ « Autre chose ») — v218 : BF1 nager sous l’eau comme en vol, BF2 tourner au jardin, BF3 objets du jardin interactifs + potager dans la maison, BF4 transat, BF5 clé en entrant, BF6 couleur des coussins des canapés : à valider.
+
+## Liste BE (15 déc.) — BD16, BE1-BE5 validés le 15 déc. ; v218 corrections BA6 (personnages spéciaux vus par les copains : vol, bras, objets en main et dans le dos, Zooey), BD17 (herbe sous la mer), BE6 (bouton 🏠 dehors), BE7 (piscine devenue banc) : à valider.
+- [ ] BE7 : si un vrai banc acheté le 15 déc. est devenu une grande piscine, le lui rendre.
 
 ## Liste BD (15 déc.) — tout fait en v214/v215 : à valider sur la page Vérifications (BA6, BC1, BD1-BD17).
 
 ## Liste BC (15 déc. nuit) — BB5, BB6, BB8, BC2, BC3, BC4, BC6 validés le 15 déc. ; BA6 et BC1 à corriger (liste BD)
-- [ ] BC5 Question à lui poser : « choisir les personnages spéciaux au début du jeu » = un écran de choix au tout début d’une nouvelle partie ? (pour l’instant : onglet Personnage).
 - Si la page se ferme encore ou si la déconnexion revient : `python dev/diag.py` (blocs « journal (connexions) », `cache`).
 - Idées pour plus tard (si elle le demande) : collisions des objets posés sur la terrasse ; transformer l’ancienne véranda (constructeur) en murs modifiables.
 

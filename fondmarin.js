@@ -124,14 +124,16 @@ function fondTick(t){const R=RECIF,now=performance.now(),dt=Math.min(.1,(now-las
 /* ===== v217 (BE1) : sous l'eau dans la mer : la caméra passe sous la surface, eau bleutée, boutons ⬆ Monter / ⬇ Descendre (et touches Page haut / Page bas) ===== */
 function uwOn(){return typeof SWIM!=='undefined'&&SWIM.on&&SEA.on&&!!SWIM.under&&AREA==='out'&&!inRoom}
 camUnder=function(){return uwOn()};
+/* v218 (demande du 15 déc.) : sous l'eau, comme en vol : chaque Saut fait monter, « ⬇️ Descendre » (maintenir) fait descendre ; tout près de la surface, Saut = remonter */
+{const _dj=doJump;doJump=function(){if(uwOn()){UWV.up=(UWV.up||0)+1.4;try{SFX.play('splash')}catch(_){}return}return _dj.apply(this,arguments)}}
 camMinY=function(){if(!uwOn())return .2;return (typeof seaFloor==='function'?seaFloor(C.position.x,C.position.z):-3)+.35};
 {const st=document.createElement('style');st.textContent=`#uwFx{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 30%,rgba(60,170,220,.10),rgba(10,70,130,.38));transition:opacity .4s;opacity:0}
 #uwBt{position:absolute;right:12px;top:42%;display:flex;flex-direction:column;gap:10px;z-index:30}#uwBt[hidden]{display:none}
 #uwBt button{width:64px;height:64px;border-radius:50%;border:0;font:800 15px system-ui;background:rgba(30,130,200,.85);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}`;document.head.appendChild(st);
-  const fx=document.createElement('div');fx.id='uwFx';stage.appendChild(fx);const bt=document.createElement('div');bt.id='uwBt';bt.hidden=true;bt.innerHTML='<button data-uw="-1" aria-label="Monter">⬆<br>Monter</button><button data-uw="1" aria-label="Descendre">⬇<br>Desc.</button>';stage.appendChild(bt);
-  const set=v=>{UWV.v=v};bt.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();set(+b.dataset.uw);try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  const fx=document.createElement('div');fx.id='uwFx';stage.appendChild(fx);const bt=document.createElement('div');bt.id='uwBt';bt.hidden=true;/* v218 : plus de boutons à part : Saut = monter, « ⬇️ Descendre » (bouton du vol) = descendre */stage.appendChild(bt);
+  const set=v=>{UWV.k=v};bt.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();set(+b.dataset.uw);try{b.setPointerCapture(e.pointerId)}catch(_){}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(k=>bt.addEventListener(k,()=>set(0)));
   addEventListener('keydown',e=>{if(!uwOn())return;if(e.code==='PageUp'){set(-1);e.preventDefault()}else if(e.code==='PageDown'){set(1);e.preventDefault()}});addEventListener('keyup',e=>{if(e.code==='PageUp'||e.code==='PageDown')set(0)});
-  VILLAGE.anim.push(()=>{const on=uwOn();if(bt.hidden===on)bt.hidden=!on;if(!on&&UWV.v)UWV.v=0;const und=AREA==='out'&&!inRoom&&C.position.y<SEA.y&&C.position.x>150;fx.style.opacity=und?1:0})}
+  VILLAGE.anim.push(()=>{const on=uwOn();if(!on){UWV.v=UWV.k=UWV.up=0}else{const dn=(typeof FLY!=='undefined'&&FLY.down)||keys.KeyC||keys.ControlLeft||keys.ControlRight;UWV.v=UWV.k||(dn?1:0)}const und=AREA==='out'&&!inRoom&&C.position.y<SEA.y&&C.position.x>150;fx.style.opacity=und?1:0})}
 /* le phare et le ponton ne flottent plus au-dessus de la mer plus profonde */
 try{const P=BEACH.pier,x=P.x1+2.5;FM(CYL(2.3,3.2,12,14),tm(0x8a857e,'stone'),S,[x,seaFloor(x,P.z)+5.8,P.z],null,0);for(let x2=P.x0+1;x2<P.x1;x2+=3)[-1,1].forEach(k=>{const f=seaFloor(x2,P.z);if(f<-.9)FM(CYL(.13,.13,-.85-f,8),WOOD(0x6b4a34),S,[x2,(f-.85)/2,P.z+k*(P.w/2-.1)],null,0)})}catch(e){console.warn('phare',e)}
