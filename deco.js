@@ -25,6 +25,8 @@ body.decoOn #acts,body.decoOn #joy,body.decoOn #houseBar,body.decoOn #travMenu,b
 #decoBot .dTx button{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:4px 6px}#decoBot .dTx img{width:40px;height:40px;border-radius:8px}
 #decoBot .sw{width:32px;height:32px;padding:3px}#decoBot .sw i{display:block;width:100%;height:100%;border-radius:8px}
 #decoBot p{margin:2px 4px 6px;font-weight:500;font-size:13px}
+#decoBot.side,#jdBot.side{left:8px;top:132px;bottom:auto;transform:none;width:auto;max-height:none;overflow:visible;display:flex;flex-direction:column;gap:6px;padding:5px}
+#decoBot.side button,#jdBot.side button{width:46px;height:46px;padding:0;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;gap:1px}#decoBot.side small,#jdBot.side small{font-size:13px;font-weight:800}
 #decoLv{min-width:118px;text-align:center}`;document.head.appendChild(st)}
 const DTOP=document.createElement('div');DTOP.id='decoTop';DTOP.hidden=true;stage.appendChild(DTOP);
 const DBOT=document.createElement('div');DBOT.id='decoBot';DBOT.hidden=true;stage.appendChild(DBOT);
@@ -32,7 +34,7 @@ function decoTop(){const R_=decoRoom();if(!R_)return;const fl=R_.fl||1,tb=(k,l)=
   DTOP.innerHTML=(fl>1?`<button data-lv="-1" ${DECO.lv>0?'':'disabled'} aria-label="Étage du dessous">⬇</button><span id="decoLv">${DLVN[DECO.lv]||'Étage'}</span><button data-lv="1" ${DECO.lv<fl-1?'':'disabled'} aria-label="Étage du dessus">⬆</button>`:`<span id="decoLv">${DLVN[0]}</span>`)
     +tb('move','✋ Meubles')+tb('wall','🧱 Murs et portes')+tb('paint','🖌️ Peindre')+`<button data-add="1">＋ Objet</button>`+(DECO.und.length?'<button data-undo="1">↩ Annuler</button>':'')+`<button class="ok" data-end="1">✔ Terminé</button>`}
 function decoSw(c,on){return `<button class="sw" data-c="${c}" aria-pressed="${!!on}" aria-label="couleur"><i style="background:${hexS(c)}"></i></button>`}
-function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=inRoom.h,lv=DECO.lv,fl=R_.fl||1;let html='';
+function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=inRoom.h,lv=DECO.lv,fl=R_.fl||1;let html='',side=false;
   const s=DECO.sel;
   if(DECO.tool==='paint'){const w=DECO.pm==='w',cur=w?DECO.pw:DECO.pf,L_=w?M2WT:M2FT;
     html=`<div class="dRow"><button data-pm="w" aria-pressed="${w}">🧱 Pour les murs</button><button data-pm="f" aria-pressed="${!w}">🟫 Pour le sol</button></div>`
@@ -46,13 +48,17 @@ function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=i
   else if(DECO.tool==='wall'){html=`<p>${DECO.draw?'<b>Glisse sur le sol</b> d’un point à un autre pour construire un mur (il se colle aux autres murs).':DECO.wm==='door'?'<b>Touche un mur</b> à l’endroit où tu veux la porte.':DECO.wm==='del'?'<b>Touche le mur</b> à supprimer.':'Choisis ce que tu veux faire, ou touche un mur.'} Glisse ailleurs pour tourner la vue.</p>`
       +`<div class="dRow"><button data-draw="1" aria-pressed="${DECO.draw}">✏️ Tracer un mur</button><button data-wm="door" aria-pressed="${DECO.wm==='door'}">🚪 Faire une porte</button><button data-wm="del" aria-pressed="${DECO.wm==='del'}">❌ Supprimer un mur</button></div>`+decoMoreBtns()}
   else if(s&&s.k==='it'&&R_.items.includes(s.it)){const it=s.it;
-    html=`<p><b>${esc(FURN[it.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-rot="1">↻ Tourner</button><button data-rot="-1">↺</button><button data-col="1">🎨 Couleur</button><button class="red" data-rem="1">📦 Ranger dans le sac</button><button data-desel="1">✕</button></div><div class="dRow"><span style="align-self:center">📏 Taille :</span>${szBtns(it.sz,'data-tsz')}</div>`}
+    /* BN1 (v227) : objet choisi = icônes sur le côté gauche de la vue (plus de menu du bas) */side=true;html=decoSideBtns(it.sz,'data-rot="1"','data-col="1"','data-rem="1"','data-tsz')}
   else if(s&&s.k==='st'){const cur=decoStCur();if(!cur){DECO.sel=null;return decoBot()}
     html=`<p><b>Escalier</b> · glisse-le où tu veux (il se colle aux murs)</p><div class="dRow"><button data-srot="1">↻ Tourner</button></div>${/* BH1 (v222) : plus la liste des sortes ici (elle est dans Objets → Escaliers) ; « Jusqu’en haut » aussi sur les escaliers des étages de la chaîne */(()=>{const cb=cur.ch?decoChainBase(travStart(h)):null,um=cur.up||(cb&&cb.st.up)||'';return lv<fl-2||cur.up||cur.ch?'<div class="dRow"><span style="align-self:center">Jusqu’en haut :</span><button data-sup="d" aria-pressed="'+(um==='d')+'">⬆️ Tout droit</button><button data-sup="t" aria-pressed="'+(um==='t')+'">🔄 En tournant à chaque étage</button></div>':''})()}<div class="dRow"><button class="red" data-sdel="1">Enlever l’escalier${cur.$?' (+'+cur.$+' points rendus)':''}</button><button data-desel="1">✕</button></div>`}
-  else{const cur=travStart(h).sts[lv];
+  else if(0){const cur=travStart(h).sts[lv];/* BN1 (v227) : plus de menu d'aide en bas (tout est dans le menu du haut) */
     html=`<p>Touche un meuble ou ${cur?'l’escalier':'un objet'} et glisse-le. Glisse ailleurs (un doigt) pour <b>tourner la vue</b> ; deux doigts (ou clic droit) pour la déplacer ; pince (ou ＋ －, molette) pour zoomer.</p><div class="dRow"><button data-add="1">＋ Ajouter un objet</button>`
       +(fl>1&&lv<fl-1?`<button data-sadd="1">🪜 Ajouter ${cur?'un autre escalier':'un escalier qui monte d’ici'}</button>`:'')+`<button data-tool="paint">🖌️ Peindre murs et sols</button></div>`}
-  DBOT.innerHTML=html;DBOT.hidden=false}
+  DBOT.innerHTML=html;DBOT.hidden=!html;DBOT.classList.toggle('side',side)}
+/* BN1 (v227) : boutons en icônes (côté gauche) : tourner, couleur, ranger dans le sac, taille (un seul bouton : petit → moyen → grand → petit) */
+function decoSideBtns(sz,rot,col,rem,szA){const i=Math.max(0,SZS.findIndex(q=>q[0]===(sz||1))),nx=SZS[(i+1)%SZS.length];
+  return `<button ${rot} title="Tourner" aria-label="Tourner">↻</button>`+(col?`<button ${col} title="Couleur" aria-label="Couleur">🎨</button>`:'')+`<button class="red" ${rem} title="Ranger dans le sac" aria-label="Ranger dans le sac">📦</button>`
+    +(szA?`<button ${szA}="${nx[0]}" title="Taille : ${SZS[i][1]} (touche pour ${nx[1].toLowerCase()})" aria-label="Taille">📏<small>${SZS[i][1][0]}</small></button>`:'')}
 /* ---------- démarrer / finir ---------- */
 function decoStart(tool){if(!inRoom||!decoMine()){toast('Seulement dans une maison à toi');return}const R_=decoRoom();
   if(typeof cancelPlace==='function')cancelPlace();if(typeof FRIDE!=='undefined'&&FRIDE.on==='siege'&&typeof seatEnd==='function')seatEnd();if(typeof TRM!=='undefined')TRM.hidden=true;if(typeof m2Close==='function')m2Close();
@@ -375,7 +381,7 @@ function decoToitClamp(R_,x,z){return [clamp(x,-R_.w/2+.8,R_.w/2-.8),clamp(z,-R_
 {const _sb=decoSelBox;decoSelBox=function(){_sb.apply(this,arguments);const s=DECO.sel;if(!s||s.k!=='toit')return;const T=decoToit();if(!T)return;const f=decoToitFp(T.t[0],T.t[1],T.t[3]),y=DECO.lv*T.R_.H+.08,b=T.R_.base;
   const g=new THREE.BufferGeometry().setFromPoints([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,c])=>new V3(b.x+f.x+a*f.w/2,y,b.z+f.z+c*f.d/2)));DECO.box=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffc23a,depthTest:false}));DECO.box.renderOrder=9;DECO.box.update=()=>{};S.add(DECO.box)}}
 {const _bo=decoBot;decoBot=function(){const s=DECO.sel;if(!s||s.k!=='toit')return _bo.apply(this,arguments);const T=decoToit();if(!T){DECO.sel=null;decoSelBox();return _bo.apply(this,arguments)}
-  DBOT.innerHTML=`<p><b>☀️ Escalier vers la terrasse</b> · glisse-le où tu veux</p><div class="dRow"><button data-toitrot="1">↻ Tourner</button><button data-toitrot="-1">↺</button><button class="red" data-toit="1">Enlever l’escalier de la terrasse${T.t[2]?' (+'+T.t[2]+' points rendus)':''}</button><button data-desel="1">✕</button></div>`;DBOT.hidden=false}}
+  DBOT.innerHTML=`<p><b>☀️ Escalier vers la terrasse</b> · glisse-le où tu veux</p><div class="dRow"><button data-toitrot="1">↻ Tourner</button><button data-toitrot="-1">↺</button><button class="red" data-toit="1">Enlever l’escalier de la terrasse${T.t[2]?' (+'+T.t[2]+' points rendus)':''}</button><button data-desel="1">✕</button></div>`;DBOT.hidden=false;DBOT.classList.remove('side')}}
 /* BL2 suite (v226) : tourner l'escalier de la terrasse (boutons ↻ ↺, touche R) : plan.toit[3] = quart de tour (0 à 3) */
 function decoToitRot(k){const T=decoToit();if(!T)return;decoSnap();const r=(((T.t[3]||0)+k)%4+4)%4;T.p.toit=[T.t[0],T.t[1],T.t[2]||0,r];travRebuild(inRoom.h);DECO.sel={k:'toit'};decoSelBox();decoBot();try{BRU.play('click',.6)}catch(_){}}
 DBOT.addEventListener('click',e=>{const b=e.target.closest('button[data-toitrot]');if(!b||!DECO.on)return;e.stopImmediatePropagation();decoToitRot(+b.dataset.toitrot)},true);

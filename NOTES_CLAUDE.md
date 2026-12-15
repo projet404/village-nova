@@ -179,3 +179,5 @@
 - (v225) Tests hors écran : le message rouge « Cannot read properties of null (reading 'trim') » dans three.min.js vient du simulateur graphique (il apparaît aussi sur l’ancienne version) : ne pas le chercher dans le jeu, comparer avec `git stash` si doute.
 - (v226) Étages cachés d’une maison (`R.L[k].visible=false` dans housingTick) : tout ce qui n’est pas dedans (copies des copains, objets ajoutés à S) reste visible à travers le plancher : le cacher aussi selon son étage.
 - (v226) Piscine des jardins : l’eau est à y=0,5 au-dessus de l’herbe (y=0) : une caméra « sous l’eau » doit aussi rester sous 0, sinon elle voit l’herbe par-dessus Nova.
+- (v227) Elle ne veut pas d’une caméra collée à Nova sous l’eau : préférer rendre transparent ce qui gêne (copie du matériau par objet, remise en remontant) plutôt que rapprocher la caméra.
+- (v227) Tests hors écran : après une modif, relancer `bash dev/prep_test.sh <dossier>` (PAS `dev/sync.sh` seul : il recopie compte.js avec Firebase et le jeu ne se charge plus).

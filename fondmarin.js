@@ -129,7 +129,7 @@ function uwWater(x,z){if(typeof SEA!=='undefined'&&SEA.on)return SEA.y;if(typeof
 camUnder=function(){return uwOn()};
 /* v218 (demande du 15 déc.) : sous l'eau, comme en vol : chaque Saut fait monter, « ⬇️ Descendre » (maintenir) fait descendre ; tout près de la surface, Saut = remonter */
 {const _dj=doJump;doJump=function(){if(uwOn()){UWV.up=(UWV.up||0)+1.4;try{SFX.play('splash')}catch(_){}return}return _dj.apply(this,arguments)}}
-camMinY=function(){if(!uwOn())return .2;const f=uwFloor(C.position.x,C.position.z);return f!=null?f+.35:.2};
+camMinY=function(){if(!uwOn())return .2;const f=uwFloor(C.position.x,C.position.z);if(f!=null)return f+.35;/* BL1 refait (v227) : caméra hors de la piscine (herbe transparente) : seulement au-dessus du fond de la piscine */const b=typeof POOLSEE!=='undefined'&&POOLSEE.b;return b?(b.fl!=null?b.fl:b.floor!=null?b.floor:-1)+.35:.2};
 {const st=document.createElement('style');st.textContent=`#uwFx{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 30%,rgba(60,170,220,.10),rgba(10,70,130,.38));transition:opacity .4s;opacity:0}
 #uwBt{position:absolute;right:12px;top:42%;display:flex;flex-direction:column;gap:10px;z-index:30}#uwBt[hidden]{display:none}
 #uwBt button{width:64px;height:64px;border-radius:50%;border:0;font:800 15px system-ui;background:rgba(30,130,200,.85);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}`;document.head.appendChild(st);
@@ -145,14 +145,30 @@ try{const P=BEACH.pier,x=P.x1+2.5;FM(CYL(2.3,3.2,12,14),tm(0x8a857e,'stone'),S,[
 function poolCamBox(){if(typeof SWIM==='undefined'||!SWIM.on||AREA!=='out'||inRoom||(typeof SEA!=='undefined'&&SEA.on))return null;const p=pl.position;const q=typeof gpAt==='function'?gpAt(p.x,p.z):null;if(q)return q;if(typeof inPool==='function'&&inPool(p.x,p.z,0))return PL0;return null}
 {const _cb=camBoxClamp;camBoxClamp=function(){const r=_cb.apply(this,arguments);try{const b=poolCamBox();if(!b)return r;const m=.25,dx=C.position.x-camT.x,dz=C.position.z-camT.z;let t=1;
   if(dx>1e-4)t=Math.min(t,(b.x1-m-camT.x)/dx);else if(dx<-1e-4)t=Math.min(t,(b.x0+m-camT.x)/dx);if(dz>1e-4)t=Math.min(t,(b.z1-m-camT.z)/dz);else if(dz<-1e-4)t=Math.min(t,(b.z0+m-camT.z)/dz);
-  t=clamp(t,.12,1);const wy=b.y!=null?b.y:.5;/* BL1 suite (v226) : sous l'eau, caméra toujours sous le niveau de l'herbe (sinon l'herbe autour cachait Nova) */const ytop=Math.min(wy-.2,-.3),ybot=(b.fl!=null?b.fl:b.floor!=null?b.floor:-1)+.35;
-  if(t>=1){if(uwOn())C.position.y=clamp(C.position.y,ybot,ytop);return r}const D=C.position.distanceTo(camT);
-  if(uwOn()){/* sous l'eau : dans la piscine, la distance qui manque passe en hauteur (vue d'au-dessus, sous la surface) */C.position.set(camT.x+dx*t,C.position.y,camT.z+dz*t);const h=Math.hypot(dx*t,dz*t);C.position.y=clamp(camT.y+Math.sqrt(Math.max(0,D*D-h*h)),ybot,ytop)}
-  else{/* à la surface : un peu plus près, et vue d'en haut, par-dessus le bord, la haie et le plongeoir */const tt=Math.max(t,.55),k=clamp((1-t)*3,0,1);C.position.set(camT.x+dx*tt,Math.max(C.position.y,C.position.y+(wy+3.2-C.position.y)*k),camT.z+dz*tt)}}catch(e){}return r}}
+  t=clamp(t,.12,1);const wy=b.y!=null?b.y:.5,ybot=(b.fl!=null?b.fl:b.floor!=null?b.floor:-1)+.35;
+  /* BL1 refait (v227) : sous l'eau, caméra à sa distance normale (plus de zoom trop près) ; l'herbe et le tour de la piscine deviennent transparents (poolSee) ; seulement jamais sous le fond */
+  if(uwOn()){if(C.position.y<ybot)C.position.y=ybot;return r}
+  if(t>=1)return r;
+  {/* à la surface : un peu plus près, et vue d'en haut, par-dessus le bord, la haie et le plongeoir */const tt=Math.max(t,.55),k=clamp((1-t)*3,0,1);C.position.set(camT.x+dx*tt,Math.max(C.position.y,C.position.y+(wy+3.2-C.position.y)*k),camT.z+dz*tt)}}catch(e){}return r}}
 
 /* BL1 suite (v226) : en nageant sous l'eau dans une piscine (jardins, publique), toucher le bord ne fait plus sortir : Nova reste dans la piscine.
    (à la surface, on sort toujours en nageant vers le bord) */
 VILLAGE.block.push((p,r)=>{if(p!==pl.position)return;if(typeof SWIM==='undefined'||!SWIM.on||AREA!=='out'||inRoom||RIDE.on||FRIDE.on||(typeof SEA!=='undefined'&&SEA.on)){SWIM.pq=null;return}
   const q=(typeof gpAt==='function'&&gpAt(p.x,p.z))||(typeof inPool==='function'&&inPool(p.x,p.z,0)?PL0:null),wy=(SWIM.pq&&SWIM.pq.y!=null)?SWIM.pq.y:.5;
   if(q&&!(SWIM.pq&&(SWIM.under||SWIM.bot||p.y<wy-1.25)))SWIM.pq=q;const b=SWIM.pq;if(!b||!(SWIM.under||SWIM.bot||p.y<wy-1.25))return;
-  const m=Math.min(r||.3,.35);p.x=clamp(p.x,b.x0+m,b.x1-m);p.z=clamp(p.z,b.z0+m,b.z1-m)});
+  /* BL1 refait (v227) : en nageant, Nova est à l'horizontale (tête devant, ~0,9 m ; pieds derrière, ~0,5 m) : toute la longueur du corps reste dans l'eau, plus à moitié dans les murs */
+  const f=SWIM.bot?0:1,fx=Math.sin(yaw)*f,fz=Math.cos(yaw)*f,e=.22,lim=(v,a,b,o1,o2)=>{const mn=Math.min(o1,o2,0),mx=Math.max(o1,o2,0),lo=a+e-mn,hi=b-e-mx;return lo>hi?(a+b)/2:clamp(v,lo,hi)};
+  p.x=lim(p.x,b.x0,b.x1,fx*.9,-fx*.5);p.z=lim(p.z,b.z0,b.z1,fz*.9,-fz*.5)});
+
+/* BL1 refait (v227) : en nageant sous l'eau dans une piscine, l'herbe, les allées et le tour de la piscine (margelle, murs, échelle, plongeoir) deviennent transparents,
+   pour voir Nova de loin. Copie transparente de chaque matériau (cache), remise d'origine en remontant. Le fond de la piscine reste visible. */
+const POOLSEE={b:null,list:[],mc:new Map()};
+function poolSeeMat(m){let c=POOLSEE.mc.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey;c.userData=Object.assign({},m.userData,{pseeT:1});c.transparent=true;c.opacity=.18;c.depthWrite=false;POOLSEE.mc.set(m,c)}return c}
+function poolSeeOff(){POOLSEE.list.forEach(([o,m])=>{if(o.material&&o.material.userData&&o.material.userData.pseeT)o.material=m});POOLSEE.list=[];POOLSEE.b=null}
+function poolSeeOn(b){poolSeeOff();POOLSEE.b=b;const fl=b.fl!=null?b.fl:b.floor!=null?b.floor:-1,wy=b.y!=null?b.y:.5,M=.9,box=new THREE.Box3(new V3(b.x0-M,fl+.25,b.z0-M),new V3(b.x1+M,wy+2.2,b.z1+M)),wb=new THREE.Box3();
+  S.traverse(o=>{if(!o.isMesh||!o.visible||!o.material||Array.isArray(o.material))return;const m=o.material;if(m===POOLMASK||m.colorWrite===false||(m.transparent&&m.opacity<.9)||m.userData&&m.userData.pseeT)return;
+    let p=o;while(p){if(p===pl)return;p=p.parent}const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();
+    const ground=(typeof GROUNDM!=='undefined'&&m===GROUNDM)||(m.userData&&m.userData.pst);wb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+    if(!ground&&(!wb.intersectsBox(box)||wb.max.y>wy+3.5||wb.max.y<fl+.25))return;if(ground&&wb.max.y-wb.min.y>.5&&!wb.intersectsBox(box))return;
+    POOLSEE.list.push([o,m]);o.material=poolSeeMat(m)})}
+VILLAGE.anim.push(()=>{try{const b=uwOn()&&!(typeof SEA!=='undefined'&&SEA.on)?poolCamBox():null;if(b!==POOLSEE.b){if(b)poolSeeOn(b);else poolSeeOff()}}catch(e){}});

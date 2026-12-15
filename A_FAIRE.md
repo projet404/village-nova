@@ -4,11 +4,10 @@ Seulement ce qui n'est **pas fini**. Une liste entièrement validée sort d'ici 
 Points faits en attente de validation : sur la page « Vérifications de Nova » (pas recopiés ici). Ses ❌ arrivent dans « À corriger ».
 Chaque point ouvert ci-dessous est aussi dans l'onglet « Reste à faire » de la page (collection `taches`, mêmes codes ; ses ⭐ et consignes dans `choix`).
 
-Codes des listes : dernière liste **BM** (BM1 copain vu à travers le plancher, BM2 réduire les menus, 15 déc.) ; la prochaine s’appellera **BN** (puis BO…).
+Codes des listes : dernière liste **BN** (BN1 icônes de l’objet choisi à gauche, 15 déc.) ; la prochaine s’appellera **BO** (puis BP…).
 
 ## En attente de validation (page Vérifications)
-- v226 : BL1 refait (sous l’eau dans une piscine : l’herbe ne cache plus Nova, toucher le bord ne fait plus sortir), BL2 suite (tourner l’escalier de la terrasse), BM1 (copain à l’étage plus vu à travers le plancher), BM2 (bouton « Réduire les menus » dans Décorer et Travaux) (15 déc.).
-
+- v227 : BL1 refait 2e fois (sous l’eau dans une piscine : caméra à distance normale, herbe et tour de la piscine transparents, Nova ne rentre plus dans les murs), BN1 (Décorer : plus de menu d’aide en bas ; objet choisi = icônes ↻ 🎨 📦 📏 à gauche, une seule icône de taille) (15 déc.).
 ## À corriger (ses ❌)
 (rien pour l'instant)
 
@@ -43,3 +42,4 @@ Codes des listes : dernière liste **BM** (BM1 copain vu à travers le plancher,
 ## Notes ouvertes
 - N1 bis : si d'autres chemins semblent mal faits, elle note OÙ (nom du lieu en haut à gauche).
 - Décisions : pas de chat libre entre joueurs (phrases toutes faites ; texte libre seulement « Signaler un bug » et courrier avec l'adulte, v222). Pas de terrasses ailleurs que sur les toits plats.
+- 2026-12-15 v227 : validés BL2b BM1 BM2. BL1 (❌ : zoom trop près sous l’herbe, Nova à moitié dans les murs) fondmarin.js : sous l’eau, plus de limite de caméra (seulement au-dessus du fond, `camMinY`) ; `poolSeeOn/Off` (POOLSEE) rend transparents l’herbe, les allées et tout ce qui est autour de la piscine ; `VILLAGE.block` garde tout le corps couché (tête 0,9 m devant, pieds 0,5 m derrière) dans l’eau. BN1 (sa remarque sur BM2) deco.js `decoSideBtns` + classe `.side` de #decoBot/#jdBot ; plus de texte d’aide en bas (deco.js et jardeco.js). Testés hors écran.
