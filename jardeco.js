@@ -55,6 +55,8 @@ function jdOk(it){it.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFrom
   const inG=[[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>jardAt(cx+a*hx,cz+b*hz)===JD.h);if(!inG)return false;
   const mine=new Set(it.cols||[]),V=VD[JD.t],vc=new Set(V?V.cols:[]);return !COL.some(o=>!mine.has(o)&&!vc.has(o)&&o.area==='out'&&o.t==='b'&&o.c===1&&Math.abs(cx-o.x)<hx+o.hx-.05&&Math.abs(cz-o.z)<hz+o.hz-.05&&!((JARD.g[JD.t]||{items:[]}).items).some(i=>i!==it&&(i.cols||[]).includes(o)))&&!m2Blocked(cx,cz,'out',undefined,0)}
 /* BF2 (v218) : après avoir tourné un objet près d'un bord (mur, clôture, maison), on cherche tout près une place où il tient au lieu de refuser */
+/* BF2 (v221) : tourner ou changer la taille se fait SUR PLACE (l'objet ne se déplace plus) : accepté tant que le milieu reste dans le jardin, hors de la maison */
+function jdCenterOk(it){const p=it.g.position;if(JD.m==='terr'){const q=m2Roof(JD.h);if(!q)return false;const l=q.g.worldToLocal(new V3(p.x,q.y,p.z));return Math.abs(l.x)<q.w/2-.3&&Math.abs(l.z)<q.d/2-.3}return jardAt(p.x,p.z)===JD.h&&!m2Blocked(p.x,p.z,'out',undefined,0)}
 function jdNudge(it){const p=it.g.position,x0=p.x,z0=p.z;for(let d=.25;d<=2.01;d+=.25)for(let k=0;k<16;k++){const a=k/16*TAU;p.x=x0+Math.cos(a)*d;p.z=z0+Math.sin(a)*d;if(jdOk(it))return true}p.x=x0;p.z=z0;return false}
 function jdRegion(){const h=JD.h;if(JD.m==='terr'){const q=m2Roof(h);JD.c.copy(q.g.localToWorld(new V3(0,0,0)));JD.y0=q.y;JD.ext=Math.max(q.w,q.d)/2+1.5;return}
   if(h.lot!=null&&typeof LOTS!=='undefined'){const L=LOTS.list[h.lot];JD.c.copy(L.P.localToWorld(new V3(0,0,0)));JD.ext=Math.max(L.lw,L.ld)/2+1}else{JD.c.set(h.door.x+Math.sin(h.doorRot)*3,0,h.door.z+Math.cos(h.doorRot)*3);JD.ext=10}
@@ -95,7 +97,8 @@ function jdRay(e){const r=R.domElement.getBoundingClientRect();JNDC.set((e.clien
 function jdPt(e){const p=new V3();return jdRay(e).ray.intersectPlane(new THREE.Plane(new V3(0,1,0),-JD.y0),p)?p:null}
 function jdHit(e){const L_=jdItems();if(!L_.length)return null;const hs=jdRay(e).intersectObjects(L_.map(i=>i.g),true);for(const x of hs){let o=x.object;if(o.isLineSegments)continue;while(o&&!L_.some(i=>i.g===o))o=o.parent;if(o)return L_.find(i=>i.g===o)}return null}
 function jdPlace(it,x,z){it.g.position.x=x;it.g.position.z=z;if(!it.tr&&typeof outH==='function')it.g.position.y=outH(x,z)}
-function jdCommit(it){it.x=it.g.position.x;it.z=it.g.position.z;jardSave(JD.t);const x=it.x,z=it.z;jardBuild(JD.t);jdSel(jdNear(it.id,x,z));jdUI()}
+function jdCommit(it){/* BF2 (v221) : si le jardin a été refait entre-temps, on applique le changement au vrai objet */let L=it;if(!jdItems().includes(it)){L=jdNear(it.id,it.x,it.z);if(L){L.r=it.r;L.sz=it.sz;L.g.position.copy(it.g.position)}else L=it}
+  L.x=L.g.position.x;L.z=L.g.position.z;jardSave(JD.t);const x=L.x,z=L.z;jardBuild(JD.t);jdSel(jdNear(L.id,x,z));jdUI()}
 /* BF2 (v220) : l'objet choisi est retrouvé même si le jardin a été reconstruit entre-temps (sauvegarde en ligne, terrain refait) : le menu ne saute plus sur l'aide */
 function jdNear(id,x,z){let b=null,bd=1e9;jdItems().forEach(i=>{if(i.id!==id)return;const d=Math.hypot(i.x-x,i.z-z);if(d<bd){bd=d;b=i}});return bd<3?b:null}
 function jdLive(it){if(!it)return null;const L_=jdItems();return L_.includes(it)?it:jdNear(it.id,it.x,it.z)}
@@ -158,7 +161,7 @@ function vIn(t,p){const O=VD[t];if(!O||!O.G)return false;const q=O.L.P.worldToLo
 function verInH(h,p){if(!h)return false;if(vIn(h.type,p))return true;return typeof VERS!=='undefined'&&h.lot!=null&&VERS.some(v=>v.lot===h.lot&&verIn(v,p))}
 {const _jc2=jardClear;jardClear=function(t){vClear(t);return _jc2.apply(this,arguments)}}
 {const _jb=jardBuild;jardBuild=function(t){const s0=JD.on&&JD.t===t&&JD.sel?JD.sel:null;_jb.apply(this,arguments);try{vBuild(t)}catch(e){console.warn('véranda',e)}
-  /* BF2 (v220) : jardin reconstruit pendant qu'on décore : on garde l'objet choisi */if(s0&&!JD.drag){const n=jdLive(s0);JD.sel=n;jdBoxOf(n?new THREE.Box3().setFromObject(n.g):null);if(!n)jdUI()}}}
+  /* BF2 (v220) : jardin reconstruit pendant qu'on décore : on garde l'objet choisi */if(s0){const D=JD.drag,n=D&&D.it===s0?jdNear(s0.id,D.x0,D.z0):jdLive(s0);if(D&&D.it===s0){if(n){n.g.position.copy(s0.g.position);D.it=n}else JD.drag=null}JD.sel=n;jdBoxOf(n?new THREE.Box3().setFromObject(n.g):null);if(!n)jdUI()}}}
 {const _js=jardSave;jardSave=function(t){const v=(SV.jard[t]||[]).find(d=>d&&d.v);_js.apply(this,arguments);if(v){(SV.jard[t]||(SV.jard[t]=[])).push(v);save()}}}
 /* portes vitrées : elles s'ouvrent devant moi ou un copain, pas si la maison d'un autre est fermée à clé */
 {let warn=0;VILLAGE.anim.push(()=>{const now=performance.now(),p=pl.position;for(const t in VD){const O=VD[t];if(!O.doors.length)continue;const o=SV.own.H.includes(t)?null:(typeof hOther==='function'?hOther(t):null),lk=!!(o&&o.lk)&&!(typeof NET!=='undefined'&&NET.admin);
@@ -253,8 +256,8 @@ JDB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!JD.o
     vSet(JD.t,V);JD.wsel=null;jdBoxOf(null);jdUI();return}
   if(j==='add'){openSheet2('Jardin');return}if(j==='zi'){JD.zoom=clamp(JD.zoom*.8,.3,2.2);return}if(j==='zo'){JD.zoom=clamp(JD.zoom*1.25,.3,2.2);return}
   if(j==='desel'){jdSel(null);jdUI();return}if(!it)return;
-  if(d.jsz){/* v219 (BG1) : taille gratuite */const s0=it.sz||1,v=+d.jsz;it.sz=v===1?undefined:v;it.g.scale.setScalar(v);if(!jdOk(it)&&!jdNudge(it)){it.sz=s0===1?undefined:s0;it.g.scale.setScalar(s0);toast('Pas la place pour cette taille ici');return}jdCommit(it);return}
-  if(j==='rot'||j==='rotb'){const r0=it.r,s=j==='rot'?1:-1;it.r=jIsPool(it.id)?((Math.round(it.r)+s+4)%4):((Math.round(it.r*3)+s+12)%12)/3;it.g.rotation.y=it.r*PI/2;if(!jdOk(it)&&!jdNudge(it)){it.r=r0;it.g.rotation.y=r0*PI/2;toast('Pas la place de le tourner ici');return}jdCommit(it)}
+  if(d.jsz){/* v219 (BG1) : taille gratuite */const s0=it.sz||1,v=+d.jsz;it.sz=v===1?undefined:v;it.g.scale.setScalar(v);if(!jdOk(it)&&!jdCenterOk(it)){it.sz=s0===1?undefined:s0;it.g.scale.setScalar(s0);toast('Pas la place pour cette taille ici');return}jdCommit(it);return}
+  if(j==='rot'||j==='rotb'){const r0=it.r,s=j==='rot'?1:-1;it.r=jIsPool(it.id)?((Math.round(it.r)+s+4)%4):((Math.round(it.r*3)+s+12)%12)/3;it.g.rotation.y=it.r*PI/2;if(!jdOk(it)&&!jdCenterOk(it)){it.r=r0;it.g.rotation.y=r0*PI/2;toast('Pas la place de le tourner ici');return}jdCommit(it)}
   else if(j==='away'){const J=JARD.g[JD.t];J.items.splice(J.items.indexOf(it),1);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;jdSel(null);jardSave(JD.t);jardBuild(JD.t);jdUI();toast(FURN[it.id][0]+' rangé dans ton sac (Sac → Meubles)')}
   else if(j==='col'&&typeof cpOpen==='function'){const c0=it.c;cpOpen({title:'Couleur : '+FURN[it.id][0],hex:c0==null?null:c0,reset:()=>{furnColor(it,null)},onChange:c=>furnColor(it,c),onEnd:c=>{furnColor(it,c);jardSave(JD.t)},onCancel:()=>furnColor(it,c0==null?null:c0)})}});
 /* « Placer » (catalogue Objets ou Sac → Meubles) quand on est dehors chez soi : l'objet arrive dans la vue « Modifier l'extérieur » */

@@ -45,6 +45,9 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Écho de sa propre sauvegarde en ligne** (BF2, v221) : `monde/maisons/h_<type>` revient aussi chez le propriétaire ; ne rien reconstruire quand c'est sa propre maison (sinon les objets en cours de modification sont remplacés).
+- **Escaliers collés d'un étage à l'autre** : `travStairOk` refuse un escalier à moins de 30 cm de celui de l'étage du dessus/dessous ; les escaliers enchaînés (BH1) passent par `DECO.chainOK`.
+- **`if(0)` devant un ancien bloc** : vérifier que le bloc ne contient pas autre chose (fair.js : l'arche de la fête était dans le même bloc que le poteau).
 - **Objet choisi perdu après une reconstruction** (BF2, v220) : `jardBuild` peut être relancé par la sauvegarde en ligne ou un terrain refait pendant qu'on décore ; l'objet gardé (`JD.sel`) devient un ancien objet supprimé → le menu retombe sur l'aide. Toujours retrouver l'objet vivant (même id, le plus proche : `jdLive`).
 - **Fonction d'un fichier chargé PLUS TARD** (toilettes.js et `seaFloor`) : vérifier l'ordre dans `NOVA_LIST` avant d'appeler une fonction au chargement.
 - **Accessoire ajouté à `ACC` par un fichier chargé après shop.js** (v219, bouteilles de plongée) : shop.js remet le look au chargement → `ACC[i]` inconnu → plantage de shop.js, et ses `let` (ex. `pending`) restent « non initialisés » pour toute la partie. `equip` ignore un ACC inconnu, retour.js rééquipe après coup. Un `let` « before initialization » hors démarrage = le fichier a planté plus haut.

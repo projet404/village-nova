@@ -180,7 +180,7 @@ function jardAll(){const ts=new Set(Object.keys(SV.jard));Object.keys(JARD.g).fo
 jardAll();
 function jardSave(t){const J=JARD.g[t];SV.jard[t]=J?J.items.map(i=>Object.assign({id:i.id,x:i.x,z:i.z,r:i.r},i.c!=null?{c:i.c}:{})):[];if(!SV.jard[t].length)delete SV.jard[t];save()}
 /* jardin d'un autre joueur reçu en ligne */
-{const _hr=hRemote;hRemote=function(t,v){const oj=HREM[t]?HREM[t].j||'':'',ou=HREM[t]?HREM[t].u:null;_hr(t,v);if(v)HREM[t]=Object.assign(HREM[t]||{},v);if((v?v.j||'':'')!==oj||(v?v.u:null)!==ou)jardBuild(t)}}
+{const _hr=hRemote;hRemote=function(t,v){const oj=HREM[t]?HREM[t].j||'':'',ou=HREM[t]?HREM[t].u:null;_hr(t,v);if(v)HREM[t]=Object.assign(HREM[t]||{},v);if(((v?v.j||'':'')!==oj||(v?v.u:null)!==ou)&&!(SV.own.H.includes(t)&&(v?v.u:null)===ou))jardBuild(t)/* BF2 (v221) : mon propre jardin qui revient d'Internet = déjà construit, on ne le refait pas */}}
 /* poser un objet dans le jardin */
 function jardStart(id){const h=jardAt(pl.position.x,pl.position.z);if(!h){toast('Va dans le jardin d’une de tes maisons pour y poser des objets');return}
   closeSheet2();const g=G(S);FURN[id][3](g);g.traverse(o=>{if(o.material&&!o.isLineSegments){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.65}});JARD.jpl={id,g,r:0,ok:false,h};$('placeHud').hidden=false;$('acts').hidden=true}

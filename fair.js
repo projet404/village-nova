@@ -61,7 +61,7 @@ function arrowPlank(par,txt,y,dir,col){const g=G(par,[0,y,0],[0,dir,0]);
     x.strokeStyle='rgba(31,26,43,.6)';x.lineWidth=6;x.stroke();x.restore();fitFont(x,txt,w-110,56);x.fillStyle='#fffdf6';x.textBaseline='middle';x.textAlign=flip?'right':'left';x.fillText(txt,flip?w-26:26,h/2+3)},{wrap:false,redraw:true});
   [[.07,0,0],[-.07,PI,1]].forEach(([z,r,fl])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.33),new THREE.MeshBasicMaterial({map:mk(fl),transparent:true}));p.position.set(.75,0,z);p.rotation.y=r;g.add(p)});
   W(1.42,.3,.1,WOOD(0x8a5a3a),g,.72,0,0,0,true);return g}
-{const pw=new V3(7.2,0,7.2);const g=G(S,[pw.x,0,pw.z]);FM(CYL(.09,.11,3.4,10),WOOD(0x6b4a34),g,[0,1.7,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.45,0],null,.004);colCirc(pw.x,pw.z,.18);
+{const pw=new V3(7.2,0,7.2);/* BH3 (v221) : ancien petit panneau en double (panneaux.js le remplace) : plus dans la scène */const g=new THREE.Group();FM(CYL(.09,.11,3.4,10),WOOD(0x6b4a34),g,[0,1.7,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.45,0],null,.004);
  /* world directions: atan2 on (x,z) then plank points along its local +x => rotation.y = angle - PI/2 */
  const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
  arrowPlank(g,'Fête foraine',3.0,dirTo(1,0),'#e2384a');arrowPlank(g,'Écuries',2.6,dirTo(1,0.05),'#8a5a3a');arrowPlank(g,'Accrobranche',2.2,dirTo(0,1),'#2f9a5a');arrowPlank(g,'Piscine',1.8,dirTo(-1,0),'#3a8ae0');arrowPlank(g,'Palais',1.4,dirTo(0,-1),'#9a5cff');

@@ -6,7 +6,7 @@ const CAMP={x:-108,z:160,fire:null,trees:[],pick:{}};
 /* P2 : carrefour propre en x -30 (chemin du verger au sud, chemin de la Halte du Nord au nord, tir à l’arc à l’ouest) */pathStrip([[-3.9,62],[-18,62.4],[-30,63],[-36.5,63.1]],2.8,gravelM);pathStrip([[-30,63.4],[-30.4,58],[-32.4,52],[-33.85,45.2]],1.9,gravelM);occ(-35,44,-30,62);
 occ(-40,59.5,-3.9,65.5);occ(-36,46,-27,63);
 lampPost(-12,60.3);lampPost(-24,65);lampPost(-33,57);
-{const g=G(S,[-6.5,0,59.4]);FM(CYL(.09,.11,2.6,10),WOOD(0x6b4a34),g,[0,1.3,0],null,.006);colCirc(-6.5,59.4,.16);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
+/* BH3 (v221) : ancien petit panneau en double (panneaux.js les remplace) */if(0){const g=G(S,[-6.5,0,59.4]);FM(CYL(.09,.11,2.6,10),WOOD(0x6b4a34),g,[0,1.3,0],null,.006);colCirc(-6.5,59.4,.16);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
  arrowPlank(g,'Tir à l’arc',2.2,dirTo(-1,0),'#2f7a4a');arrowPlank(g,'Verger',1.8,dirTo(-1,-.4),'#5aa04a')}
 /* ---------- camping clearing ---------- */
 {const C_=CAMP,g=G(S);const gr=new THREE.Mesh(new THREE.CircleGeometry(10,48).rotateX(-PI/2),tm(0xe6d6b0,'sand'));wuv(gr.geometry,.3);gr.position.set(C_.x,.015,C_.z);gr.receiveShadow=true;g.add(gr);

@@ -314,9 +314,9 @@ occ(40,-114,114,-26);occ(52,-40,68,-3);
    const pk=Math.atan2((z-LAKE.z)/LAKE.rz,(x-LAKE.x)/LAKE.rx);const [px,pz]=LAKE.pt(pk,1.28);if(Math.hypot(x-px,z-pz)<3||lk<1.62)continue;
    if(Math.hypot(x-99,z+50)<4||Math.hypot(x-51,z+97)<3||Math.hypot(x-52,z+115.5)<9.5||Math.hypot(x-51,z+104)<2.5||Math.abs(x-76)<10&&Math.abs(z+104)<8.5)continue;n++;treeAt(x,z,.85+r_()*.5,r_()<.25?0:r_()<.75?1:2)}}
 /* plaza signpost (south-east of the fountain) */
-{const g=G(S,[7.2,0,-7.2]);FM(CYL(.09,.11,3.0,10),WOOD(0x6b4a34),g,[0,1.5,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.05,0],null,.004);colCirc(7.2,-7.2,.18);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
+/* BH3 (v221) : ancien petit panneau en double (panneaux.js les remplace) */if(0){const g=G(S,[7.2,0,-7.2]);FM(CYL(.09,.11,3.0,10),WOOD(0x6b4a34),g,[0,1.5,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.05,0],null,.004);colCirc(7.2,-7.2,.18);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
  arrowPlank(g,'Parc du Lac',2.6,dirTo(1,-1),'#2f7a6a');arrowPlank(g,'Bibliothèque',2.2,dirTo(.6,-1),'#3e4a6a');arrowPlank(g,'Gare',1.8,dirTo(-.6,-1),'#c8643a');arrowPlank(g,'Rue des Artisans',1.4,dirTo(-1,-1),'#8a5a3a')}
 /* junction signpost at the palace boulevard */
-{const g=G(S,[4.4,0,-58]);FM(CYL(.09,.11,3.0,10),WOOD(0x6b4a34),g,[0,1.5,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.05,0],null,.004);colCirc(4.4,-58,.18);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
+/* BH3 (v221) : ancien petit panneau en double (panneaux.js les remplace) */if(0){const g=G(S,[4.4,0,-58]);FM(CYL(.09,.11,3.0,10),WOOD(0x6b4a34),g,[0,1.5,0],null,.006);FM(SPH(.14,12,8),SHINY(0xffc83a),g,[0,3.05,0],null,.004);colCirc(4.4,-58,.18);const dirTo=(x,z)=>Math.atan2(x,z)-PI/2;
  arrowPlank(g,'Parc du Lac',2.6,dirTo(1,0),'#2f7a6a');arrowPlank(g,'Gare',2.2,dirTo(-1,0),'#c8643a');arrowPlank(g,'Place',1.8,dirTo(0,1),'#e2384a');arrowPlank(g,'Palais',1.4,dirTo(0,-1),'#9a5cff')}
 
