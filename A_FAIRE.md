@@ -11,11 +11,10 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 Codes des listes : liste en cours **BB** ; la prochaine s’appellera **BC** (puis BD…).
 
 ## Liste BB (15 déc. soir, page Vérifications) — BB1-BB8 faits v210 (à valider sur la page)
-BB1/BB2 (corrections de BA3 : papillon féerique, hauteur d'épaule), BB3 3 baleines, BB4 chemin sous l'arche, BB5 véranda, BB6 jardin vue du dessus + piscines objets, BB7 caca en l'air, BB8 terrasse.
+BB1/BB2 (corrections de BA3 : papillon féerique, hauteur d'épaule), BB3 3 baleines, BB4 chemin sous l'arche, BB5 véranda, BB6 jardin vue du dessus + piscines objets, BB7 caca en l'air, BB8 terrasse. BA6 avatars faits en v211 (à valider).
 - Idées pour plus tard (si elle le demande) : porte de la véranda DANS l'intérieur de la maison (pour l'instant : action « Aller dans la véranda » au rez-de-chaussée) ; collisions des objets posés sur la terrasse.
 
 ## Liste BA (15 déc., demande dans la conversation + page Vérifications) — BA1, BA2, BA4, BA5 validés ; BA3 corrigé v210 (à valider)
-- [ ] BA6 Avatars des personnages du dossier « objet 3d/personnages » : **pas ajoutés** (redemandé le 15 déc. soir, encore refusé : personnages d'autres jeux/séries/films — Genshin Impact, Spy x Family, Konosuba, Umamusume, Sonic Boom, Star Wars/Grogu, Higan Eruthyll — mis en ligne par des fans sous une licence qu'ils n'ont pas le droit de donner ; même chose pour le Porg). Proposé : avatars originaux (personnages inventés avec les coiffures/tenues du jeu) → attendre son choix.
 - ⭐ encore à faire (pas commencés en v209) : **AY4** décalage entre joueurs (choix à lui demander : envoyer les positions plus souvent = plus de données Firebase, ou réduire l'attente), **AI+** fluidité (mesurer sur son téléphone d'abord).
 
 ## Liste AZ (14 déc. nuit) — validée le 15 déc.

@@ -28,3 +28,19 @@ Modifiés pour Nova : moins de triangles, images réduites et converties en WebP
 - `pl_monstera.glb` : « Monstera Deliciosa Potted Mid-Century plant » par Giora (https://sketchfab.com/ChubbyPanda)
 - `pl_aloe.glb`, `pl_grande.glb`, `pl_orchidee.glb`, `pl_cactus.glb`, `pl_jardiniere.glb`, `pl_potvert.glb` : « House Plants » par Nicolai Kilstrup (https://sketchfab.com/nkilstrup)
 - `baleine.glb` : « Blue Whale - Textured » par Bohdan Lvov (https://sketchfab.com/ostapblendercg)
+
+Avatars (v211, licence CC BY 4.0 indiquée par les auteurs sur Sketchfab ; personnages appartenant à leurs studios ; usage familial) :
+- `av1.glb` : « Star Wars - Grogu » par ஜCIHIRISஜ (https://sketchfab.com/crazy4creativity) — https://sketchfab.com/3d-models/star-wars-grogu-4a57954690eb4377b62a6290b2dee070
+- `av2.glb` : « Basell (Higan Eruthyll) » par Zeeperzy (https://sketchfab.com/Zeeperzy) — https://sketchfab.com/3d-models/basell-higan-eruthyll-6badb49339094ed4b07258c875e8d235
+- `av3.glb` : « Faruzan genshin impact » par 007 (https://sketchfab.com/tangwang920) — https://sketchfab.com/3d-models/faruzan-genshin-impact-53e18df183494648aea1b19e692e6e9a
+- `av4.glb` : « Genshin impact tartaglia » par 007 (https://sketchfab.com/tangwang920) — https://sketchfab.com/3d-models/genshin-impact-tartaglia-b6af4cfb95fa4bff9cf2d8a7fdd28fff
+- `av5.glb` : « Itto » par 007 (https://sketchfab.com/tangwang920) — https://sketchfab.com/3d-models/itto-9398ec221f5645479c0fbc1c0a82e3f7
+- `av6.glb` : « Qiqi genshin impact » par 007 (https://sketchfab.com/tangwang920) — https://sketchfab.com/3d-models/qiqi-genshin-impact-7bac5c1a4b864179b2fe2e874b0734f4
+- `av7.glb` : « Genshin impact ningguang » par 007 (https://sketchfab.com/tangwang920) — https://sketchfab.com/3d-models/genshin-impact-ningguang-415f17c0768c40719c1cb487db935bae
+- `av8.glb` : « Genshin impact jean » par 007 (https://sketchfab.com/tangwang920) — https://sketchfab.com/3d-models/genshin-impact-jean-4a4c0e6393f649fbb31327e425747a95
+- `av9.glb` : « (Umamusume) Matikanetannhauser Sports Festival » par symbol aughhhh (https://sketchfab.com/yabadiba) — https://sketchfab.com/3d-models/umamusume-matikanetannhauser-sports-festival-d37745674c654c0eadd462af2ec28923
+- `av10.glb` : « Megumin » par 007 (https://sketchfab.com/tangwang920) — https://sketchfab.com/3d-models/megumin-c5c288876bf74a01b798dab23b1ba0dd
+- `av11.glb` : « Aqua konosuba » par 007 (https://sketchfab.com/tangwang920) — https://sketchfab.com/3d-models/aqua-konosuba-85d52bc2904248a28cf00257fa28a232
+- `av12.glb` : « Zooey The Fox (Sonic Boom) (No Rig) » par Guilherme Navarro (https://sketchfab.com/guinavarro.al) — https://sketchfab.com/3d-models/zooey-the-fox-sonic-boom-no-rig-94de8f62651d4ef19994cc07ea44788c
+- `av13.glb` : « ( spy x family ) yor_forger » par HLfilmsboi (https://sketchfab.com/HLfilmsboi) — https://sketchfab.com/3d-models/spy-x-family-yor-forger-84aa90e6e6084868966e09aab6abe43c
+- `av14.glb` : « Anya Forger (Spy x Family) » par Hasksoft (https://sketchfab.com/Hasksoft) — https://sketchfab.com/3d-models/anya-forger-spy-x-family-470b41ca5e074f1493a26940fa371ec3
