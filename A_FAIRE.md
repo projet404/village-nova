@@ -8,14 +8,18 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **BB** ; la prochaine s’appellera **BC** (puis BD…).
+Codes des listes : liste en cours **BC** ; la prochaine s’appellera **BD** (puis BE…).
 
-## Liste BB (15 déc. soir, page Vérifications) — BB1-BB8 faits v210 (à valider sur la page)
-BB1/BB2 (corrections de BA3 : papillon féerique, hauteur d'épaule), BB3 3 baleines, BB4 chemin sous l'arche, BB5 véranda, BB6 jardin vue du dessus + piscines objets, BB7 caca en l'air, BB8 terrasse. BA6 avatars faits en v211 (à valider).
-- Idées pour plus tard (si elle le demande) : porte de la véranda DANS l'intérieur de la maison (pour l'instant : action « Aller dans la véranda » au rez-de-chaussée) ; collisions des objets posés sur la terrasse.
+## Liste BC (15 déc. nuit, page Vérifications) — faits v212 (à valider sur la page)
+BA6 corrigé (avatars dans l’onglet Personnage, tailles, animations, Anya, Grogu), BB5 refait (véranda tracée dans « Modifier l’extérieur »), BB6 (vue qui tourne, ＋ Objet = catalogue), BB8 (mêmes boutons que la maison, ranger dans le sac), BC1 voler/nager jusqu’aux bouées, BC2 onglet Escaliers, BC3 fermer à clé en sortant par terrasse/véranda, BC4 journal des connexions dans le diagnostic.
+- [ ] BC5 Question à lui poser : « choisir les personnages spéciaux au début du jeu » = un écran de choix au tout début d’une nouvelle partie ? (pour l’instant : onglet Personnage).
+- [ ] BC4 suite : si la déconnexion revient, lire le journal (`python dev/diag.py`, bloc « journal (connexions) »).
+- Idées pour plus tard (si elle le demande) : collisions des objets posés sur la terrasse ; transformer l’ancienne véranda (constructeur) en murs modifiables.
 
-## Liste BA (15 déc., demande dans la conversation + page Vérifications) — BA1, BA2, BA4, BA5 validés ; BA3 corrigé v210 (à valider)
-- ⭐ encore à faire (pas commencés en v209) : **AY4** décalage entre joueurs (choix à lui demander : envoyer les positions plus souvent = plus de données Firebase, ou réduire l'attente), **AI+** fluidité (mesurer sur son téléphone d'abord).
+## Liste BB (15 déc. soir) — BB3, BB4, BB7 validés ; BB1, BB2 à valider ; BB5, BB6, BB8 refaits en v212 (liste BC)
+
+## Liste BA (15 déc.) — BA1-BA5 validés ; BA6 refait en v212 (liste BC)
+- ⭐ encore à faire (pas commencés) : **AY4** décalage entre joueurs (choix à lui demander : envoyer les positions plus souvent = plus de données Firebase, ou réduire l'attente), **AI+** fluidité (mesurer sur son téléphone d'abord).
 
 ## Liste AZ (14 déc. nuit) — validée le 15 déc.
 

@@ -252,3 +252,23 @@ function decoMoreBtns(){const h=inRoom&&inRoom.h,R_=decoRoom();if(!h||!R_)return
     const sp=b.querySelector('span');if(sp&&sp.nextSibling)b.insertBefore(d,sp.nextSibling);else b.prepend(d)}}}
 /* sur stage en capture : passe avant les écouteurs de TRM (maison2.js) */stage.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#travMenu button[data-t="co"],#travMenu button[data-t="st"]');if(!b||!inRoom||!decoMine())return;e.stopPropagation();e.stopImmediatePropagation();TRM.hidden=true;
   if(b.dataset.t==='co'){decoStart('paint');return}decoStart('move');const p=travStart(inRoom.h);if(p.sts[DECO.lv]){DECO.sel={k:'st'};decoSelBox();decoBot()}},true);
+/* ===== BC7 (v212) : onglet « 🪜 Escaliers » dans le panneau Objets (toutes les sortes d'escaliers + celui de la terrasse du toit), gratuits ;
+   « Placer » : l'escalier arrive au milieu de la vue de décoration, on le glisse et on le tourne comme un meuble (un seul par étage). ===== */
+function decoSkList(){const L=M2SK.map(([k,i,n])=>({k,i,n})),h=inRoom&&inRoom.h;if(h&&typeof m2Flat==='function'&&m2Flat(h))L.push({k:'toit',i:'☀️',n:'Escalier vers la terrasse du toit'});return L}
+{const _rt=renderTabs2;renderTabs2=function(){_rt();const t=$('tabs2');if(!t)return;const b=document.createElement('button');b.setAttribute('role','tab');b.dataset.t='Escaliers';
+  b.setAttribute('aria-selected',String(tab2==='Escaliers'));b.textContent='🪜 Escaliers';const k=t.querySelector('button[data-t="Maisons"]');if(k&&k.nextSibling)t.insertBefore(b,k.nextSibling);else t.appendChild(b)}}
+{const _rb=renderBody2;renderBody2=function(){if(tab2!=='Escaliers')return _rb.apply(this,arguments);const L=decoSkList(),own=!!(inRoom&&decoMine());
+  let h='<p class="note">Les escaliers sont gratuits. Choisis-en un puis « Placer » : il arrive au milieu de la vue, glisse-le où tu veux, ↻ pour le tourner. Un seul escalier par étage : le nouveau remplace l’ancien.</p><div class="grid">'
+    +L.map(s=>`<button class="card" data-sk2="${s.k}" aria-pressed="${!!(sel2&&sel2.k==='S'&&sel2.s===s.k)}"><span class="ph" style="display:flex;align-items:center;justify-content:center;font-size:34px">${s.i}</span><span class="nm">${esc(s.n)}</span><span class="tag on">Gratuit</span></button>`).join('')+'</div>';
+  if(!own)h+='<p class="note">Entre dans une de tes maisons pour placer un escalier.</p>';$('tabBody2').innerHTML=h;
+  const b=$('buyBar2'),s=sel2&&sel2.k==='S'?L.find(q=>q.k===sel2.s):null;if(!s){b.hidden=true;return}b.hidden=false;b.innerHTML=`<span class="bt"><b>${esc(s.n)}</b><span>Gratuit</span></span><button data-splace="1"${own?'':' disabled'}>Placer</button>`}}
+function decoStairAdd(k){if(!inRoom||!decoMine()){toast('Entre dans une de tes maisons pour placer un escalier');return}closeSheet2();if(!DECO.on)decoStart('move');if(!DECO.on)return;
+  const h=inRoom.h,R_=decoRoom(),p=travStart(h);DECO.tool='move';
+  if(k==='toit'){const top=(R_.fl||1)-1;DECO.lv=top;decoSnap();const [x,z]=decoAddAt();p.toit=[travR(clamp(x,-R_.w/2+.8,R_.w/2-.8)),travR(clamp(z,-R_.d/2+.8,R_.d/2-.8))];travRebuild(h);
+    DECO.sel=null;decoSelBox();decoTop();decoBot();toast('☀️ Escalier vers la terrasse installé au dernier étage, au milieu de la vue');return}
+  if(DECO.lv>=(R_.fl||1)-1&&(R_.fl||1)>1)DECO.lv=(R_.fl||1)-2;
+  if((R_.fl||1)<2){toast('Ta maison n’a qu’un étage : construis un étage en plus pour mettre un escalier');decoTop();decoBot();return}
+  const cur=p.sts[DECO.lv],[x,z]=decoAddAt();if(decoStairPut(k,cur?cur.r|0:0,x,z)){DECO.sel={k:'st'};decoSelBox();decoTop();decoBot();toast('🪜 Escalier posé : glisse-le où tu veux, ↻ pour le tourner')}}
+$('sheet2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.sk2){e.stopImmediatePropagation();sel2={k:'S',s:d.sk2};renderBody2();return}
+  if(d.splace&&sel2&&sel2.k==='S'){e.stopImmediatePropagation();decoStairAdd(sel2.s)}},true);

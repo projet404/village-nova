@@ -11,7 +11,7 @@ let BAGTAB='rec';
  document.head.appendChild(st);
  t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;BAGTAB=b.dataset.bt;renderBag()})}
 {const _rb=renderBag;renderBag=function(){_rb();[...$('bagTabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.bt===BAGTAB));if(BAGTAB==='rec')return;
-  const L=$('bagL');if(BAGTAB==='meu'){const ids=Object.keys(SV.inv).filter(k=>SV.inv[k]>0);const can=inRoom&&ownsHouse(inRoom.h.type);
+  const L=$('bagL');if(BAGTAB==='meu'){const ids=Object.keys(SV.inv).filter(k=>SV.inv[k]>0);const can=(inRoom&&ownsHouse(inRoom.h.type))||!!(typeof jdWhere==='function'&&jdWhere())/* BC5 (v212) : aussi dehors (jardin, terrasse) */;
     L.innerHTML=ids.length?ids.map(k=>`<div class="it"><i>🪑</i><div><b>${esc(FURN[k][0])} × ${SV.inv[k]}</b><span>${can?'Tu peux le placer ici':'À placer dans ta maison'}</span></div><button data-place="${k}"${can?'':' disabled'}>Placer</button></div>`).join(''):'<p class="bagHint">Aucun meuble dans ton sac. Achète-en chez Maison & Déco.</p>'}
   else{const own=(SV.own.p||[]).filter((v,i,a)=>a.indexOf(v)===i);L.innerHTML=own.length?own.map(i=>{const out=pet&&pet.idx===i;return `<div class="it"><i>🐾</i><div><b>${esc(petNick(i))}</b><span>${out?'Il te suit':'Rangé dans ton sac'}</span></div>${out?`<button data-petin="1">Ranger dans le sac</button>`:`<button class="give" data-petout="${i}">Sortir</button>`}</div>`}).join(''):'<p class="bagHint">Pas encore de compagnon : va à l’animalerie !</p>'}}}
 $('bagL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

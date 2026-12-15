@@ -199,7 +199,7 @@ VILLAGE.anim.push(()=>{const J=JARD.jpl;if(!J)return;if(inRoom||AREA!=='out'||RI
 {const _rb=renderBuy2;renderBuy2=function(){_rb();if(inRoom||!sel2||sel2.k!=='F'||!jardAt(pl.position.x,pl.position.z))return;const b=$('buyBar2').querySelector('[data-place]');if(b){b.disabled=!(CHEAT()||(SV.inv[sel2.i]||0)>0);b.textContent='Placer au jardin'}}}
 function jardNear(r=1.4){let best=null,bd=r;Object.keys(JARD.g).forEach(t=>{if(!SV.own.H.includes(t))return;JARD.g[t].items.forEach(i=>{const d=Math.hypot(i.g.position.x-pl.position.x,i.g.position.z-pl.position.z);if(d<bd){bd=d;best=i}})});return best}
 CTXP.push(()=>{if(inRoom||AREA!=='out'||FRIDE.on||RIDE.on||JARD.jpl)return [];const out=[],h=jardAt(pl.position.x,pl.position.z);
-  if(h)out.push({label:'🪴 Placer un objet au jardin',prio:1,fn:()=>openSheet2(FCAT[0])});const it=jardNear();if(!it)return out;
+  if(h)out.push(typeof jdAsk==='function'?{label:'🌳 Modifier l’extérieur',prio:1,fn:()=>jdAsk(h,'jard')}:{label:'🪴 Placer un objet au jardin',prio:1,fn:()=>openSheet2(FCAT[0])});const it=jardNear();if(!it)return out;
   out.push({label:'Ranger l’objet du jardin',prio:3,fn:()=>{const J=JARD.g[it.t];J.items.splice(J.items.indexOf(it),1);(it.cols||(it.col?[it.col]:[])).forEach(o=>{const k=COL.indexOf(o);if(k>=0)COL.splice(k,1)});freeObj(it.g);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;jardSave(it.t);toast(FURN[it.id][0]+' rangé dans ton sac')}});
   const u=typeof FUSE!=='undefined'&&FUSE.find(f=>f[0].test(FURN[it.id][0]));if(u&&u[1]==='fseat'&&!/^(Télévision|Console|Meuble TV)/.test(FURN[it.id][0])){const fd=furnTop(it.id),y=seatH(fd),g=it.g;
     out.push({label:'S’asseoir',prio:4,fn:()=>{const n=fd.w>=1.1?clamp(Math.floor(fd.w/.6),2,4):1,sx=seatPick(g,n,fd.w-.2,y,.04);if(sx==null){toast('Toutes les places sont prises !');return}const st=g.localToWorld(new V3(sx,0,Math.max((fd.z1!=null?fd.z1:fd.d/2)+.45,.8)));seatBegin('fseat',()=>g.localToWorld(new V3(sx,y,.04)),()=>yawOf(g),{x:st.x,y:st.y,z:st.z},'Se lever')}})}
@@ -337,7 +337,14 @@ function m2LockAsk(h){const t=h.type,on=!!SV.lock[t];
     +`<button data-lk="0" style="flex:1;padding:12px;border:0;border-radius:12px;font:700 15px system-ui;background:${on?'#efeaf8':'#2f9a5a'};color:${on?'#2a2733':'#fff'}">🔓 Laisser ouvert</button></div>`,
     d=>{if(d.lk==null)return;if(d.lk==='1')SV.lock[t]=1;else delete SV.lock[t];save();m2Close();toast(d.lk==='1'?'🔒 Maison fermée à clé':'🔓 Maison ouverte aux visiteurs')})}
 {const _ex=exitHouse;exitHouse=function(){const h=inRoom&&inRoom.h,mine=h&&!h.shop&&SV.own.H.includes(h.type);const r=_ex.apply(this,arguments);
-  if(mine)setTimeout(()=>{if(!inRoom&&AREA==='out'&&!(typeof TERR!=='undefined'&&TERR.on))m2LockAsk(h)},400);return r}}
+  if(mine)setTimeout(()=>{if(inRoom||AREA!=='out')return;
+    /* BC8 (v212) : sortie par la terrasse ou la véranda : la question vient quand on les quitte */
+    if(typeof TERR!=='undefined'&&TERR.on){M2LK={h,w:'terr'};return}
+    if(typeof verInH==='function'&&verInH(h,pl.position)){M2LK={h,w:'ver'};return}
+    m2LockAsk(h)},400);return r}}
+let M2LK=null;
+VILLAGE.anim.push(()=>{const k=M2LK;if(!k)return;if(inRoom||AREA!=='out'){if(inRoom&&inRoom.h!==k.h)M2LK=null;else if(inRoom)M2LK=null;return}
+  if(k.w==='terr'?!(typeof TERR!=='undefined'&&TERR.on):!(typeof verInH==='function'&&verInH(k.h,pl.position))){M2LK=null;m2LockAsk(k.h)}});
 /* ===== v208 (AV13) : piscine du jardin (lots.js GPOOLS) : on y nage (comme le lac : game.js appelle inLake) et on plonge du plongeoir ===== */
 function gpAt(x,z){if(typeof GPOOLS==='undefined')return null;for(const q of GPOOLS)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1)return q;return null}
 if(typeof inLake==='function'){const _il=inLake;inLake=function(x,z){if(!RIDE.on&&!FRIDE.on&&AREA==='out'&&!inRoom&&gpAt(x,z)&&pl.position.y<1.4)return true;return _il.apply(this,arguments)}}

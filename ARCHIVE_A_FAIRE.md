@@ -294,3 +294,5 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 2026-12-15 — v209 : BA1 fusion vue pareil par les copains, BA2 fenêtre « Parties de la fusion » (photo à gauche), BA3 6 compagnons 3D, BA4 8 plantes 3D, BA5 baleine bleue, AN+ chaussures sur les vignettes des tenues, AS+ sol d'une pièce en L.
 - 2026-12-15 : validés ANr3 (AN+), ASr3 (AS+), AV2, AV6, AV13, AV14, AV24, AV25, BA1, BA2, BA4, BA5 (page Vérifications). BB1-BB8 faits en v210 (à valider).
 - 2026-12-15 : BA6 avatars des 14 personnages du dossier « personnages » (elle a confirmé : jeu familial, pour elle et sa fille) → fait v211 (à valider).
+- 2026-12-15 : BA3, BB3, BB4, BB7 validés.
+- 2026-12-15 : v212 BA6 (avatars dans l’onglet Personnage, tailles, animations), BB5 (véranda tracée), BB6, BB8 (extérieur comme la maison), BC1 (bouées), BC2 (onglet Escaliers), BC3 (clé terrasse/véranda), BC4 (journal des connexions) — à valider.

@@ -10,7 +10,7 @@ function cp3Style(root){/* comme stylize (assets.js), mais feuilles/ailes à tro
   root.traverse(n=>{if(!n.isMesh||n.userData.ol)return;if(!n.geometry.boundingBox)n.geometry.computeBoundingBox();
     const conv=m=>{const al=!!(m.transparent||m.alphaTest>0);const nm=toonOf(m,{}).clone();if(al){nm.alphaTest=Math.max(.35,m.alphaTest||0);nm.transparent=false;nm.side=THREE.DoubleSide}nm.userData.al=al;return nm};
     n.material=Array.isArray(n.material)?n.material.map(conv):conv(n.material);n.castShadow=true;n.receiveShadow=false;n.frustumCulled=false;
-    const al=(Array.isArray(n.material)?n.material:[n.material]).some(m=>m.userData.al);if(al)return;
+    const al=(Array.isArray(n.material)?n.material:[n.material]).some(m=>m.userData.al);if(al||root.userData.nool)return;
     const gs=n.geometry.boundingBox.getSize(new V3()),ws=meshBox(n,new THREE.Box3()).getSize(new V3()),w=W*Math.max(gs.x,gs.y,gs.z)/Math.max(ws.x,ws.y,ws.z,1e-6);
     let sh;if(n.isSkinnedMesh){sh=new THREE.SkinnedMesh(n.geometry,olFor(w));sh.bind(n.skeleton,n.bindMatrix);sh.bindMode=n.bindMode}else sh=new THREE.Mesh(n.geometry,olFor(w));
     sh.userData.ol=1;sh.frustumCulled=false;add.push([n,sh])});
@@ -22,6 +22,8 @@ function cp3Load(name){if(GLBW[name])return GLBW[name];const o=CP3F[name]||{};
     g.animations.forEach(a=>{let t0=1e9;a.tracks.forEach(tr=>{if(tr.times.length)t0=Math.min(t0,tr.times[0])});if(t0>.01&&t0<1e8){a.tracks.forEach(tr=>tr.shift(-t0));a.resetDuration()}});
     if(o.anim&&g.animations[0]){const mx=new THREE.AnimationMixer(g.scene);mx.clipAction(g.animations[0]).play();mx.update(0);/* boîte dans la pose de vol (aigle : le modèle de repos est plus haut) */}
     if(o.lum)cp3Lum(g.scene);
+    /* v212 : maillages à enlever (contour d'origine en coque noire : Anya) ; sans contour (avatars animés par le shader) */
+    if(o.hide){const rm=[];g.scene.traverse(n=>{if(n.isMesh&&[].concat(n.material).some(m=>o.hide.test(m.name||'')))rm.push(n)});rm.forEach(n=>{if(n.parent)n.parent.remove(n)})}if(o.nool)g.scene.userData.nool=1;
     cp3Style(g.scene);g.scene.updateMatrixWorld(true);const bb=sceneBox(g.scene);g.size=bb.getSize(new V3());g.min=bb.min.clone();GLB[name]=g;res(g)}catch(e){console.warn('modèle',name,e);GLB[name]=null;res(null)}},
     undefined,e=>{console.warn('modèle introuvable',name);GLB[name]=null;res(null)}))}
 /* v210 (BB1) : texture sans transparence (fond noir) : le noir devient transparent (papillon féerique : plus de carrés noirs) */

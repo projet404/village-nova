@@ -59,3 +59,6 @@ for uid in top:
             gaps = [float(b[0]) - float(a[0]) for a, b in zip(P, P[1:]) if a[1] == b[1]]
             print(f"  paquets reçus : {len(P)}, retard (arrivée - envoi, horloges différentes) min {lag[0]:.0f} médian {lag[len(lag)//2]:.0f} max {lag[-1]:.0f} ms ; plus grand trou {max(gaps or [0]):.0f} ms")
         if e.get('E'): print('  erreurs :', e['E'][:600])
+        if e.get('EV'):
+            print('  journal (connexions) :')
+            for d, m in json.loads(e['EV'])[-40:]: print('    ', d, m)
