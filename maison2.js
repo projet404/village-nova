@@ -71,7 +71,7 @@ if(typeof lotRender==='function'){const _lr=lotRender;lotRender=function(){_lr.a
 TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="sell"]');if(!b)return;e.stopImmediatePropagation();TRM.hidden=true;if(inRoom)m2Sell(inRoom.h)},true);
 
 /* AS9 : Travaux → Escalier : on choisit la sorte d'escalier, il monte dans le sens où Nova regarde, « ↻ Tourner » le fait pivoter */
-const M2SK=[['droit','🪜','Droit'],['large','🪜','Large'],['maj','👑','Majestueux'],['meunier','🪜','Échelle de meunier (raide, petite place)'],['coli','🌀','Petit colimaçon'],['coli2','🌀','Colimaçon moyen'],['coli3','🌀','Grand colimaçon'],['royal','🏰','Grand escalier royal'],['demi','↩️','Demi-palier (en U)'],['angle','↪️','D’angle (en L)']];
+const M2SK=[['droit','🪜','Droit'],['large','🪜','Large'],['maj','👑','Majestueux'],['meunier','🪜','Échelle de meunier (raide, petite place)'],['coli','🌀','Petit colimaçon'],['coli2','🌀','Colimaçon moyen'],['coli3','🌀','Grand colimaçon'],['royal','🏰','Grand escalier royal'],['royal2','🏰','Escalier royal (moitié moins large)'],['maj2','👑','Majestueux (moitié moins large)'],['demi','↩️','Demi-palier (en U)'],['angle','↪️','D’angle (en L)']];
 function m2Stairs(h){if(!inRoom||inRoom.h!==h)return;const R=h.room,lv=curLv(),p=travStart(h),cur=p.sts&&p.sts[lv];
   const html=`<p>Choisis un escalier : il est construit <b>là où tu es</b> et <b>monte dans le sens où tu regardes</b>.</p><div class="ch">${M2SK.map(([k,i,n])=>`<button data-sk="${k}" aria-pressed="${!!cur&&(cur.k||'droit')===k}">${i} ${n}</button>`).join('')}</div>`
     +(cur?`<div class="ch" style="margin-top:10px"><button data-rot="1">↻ Tourner l’escalier</button><button data-ok="1">✔ C’est bon</button></div>`:'');

@@ -35,7 +35,7 @@ function furnColor(it,c){const g=it.g;if(!g)return;if(it.orig){it.orig.forEach((
    s.x, s.w, s.zb, s.zt = boîte au sol (comme avant : tout le reste du code — trous des planchers, plan dessiné — s'en sert).
    s.r : 0 = monte vers le fond (-z, comme avant), 1 = vers +x, 2 = vers +z, 3 = vers -x. Dans le repère de l'escalier : a = 0 (bas) → A (haut), b = côté.
    s.k : droit (défaut), large, maj (majestueux), meunier (échelle de meunier), coli (colimaçon), demi (demi-palier, en U), angle (quart tournant, en L). */
-const STK={droit:['Escalier droit',1.3,0],large:['Escalier large',2.2,0],maj:['Escalier majestueux',2.8,0],meunier:['Échelle de meunier',.85,1.9],coli:['Petit colimaçon',2.3,2.3],demi:['Escalier à demi-palier',2.6,3.6],angle:['Escalier d’angle',2.8,2.8],/* v200 (AS9) : on ajoute à la fin */coli2:['Colimaçon moyen',2.9,2.9],coli3:['Grand colimaçon',3.6,3.6],royal:['Grand escalier royal',3.2,0]};
+const STK={droit:['Escalier droit',1.3,0],large:['Escalier large',2.2,0],maj:['Escalier majestueux',2.8,0],meunier:['Échelle de meunier',.85,1.9],coli:['Petit colimaçon',2.3,2.3],demi:['Escalier à demi-palier',2.6,3.6],angle:['Escalier d’angle',2.8,2.8],/* v200 (AS9) : on ajoute à la fin */coli2:['Colimaçon moyen',2.9,2.9],coli3:['Grand colimaçon',3.6,3.6],royal:['Grand escalier royal',3.2,0],/* BK5 (v223) : mêmes, deux fois moins larges */royal2:['Escalier royal (moitié moins large)',1.6,0],maj2:['Escalier majestueux (moitié moins large)',1.4,0]};
 function stF(s){const r=(s.r|0)&3,cx=s.x,cz=(s.zb+s.zt)/2,ex=s.w,ez=s.zb-s.zt,A=r%2?ex:ez,B=r%2?ez:ex,D=[[0,-1],[1,0],[0,1],[-1,0]][r];
   return {r,cx,cz,A,B,D,th:Math.atan2(-D[0],-D[1]),loc:(x,z)=>{const dx=x-cx,dz=z-cz;return [dx*D[0]+dz*D[1]+A/2,dx*-D[1]+dz*D[0]]}}}
 /* hauteur (0 → 1) d'un point de l'escalier, ou null si on n'est pas dessus */
@@ -57,7 +57,7 @@ function rectsMinus(x0,x1,z0,z1,H_){const xs=[x0,x1],zs=[z0,z1];H_.forEach(h=>{[
   const sx=[...new Set(xs)].sort((a,b)=>a-b),sz=[...new Set(zs)].sort((a,b)=>a-b),out=[];
   for(let j=0;j<sz.length-1;j++){const zc=(sz[j]+sz[j+1])/2;let a=null;for(let i=0;i<sx.length-1;i++){const xc=(sx[i]+sx[i+1])/2,hole=H_.some(h=>xc>h.x-h.w/2&&xc<h.x+h.w/2&&zc>h.zt&&zc<h.zb);
     if(!hole){if(a==null)a=sx[i]}else if(a!=null){out.push([a,sx[i],sz[j],sz[j+1]]);a=null}}if(a!=null)out.push([a,sx[sx.length-1],sz[j],sz[j+1]])}return out}
-function stBuild(R,st,k,Ld,Lu,fm){const H=R.H,base=R.base,area=R.area,F=stF(st),A=F.A,B=F.B,kind=st.k||'droit',th=F.th,c=Math.cos(th),sn=Math.sin(th);
+function stBuild(R,st,k,Ld,Lu,fm){const H=R.H,base=R.base,area=R.area,F=stF(st),A=F.A,B=F.B,kind=({royal2:'royal',maj2:'maj'})[st.k]||st.k||'droit'/* BK5 : même dessin que le grand */,th=F.th,c=Math.cos(th),sn=Math.sin(th);
   const gd=G(Ld,[F.cx,k*H,F.cz],[0,th,0]),gu=G(Lu,[F.cx,k*H,F.cz],[0,th,0]);
   /* boîte de collision dans le repère de l'escalier (x = côté b, z = A/2 - a) → boîte du monde */
   const cb=(x0,x1,z0,z1,lv)=>{const P_=[[x0,z0],[x1,z0],[x0,z1],[x1,z1]].map(([x,z])=>[F.cx+x*c+z*sn,F.cz-x*sn+z*c]);const X=P_.map(p=>p[0]),Z=P_.map(p=>p[1]);

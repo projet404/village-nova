@@ -433,3 +433,4 @@ Demandes :
 - 14 déc. — Page Vérifications : nouvel onglet « 📋 Reste à faire » (dev/verifications.html : `#modes`, `#list2`, `renderT`, `save2`) ; 49 tâches à faire + 2 faites dans `taches` (codes AU2-AU27 pour ses nouvelles demandes, AS+/AO+/AN+/AJ+/AI+/AE+ pour les restes, C1-C4 cours, G1-G3 chantiers, H1 à faire par elle).
 - 14 déc. — v197 : nouveau fichier partage.js (après reseau2, en ligne) : bulles des copains (`bu`, AU17), barque (`lb`, AU19), fourmi montée (`an`, AU18) ; shop.js garde-robe ouverte depuis Nova/maison/armoire = seulement ce qu'on a (`WARDOWN`, `wardAll`, sauf adulte responsable, AV10).
 
+- 2026-12-15 : validés BF2, BJ1, BJ2, BJ3, BJ5, BJ6, BJ8 (liste BJ sortie d’A_FAIRE ; BH1, BJ4, BJ7 refaits en v223 avec la liste BK).

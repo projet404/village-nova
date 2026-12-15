@@ -119,12 +119,18 @@ const lotVerOk=(L,c,v)=>{if(c.sty)return false;const H=lotHD(L,c),sp=(L.lw/2-.6)
 /* liste des piscines des jardins (pour nager : maison2.js) */const GPOOLS=[];
 /* BJ7 (v222) : piscines des jardins 3 fois plus profondes, creusées dans le sol. L'herbe (GROUNDM) n'est pas dessinée là où l'ouverture de la piscine est vue
    (« masque » invisible dessiné en premier qui marque l'écran, l'herbe teste cette marque). POOLDEP = profondeur du fond sous le sol. */
-const POOLDEP=-.95;let POOLMASK=null;
+const POOLDEP=-6.75/* BK2 (v223) : encore 5 fois plus profond (eau 7,25 m) */;let POOLMASK=null;
+/* BK2 (v223) : plaques plates posées au sol (herbe des jardins, allées) sous l'ouverture d'une piscine = « faux fond » qui cachait les jambes : on les perce aussi (copie du matériau avec le test du masque) */
+const POOLSTC=new Map();
+function poolGroundFix(mk){try{mk.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(mk);b.min.y=-.3;b.max.y=.4;const wb=new THREE.Box3();
+  S.traverse(o=>{if(!o.isMesh||o===mk||!o.material||Array.isArray(o.material)||o.material===POOLMASK||(o.material.userData&&o.material.userData.pst))return;const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();
+    wb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(wb.max.y-wb.min.y>.12||!wb.intersectsBox(b))return;const m=o.material;let c=POOLSTC.get(m);
+    if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey;c.userData=Object.assign({},m.userData,{pst:1});c.stencilWrite=true;c.stencilWriteMask=0;c.stencilRef=1;c.stencilFunc=THREE.NotEqualStencilFunc;c.stencilFail=c.stencilZFail=c.stencilZPass=THREE.KeepStencilOp;POOLSTC.set(m,c)}o.material=c})}catch(e){console.warn('poolGroundFix',e)}}
 function poolDig(g,cx,cz,w,d,top){if(!POOLMASK){POOLMASK=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide,stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp})}
   if(typeof GROUNDM!=='undefined'&&GROUNDM&&!GROUNDM.userData.pst){const m=GROUNDM;m.userData.pst=1;m.stencilWrite=true;m.stencilWriteMask=0;m.stencilRef=1;m.stencilFunc=THREE.NotEqualStencilFunc;m.stencilFail=m.stencilZFail=m.stencilZPass=THREE.KeepStencilOp}
   const tl=tm(0xffffff,'pooltile'),D=POOLDEP,h=.02-D;/* murs sous le sol seulement (au-dessus : la margelle) */{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.06,d),tl);m.position.set(cx,D-.03,cz);g.add(m)}
   [[cx,cz-d/2,w,.06],[cx,cz+d/2,w,.06],[cx-w/2,cz,.06,d],[cx+w/2,cz,.06,d]].forEach(([x,z,a,b])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a,h,b),tl);m.position.set(x,D+h/2,z);g.add(m)});
-  const mk=new THREE.Mesh(new THREE.PlaneGeometry(w,d),POOLMASK);mk.rotation.x=-PI/2;mk.position.set(cx,top,cz);mk.renderOrder=-9;mk.frustumCulled=true;g.add(mk)}
+  const mk=new THREE.Mesh(new THREE.PlaneGeometry(w,d),POOLMASK);mk.rotation.x=-PI/2;mk.position.set(cx,top,cz);mk.renderOrder=-9;mk.frustumCulled=true;g.add(mk);setTimeout(()=>{if(mk.parent)poolGroundFix(mk)},0)}
 /* ===== v210 (BB5) : véranda où l'on entre : porte vitrée coulissante dehors (fermée à clé avec la maison), porte vers la maison dedans ; 3 tailles ===== */
 const VERS=[];
 {const _lc=lotClear;lotClear=function(L){for(let k=VERS.length-1;k>=0;k--)if(VERS[k].lot===L.i)VERS.splice(k,1);return _lc.apply(this,arguments)}}

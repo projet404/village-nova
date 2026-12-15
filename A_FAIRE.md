@@ -4,10 +4,11 @@ Seulement ce qui n'est **pas fini**. Une liste entièrement validée sort d'ici 
 Points faits en attente de validation : sur la page « Vérifications de Nova » (pas recopiés ici). Ses ❌ arrivent dans « À corriger ».
 Chaque point ouvert ci-dessous est aussi dans l'onglet « Reste à faire » de la page (collection `taches`, mêmes codes ; ses ⭐ et consignes dans `choix`).
 
-Codes des listes : dernière liste **BJ** ; la prochaine s’appellera **BK** (puis BL…).
+Codes des listes : dernière liste **BK** ; la prochaine s’appellera **BL** (puis BM…).
 
 ## En attente de validation (page Vérifications)
-- v222 : BF2, BH1, BJ1-BJ8 (15 déc.). Les plus anciens encore « à vérifier » : voir la page.
+- v223 : BH1, BJ4, BJ7, BK1, BK3, BK5 (15 déc.). Les plus anciens encore « à vérifier » : voir la page.
+- BJ4 (personnage spécial invisible sur SON téléphone) : cause introuvable hors écran ; attendre son « 🐞 Signaler un bug » (ligne « Personnage spécial ») puis corriger.
 
 ## À corriger (ses ❌)
 (rien pour l'instant)

@@ -106,7 +106,7 @@ function decoItSet(it,x,z){it.x=Math.round(x*100)/100;it.z=Math.round(z*100)/100
 /* escalier : place (sorte k, sens r) centré sur (x,z), collé aux murs s'il en est tout près */
 function decoStairPut(k,r,x,z,i){const h=inRoom.h,p=travStart(h),R_=decoRoom(),lv=DECO.lv,old=i==null?p.sts[lv]:(i>=0&&p.sx?p.sx[i]:null);
   const Dm=travStairDim(h,p,k,r,old),ex=Dm.ex,ez=Dm.ez,wm=.09,sn=.45;if(!R_.round){const hx=ex/2,hz=ez/2;x=clamp(x,-R_.w/2+wm+hx,R_.w/2-wm-hx);z=clamp(z,-R_.d/2+wm+hz,R_.d/2-wm-hz);
-    if(x-hx<-R_.w/2+wm+sn)x=-R_.w/2+wm+hx;if(x+hx>R_.w/2-wm-sn)x=R_.w/2-wm-hx;if(z-hz<-R_.d/2+wm+sn)z=-R_.d/2+wm+hz;if(z+hz>R_.d/2-wm-sn)z=R_.d/2-wm-hz}
+    if(!DECO.chainOK/* BK6 : escaliers de la chaîne posés exactement où prévu (pas d'aimant) */){if(x-hx<-R_.w/2+wm+sn)x=-R_.w/2+wm+hx;if(x+hx>R_.w/2-wm-sn)x=R_.w/2-wm-hx;if(z-hz<-R_.d/2+wm+sn)z=-R_.d/2+wm+hz;if(z+hz>R_.d/2-wm-sn)z=R_.d/2-wm-hz}}
   const snap=JSON.stringify(p),p0=SV.pts;TSEL.k=k;TSEL.r=r;TSEL.i=i==null?null:i;let e='';try{e=travStairAt(h,p,lv,x,z)}finally{TSEL.k=null;TSEL.r=null;TSEL.i=null}if(e){toast(e);return false}DECO.und.push(snap);
   DECO.sel={k:'st',i:i===-2?p.sx.length-1:(i==null?null:i)};travRebuild(h);decoTop();if(SV.pts<p0)setTimeout(()=>toast('🪜 Escalier acheté : '+(p0-SV.pts)+' points'),900);return true}
 /* BH1 (v221) : escalier qui monte jusqu'en haut, avec un arrêt à chaque étage. L'escalier de départ garde le choix (champ up : 'd' tout droit, 't' en tournant),
@@ -135,7 +135,9 @@ function decoChainGen(h){const R_=decoRoom(),fl=R_.fl||1,lv0=DECO.lv;let p=travS
 function decoChainSel(h,lv){const p=travStart(h),o=decoAllSt(p).find(o=>o.lv===lv&&(o.st.up||o.st.ch));DECO.sel=o?{k:'st',i:o.i}:null}
 function decoStairUp(mode){const h=inRoom.h,lv0=DECO.lv;let p=travStart(h);const cur=decoStCur();if(!cur)return;decoSnap();
   decoAllSt(p).forEach(o=>{delete o.st.up;delete o.st.ch});cur.up=mode;decoChainClear(p,lv0);travRebuild(h);
-  const r=decoChainGen(h);try{travRebuild(h)}catch(e){}decoChainSel(h,lv0);decoSelBox();decoTop();decoBot();
+  const r=decoChainGen(h);/* BK6 (v223) : pas la place jusqu'en haut = rien n'est posé ; l'option reste : en faisant glisser l'escalier, les carrés montrent la suite */
+  if(r.er){decoChainClear(travStart(h));try{travRebuild(h)}catch(e){}decoChainSel(h,lv0);decoSelBox();decoTop();decoBot();toast('Pas la place pour monter jusqu’en haut ici ('+r.er+'). Fais glisser l’escalier : les carrés montrent où iront ceux du dessus (vert = ça rentre)');return}
+  try{travRebuild(h)}catch(e){}decoChainSel(h,lv0);decoSelBox();decoTop();decoBot();
   toast(r.n?'🪜 Escalier jusqu’en haut ('+(mode==='d'?'tout droit':'en tournant')+') : '+r.n+' escalier'+(r.n>1?'s':'')+' ajouté'+(r.n>1?'s':'')+(r.er?' (arrêt à l’'+r.er+')':''):'Pas la place pour monter plus haut ici'+(r.er?' ('+r.er+')':''))}
 /* bouger / tourner / changer un escalier de la chaîne : on bouge celui du bas du même écart, puis on refait la chaîne */
 const decoStairPut0=decoStairPut;
@@ -145,14 +147,26 @@ decoStairPut=function(k,r,x,z,i){if(DECO.chainOK||!inRoom)return decoStairPut0.a
   const snap=JSON.stringify(p),bx=b.st.x,bz=(b.st.zb+b.st.zt)/2,br=b.st.r|0,bk=b.st.k||'droit';decoChainClear(p);travRebuild(h);p=travStart(h);
   const bb=decoChainBase(p);DECO.lv=b.lv;let e=decoPutQ(k,(br+dr)&3,bx+dx,bz+dz,bb?bb.i:b.i);
   if(e){/* impossible : on remet tout comme avant */const p0=JSON.parse(snap);Object.keys(p).forEach(q=>delete p[q]);Object.assign(p,p0);DECO.lv=lv;travRebuild(h);decoChainSel(h,lv);toast(e);return false}
-  p=travStart(h);const nb=decoSelOf(p,b.lv);if(nb)nb.up=mode;DECO.und.push(snap);const g=decoChainGen(h);try{travRebuild(h)}catch(_){}DECO.lv=lv;decoChainSel(h,lv);decoTop();
-  if(g.er)setTimeout(()=>toast('🪜 La suite de l’escalier n’a pas la place à l’'+g.er),300);return true};
+  p=travStart(h);const nb=decoSelOf(p,b.lv);if(nb)nb.up=mode;const g=decoChainGen(h);
+  if(g.er){/* BK6 (v223) : toute la suite doit avoir la place (carrés verts), sinon l'escalier reste où il était */const p0=JSON.parse(snap);Object.keys(p).forEach(q=>delete p[q]);Object.assign(p,p0);DECO.lv=lv;try{travRebuild(h)}catch(_){}decoChainSel(h,lv);toast('🪜 Pas la place pour la suite de l’escalier ici ('+g.er+') : pose-le là où les carrés sont verts');return false}
+  DECO.und.push(snap);try{travRebuild(h)}catch(_){}DECO.lv=lv;decoChainSel(h,lv);decoTop();return true};
 /* enlever un escalier de la chaîne : la chaîne s'arrête (escaliers ajoutés enlevés, points rendus) */
 function decoChainDel(h){const p=travStart(h);decoSnap();decoChainClear(p);decoAllSt(p).forEach(o=>{delete o.st.up});travRebuild(h);DECO.sel=null;decoSelBox();decoBot();toast('Escaliers ajoutés enlevés (points rendus)')}
 /* pendant qu'on déplace un escalier : carrés rouges = escaliers de l'étage du dessus (ils suivent si c'est la même chaîne) */
-function decoUpGhost(D){(DECO.ughost||[]).forEach(m=>{S.remove(m);m.geometry.dispose()});DECO.ughost=[];if(!D||!inRoom)return;const R_=decoRoom(),p=travStart(inRoom.h),lv=DECO.lv+1;if(lv>(R_.fl||1)-2)return;
-  const ch=D.st.up||D.st.ch,dx=D.x-D.st.x,dz=D.z-(D.st.zb+D.st.zt)/2;
-  decoAllSt(p).filter(o=>o.lv===lv).forEach(o=>{const s=o.st,f=ch&&(s.up||s.ch)?1:0,w=s.w,d=s.zb-s.zt,m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:0xe03a3a,transparent:true,opacity:.4,depthTest:false,side:THREE.DoubleSide}));
+/* BK6 (v223) : où iront les escaliers du dessus si on lâche ici (même calcul que decoChainGen) ; ok = dans la maison */
+function decoChainPred(p,R_,dx,dz){const b=decoChainBase(p);if(!b)return [];const fl=R_.fl||1,mode=b.st.up,out=[],m=.09,
+    inR=q=>q.x-q.w/2>=-R_.w/2+m&&q.x+q.w/2<=R_.w/2-m&&q.zt>=-R_.d/2+m&&q.zb<=R_.d/2-m;let s=Object.assign({},b.st,{x:b.st.x+dx,zb:b.st.zb+dz,zt:b.st.zt+dz});
+  for(let L=b.lv+1;L<=fl-2;L++){const F=stF(s),P=[-F.D[1],F.D[0]],pl=s.pl>0?s.pl:0;
+    const C=mode==='d'?[[F.D[0]*F.A,F.D[1]*F.A,0]]:[[P[0]*F.B-F.D[0]*pl,P[1]*F.B-F.D[1]*pl,2],[-P[0]*F.B-F.D[0]*pl,-P[1]*F.B-F.D[1]*pl,2]];
+    let q=null;for(const [ox,oz,rr] of C){const t=Object.assign({},s,{x:s.x+ox,zb:s.zb+oz,zt:s.zt+oz,r:((s.r|0)+rr)&3});if(inR(t)){q=t;break}if(!q)q=t}
+    out.push({s:q,lv:L,ok:inR(q)});s=q}return out}
+function decoUpGhost(D){(DECO.ughost||[]).forEach(m=>{S.remove(m);m.geometry.dispose()});DECO.ughost=[];if(!D||!inRoom)return;const R_=decoRoom(),p=travStart(inRoom.h),lv=DECO.lv+1;
+  const ch=D.st.up||D.st.ch;if(ch){const dx_=D.x-D.st.x,dz_=D.z-(D.st.zb+D.st.zt)/2;let bad=false;
+    decoChainPred(p,R_,dx_,dz_).forEach(o=>{if(o.lv===DECO.lv)return;const s=o.s,ok=o.ok&&!bad;if(!o.ok)bad=true;const m=new THREE.Mesh(new THREE.PlaneGeometry(s.w,s.zb-s.zt),new THREE.MeshBasicMaterial({color:ok?0x2fb35a:0xe03a3a,transparent:true,opacity:.45,depthTest:false,side:THREE.DoubleSide}));
+      m.rotation.x=-PI/2;m.renderOrder=9;m.position.set(R_.base.x+s.x,DECO.lv*R_.H+.13+(o.lv-DECO.lv)*.01,R_.base.z+(s.zb+s.zt)/2);S.add(m);DECO.ughost.push(m)})}
+  if(lv>(R_.fl||1)-2)return;
+  const dx=D.x-D.st.x,dz=D.z-(D.st.zb+D.st.zt)/2;
+  decoAllSt(p).filter(o=>o.lv===lv&&!(ch&&(o.st.up||o.st.ch))/* la chaîne : carrés prévus ci-dessus */).forEach(o=>{const s=o.st,f=0,w=s.w,d=s.zb-s.zt,m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:0xe03a3a,transparent:true,opacity:.4,depthTest:false,side:THREE.DoubleSide}));
     m.rotation.x=-PI/2;m.renderOrder=9;m.position.set(R_.base.x+s.x+dx*f,DECO.lv*R_.H+.13,R_.base.z+(s.zb+s.zt)/2+dz*f);S.add(m);DECO.ughost.push(m)})}
 function decoStairFp(st,x,z){return {x,z,w:st.w,d:st.zb-st.zt}}
 /* ---------- peinture ---------- */

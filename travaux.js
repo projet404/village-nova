@@ -39,7 +39,7 @@ function travStairOk(h,p,lv,s){const w=p.w,d=p.d,fl=(h.room&&h.room.fl)||PLANS[h
   const cOK=typeof DECO!=='undefined'&&DECO.chainOK,ov=o=>!!o&&o!==TSEL.self&&!(cOK&&(o.up||o.ch))&&o.x-o.w/2-.3<x1&&o.x+o.w/2+.3>x0&&o.zt-.3<s.zb&&o.zb+.3>s.zt,on=l=>[p.sts[l]].concat((p.sx||[]).filter(q=>q.lv===l)).some(ov);
   /* BD3 (v215) : on dit QUEL escalier gêne */if(on(lv+1))return 'L’escalier de l’étage supérieur gêne';if(on(lv-1))return 'L’escalier de l’étage inférieur gêne';if(on(lv))return 'Trop près d’un autre escalier';return ''}
 /* BD14 (v215) : prix des escaliers (le droit reste gratuit) ; le prix payé est gardé dans l'escalier (champ $) et rendu quand on l'enlève */
-const STPRIX={droit:0,meunier:150,large:200,coli:250,demi:300,angle:300,coli2:350,maj:500,coli3:500,royal:800,toit:150};
+const STPRIX={droit:0,meunier:150,large:200,coli:250,demi:300,angle:300,coli2:350,maj:500,coli3:500,royal:800,royal2:600,maj2:350,toit:150};
 function stPrix(k){return STPRIX[k]||0}
 /* BD4 (v215) : taille d'un escalier avec son palier du haut (escaliers d'une seule volée : 90 cm) */
 function travStairDim(h,p,k,r,old,pl){const D=STK[k]||STK.droit;let B=D[1],A=D[2]||travStairLen(h,p);if(pl==null)pl=D[2]?0:.9;
