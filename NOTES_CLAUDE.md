@@ -45,6 +45,7 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Accessoire ajouté à `ACC` par un fichier chargé après shop.js** (v219, bouteilles de plongée) : shop.js remet le look au chargement → `ACC[i]` inconnu → plantage de shop.js, et ses `let` (ex. `pending`) restent « non initialisés » pour toute la partie. `equip` ignore un ACC inconnu, retour.js rééquipe après coup. Un `let` « before initialization » hors démarrage = le fichier a planté plus haut.
 - **Modèle .glb sans normales** (BA6, v214) : matériaux « KHR_materials_unlit » exportés sans attribut NORMAL → avec le toon du jeu ils sont presque noirs (« pas de texture »). Vérifier les attributs avec un petit script Python (JSON du .glb) ; `cp3Load` calcule maintenant les normales manquantes.
 - **Modèles MMD** (Jean, BA6) : la peau suit les os « 足D/ひざD » (déformation), pas « 足 » (IK) ; ces modèles regardent vers -z.
 - **sed sur index.html** (v214) : il retire les fins de ligne Windows ; changer `NOVA_V` avec Python (`newline=''`).

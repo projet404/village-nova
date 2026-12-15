@@ -8,12 +8,13 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **BF** ; la prochaine s’appellera **BG** (puis BH…).
+Codes des listes : liste en cours **BG** ; la prochaine s’appellera **BH** (puis BI…).
 
-## Liste BF (15 déc., champ « Autre chose ») — v218 : BF1 nager sous l’eau comme en vol, BF2 tourner au jardin, BF3 objets du jardin interactifs + potager dans la maison, BF4 transat, BF5 clé en entrant, BF6 couleur des coussins des canapés : à valider.
+## Liste BG (15 déc., champ « Autre chose ») — v219 : BG1 trois tailles des objets, BG2 plus de fenêtre maison chez un copain, BG3 erreurs shop.js/items.js au démarrage : à valider.
 
-## Liste BE (15 déc.) — BD16, BE1-BE5 validés le 15 déc. ; v218 corrections BA6 (personnages spéciaux vus par les copains : vol, bras, objets en main et dans le dos, Zooey), BD17 (herbe sous la mer), BE6 (bouton 🏠 dehors), BE7 (piscine devenue banc) : à valider.
-- [ ] BE7 : si un vrai banc acheté le 15 déc. est devenu une grande piscine, le lui rendre.
+## Liste BF (15 déc.) — BF1, BF5, BF6 validés ; BF3, BF4 bloqués par l’erreur BG3, corrigée v219 : à revalider ; BF2 sans réponse.
+
+## Liste BE (15 déc.) — validée le 15 déc. (BE1-BE7, BD16, BD17) ; BA6 (v218) encore à valider.
 
 ## Liste BD (15 déc.) — tout fait en v214/v215 : à valider sur la page Vérifications (BA6, BC1, BD1-BD17).
 

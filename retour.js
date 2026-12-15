@@ -4,6 +4,8 @@
    effets en cours (géant, tout petit, vol…), produit tenu en main. Le sac (SV.bag) était déjà sauvegardé.
    On ne note la position que quand on est dans un état « normal » (pas en plein jeu de stand, en barque, en voilier, dans la piscine…) :
    sinon on garde le dernier endroit sûr. ===== */
+/* v219 : accessoires ajoutés à ACC après shop.js (ex. bouteilles de plongée de mer.js) : remis maintenant que tout est chargé */
+try{if(typeof SV!=='undefined'&&SV.lo&&SV.lo.a)Object.keys(SV.lo.a).forEach(k=>{const i=SV.lo.a[k];if(ACC[i]&&!(EQ[k]&&EQ[k].i===i))equip(i)})}catch(e){}
 const RET={last:0,lx:1e9,lz:1e9,done:false};
 function retNormal(){return !(typeof FRIDE!=='undefined'&&FRIDE.on)&&!(typeof FGM!=='undefined'&&FGM.st)&&!(typeof ACCRO!=='undefined'&&ACCRO.on)&&!(typeof BOOTH!=='undefined'&&BOOTH.on)&&!aiming&&!(typeof SWIM!=='undefined'&&SWIM.on)&&!(typeof CSO!=='undefined'&&CSO.on)}
 function retSnap(){if(!RET.done)return false;const o={};

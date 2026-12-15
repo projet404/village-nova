@@ -24,13 +24,13 @@ function jardHouse(t){return VILLAGE.houses.find(q=>q.type===t)}
 function jardTerrY(t){const h=jardHouse(t);if(!h||h.lot==null||typeof m2Roof!=='function'||!m2Flat(h))return null;const q=m2Roof(h);return q?q.y:null}
 {const _jc=jardClear;jardClear=function(t){for(let k=GPOOLS.length-1;k>=0;k--)if(GPOOLS[k].jard===t)GPOOLS.splice(k,1);return _jc.apply(this,arguments)}}
 jardBuild=function(t){jardClear(t);const L_=jardData(t);if(!L_.length)return;const J=JARD.g[t]={items:[]},ty=L_.some(d=>d.tr)?jardTerrY(t):null;
-  L_.forEach(d=>{if(!FURN[d.id])return;if(d.tr&&ty==null)return;const y=d.tr?ty:(typeof outH==='function'?outH(d.x,d.z):0);const g=G(S,[d.x,y,d.z],[0,(d.r||0)*PI/2,0]);try{FURN[d.id][3](g)}catch(e){return}g.updateMatrixWorld(true);
-    const bb=new THREE.Box3().setFromObject(g),it={id:d.id,x:d.x,z:d.z,r:d.r||0,g,col:null,t,tr:d.tr?1:0,cols:[]};
+  L_.forEach(d=>{if(!FURN[d.id])return;if(d.tr&&ty==null)return;const y=d.tr?ty:(typeof outH==='function'?outH(d.x,d.z):0);const g=G(S,[d.x,y,d.z],[0,(d.r||0)*PI/2,0]);try{FURN[d.id][3](g)}catch(e){return}if(d.sz&&!g.userData.pool)g.scale.setScalar(d.sz);/* v219 (BG1) : taille */g.updateMatrixWorld(true);
+    const bb=new THREE.Box3().setFromObject(g),it={id:d.id,x:d.x,z:d.z,r:d.r||0,g,col:null,t,tr:d.tr?1:0,cols:[]};if(d.sz&&!g.userData.pool)it.sz=d.sz;
     if(g.userData.pool){/* piscine : pas d'obstacle (on entre dans l'eau en marchant), zone de nage */const [w,dd,board]=g.userData.pool,a=it.r*PI/2,c_=Math.abs(Math.cos(a)),s_=Math.abs(Math.sin(a)),hw=(w*c_+dd*s_)/2-.2,hd=(w*s_+dd*c_)/2-.2;
       const bv=g.localToWorld(new V3(0,0,board?-dd/2-.2:0));GPOOLS.push({jard:t,x0:d.x-hw,x1:d.x+hw,z0:d.z-hd,z1:d.z+hd,y:y+.5,board:board?bv:new V3(1e6,0,1e6),c:new V3(d.x,y,d.z)})}
     else if(!d.tr){itColsSet(it,'out');it.cols.forEach(o=>{delete o.lv;o.ht=bb.max.y-y})}
     if(d.c!=null)try{furnColor(it,d.c)}catch(e){}J.items.push(it)})};
-jardSave=function(t){const J=JARD.g[t];SV.jard[t]=J?J.items.map(i=>Object.assign({id:i.id,x:+i.x.toFixed(2),z:+i.z.toFixed(2),r:i.r},i.c!=null?{c:i.c}:{},i.tr?{tr:1}:{})):[];if(!SV.jard[t].length)delete SV.jard[t];save()};
+jardSave=function(t){const J=JARD.g[t];SV.jard[t]=J?J.items.map(i=>Object.assign({id:i.id,x:+i.x.toFixed(2),z:+i.z.toFixed(2),r:i.r},i.c!=null?{c:i.c}:{},i.tr?{tr:1}:{},i.sz?{sz:i.sz}:{})):[];if(!SV.jard[t].length)delete SV.jard[t];save()};
 /* terrain reconstruit (le sien ou celui d'un copain) : la terrasse aussi */
 {const _lb=lotBuild_;lotBuild_=function(L,c){L._c=c;const r=_lb.apply(this,arguments);try{if(JARD.g[L.type]||(SV.jard&&SV.jard[L.type])||(typeof HREM!=='undefined'&&HREM[L.type]))setTimeout(()=>jardBuild(L.type),0)}catch(e){}return r}}
 jardAll();
@@ -87,7 +87,7 @@ function jdUI(){const h=JD.h,lot=h.lot!=null,terr=lot&&jardTerrY(h.type)!=null,t
     else html=`<p>${JD.vm==='draw'?'<b>Glisse sur le sol</b> d’un point à un autre pour construire un mur vitré (en partant du mur de la maison).':JD.vm==='door'?'<b>Touche un mur vitré</b> là où tu veux la porte (elle s’ouvre en glissant).':JD.vm==='hdoor'?'<b>Touche le mur de la maison</b> là où tu veux une porte pour entrer dans la maison (évite les fenêtres).':JD.vm==='del'?'<b>Touche le mur vitré</b> (ou la porte de la maison) à enlever.':'Choisis ce que tu veux faire, ou touche un mur vitré.'} Le toit vitré et le sol se font tout seuls dans la partie fermée. Glisse ailleurs pour tourner la vue.</p>`
       +`<div class="dRow"><button data-vm="draw" aria-pressed="${JD.vm==='draw'}">✏️ Tracer un mur vitré</button><button data-vm="door" aria-pressed="${JD.vm==='door'}">🚪 Porte vitrée</button><button data-vm="hdoor" aria-pressed="${JD.vm==='hdoor'}">🏠 Porte vers la maison</button><button data-vm="del" aria-pressed="${JD.vm==='del'}">❌ Enlever</button></div>`
       +(V&&(V.w.length||V.hd.length)?'<div class="dRow"><button class="red" data-v="all">♻️ Enlever toute la véranda</button></div>':'')}
-  else if(s)html=`<p><b>${esc(FURN[s.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-j="rot">↻ Tourner</button><button data-j="rotb">↺</button>${jIsPool(s.id)?'':'<button data-j="col">🎨 Couleur</button>'}<button class="red" data-j="away">📦 Ranger dans le sac</button><button data-j="desel">✕</button></div>`;
+  else if(s)html=`<p><b>${esc(FURN[s.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-j="rot">↻ Tourner</button><button data-j="rotb">↺</button>${jIsPool(s.id)?'':'<button data-j="col">🎨 Couleur</button>'}<button class="red" data-j="away">📦 Ranger dans le sac</button><button data-j="desel">✕</button></div>${jIsPool(s.id)?'':`<div class="dRow"><span style="align-self:center">📏 Taille :</span>${szBtns(s.sz,'data-jsz')}</div>`}`;
   else html=`<p>Touche un objet et glisse-le. Glisse ailleurs (un doigt) pour <b>tourner la vue</b> ; deux doigts (ou clic droit) pour la déplacer ; pince (ou ＋ －, molette) pour zoomer.</p><div class="dRow"><button data-j="add">＋ Ajouter un objet</button><button data-j="zi">＋</button><button data-j="zo">－</button></div>`;
   JDB.innerHTML=html;JDB.hidden=false}
 const JRAY=new THREE.Raycaster(),JNDC=new THREE.Vector2();
@@ -249,6 +249,7 @@ JDB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!JD.o
     vSet(JD.t,V);JD.wsel=null;jdBoxOf(null);jdUI();return}
   if(j==='add'){openSheet2('Jardin');return}if(j==='zi'){JD.zoom=clamp(JD.zoom*.8,.3,2.2);return}if(j==='zo'){JD.zoom=clamp(JD.zoom*1.25,.3,2.2);return}
   if(j==='desel'){jdSel(null);jdUI();return}if(!it)return;
+  if(d.jsz){/* v219 (BG1) : taille gratuite */const s0=it.sz||1,v=+d.jsz;it.sz=v===1?undefined:v;it.g.scale.setScalar(v);if(!jdOk(it)&&!jdNudge(it)){it.sz=s0===1?undefined:s0;it.g.scale.setScalar(s0);toast('Pas la place pour cette taille ici');return}jdCommit(it);return}
   if(j==='rot'||j==='rotb'){const r0=it.r,s=j==='rot'?1:-1;it.r=jIsPool(it.id)?((Math.round(it.r)+s+4)%4):((Math.round(it.r*3)+s+12)%12)/3;it.g.rotation.y=it.r*PI/2;if(!jdOk(it)&&!jdNudge(it)){it.r=r0;it.g.rotation.y=r0*PI/2;toast('Pas la place de le tourner ici');return}jdCommit(it)}
   else if(j==='away'){const J=JARD.g[JD.t];J.items.splice(J.items.indexOf(it),1);if(!CHEAT())SV.inv[it.id]=(SV.inv[it.id]||0)+1;jdSel(null);jardSave(JD.t);jardBuild(JD.t);jdUI();toast(FURN[it.id][0]+' rangé dans ton sac (Sac → Meubles)')}
   else if(j==='col'&&typeof cpOpen==='function'){const c0=it.c;cpOpen({title:'Couleur : '+FURN[it.id][0],hex:c0==null?null:c0,reset:()=>{furnColor(it,null)},onChange:c=>furnColor(it,c),onEnd:c=>{furnColor(it,c);jardSave(JD.t)},onCancel:()=>furnColor(it,c0==null?null:c0)})}});

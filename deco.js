@@ -46,7 +46,7 @@ function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=i
   else if(DECO.tool==='wall'){html=`<p>${DECO.draw?'<b>Glisse sur le sol</b> d’un point à un autre pour construire un mur (il se colle aux autres murs).':DECO.wm==='door'?'<b>Touche un mur</b> à l’endroit où tu veux la porte.':DECO.wm==='del'?'<b>Touche le mur</b> à supprimer.':'Choisis ce que tu veux faire, ou touche un mur.'} Glisse ailleurs pour tourner la vue.</p>`
       +`<div class="dRow"><button data-draw="1" aria-pressed="${DECO.draw}">✏️ Tracer un mur</button><button data-wm="door" aria-pressed="${DECO.wm==='door'}">🚪 Faire une porte</button><button data-wm="del" aria-pressed="${DECO.wm==='del'}">❌ Supprimer un mur</button></div>`+decoMoreBtns()}
   else if(s&&s.k==='it'&&R_.items.includes(s.it)){const it=s.it;
-    html=`<p><b>${esc(FURN[it.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-rot="1">↻ Tourner</button><button data-rot="-1">↺</button><button data-col="1">🎨 Couleur</button><button class="red" data-rem="1">📦 Ranger dans le sac</button><button data-desel="1">✕</button></div>`}
+    html=`<p><b>${esc(FURN[it.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-rot="1">↻ Tourner</button><button data-rot="-1">↺</button><button data-col="1">🎨 Couleur</button><button class="red" data-rem="1">📦 Ranger dans le sac</button><button data-desel="1">✕</button></div><div class="dRow"><span style="align-self:center">📏 Taille :</span>${szBtns(it.sz,'data-tsz')}</div>`}
   else if(s&&s.k==='st'){const cur=decoStCur();if(!cur){DECO.sel=null;return decoBot()}
     html=`<p><b>Escalier</b> · glisse-le où tu veux (il se colle aux murs)</p><div class="dRow"><button data-srot="1">↻ Tourner</button>${M2SK.map(([k,i,n])=>`<button data-sk="${k}" aria-pressed="${(cur.k||'droit')===k}">${i} ${n.replace(/ \(.*\)/,'')}${stPrix(k)&&(cur.k||'droit')!==k?' · '+stPrix(k)+' pts':''}</button>`).join('')}</div><div class="dRow"><button class="red" data-sdel="1">Enlever l’escalier${cur.$?' (+'+cur.$+' points rendus)':''}</button><button data-desel="1">✕</button></div>`}
   else{const cur=travStart(h).sts[lv];
@@ -229,6 +229,7 @@ DBOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DEC
   if(d.all){decoPaint(d.all==='w'?'wa':'fa');return}
   const it=DECO.sel&&DECO.sel.it;
   if(d.rot){decoRot(+d.rot);return}
+  if(d.tsz&&it){itSize(it,+d.tsz,R_);const [x,z]=decoClampIt(it,it.x,it.z);decoItSet(it,x,z);decoCol(it);persistRoom(R_);decoSelBox();decoBot();return}/* v219 (BG1) : taille gratuite */
   if(d.col&&it){m2ColorPick(it,()=>persistRoom(decoRoom()));return}
   if(d.rem&&it){removeItem(R_,it);DECO.sel=null;decoSelBox();decoBot();toast(FURN[it.id][0]+' rangé dans ton sac (Objets)');return}
   const p=travStart(h),cur=decoStCur(),si=DECO.sel&&DECO.sel.k==='st'?DECO.sel.i:null;

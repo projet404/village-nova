@@ -119,7 +119,7 @@ const SLOTS=['tete','visage','cou','dos','main','aura'];
 const SLOTN={tete:'Tête',visage:'Visage',cou:'Cou',dos:'Dos',main:'Main',aura:'Aura'};
 const SLOTA={tete:()=>AN.head,visage:()=>AN.face,cou:()=>AN.neck,dos:()=>AN.back,main:()=>AN.handR,aura:()=>AN.root};
 const EQ={};
-function equip(i){const a=ACC[i],s=a.s;if(EQ[s]&&EQ[s].i===i){unequip(s);return false}unequip(s);
+function equip(i){const a=ACC[i];if(!a)return false;/* v219 : accessoire ajouté par un fichier chargé plus tard (bouteilles de plongée) : remis par retour.js */const s=a.s;if(EQ[s]&&EQ[s].i===i){unequip(s);return false}unequip(s);
   const g=G(SLOTA[s]());a.b(g);EQ[s]={i,g};return true}
 function unequip(s){if(!EQ[s])return;EQ[s].g.parent&&EQ[s].g.parent.remove(EQ[s].g);delete EQ[s];if(s==='main'){heldUse=null}}
 const heldItem=()=>EQ.main?ACC[EQ.main.i]:null;
