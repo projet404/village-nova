@@ -54,7 +54,7 @@ function dsnTap(px,pz){const p=DSN.p,lv=DSN.lv;
     if(q[5].some(v=>Math.abs(v-dc)<1.2))return 'Il y a déjà une porte ici';q[5].push(dc);return ''}
   if(DSN.tool==='gomme'){let best=null,bd=.6;p.parts.forEach(q=>{if(q[0]!==lv)return;(q[5]||[]).forEach((dc,j)=>{const x=q[1]==='x'?dc:q[2],z=q[1]==='x'?q[2]:dc,dd=Math.hypot(px-x,pz-z);if(dd<bd){bd=dd;best=[q,j]}})});
     if(best){best[0][5].splice(best[1],1);return ''}const i=dsnNear(px,pz,.5);if(i>=0){p.parts.splice(i,1);return ''}
-    /* AK : gommer l'escalier qui monte depuis cet étage */const s=p.sts&&p.sts[lv];if(s&&px>s.x-s.w/2-.2&&px<s.x+s.w/2+.2&&pz>s.zt-.2&&pz<s.zb+.2){p.sts[lv]=null;return ''}return 'Touche un mur, une porte ou un escalier'}
+    /* AK : gommer l'escalier qui monte depuis cet étage */const s=p.sts&&p.sts[lv];if(s&&px>s.x-s.w/2-.2&&px<s.x+s.w/2+.2&&pz>s.zt-.2&&pz<s.zb+.2){if(s.$)addPts(s.$);p.sts[lv]=null;return ''}return 'Touche un mur, une porte ou un escalier'}
   if(DSN.tool==='esc'){/* AK : escalier de n'importe quel étage (sauf le dernier), déplacé ou remis */const fl=(DSN.h.room&&DSN.h.room.fl)||1;if(lv>=fl-1)return 'Pas d’étage au-dessus : choisis un étage plus bas';if(!Array.isArray(p.sts))p.sts=travStairs(DSN.h,p).slice();
     const r=travStairAt(DSN.h,p,lv,dsnSnap(px),dsnSnap(pz));return r}
   return ''}

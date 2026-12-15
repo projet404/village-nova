@@ -309,8 +309,8 @@ if(typeof LOTS!=='undefined')LOTS.list.forEach(L=>{if(L.house)m2Rail(L,m2LotCfg(
 {const _tm=travMenu;travMenu=function(){_tm();if(TRM.hidden||!inRoom)return;const h=inRoom.h,R=h.room;if(!m2Flat(h)||curLv()!==(R.fl||1)-1||!SV.own.H.includes(h.type))return;const p=travStart(h),x=TRM.querySelector('[data-t="x"]'),b=document.createElement('button');
   b.dataset.t='toit';b.textContent=p.toit?'☀️ Enlever l’escalier de la terrasse':'☀️ Escalier vers la terrasse du toit';TRM.insertBefore(b,x)}}
 TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="toit"]');if(!b)return;e.stopImmediatePropagation();TRM.hidden=true;if(!inRoom)return;const h=inRoom.h,R=h.room,p=travStart(h);
-  if(p.toit){delete p.toit;travRebuild(h);toast('Escalier de la terrasse enlevé');return}const x=travR(pl.position.x-R.base.x),z=travR(pl.position.z-R.base.z);
-  if(Math.abs(x)>R.w/2-.7||Math.abs(z)>R.d/2-.7){toast('Mets-toi un peu plus loin des murs');return}p.toit=[x,z];travRebuild(h);toast('☀️ Escalier vers la terrasse installé ! Approche-toi pour monter.')},true);
+  if(p.toit){toitBack(p);delete p.toit;travRebuild(h);toast('Escalier de la terrasse enlevé');return}const x=travR(pl.position.x-R.base.x),z=travR(pl.position.z-R.base.z);
+  if(Math.abs(x)>R.w/2-.7||Math.abs(z)>R.d/2-.7){toast('Mets-toi un peu plus loin des murs');return}const c=toitPay();if(c==null)return;p.toit=[x,z,c];travRebuild(h);toast('☀️ Escalier vers la terrasse installé ! Approche-toi pour monter.')},true);
 function m2TerrIn(){const h=inRoom.h,R=inRoom.room,q=m2Roof(h);if(!q){toast('Le toit n’est pas prêt');return}const t=R.toit;exitHouse();const v=q.g.localToWorld(new V3(-q.w/2+1.7,0,-q.d/2+.9));
   pl.position.set(v.x,q.y+.02,v.z);vy=0;camT.copy(pl.position);TERR.on=true;TERR.h=h;TERR.q=q;TERR.t=t;FLY.roof=true;FLY.rh=q.y;FLY.rx=1e9;$('sub').textContent='Terrasse du toit';toast('☀️ Bienvenue sur la terrasse !')}
 function m2TerrOut(){const h=TERR.h,t=TERR.t;TERR.on=false;if(!h)return;enterHouse(h);if(!inRoom||inRoom.h!==h){TERR.on=true;return}const R=h.room,lv=(R.fl||1)-1,tt=R.toit||t;if(tt)pl.position.set(R.base.x+tt[0],lv*R.H,R.base.z+tt[1]+.95);
@@ -349,5 +349,15 @@ VILLAGE.anim.push(()=>{const k=M2LK;if(!k)return;if(inRoom||AREA!=='out'){if(inR
 function gpAt(x,z){if(typeof GPOOLS==='undefined')return null;for(const q of GPOOLS)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1)return q;return null}
 if(typeof inLake==='function'){const _il=inLake;inLake=function(x,z){if(!RIDE.on&&!FRIDE.on&&AREA==='out'&&!inRoom&&gpAt(x,z)&&pl.position.y<1.4)return true;return _il.apply(this,arguments)}}
 if(typeof swimGround==='function'){const _sg=swimGround;swimGround=function(moving,dt){const y=_sg.apply(this,arguments),q=gpAt(pl.position.x,pl.position.z);return q?y+(q.y-PL0.y):y}}
-CTXP.push(()=>{if(AREA!=='out'||inRoom||FRIDE.on||RIDE.on||SWIM.on||typeof GPOOLS==='undefined')return [];const p=pl.position;for(const q of GPOOLS){if(Math.hypot(p.x-q.board.x,p.z-q.board.z)<1.8)return [{label:'🤿 Plonger dans la piscine',prio:7,fn:()=>{
-  pl.position.set(q.board.x,1,q.board.z);yaw=Math.atan2(q.c.x-q.board.x,q.c.z-q.board.z);vy=6.5;const f=()=>{const k=Math.min(1,.05);pl.position.x+=(q.c.x-pl.position.x)*k;pl.position.z+=(q.c.z-pl.position.z)*k;if(SWIM.on||Math.hypot(pl.position.x-q.c.x,pl.position.z-q.c.z)<.3){const i=VILLAGE.anim.indexOf(f);if(i>=0)VILLAGE.anim.splice(i,1);PN.burst(pl.position.x,q.y+.1,pl.position.z,50,3,{c:0xffffff,s:.1,life:.8,g:6});addPts(2)}};VILLAGE.anim.push(f);toast('Plouf !')}}]}return []});
+CTXP.push(()=>{if(AREA!=='out'||inRoom||FRIDE.on||RIDE.on||SWIM.on||typeof GPOOLS==='undefined')return [];const p=pl.position;for(const q of GPOOLS){if(Math.hypot(p.x-q.board.x,p.z-q.board.z)<1.8)return [{label:'🤿 Plonger dans la piscine',prio:7,fn:()=>gpDive(q)}]}return []});
+/* BD7 (v215) : vrai plongeon (comme à la piscine publique) : avancer sur la planche, rebondir, saut la tête la première, on entre dans l'eau */
+function gpDive(q){if(FRIDE.on||RIDE.on||SWIM.on)return;const dx=q.c.x-q.board.x,dz=q.c.z-q.board.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,gy=q.c.y;
+  DIVE.gp={q,ux,uz,bx:q.board.x,bz:q.board.z,by:gy+.84,D:Math.max(1.6,Math.min(3,L-.4))};FRIDE.on='dive';DIVE.ph='walk';DIVE.t=0;DIVE.rot=0;FAIRLOCK=true;ctxKey='';uiKey='';act={id:'fdive',t:0,dur:1e9,lock:true};
+  $('acts').hidden=true;$('joy').hidden=true;if(pet)pet.root.visible=false;yaw=Math.atan2(ux,uz);cy=yaw+PI*.5;cd=6;cp=.15}
+FAIR.anim.push(dt=>{const G_=DIVE.gp;if(FRIDE.on!=='dive'||!G_)return;DIVE.t+=dt;vy=0;yaw=Math.atan2(G_.ux,G_.uz);const at=(d,y)=>pl.position.set(G_.bx+G_.ux*d,y,G_.bz+G_.uz*d),tip=1.05;
+  if(DIVE.ph==='walk'){at(lerp(-.1,tip,Math.min(1,DIVE.t/1.1)),G_.by);if(DIVE.t>=1.1){DIVE.ph='bounce';DIVE.t=0}}
+  else if(DIVE.ph==='bounce'){at(tip,G_.by+Math.max(0,Math.sin(DIVE.t*9))*.3);if(DIVE.t>=2*PI/9*2){DIVE.ph='air';DIVE.t=0}}
+  else if(DIVE.ph==='air'){const u=Math.min(1,DIVE.t/.9),y=G_.by+3.6*DIVE.t-6.5*DIVE.t*DIVE.t;at(tip+u*G_.D,y);DIVE.rot=lerp(0,PI*.92,sm(u));
+    if(y<=G_.q.y-.1&&DIVE.t>.3){DIVE.ph='under';DIVE.t=0;G_.d=tip+G_.D;PN.burst(pl.position.x,G_.q.y+.1,pl.position.z,60,3,{c:0xffffff,s:.12,life:1,g:6});addPts(2);popText('+2',new V3(pl.position.x,G_.q.y+1.2,pl.position.z));toast('Splash ! Joli plongeon !')}}
+  else if(DIVE.ph==='under'){G_.d+=dt*Math.max(.2,1.2-DIVE.t);at(Math.min(G_.d,tip+G_.D+.8),DIVE.t<.4?Math.max(G_.q.y-1.25,pl.position.y-dt*4.5):lerp(pl.position.y,G_.q.y-.55,Math.min(1,dt*2.5)));DIVE.rot=lerp(DIVE.rot,PI/2,dt*3);
+    if(DIVE.t>1){FRIDE.on=null;FAIRLOCK=false;act=null;DIVE.rot=0;DIVE.gp=null;$('acts').hidden=false;$('joy').hidden=false;cd=3.3;cp=.25;ctxKey='';uiKey='';if(pet)pet.root.visible=true;if(typeof swimLvl!=='undefined')swimLvl=pl.position.y;vy=0}}});

@@ -27,6 +27,12 @@ function lumChange(){const h=lumHouse();if(!h)return;if(!(SV.bag[LUM.AMP]>0)){to
 function lumBuy(){if(SV.pts<LUM.PRIX&&!CHEATON()){toast('Il te faut '+LUM.PRIX+' pts pour une ampoule.');return}if(bagCount()>=SV.bagCap){toast('Ton sac est plein !');return}addPts(-LUM.PRIX);bagAdd(LUM.AMP);toast('💡 Une ampoule dans ton sac ! Elle sert si une lumière grille chez toi.')}
 CTXP.push(()=>{const h=lumHouse();if(!h)return [];if(SV.lumG[h.type])return [{label:'💡 Changer l’ampoule'+(SV.bag[LUM.AMP]>0?'':' (il en faut une)'),prio:2,fn:lumChange}];
   return [{label:'💡',prio:2,fn:lumToggle}]});/* AS5 : seulement l'ampoule (le bouton gênait la vue) */
-{const _ex=exitHouse;exitHouse=function(){const h=lumHouse();_ex.apply(this,arguments);if(h&&SV.lum[h.type]){delete SV.lum[h.type];save();addPts(-10);LUM.dark.style.opacity=0;
-    lumPop('Ton père est électricien ?','Tu es sorti(e) de ta maison en laissant la lumière allumée ! On l’a éteinte pour toi, mais ça te coûte 10 points. Pense à éteindre en partant.')}}}
+/* BD5 (v215) : la pénalité ne tombe que si on s'éloigne vraiment de la maison (12 m de la porte) : passer au jardin, à la terrasse, à la véranda
+   ou en vue de décoration n'est plus « sortir en laissant la lumière » */
+{const _ex=exitHouse;exitHouse=function(){const h=lumHouse();_ex.apply(this,arguments);if(h&&SV.lum[h.type]){LUM.pend={h,t:performance.now()/1000};LUM.dark.style.opacity=0}}}
+VILLAGE.anim.push(()=>{const P=LUM.pend;if(!P)return;const h=P.h,now=performance.now()/1000;if(now-P.t<1)return;P.t=now;
+  if(!SV.lum[h.type]||(inRoom&&inRoom.h===h)){LUM.pend=null;return}if((typeof DECO!=='undefined'&&DECO.on)||(typeof JD!=='undefined'&&JD.on))return;
+  const d=h.door?Math.hypot(pl.position.x-h.door.x,pl.position.z-h.door.z):99;if(d<12&&AREA==='out')return;
+  LUM.pend=null;delete SV.lum[h.type];save();addPts(-10);
+  lumPop('Ton père est électricien ?','Tu es parti(e) de ta maison en laissant la lumière allumée ! On l’a éteinte pour toi, mais ça te coûte 10 points. Pense à éteindre en partant.')});
 {const _en=enterHouse;enterHouse=function(){_en.apply(this,arguments);const h=lumHouse();if(h&&!SV.lum[h.type]&&!SV.lumG[h.type])setTimeout(()=>toast('Il fait sombre… touche le bouton 💡 (et pense à éteindre en partant !)'),2100);lumShow()}}

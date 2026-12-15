@@ -15,11 +15,11 @@ occ(132,-204,204,204);
     K.forEach(k=>{pos.push(s+k,.18,z);ad.push(Math.min(1,k/30))})}
   const n=K.length;for(let i=0;i<N;i++)for(let k=0;k<n-1;k++){const a=i*n+k,b=a+n;idx.push(a,b,a+1,a+1,b,b+1)}
   const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wg.setAttribute('aD',new THREE.Float32BufferAttribute(ad,1));wg.setIndex(idx);
-  const wm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:U.uTime,uAmb:U.uAmb},
+  const wm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:U.uTime,uAmb:U.uAmb,uCl:{value:0}},
    vertexShader:`attribute float aD;varying float vD;varying vec2 vP;void main(){vD=aD;vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-   fragmentShader:`uniform float uTime;uniform vec3 uAmb;varying float vD;varying vec2 vP;void main(){vec2 q=vP*.35;float w=sin(q.x*1.7+uTime*.9)*cos(q.y*1.5-uTime*.7)+.55*sin(q.x*3.1-q.y*2.6+uTime*1.4)+.3*sin(q.y*5.3+q.x*.7-uTime*2.1);
+   fragmentShader:`uniform float uTime;uniform vec3 uAmb;uniform float uCl;varying float vD;varying vec2 vP;void main(){vec2 q=vP*.35;float w=sin(q.x*1.7+uTime*.9)*cos(q.y*1.5-uTime*.7)+.55*sin(q.x*3.1-q.y*2.6+uTime*1.4)+.3*sin(q.y*5.3+q.x*.7-uTime*2.1);
     vec3 sh=vec3(.55,.9,.88),dp=vec3(.16,.48,.74);vec3 col=mix(sh,dp,smoothstep(.0,.7,vD));col=mix(col,col*1.12+.04,.5+.5*sin(w));float st=smoothstep(1.15,1.32,w);col=mix(col,vec3(.95,1.,1.),st*.7);
-    float fo=smoothstep(.05,.0,vD-.012-.012*sin(vP.y*1.3+uTime*1.6)-.01*sin(vP.y*3.1-uTime*2.3));col=mix(col,vec3(1.),fo*.95);gl_FragColor=vec4(col*uAmb,mix(.75,.97,smoothstep(0.,.5,vD))*(1.-fo*.1));}`});
+    float fo=smoothstep(.05,.0,vD-.012-.012*sin(vP.y*1.3+uTime*1.6)-.01*sin(vP.y*3.1-uTime*2.3));col=mix(col,vec3(1.),fo*.95);gl_FragColor=vec4(col*uAmb,mix(.75,.97,smoothstep(0.,.5,vD))*(1.-fo*.1)*(1.-.75*uCl));}`});/* BD16/BD17 (v215) : uCl = eau plus claire (sous l'eau, en vol) */
   const w=new THREE.Mesh(wg,wm);w.renderOrder=3;S.add(w);BEACH.water=w}
  /* the shore blocks walking further than knee-deep water */
  VILLAGE.block.push((p,r)=>{if(p.x<150||p.z<BEACH.z0-2||p.z>BEACH.z1+2)return;const P=BEACH.pier;if(Math.abs(p.z-P.z)<P.w/2-.2&&p.x<P.x1)return;const lim=RIDE.on||(typeof SAIL!=='undefined'&&SAIL.on)?BEACH.shore(p.z)+4.5:/* BC1 (v214) : en vol ou à la nage, jusqu'aux bouées (SEAL, mer.js) ; à pied, l'ancienne limite */(typeof SEAL!=='undefined'&&(SWIM.on||p.y>1.2)?SEAL.x1-2:199);if(p.x>lim)p.x=lim});

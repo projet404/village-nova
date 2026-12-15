@@ -10,27 +10,7 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 Codes des listes : liste en cours **BD** ; la prochaine s’appellera **BE** (puis BF…).
 
-## Liste BD (15 déc. matin, page Vérifications : réponses + champ « Autre chose ») — à faire quand elle le dira
-### À corriger (❌)
-(BA6, BC1 refaits en v214 : à valider sur la page.)
-### Maisons (BC2 validé, avec ces demandes)
-- [ ] BD1 Onglet 🪜 Escaliers : photos des vrais escaliers.
-- [ ] BD2 Plusieurs escaliers par étage.
-- [ ] BD3 Message « L'escalier de l'étage supérieur gêne » quand on ne peut pas le poser.
-- [ ] BD4 Petit palier intégré en haut des escaliers (sortir en haut même collé à un mur).
-- [ ] BD5 Sortir de la maison en vue travaux/décoration : pas de perte de points ni de fenêtre « ton père est électricien ».
-- [ ] BD6 Un seul menu travaux/décoration pour intérieur, jardin, terrasse ET véranda (véranda à part, plus dans le jardin).
-- [ ] BD7 Piscine du jardin : plonger (pas sauter) comme à la piscine publique.
-- [ ] BD8 Arbre fruitier, balançoire, banc : plus dans « Modifier ma maison » ; objets à acheter, posés avec « Modifier l'extérieur » → « ＋ Objet ».
-- [ ] BD10 Zoom des vues travaux/objets (maison et extérieur) vers l'endroit où l'on zoome, pas le centre.
-- [ ] BD11 Aimant au bout des murs (murs intérieurs et véranda) pour les angles.
-- [ ] BD12 Dossier des transats à l'envers (piscine publique + transats des objets).
-- [ ] BD13 Chaises du salon de jardin tournées vers l'extérieur au lieu de la table.
-- [ ] BD14 Escaliers payants, sauf l'escalier droit.
-- [ ] BD15 Véranda : plus de bouton « Aller dans la véranda », on y entre comme dans une pièce ; la porte maison-véranda ne se voit pas de l'intérieur.
-### Mer
-- [ ] BD16 Sous l'eau dans la mer : eau plus transparente (voir les baleines au loin, son personnage) ; bouteilles de plongée à vendre (dans le dos) pour nager sous l'eau sans fin.
-- [ ] BD17 En volant au-dessus de la mer : eau plus transparente pour voir les baleines.
+## Liste BD (15 déc.) — tout fait en v214/v215 : à valider sur la page Vérifications (BA6, BC1, BD1-BD17).
 
 ## Liste BC (15 déc. nuit) — BB5, BB6, BB8, BC2, BC3, BC4, BC6 validés le 15 déc. ; BA6 et BC1 à corriger (liste BD)
 - [ ] BC5 Question à lui poser : « choisir les personnages spéciaux au début du jeu » = un écran de choix au tout début d’une nouvelle partie ? (pour l’instant : onglet Personnage).

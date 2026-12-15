@@ -12,7 +12,7 @@ function travPlan(h){const s=typeof hData==='function'?hData(h.type):SV.houses[h
   if(B.round)p.round=1;return p}
 /* la maison se construit avec le plan modifié s'il existe */
 {const _br=buildRoom;buildRoom=function(h){if(h.room)return h.room;const B=PLANS[h.type],p=travPlan(h);if(!p)return _br(h);
-  const P=Object.assign({},B,{parts:p.parts,sts:p.sts,st:p.sts[0]||null});if(p.wc)P.wc=p.wc;if(p.wt)P.wts=p.wt;if(p.fc)P.fcs=p.fc;if(p.ft)P.fts=p.ft;if(p.inC)P.inC=1;if(p.wz)P.wzs=p.wz;if(p.fz)P.fzs=p.fz;/* AS1 : un mur / une pièce à part */
+  const P=Object.assign({},B,{parts:p.parts,sts:p.sts,st:p.sts[0]||null});if(p.wc)P.wc=p.wc;if(p.wt)P.wts=p.wt;if(p.fc)P.fcs=p.fc;if(p.ft)P.fts=p.ft;if(p.inC)P.inC=1;if(p.wz)P.wzs=p.wz;if(p.fz)P.fzs=p.fz;if(p.sx)P.sx=p.sx;/* BD2 *//* AS1 : un mur / une pièce à part */
   PLANS[h.type]=P;try{return _br(h)}finally{PLANS[h.type]=B}}}
 function travStart(h){const B=PLANS[h.type];const s=SV.houses[h.type]||(SV.houses[h.type]={items:[]});
   if(!travPlan(h)){const b=B.sts||(B.st?[B.st]:[]),sts=[];for(let k=0;k<(B.fl||1)-1;k++)sts.push(b[k]?Object.assign({},b[k]):null);
@@ -24,7 +24,7 @@ const travR=v=>Math.round(v*20)/20;
 function travSegD(px,pz,w){/* distance du point au mur w=[lv,axe,c,a0,a1] */const [,ax,c,a0,a1]=w;return ax==='x'?Math.hypot(px-clamp(px,a0,a1),pz-c):Math.hypot(px-c,pz-clamp(pz,a0,a1))}
 function travNear(p,lv,px,pz,max){let best=-1,bd=max;p.parts.forEach((w,i)=>{if(w[0]!==lv)return;const d=travSegD(px,pz,w);if(d<bd){bd=d;best=i}});return best}
 function travStairs(h,p){if(p&&Array.isArray(p.sts))return p.sts;const B=PLANS[h.type];return p&&p.st?[p.st]:(B.sts||(B.st?[B.st]:[]))}
-function travHitsStairs(h,p,lv,ax,c,a0,a1){const R=h.room;if((R.fl||1)<2)return false;return travStairs(h,p).some((s,k)=>{if(!s||(lv!==k&&lv!==k+1))return false;const x0=s.x-s.w/2-.25,x1=s.x+s.w/2+.25,z0=s.zt-.3,z1=s.zb+.25;
+function travHitsStairs(h,p,lv,ax,c,a0,a1){const R=h.room;if((R.fl||1)<2)return false;return travStairs(h,p).map((s,k)=>[s,k]).concat(((p&&p.sx)||[]).map(s=>[s,s.lv])).some(([s,k])=>{if(!s||(lv!==k&&lv!==k+1))return false;const x0=s.x-s.w/2-.25,x1=s.x+s.w/2+.25,z0=s.zt-.3,z1=s.zb+.25;
   return ax==='x'?c>z0&&c<z1&&a1>x0&&a0<x1:c>x0&&c<x1&&a1>z0&&a0<z1})}
 function travBlocksFront(h,lv,ax,c,a0,a1){if(lv!==0)return false;const d=PLANS[h.type].d;return travSegD(0,d/2,[0,ax,c,a0,a1])<1.3}
 /* demi-longueur utile d'un mur à la distance c du centre (tour ronde : corde du cercle) */
@@ -36,16 +36,26 @@ function travStairOk(h,p,lv,s){const w=p.w,d=p.d,fl=(h.room&&h.room.fl)||PLANS[h
   if(lv===0&&Math.abs(s.x)<s.w/2+1&&s.zb>d/2-1.6)return 'Ça bloquerait la porte d’entrée';
   const X0=x0-.1,X1=x1+.1,Z0=s.zt-.1,Z1=s.zb+.1;
   if(p.parts.some(q=>(q[0]===lv||q[0]===lv+1)&&(q[1]==='x'?q[2]>Z0&&q[2]<Z1&&q[4]>X0&&q[3]<X1:q[2]>X0&&q[2]<X1&&q[4]>Z0&&q[3]<Z1)))return 'Un mur gêne : enlève-le d’abord';
-  const ov=o=>!!o&&o.x-o.w/2-.3<x1&&o.x+o.w/2+.3>x0&&o.zt-.3<s.zb&&o.zb+.3>s.zt;if(ov(p.sts[lv-1])||ov(p.sts[lv+1]))return 'Trop près d’un autre escalier';return ''}
+  const ov=o=>!!o&&o!==TSEL.self&&o.x-o.w/2-.3<x1&&o.x+o.w/2+.3>x0&&o.zt-.3<s.zb&&o.zb+.3>s.zt,on=l=>[p.sts[l]].concat((p.sx||[]).filter(q=>q.lv===l)).some(ov);
+  /* BD3 (v215) : on dit QUEL escalier gêne */if(on(lv+1))return 'L’escalier de l’étage supérieur gêne';if(on(lv-1))return 'L’escalier de l’étage inférieur gêne';if(on(lv))return 'Trop près d’un autre escalier';return ''}
+/* BD14 (v215) : prix des escaliers (le droit reste gratuit) ; le prix payé est gardé dans l'escalier (champ $) et rendu quand on l'enlève */
+const STPRIX={droit:0,meunier:150,large:200,coli:250,demi:300,angle:300,coli2:350,maj:500,coli3:500,royal:800,toit:150};
+function stPrix(k){return STPRIX[k]||0}
+/* BD4 (v215) : taille d'un escalier avec son palier du haut (escaliers d'une seule volée : 90 cm) */
+function travStairDim(h,p,k,r,old,pl){const D=STK[k]||STK.droit;let B=D[1],A=D[2]||travStairLen(h,p);if(pl==null)pl=D[2]?0:.9;
+  if(k==='droit'&&old&&!old.k){B=(old.r|0)%2?old.zb-old.zt:old.w;A=((old.r|0)%2?old.w:old.zb-old.zt)-(old.pl||0)}return {A,B,pl,ex:r%2?A+pl:B,ez:r%2?B:A+pl}}
 function travStairLen(h,p){const B=PLANS[h.type],b=(B.sts||[B.st]).find(Boolean);return b?b.zb-b.zt:Math.min(4.4,p.d-2.4)}
 /* escalier qui part de l'étage lv, centré sur (px,pz) */
 /* AS9 : sorte (TSEL.k, voir STK de housing.js) et sens de montée (TSEL.r) choisis dans Travaux → Escalier */
-const TSEL={k:null,r:null};
-function travStairAt(h,p,lv,px,pz){const old=p.sts[lv],k=TSEL.k||(old&&old.k)||'droit',r=TSEL.r!=null?TSEL.r:((old&&old.r)|0),D=STK[k]||STK.droit;
-  let B=D[1],A=D[2]||travStairLen(h,p);if(k==='droit'&&old&&!old.k){B=(old.r|0)%2?old.zb-old.zt:old.w;A=(old.r|0)%2?old.w:old.zb-old.zt}
-  const ex=r%2?A:B,ez=r%2?B:A,x=travR(px);let zb=travR(pz+ez/2);
-  if(lv===0&&Math.abs(x)<ex/2+1&&zb>p.d/2-1.6)zb=travR(p.d/2-1.6);if(!p.round)zb=Math.min(zb,travR(p.d/2-.09));
-  const ns={x,zb,zt:travR(zb-ez),w:ex};if(k!=='droit')ns.k=k;if(r)ns.r=r;const rr=travStairOk(h,p,lv,ns);if(rr)return rr;p.sts[lv]=ns;return ''}
+const TSEL={k:null,r:null,i:null,self:null};/* BD2 (v215) : i = numéro dans plan.sx (escaliers en plus ; -2 = nouveau), null = escalier principal de l'étage */
+function travStairAt(h,p,lv,px,pz){const xi=TSEL.i,old=xi==null?p.sts[lv]:(xi>=0&&p.sx?p.sx[xi]:null),k=TSEL.k||(old&&old.k)||'droit',r=TSEL.r!=null?TSEL.r:((old&&old.r)|0);
+  const cost=old&&(old.k||'droit')===k?null:stPrix(k),back=cost==null?0:((old&&old.$)||0);if(cost&&!CHEATON()&&SV.pts+back<cost)return 'Pas assez de points : cet escalier coûte '+cost+' points';
+  const tryAt=pl0=>{const Dm=travStairDim(h,p,k,r,old,pl0),ex=Dm.ex,ez=Dm.ez,x=travR(px);let zb=travR(pz+ez/2);
+    if(lv===0&&Math.abs(x)<ex/2+1&&zb>p.d/2-1.6)zb=travR(p.d/2-1.6);if(!p.round)zb=Math.min(zb,travR(p.d/2-.09));
+    const ns={x,zb,zt:travR(zb-ez),w:ex};if(k!=='droit')ns.k=k;if(r)ns.r=r;if(Dm.pl)ns.pl=Dm.pl;TSEL.self=old;let rr;try{rr=travStairOk(h,p,lv,ns)}finally{TSEL.self=null}return [rr,ns]};
+  let [rr,ns]=tryAt();if(rr&&ns.pl){const q=tryAt(0);if(!q[0]){rr='';ns=q[1]}}if(rr)return rr;
+  if(cost==null){if(old&&old.$)ns.$=old.$}else{if(cost)ns.$=cost;if(back-cost)addPts(back-cost)}
+  if(xi==null)p.sts[lv]=ns;else{ns.lv=lv;if(xi>=0)p.sx[xi]=ns;else(p.sx||(p.sx=[])).push(ns)}return ''}
 /* actions */
 function travWall(h,ax){const R=h.room,p=travStart(h),lv=curLv(),w=R.w,d=R.d,px=pl.position.x-R.base.x,pz=pl.position.z-R.base.z;
   const c=travR(ax==='x'?pz:px),along=ax==='x'?px:pz,cHalf=ax==='x'?d/2:w/2,half=travChord(p,c,ax==='x'?w/2:d/2);
@@ -67,7 +77,7 @@ function travDelDoor(h){const R=h.room,p=travStart(h),lv=curLv(),px=pl.position.
   if(!best)return 'Approche-toi d’une porte';best[0][5].splice(best[1],1);travRebuild(h);return ''}
 function travStair(h){const R=h.room,p=travStart(h),lv=curLv(),fl=R.fl||1;if(fl<2)return 'Cette maison n’a qu’un étage';if(lv>=fl-1)return 'Descends d’un étage : l’escalier part de l’étage où tu es';
   const r=travStairAt(h,p,lv,pl.position.x-R.base.x,pl.position.z-R.base.z);if(r)return r;travRebuild(h);return ''}
-function travDelStair(h){const p=travStart(h),lv=curLv();if(!p.sts[lv])return 'Aucun escalier ne monte depuis cet étage';p.sts[lv]=null;travRebuild(h);return ''}
+function travDelStair(h){const p=travStart(h),lv=curLv();if(!p.sts[lv])return 'Aucun escalier ne monte depuis cet étage';if(p.sts[lv].$)addPts(p.sts[lv].$);p.sts[lv]=null;travRebuild(h);return ''}
 function travColor(h){const p=travStart(h),lv=curLv();const cur=p.wc[lv]!=null?p.wc[lv]:p.wc[0];let i=TRAV.cols.indexOf(cur);i=(i+1)%TRAV.cols.length;p.wc[lv]=TRAV.cols[i];
   for(let k=0;k<lv;k++)if(p.wc[k]==null)p.wc[k]=p.wc[0];travRebuild(h);return ''}
 function travReset(h){const s=SV.houses[h.type];if(s)delete s.plan;travRebuild(h);return ''}
@@ -83,3 +93,6 @@ TRM.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   const v=pl.position;PA.burst(v.x,v.y+1.2,v.z,24,1.4,{c:()=>hueC(Math.random()),s:.07,life:.7,h:1});travMenu()});
 R.domElement.addEventListener('pointerdown',()=>{TRM.hidden=true});
 VILLAGE.anim.push(()=>{const on=!!(inRoom&&!inRoom.h.shop&&ownsHouse(inRoom.h.type));if(!on&&!TRM.hidden)TRM.hidden=true});
+/* BD14 (v215) : escalier de la terrasse payant : plan.toit = [x,z,prix payé] */
+function toitPay(){const c=stPrix('toit');if(c&&!CHEATON()&&SV.pts<c){toast('Pas assez de points : cet escalier coûte '+c+' points');return null}if(c){addPts(-c);setTimeout(()=>toast('☀️ Escalier acheté : '+c+' points'),900)}return c}
+function toitBack(p){if(p.toit&&p.toit[2])addPts(p.toit[2])}

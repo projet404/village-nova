@@ -78,7 +78,7 @@ FARMPOSE.fdive=(p,t)=>{const ph=DIVE.ph,k=DIVE.t;if(ph==='walk'){legs.forEach((l
   if(ph==='bounce'){const c=Math.max(0,Math.sin(k*9));legs.forEach(l=>{l.h.rotation.x=-.5*c;l.k.rotation.x=1*c});arms.forEach(a=>{a.sh.rotation.set(-1.2+.9*c,0,a.s*-.2)});return 'happy'}
   arms.forEach(a=>{a.sh.rotation.set(-3.05,0,a.s*-.12);a.e.rotation.set(0,0,0)});legs.forEach((l,i)=>{l.h.rotation.set(ph==='air'&&k<.25?-1.2:0,0,0);l.k.rotation.x=ph==='air'&&k<.25?1.6:0});body.rotation.x=DIVE.rot||0;return 'o'};
 function diveBegin(){if(FRIDE.on||FGM.st||RIDE.on||SWIM.on)return;FRIDE.on='dive';DIVE.ph='walk';DIVE.t=0;DIVE.rot=0;FAIRLOCK=true;ctxKey='';uiKey='';act={id:'fdive',t:0,dur:1e9,lock:true};$('acts').hidden=true;$('joy').hidden=true;if(pet)pet.root.visible=false;cy=PI/2+PI*.5;cd=6;cp=.15}
-FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='dive')return;DIVE.t+=dt;vy=0;const g=DIVE.g;const tip=-106.2+4.0;yaw=PI/2;
+FAIR.anim.push((dt,t)=>{if(FRIDE.on!=='dive'||DIVE.gp)return;/* DIVE.gp : piscine d'un jardin (maison2.js gpDive) */DIVE.t+=dt;vy=0;const g=DIVE.g;const tip=-106.2+4.0;yaw=PI/2;
   if(DIVE.ph==='walk'){const x=lerp(-106.2+.2,tip-.15,Math.min(1,DIVE.t/1.4));pl.position.set(x,1.85,0);if(DIVE.t>=1.4){DIVE.ph='bounce';DIVE.t=0}}
   else if(DIVE.ph==='bounce'){const c=Math.max(0,Math.sin(DIVE.t*9));pl.position.set(tip-.15,1.85+c*.35,0);DIVE.board.rotation.z=-c*.06;if(DIVE.t>=2*PI/9*2){DIVE.ph='air';DIVE.t=0;DIVE.board.rotation.z=0}}
   else if(DIVE.ph==='air'){const T_=1.05,u=Math.min(1,DIVE.t/T_);const x=tip-.15+u*3.4,y=1.85+4.2*DIVE.t-6.5*DIVE.t*DIVE.t;pl.position.set(x,y,0);DIVE.rot=lerp(0,PI*.92,sm(u));

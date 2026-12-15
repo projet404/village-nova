@@ -48,6 +48,15 @@ function stAt(s,lx,lz){const F=stF(s),[a,b]=F.loc(lx,lz),A=F.A,B=F.B,k=s.k||'dro
   return clamp(a/A,0,1)}
 /* le point est-il dans le trou du plancher du dessus ? */
 function stHole(s,lx,lz){const F=stF(s),[a,b]=F.loc(lx,lz);if(a<=0||a>=F.A||Math.abs(b)>=F.B/2)return false;if(s.k==='angle'){const wl=Math.min(1.2,F.B*.43);if(a<F.A-wl&&b<F.B/2-wl)return false}return true}
+/* BD4 (v215) : palier du haut (s.pl mètres, escaliers droits posés depuis la v215) : les marches s'arrêtent avant, le bout du haut est du plancher normal,
+   on en sort sur le côté même si l'escalier touche un mur. stEff = partie avec les marches (trou du plancher, marches, hauteur). */
+function stEff(s){if(!s||!(s.pl>0))return s;const r=(s.r|0)&3,pl=s.pl,o=Object.assign({},s);delete o.pl;
+  if(r===0)o.zt=s.zt+pl;else if(r===2)o.zb=s.zb-pl;else if(r===1){o.x=s.x-pl/2;o.w=s.w-pl}else{o.x=s.x+pl/2;o.w=s.w-pl}return o}
+/* BD2 (v215) : rectangle moins plusieurs trous d'escaliers → liste de rectangles [x0,x1,z0,z1] */
+function rectsMinus(x0,x1,z0,z1,H_){const xs=[x0,x1],zs=[z0,z1];H_.forEach(h=>{[h.x-h.w/2,h.x+h.w/2].forEach(v=>{if(v>x0&&v<x1)xs.push(v)});[h.zt,h.zb].forEach(v=>{if(v>z0&&v<z1)zs.push(v)})});
+  const sx=[...new Set(xs)].sort((a,b)=>a-b),sz=[...new Set(zs)].sort((a,b)=>a-b),out=[];
+  for(let j=0;j<sz.length-1;j++){const zc=(sz[j]+sz[j+1])/2;let a=null;for(let i=0;i<sx.length-1;i++){const xc=(sx[i]+sx[i+1])/2,hole=H_.some(h=>xc>h.x-h.w/2&&xc<h.x+h.w/2&&zc>h.zt&&zc<h.zb);
+    if(!hole){if(a==null)a=sx[i]}else if(a!=null){out.push([a,sx[i],sz[j],sz[j+1]]);a=null}}if(a!=null)out.push([a,sx[sx.length-1],sz[j],sz[j+1]])}return out}
 function stBuild(R,st,k,Ld,Lu,fm){const H=R.H,base=R.base,area=R.area,F=stF(st),A=F.A,B=F.B,kind=st.k||'droit',th=F.th,c=Math.cos(th),sn=Math.sin(th);
   const gd=G(Ld,[F.cx,k*H,F.cz],[0,th,0]),gu=G(Lu,[F.cx,k*H,F.cz],[0,th,0]);
   /* boîte de collision dans le repère de l'escalier (x = côté b, z = A/2 - a) → boîte du monde */
@@ -138,24 +147,24 @@ function buildRoom(h){if(h.room)return h.room;hRid(h);
    FM(rbox(1.6,.02,1,.01,1),FAB(0xd23b4b),L0,[0,.012,d/2-.8],null,0)}
   /* upper floor + stairs */
   /* AK : un escalier par passage d'un étage à l'autre (R.sts[k] = de l'étage k à k+1) ; null = escalier enlevé (plancher plein) */
-  R.sts=[];for(let k=0;k<(P.fl||1)-1;k++)R.sts.push((P.sts||[P.st])[k]||null);R.st=R.sts[0]||null;
+  R.sts=[];for(let k=0;k<(P.fl||1)-1;k++)R.sts.push(stEff((P.sts||[P.st])[k]||null));R.st=R.sts[0]||null;
+  /* BD2 (v215) : escaliers en plus (plan.sx : {lv,…}) ; R.stL(k) = tous les escaliers qui montent de l'étage k */
+  R.sx=(P.sx||[]).filter(q=>q&&q.lv>=0&&q.lv<(P.fl||1)-1).map(q=>Object.assign(stEff(q),{lv:q.lv}));R.stL=k=>[R.sts[k]].concat(R.sx.filter(q=>q.lv===k)).filter(Boolean);
   /* AS1 : sol d'une seule pièce (plan.fz : [étage,x0,x1,z0,z1,couleur,texture]) posé 1,2 cm au-dessus du plancher, sans couvrir le trou de l'escalier */
   if(!rr)(P.fzs||[]).forEach(([lv,x0,x1,z0,z1,c,t])=>{if(!R.L[lv])return;const mt=tm(c,t||'planks',{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     const pc=(a0,a1,b0,b1)=>{if(a1-a0<.05||b1-b0<.05)return;const m=new THREE.Mesh(tbox(a1-a0,.02,b1-b0,1),mt);m.position.set((a0+a1)/2,lv*H+.012,(b0+b1)/2);m.receiveShadow=true;R.L[lv].add(m)};
-    const st=lv>0?R.sts[lv-1]:null;if(!st){pc(x0,x1,z0,z1);return}const ox0=st.x-st.w/2,ox1=st.x+st.w/2;
-    pc(x0,Math.min(x1,ox0),z0,z1);pc(Math.max(x0,ox1),x1,z0,z1);const mx0=Math.max(x0,ox0),mx1=Math.min(x1,ox1);pc(mx0,mx1,z0,Math.min(z1,st.zt));pc(mx0,mx1,Math.max(z0,st.zb),z1)});
-  R.sts.forEach((st,k)=>{const Lu=R.L[k+1],y0=k*H,fm=lvFloor(k+1);
-    if(rr){const sh=new THREE.Shape();sh.absarc(0,0,rr,0,TAU,false);if(st){const ho=new THREE.Path();ho.moveTo(st.x-st.w/2,-st.zb);ho.lineTo(st.x+st.w/2,-st.zb);ho.lineTo(st.x+st.w/2,-st.zt);ho.lineTo(st.x-st.w/2,-st.zt);ho.lineTo(st.x-st.w/2,-st.zb);sh.holes.push(ho)}
+    const HS=lv>0?R.stL(lv-1):[];if(!HS.length){pc(x0,x1,z0,z1);return}rectsMinus(x0,x1,z0,z1,HS).forEach(q=>pc(...q))});
+  R.sts.forEach((st0,k)=>{const Lu=R.L[k+1],y0=k*H,fm=lvFloor(k+1),HS=R.stL(k);
+    if(rr){const sh=new THREE.Shape();sh.absarc(0,0,rr,0,TAU,false);HS.forEach(st=>{const ho=new THREE.Path();ho.moveTo(st.x-st.w/2,-st.zb);ho.lineTo(st.x+st.w/2,-st.zb);ho.lineTo(st.x+st.w/2,-st.zt);ho.lineTo(st.x-st.w/2,-st.zt);ho.lineTo(st.x-st.w/2,-st.zb);sh.holes.push(ho)});
       const ge=new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:false,curveSegments:40});ge.rotateX(-PI/2);const m=new THREE.Mesh(ge,fm);m.position.y=y0+H-.22;m.receiveShadow=true;Lu.add(m)}
     const slab=(x0,x1,z0,z1)=>{if(rr||x1-x0<.05||z1-z0<.05)return;const m=new THREE.Mesh(tbox(x1-x0,.22,z1-z0,1),fm);m.position.set((x0+x1)/2,y0+H-.11,(z0+z1)/2);m.receiveShadow=true;Lu.add(m)};
-    if(!st){slab(-w/2,w/2,-d/2,d/2);return}const ox0=st.x-st.w/2,ox1=st.x+st.w/2,Ld=R.L[k];
-    slab(-w/2,ox0,-d/2,d/2);slab(ox1,w/2,-d/2,d/2);slab(ox0,ox1,-d/2,st.zt);slab(ox0,ox1,st.zb,d/2);
-    stBuild(R,st,k,Ld,Lu,fm)})
+    if(!HS.length){slab(-w/2,w/2,-d/2,d/2);return}const Ld=R.L[k];rectsMinus(-w/2,w/2,-d/2,d/2,HS).forEach(q=>slab(...q));
+    HS.forEach(st=>stBuild(R,st,k,Ld,Lu,fm))})
   h.room=R;const hd=hData(h.type)||(SV.houses[h.type]={items:[]});(hd.items||(hd.items=[])).forEach(it=>{if(!FURN[it.id])return;const q=placeItem(R,it.id,it.x,it.z,it.r,it.lv||0,false);if(it.c!=null)try{furnColor(q,it.c)}catch(e){}if(it.off&&typeof toggleLamp==='function')try{toggleLamp(q,true)}catch(e){}});return R}
-function heightAt(R,x,z,y){const lx=x-R.base.x,lz=z-R.base.z,H=R.H,sts=R.sts||(R.st?[R.st]:[]);
-  for(let k=0;k<sts.length;k++){const s=sts[k];if(!s)continue;const q=stAt(s,lx,lz);if(q==null)continue;const n=Math.round(H/.2),ys=k*H+Math.min(H,Math.ceil(q*n-.15)*H/n);if(y>ys-.9&&y<(k+1)*H+.5){onStair=q>.02&&q<.98?1:0;return Math.max(0,ys)}}
-  if(!sts.some(Boolean)||Math.abs(lx)>=R.w/2||Math.abs(lz)>=R.d/2)return 0;let lv=Math.min(R.fl-1,Math.floor((y+H*.5)/H));
-  while(lv>0&&sts[lv-1]&&stHole(sts[lv-1],lx,lz))lv--;return lv*H}
+function heightAt(R,x,z,y){const lx=x-R.base.x,lz=z-R.base.z,H=R.H,sts=R.sts||(R.st?[R.st]:[]),SL=sts.map((s,k)=>[s,k]).concat((R.sx||[]).map(s=>[s,s.lv]));
+  for(let j=0;j<SL.length;j++){const [s,k]=SL[j];if(!s)continue;const q=stAt(s,lx,lz);if(q==null)continue;const n=Math.round(H/.2),ys=k*H+Math.min(H,Math.ceil(q*n-.15)*H/n);if(y>ys-.9&&y<(k+1)*H+.5){onStair=q>.02&&q<.98?1:0;return Math.max(0,ys)}}
+  if(!SL.some(q=>q[0])||Math.abs(lx)>=R.w/2||Math.abs(lz)>=R.d/2)return 0;let lv=Math.min(R.fl-1,Math.floor((y+H*.5)/H));
+  while(lv>0&&SL.some(([s,k])=>s&&k===lv-1&&stHole(s,lx,lz)))lv--;return lv*H}
 /* v199 (AK3) : distance de Nova au BORD d'un objet (sa boîte), plus à son centre : un grand meuble (canapé d'angle) s'utilise de tous les côtés */
 function itDist(it,x,z){const L=it.cols||(it.col?[it.col]:[]),w=it.g.getWorldPosition(new V3()),dc=Math.hypot(w.x-x,w.z-z);if(!L.length)return dc;let best=1e9;
   L.forEach(o=>{if(o.t!=='b')return;const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;best=Math.min(best,Math.hypot(Math.max(0,Math.abs(lx)-o.hx),Math.max(0,Math.abs(lz)-o.hz)))});return best<1e8?best*.9+dc*.1:dc}

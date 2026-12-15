@@ -47,11 +47,11 @@ function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=i
       +`<div class="dRow"><button data-draw="1" aria-pressed="${DECO.draw}">✏️ Tracer un mur</button><button data-wm="door" aria-pressed="${DECO.wm==='door'}">🚪 Faire une porte</button><button data-wm="del" aria-pressed="${DECO.wm==='del'}">❌ Supprimer un mur</button></div>`+decoMoreBtns()}
   else if(s&&s.k==='it'&&R_.items.includes(s.it)){const it=s.it;
     html=`<p><b>${esc(FURN[it.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-rot="1">↻ Tourner</button><button data-rot="-1">↺</button><button data-col="1">🎨 Couleur</button><button class="red" data-rem="1">📦 Ranger dans le sac</button><button data-desel="1">✕</button></div>`}
-  else if(s&&s.k==='st'){const p=travStart(h),cur=p.sts[lv];if(!cur){DECO.sel=null;return decoBot()}
-    html=`<p><b>Escalier</b> · glisse-le où tu veux (il se colle aux murs)</p><div class="dRow"><button data-srot="1">↻ Tourner</button>${M2SK.map(([k,i,n])=>`<button data-sk="${k}" aria-pressed="${(cur.k||'droit')===k}">${i} ${n.replace(/ \(.*\)/,'')}</button>`).join('')}</div><div class="dRow"><button class="red" data-sdel="1">Enlever l’escalier</button><button data-desel="1">✕</button></div>`}
+  else if(s&&s.k==='st'){const cur=decoStCur();if(!cur){DECO.sel=null;return decoBot()}
+    html=`<p><b>Escalier</b> · glisse-le où tu veux (il se colle aux murs)</p><div class="dRow"><button data-srot="1">↻ Tourner</button>${M2SK.map(([k,i,n])=>`<button data-sk="${k}" aria-pressed="${(cur.k||'droit')===k}">${i} ${n.replace(/ \(.*\)/,'')}${stPrix(k)&&(cur.k||'droit')!==k?' · '+stPrix(k)+' pts':''}</button>`).join('')}</div><div class="dRow"><button class="red" data-sdel="1">Enlever l’escalier${cur.$?' (+'+cur.$+' points rendus)':''}</button><button data-desel="1">✕</button></div>`}
   else{const cur=travStart(h).sts[lv];
     html=`<p>Touche un meuble ou ${cur?'l’escalier':'un objet'} et glisse-le. Glisse ailleurs (un doigt) pour <b>tourner la vue</b> ; deux doigts (ou clic droit) pour la déplacer ; pince (ou ＋ －, molette) pour zoomer.</p><div class="dRow"><button data-add="1">＋ Ajouter un objet</button>`
-      +(fl>1&&lv<fl-1&&!cur?'<button data-sadd="1">🪜 Ajouter un escalier qui monte d’ici</button>':'')+`<button data-tool="paint">🖌️ Peindre murs et sols</button></div>`}
+      +(fl>1&&lv<fl-1?`<button data-sadd="1">🪜 Ajouter ${cur?'un autre escalier':'un escalier qui monte d’ici'}</button>`:'')+`<button data-tool="paint">🖌️ Peindre murs et sols</button></div>`}
   DBOT.innerHTML=html;DBOT.hidden=false}
 /* ---------- démarrer / finir ---------- */
 function decoStart(tool){if(!inRoom||!decoMine()){toast('Seulement dans une maison à toi');return}const R_=decoRoom();
@@ -80,7 +80,7 @@ function decoEnd(){if(!DECO.on)return;DECO.on=false;DECO.sel=null;DECO.drag=null
 /* ---------- sélection ---------- */
 function decoSelBox(){if(DECO.box){S.remove(DECO.box);DECO.box.geometry.dispose();DECO.box=null}const s=DECO.sel,R_=decoRoom();if(!s||!R_)return;
   if(s.k==='it'){DECO.box=new THREE.BoxHelper(s.it.g,0xffc23a);DECO.box.material.depthTest=false;DECO.box.renderOrder=9;S.add(DECO.box)}
-  else if(s.k==='st'){const p=travStart(inRoom.h),st=p.sts[DECO.lv];if(!st)return;const y=DECO.lv*R_.H+.08,b=R_.base;const g=new THREE.BufferGeometry().setFromPoints([[st.x-st.w/2,st.zt],[st.x+st.w/2,st.zt],[st.x+st.w/2,st.zb],[st.x-st.w/2,st.zb],[st.x-st.w/2,st.zt]].map(([x,z])=>new V3(b.x+x,y,b.z+z)));
+  else if(s.k==='st'){const st=decoStCur();if(!st)return;const y=DECO.lv*R_.H+.08,b=R_.base;const g=new THREE.BufferGeometry().setFromPoints([[st.x-st.w/2,st.zt],[st.x+st.w/2,st.zt],[st.x+st.w/2,st.zb],[st.x-st.w/2,st.zb],[st.x-st.w/2,st.zt]].map(([x,z])=>new V3(b.x+x,y,b.z+z)));
     DECO.box=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffc23a,depthTest:false}));DECO.box.renderOrder=9;DECO.box.update=()=>{};S.add(DECO.box)}}
 function decoGhost(fp){if(DECO.ghost){S.remove(DECO.ghost);DECO.ghost.geometry.dispose();DECO.ghost=null}if(!fp)return;const R_=decoRoom();
   const m=new THREE.Mesh(new THREE.PlaneGeometry(fp.w,fp.d),new THREE.MeshBasicMaterial({color:0xffc23a,transparent:true,opacity:.45,depthTest:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;m.renderOrder=9;m.position.set(R_.base.x+fp.x,DECO.lv*R_.H+.1,R_.base.z+fp.z);S.add(m);DECO.ghost=m}
@@ -90,7 +90,10 @@ function decoRay(e){const r=R.domElement.getBoundingClientRect();DNDC.set((e.cli
 function decoFloorPt(e){const R_=decoRoom(),ray=decoRay(e),pt=new V3();if(!ray.ray.intersectPlane(new THREE.Plane(new V3(0,1,0),-DECO.lv*R_.H),pt))return null;return {x:pt.x-R_.base.x,z:pt.z-R_.base.z,d:ray.ray.origin.distanceTo(pt)}}
 function decoItemAt(e){const R_=decoRoom(),ray=decoRay(e),L_=R_.items.filter(it=>it.lv===DECO.lv);if(!L_.length)return null;const hits=ray.intersectObjects(L_.map(it=>it.g),true);
   for(const h of hits){let o=h.object;if(!o.visible||o.isLine||o.isLineSegments)continue;while(o&&!L_.some(it=>it.g===o))o=o.parent;if(o)return L_.find(it=>it.g===o)}return null}
-function decoStairAt(x,z){const p=travStart(inRoom.h),st=p.sts[DECO.lv];if(!st)return null;return x>st.x-st.w/2-.15&&x<st.x+st.w/2+.15&&z>st.zt-.15&&z<st.zb+.15?st:null}
+/* BD2 (v215) : plusieurs escaliers par étage : DECO.sel={k:'st',i} (i = null → escalier principal plan.sts[lv], sinon numéro dans plan.sx) */
+function decoStL(){const p=travStart(inRoom.h),lv=DECO.lv,L=[];if(p.sts[lv])L.push({st:p.sts[lv],i:null});(p.sx||[]).forEach((st,i)=>{if(st&&st.lv===lv)L.push({st,i})});return L}
+function decoStCur(){const s=DECO.sel;if(!s||s.k!=='st'||!inRoom)return null;const p=travStart(inRoom.h),st=s.i==null?p.sts[DECO.lv]:(p.sx&&p.sx[s.i]);return st&&(s.i==null||st.lv===DECO.lv)?st:null}
+function decoStairAt(x,z){return decoStL().find(({st})=>x>st.x-st.w/2-.15&&x<st.x+st.w/2+.15&&z>st.zt-.15&&z<st.zb+.15)||null}
 /* boîte d'un objet (repère de la maison) et son décalage par rapport à son centre */
 function decoItBox(it){const R_=decoRoom();R_.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(it.g),gx=R_.base.x+it.g.position.x,gz=R_.base.z+it.g.position.z;
   return {hx:Math.max(.05,(bb.max.x-bb.min.x)/2),hz:Math.max(.05,(bb.max.z-bb.min.z)/2),ox:(bb.min.x+bb.max.x)/2-gx,oz:(bb.min.z+bb.max.z)/2-gz,bb}}
@@ -101,11 +104,11 @@ function decoClampIt(it,x,z,B){const R_=decoRoom(),m=.1;B=B||decoItBox(it);let c
 function decoCol(it){const R_=decoRoom();R_.g.updateMatrixWorld(true);itColsSet(it,R_.area,it.lv)}
 function decoItSet(it,x,z){it.x=Math.round(x*100)/100;it.z=Math.round(z*100)/100;it.g.position.set(it.x,it.lv*decoRoom().H,it.z)}
 /* escalier : place (sorte k, sens r) centré sur (x,z), collé aux murs s'il en est tout près */
-function decoStairPut(k,r,x,z){const h=inRoom.h,p=travStart(h),R_=decoRoom(),lv=DECO.lv,old=p.sts[lv],D=STK[k]||STK.droit;let B=D[1],A=D[2]||travStairLen(h,p);
-  if(k==='droit'&&old&&!old.k&&old===p.sts[lv]&&(old.r|0)===r){B=(old.r|0)%2?old.zb-old.zt:old.w;A=(old.r|0)%2?old.w:old.zb-old.zt}
-  const ex=r%2?A:B,ez=r%2?B:A,wm=.09,sn=.45;if(!R_.round){const hx=ex/2,hz=ez/2;x=clamp(x,-R_.w/2+wm+hx,R_.w/2-wm-hx);z=clamp(z,-R_.d/2+wm+hz,R_.d/2-wm-hz);
+function decoStairPut(k,r,x,z,i){const h=inRoom.h,p=travStart(h),R_=decoRoom(),lv=DECO.lv,old=i==null?p.sts[lv]:(i>=0&&p.sx?p.sx[i]:null);
+  const Dm=travStairDim(h,p,k,r,old),ex=Dm.ex,ez=Dm.ez,wm=.09,sn=.45;if(!R_.round){const hx=ex/2,hz=ez/2;x=clamp(x,-R_.w/2+wm+hx,R_.w/2-wm-hx);z=clamp(z,-R_.d/2+wm+hz,R_.d/2-wm-hz);
     if(x-hx<-R_.w/2+wm+sn)x=-R_.w/2+wm+hx;if(x+hx>R_.w/2-wm-sn)x=R_.w/2-wm-hx;if(z-hz<-R_.d/2+wm+sn)z=-R_.d/2+wm+hz;if(z+hz>R_.d/2-wm-sn)z=R_.d/2-wm-hz}
-  const snap=JSON.stringify(p);TSEL.k=k;TSEL.r=r;let e='';try{e=travStairAt(h,p,lv,x,z)}finally{TSEL.k=null;TSEL.r=null}if(e){toast(e);return false}DECO.und.push(snap);travRebuild(h);decoTop();return true}
+  const snap=JSON.stringify(p),p0=SV.pts;TSEL.k=k;TSEL.r=r;TSEL.i=i==null?null:i;let e='';try{e=travStairAt(h,p,lv,x,z)}finally{TSEL.k=null;TSEL.r=null;TSEL.i=null}if(e){toast(e);return false}DECO.und.push(snap);
+  DECO.sel={k:'st',i:i===-2?p.sx.length-1:(i==null?null:i)};travRebuild(h);decoTop();if(SV.pts<p0)setTimeout(()=>toast('🪜 Escalier acheté : '+(p0-SV.pts)+' points'),900);return true}
 function decoStairFp(st,x,z){return {x,z,w:st.w,d:st.zb-st.zt}}
 /* ---------- peinture ---------- */
 function decoRect(R_,lv,lx,lz){let x0=-R_.w/2,x1=R_.w/2,z0=-R_.d/2,z1=R_.d/2;(R_.P.parts||[]).forEach(([l,axis,c,a0,a1])=>{if(l!==lv)return;if(axis==='x'){if(lx>=a0&&lx<=a1){if(c<=lz&&c>z0)z0=c;if(c>lz&&c<z1)z1=c}}else{if(lz>=a0&&lz<=a1){if(c<=lx&&c>x0)x0=c;if(c>lx&&c<x1)x1=c}}});
@@ -129,7 +132,8 @@ function roomRects(R_,lv,lx,lz){const P=(R_.P.parts||[]).filter(q=>q[0]===lv),W2
 function roomFzSet(q,lv,rects,c,t){const arr=q.fz||(q.fz=[]),inR=(x,z)=>rects.some(r=>x>=r[0]-.1&&x<=r[1]+.1&&z>=r[2]-.1&&z<=r[3]+.1);
   q.fz=arr.filter(z=>!(z[0]===lv&&inR((z[1]+z[2])/2,(z[3]+z[4])/2)));rects.forEach(r=>q.fz.push([lv,...r,c,t]))}
 function decoSnap(){const q=travStart(inRoom.h);DECO.und.push(JSON.stringify(q));if(DECO.und.length>30)DECO.und.shift();decoTop()}
-function decoUndo(){if(!DECO.und.length)return;const h=inRoom.h,q=travStart(h),o=JSON.parse(DECO.und.pop());Object.keys(q).forEach(k=>delete q[k]);Object.assign(q,o);travRebuild(h);DECO.sel=null;decoSelBox();decoTop();decoBot();toast('Annulé')}
+/* BD14 (v215) : annuler rend ou reprend aussi le prix des escaliers */function decoStSum(q){return (q.sts||[]).concat(q.sx||[]).reduce((a,s)=>a+((s&&s.$)||0),0)+((q.toit&&q.toit[2])||0)}
+function decoUndo(){if(!DECO.und.length)return;const h=inRoom.h,q=travStart(h),o=JSON.parse(DECO.und.pop()),dp=decoStSum(q)-decoStSum(o);Object.keys(q).forEach(k=>delete q[k]);Object.assign(q,o);if(dp)addPts(dp);travRebuild(h);DECO.sel=null;decoSelBox();decoTop();decoBot();toast('Annulé')}
 function decoPaint(kind,key,rect){const h=inRoom.h,q=travStart(h),lv=DECO.lv,arr=k=>q[k]||(q[k]=[]);decoSnap();
   const W=DECO.pw,F=DECO.pf;
   if(kind==='w1')(q.wz||(q.wz={}))[key]=[W.c,W.t];
@@ -143,24 +147,24 @@ function decoPaintAt(e){const R_=decoRoom(),ray=decoRay(e),fp=decoFloorPt(e);con
   if(!fp)return;if(R_.round||Math.abs(fp.x)>R_.w/2||Math.abs(fp.z)>R_.d/2){decoPaint('fa');DECO.pm='f';return}decoPaint('f1',null,roomRects(R_,DECO.lv,fp.x,fp.z));DECO.pm='f'}
 /* ---------- doigts et souris sur l'image ---------- */
 function decoDown(e){const P=DECO.pts;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(P.size===2){const [a,b]=[...P.values()];DECO.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,cd:cd,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:DECO.cx,cz:DECO.cz};decoDrop(true);DECO.pan=null;DECO.rot=null;DECO.wd=null;decoGhost(null);return}if(P.size>2)return;
+  if(P.size===2){const [a,b]=[...P.values()];DECO.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,cd:cd,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:DECO.cx,cz:DECO.cz,P:decoGroundRel((a.x+b.x)/2,(a.y+b.y)/2)};decoDrop(true);DECO.pan=null;DECO.rot=null;DECO.wd=null;decoGhost(null);return}if(P.size>2)return;
   const look=()=>{if(e.button===2||e.shiftKey)DECO.pan={x:e.clientX,y:e.clientY,cx:DECO.cx,cz:DECO.cz,moved:false};else DECO.rot={x:e.clientX,y:e.clientY,yaw:DECO.yaw,tilt:DECO.tilt,moved:false,e}};
   if(e.button===2||e.shiftKey){look();return}
   if(DECO.tool==='paint'){look();return}
   const fp=decoFloorPt(e);
-  if(DECO.tool==='wall'){if(DECO.draw&&fp){DECO.wd={a:fp,b:fp,sx:e.clientX,sy:e.clientY};return}look();return}
+  if(DECO.tool==='wall'){if(DECO.draw&&fp){const m=decoMag(fp);DECO.wd={a:m,b:m,sx:e.clientX,sy:e.clientY};return}look();return}
   const it=decoItemAt(e);
   if(it){DECO.sel={k:'it',it};decoSelBox();decoBot();const B=decoItBox(it);DECO.drag={k:'it',it,B,dx:fp?it.x-fp.x:0,dz:fp?it.z-fp.z:0,x0:it.x,z0:it.z,moved:false,sx:e.clientX,sy:e.clientY};return}
-  const st=fp&&decoStairAt(fp.x,fp.z);
-  if(st){DECO.sel={k:'st'};decoSelBox();decoBot();const cx=st.x,cz=(st.zb+st.zt)/2;DECO.drag={k:'st',st,dx:cx-fp.x,dz:cz-fp.z,x:cx,z:cz,moved:false,sx:e.clientX,sy:e.clientY};return}
+  const sa=fp&&decoStairAt(fp.x,fp.z),st=sa&&sa.st;
+  if(st){DECO.sel={k:'st',i:sa.i};decoSelBox();decoBot();const cx=st.x,cz=(st.zb+st.zt)/2;DECO.drag={k:'st',st,i:sa.i,dx:cx-fp.x,dz:cz-fp.z,x:cx,z:cz,moved:false,sx:e.clientX,sy:e.clientY};return}
   look();DECO.rot&&(DECO.rot.desel=true)}
 /* déplacer la vue de (dx,dy) pixels, en tenant compte du sens où l'on regarde */
 function decoPanBy(c0x,c0z,dx,dy){const R_=decoRoom(),dist=clamp(DECO.d0*cd/DECO.cd0,3,60),wpp=2*dist*Math.tan(24*PI/180)/(R.domElement.clientHeight||600),lim=Math.max(R_.w,R_.d)/2+1,
     rx=Math.cos(DECO.yaw),rz=-Math.sin(DECO.yaw),fx=-Math.sin(DECO.yaw),fz=-Math.cos(DECO.yaw),k=1/Math.max(.35,Math.sin(DECO.tilt));
   DECO.cx=clamp(c0x-dx*wpp*rx+dy*wpp*k*fx,-lim,lim);DECO.cz=clamp(c0z-dx*wpp*rz+dy*wpp*k*fz,-lim,lim)}
 function decoMove(e){const P=DECO.pts;if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(DECO.pinch&&P.size>=2){const [a,b]=[...P.values()],q=DECO.pinch;cd=clamp(q.cd*q.d/(Math.hypot(a.x-b.x,a.y-b.y)||1),ZMIN,ZMAX);decoPanBy(q.cx,q.cz,(a.x+b.x)/2-q.mx,(a.y+b.y)/2-q.my);return}
-  const W=DECO.wd;if(W){const fp=decoFloorPt(e);if(fp){W.b=fp;const L=decoWallLine(W.a,W.b);decoGhost(L?{x:L.ax==='x'?(L.a0+L.a1)/2:L.c,z:L.ax==='x'?L.c:(L.a0+L.a1)/2,w:L.ax==='x'?L.a1-L.a0:.18,d:L.ax==='x'?.18:L.a1-L.a0}:null)}return}
+  if(DECO.pinch&&P.size>=2){const [a,b]=[...P.values()],q=DECO.pinch;cd=clamp(q.cd*q.d/(Math.hypot(a.x-b.x,a.y-b.y)||1),ZMIN,ZMAX);const f=cd/q.cd,P_=q.P;/* BD10 : on zoome vers l'endroit entre les deux doigts */decoPanBy(P_?P_.x+(q.cx-P_.x)*f:q.cx,P_?P_.z+(q.cz-P_.z)*f:q.cz,(a.x+b.x)/2-q.mx,(a.y+b.y)/2-q.my);return}
+  const W=DECO.wd;if(W){const fp=decoFloorPt(e);if(fp){W.b=decoMag(fp);const L=decoWallLine(W.a,W.b);decoGhost(L?{x:L.ax==='x'?(L.a0+L.a1)/2:L.c,z:L.ax==='x'?L.c:(L.a0+L.a1)/2,w:L.ax==='x'?L.a1-L.a0:.18,d:L.ax==='x'?.18:L.a1-L.a0}:null)}return}
   const D=DECO.drag;if(D){if(!D.moved&&Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<6)return;D.moved=true;const fp=decoFloorPt(e);if(!fp)return;
     if(D.k==='it'){const [x,z]=decoClampIt(D.it,fp.x+D.dx,fp.z+D.dz,D.B);decoItSet(D.it,x,z)}
     else{D.x=fp.x+D.dx;D.z=fp.z+D.dz;decoGhost(decoStairFp(D.st,D.x,D.z))}return}
@@ -168,7 +172,7 @@ function decoMove(e){const P=DECO.pts;if(!P.has(e.pointerId))return;P.set(e.poin
   const pn=DECO.pan;if(pn){const dx=e.clientX-pn.x,dy=e.clientY-pn.y;if(!pn.moved&&Math.hypot(dx,dy)<6)return;pn.moved=true;decoPanBy(pn.cx,pn.cz,dx,dy)}}
 function decoDrop(cancel){const D=DECO.drag;DECO.drag=null;if(!D)return;
   if(D.k==='it'){if(cancel&&D.moved){decoItSet(D.it,D.x0,D.z0);return}if(!D.moved)return;decoCol(D.it);persistRoom(decoRoom());try{BRU.play('click',.6)}catch(e){}return}
-  decoGhost(null);if(cancel||!D.moved)return;const cur=D.st;if(decoStairPut(cur.k||'droit',cur.r|0,D.x,D.z)){DECO.sel={k:'st'};decoSelBox();decoBot()}else decoSelBox()}
+  decoGhost(null);if(cancel||!D.moved)return;const cur=D.st;if(decoStairPut(cur.k||'droit',cur.r|0,D.x,D.z,D.i)){decoSelBox();decoBot()}else decoSelBox()}
 function decoUp(e){const P=DECO.pts;if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(DECO.pinch){if(P.size<2)DECO.pinch=null;DECO.pan=null;DECO.rot=null;return}
   const W=DECO.wd;DECO.wd=null;if(W){decoGhost(null);if(Math.hypot(e.clientX-W.sx,e.clientY-W.sy)>12)decoWallBuild(W.a,W.b);return}
   const ro=DECO.rot;DECO.rot=null;const pn=DECO.pan;DECO.pan=null;const tap=(ro&&!ro.moved)||(pn&&!pn.moved);
@@ -213,7 +217,7 @@ DBOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DEC
   if(d.draw){DECO.draw=!DECO.draw;DECO.wm=null;decoBot();return}
   /* v206 (AZ4) : modes « Faire une porte » / « Supprimer un mur » : on choisit puis on touche le mur */if(d.wm){DECO.wm=DECO.wm===d.wm?null:d.wm;DECO.draw=false;DECO.sel=null;decoSelBox();decoBot();return}
   if(d.reset){if(!confirm('Remettre la maison comme au début (murs, portes, escaliers, peinture) ? Tes meubles restent.'))return;decoSnap();const q=travStart(h);Object.keys(q).forEach(k=>delete q[k]);travReset(h);DECO.sel=null;decoSelBox();decoTop();decoBot();toast('La maison est comme au début (↩ Annuler pour revenir)');return}
-  if(d.toit){const p=travStart(h),R0=h.room;decoSnap();if(p.toit){delete p.toit;travRebuild(h);toast('Escalier de la terrasse enlevé')}else{const [x,z]=decoAddAt();p.toit=[travR(clamp(x,-R0.w/2+.8,R0.w/2-.8)),travR(clamp(z,-R0.d/2+.8,R0.d/2-.8))];travRebuild(h);toast('☀️ Escalier vers la terrasse installé au milieu de la vue')}decoBot();return}
+  if(d.toit){const p=travStart(h),R0=h.room;decoSnap();if(p.toit){toitBack(p);delete p.toit;travRebuild(h);toast('Escalier de la terrasse enlevé')}else{const c=toitPay();if(c==null){DECO.und.pop();decoTop();return}const [x,z]=decoAddAt();p.toit=[travR(clamp(x,-R0.w/2+.8,R0.w/2-.8)),travR(clamp(z,-R0.d/2+.8,R0.d/2-.8)),c];travRebuild(h);toast('☀️ Escalier vers la terrasse installé au milieu de la vue')}decoBot();return}
   if((d.wdel||d.wdo||d.wdd)&&DECO.sel&&DECO.sel.k==='w'){const p=travStart(h),q=p.parts[DECO.sel.pi];if(!q)return;
     if(d.wdel){decoSnap();p.parts.splice(DECO.sel.pi,1);toast('Mur enlevé')}
     else if(d.wdd){decoSnap();q[5].splice(DECO.sel.door,1);toast('Porte enlevée')}
@@ -227,11 +231,11 @@ DBOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DEC
   if(d.rot){decoRot(+d.rot);return}
   if(d.col&&it){m2ColorPick(it,()=>persistRoom(decoRoom()));return}
   if(d.rem&&it){removeItem(R_,it);DECO.sel=null;decoSelBox();decoBot();toast(FURN[it.id][0]+' rangé dans ton sac (Objets)');return}
-  const p=travStart(h),cur=p.sts[lv];
-  if(d.srot&&cur){decoStairPut(cur.k||'droit',((cur.r|0)+1)&3,cur.x,(cur.zb+cur.zt)/2);DECO.sel={k:'st'};decoSelBox();decoBot();return}
-  if(d.sk&&cur){decoStairPut(d.sk,cur.r|0,cur.x,(cur.zb+cur.zt)/2);DECO.sel={k:'st'};decoSelBox();decoBot();return}
-  if(d.sdel&&cur){decoSnap();p.sts[lv]=null;travRebuild(h);DECO.sel=null;decoSelBox();decoBot();toast('Escalier enlevé');return}
-  if(d.sadd){const [x,z]=decoAddAt();if(decoStairPut('droit',0,x,z)){DECO.sel={k:'st'};decoSelBox();decoBot();toast('Escalier ajouté : glisse-le où tu veux')}return}});
+  const p=travStart(h),cur=decoStCur(),si=DECO.sel&&DECO.sel.k==='st'?DECO.sel.i:null;
+  if(d.srot&&cur){decoStairPut(cur.k||'droit',((cur.r|0)+1)&3,cur.x,(cur.zb+cur.zt)/2,si);decoSelBox();decoBot();return}
+  if(d.sk&&cur){decoStairPut(d.sk,cur.r|0,cur.x,(cur.zb+cur.zt)/2,si);decoSelBox();decoBot();return}
+  if(d.sdel&&cur){decoSnap();if(cur.$)addPts(cur.$);if(si==null)p.sts[lv]=null;else p.sx.splice(si,1);travRebuild(h);DECO.sel=null;decoSelBox();decoBot();toast('Escalier enlevé'+(cur.$?' : '+cur.$+' points rendus':''));return}
+  if(d.sadd){const [x,z]=decoAddAt();if(decoStairPut('droit',0,x,z,p.sts[lv]?-2:null)){decoSelBox();decoBot();toast('Escalier ajouté : glisse-le où tu veux')}return}});
 /* « Placer » depuis le menu Objets pendant la décoration : l'objet arrive au milieu de la vue, sélectionné */
 {const _sp=startPlace;startPlace=function(id){if(!DECO.on)return _sp.apply(this,arguments);if(typeof closeSheet2==='function')closeSheet2();const R_=decoRoom();if(!R_)return;
   if(!CHEAT())SV.inv[id]=(SV.inv[id]||0)-1;const [x,z]=decoAddAt(),it=placeItem(R_,id,x,z,0,DECO.lv,false);const [cx,cz]=decoClampIt(it,x,z);decoItSet(it,cx,cz);decoCol(it);persistRoom(R_);
@@ -251,24 +255,45 @@ function decoMoreBtns(){const h=inRoom&&inRoom.h,R_=decoRoom();if(!h||!R_)return
   if(!$('hbDeco')){const d=document.createElement('button');d.id='hbDeco';d.textContent='🖌️ Décorer et travaux';d.style.background='#9a5cff';d.onclick=e=>{e.stopPropagation();decoStart('move')};
     const sp=b.querySelector('span');if(sp&&sp.nextSibling)b.insertBefore(d,sp.nextSibling);else b.prepend(d)}}}
 /* sur stage en capture : passe avant les écouteurs de TRM (maison2.js) */stage.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#travMenu button[data-t="co"],#travMenu button[data-t="st"]');if(!b||!inRoom||!decoMine())return;e.stopPropagation();e.stopImmediatePropagation();TRM.hidden=true;
-  if(b.dataset.t==='co'){decoStart('paint');return}decoStart('move');const p=travStart(inRoom.h);if(p.sts[DECO.lv]){DECO.sel={k:'st'};decoSelBox();decoBot()}},true);
+  if(b.dataset.t==='co'){decoStart('paint');return}decoStart('move');const p=travStart(inRoom.h);if(p.sts[DECO.lv]){DECO.sel={k:'st',i:null};decoSelBox();decoBot()}},true);
 /* ===== BC7 (v212) : onglet « 🪜 Escaliers » dans le panneau Objets (toutes les sortes d'escaliers + celui de la terrasse du toit), gratuits ;
    « Placer » : l'escalier arrive au milieu de la vue de décoration, on le glisse et on le tourne comme un meuble (un seul par étage). ===== */
 function decoSkList(){const L=M2SK.map(([k,i,n])=>({k,i,n})),h=inRoom&&inRoom.h;if(h&&typeof m2Flat==='function'&&m2Flat(h))L.push({k:'toit',i:'☀️',n:'Escalier vers la terrasse du toit'});return L}
 {const _rt=renderTabs2;renderTabs2=function(){_rt();const t=$('tabs2');if(!t)return;const b=document.createElement('button');b.setAttribute('role','tab');b.dataset.t='Escaliers';
   b.setAttribute('aria-selected',String(tab2==='Escaliers'));b.textContent='🪜 Escaliers';const k=t.querySelector('button[data-t="Maisons"]');if(k&&k.nextSibling)t.insertBefore(b,k.nextSibling);else t.appendChild(b)}}
-{const _rb=renderBody2;renderBody2=function(){if(tab2!=='Escaliers')return _rb.apply(this,arguments);const L=decoSkList(),own=!!(inRoom&&decoMine());
-  let h='<p class="note">Les escaliers sont gratuits. Choisis-en un puis « Placer » : il arrive au milieu de la vue, glisse-le où tu veux, ↻ pour le tourner. Un seul escalier par étage : le nouveau remplace l’ancien.</p><div class="grid">'
-    +L.map(s=>`<button class="card" data-sk2="${s.k}" aria-pressed="${!!(sel2&&sel2.k==='S'&&sel2.s===s.k)}"><span class="ph" style="display:flex;align-items:center;justify-content:center;font-size:34px">${s.i}</span><span class="nm">${esc(s.n)}</span><span class="tag on">Gratuit</span></button>`).join('')+'</div>';
+{const _rb=renderBody2;renderBody2=function(){if(tab2!=='Escaliers')return _rb.apply(this,arguments);try{const L=decoSkList(),own=!!(inRoom&&decoMine());
+  let h='<p class="note">L’escalier droit est gratuit, les autres coûtent des points (rendus si tu l’enlèves). Choisis-en un puis « Placer » : il arrive au milieu de la vue, glisse-le où tu veux, ↻ pour le tourner. Tu peux en mettre plusieurs par étage.</p><div class="grid">'
+    +L.map(s=>`<button class="card" data-sk2="${s.k}" aria-pressed="${!!(sel2&&sel2.k==='S'&&sel2.s===s.k)}"><span class="ph" data-stk="${s.k}" style="display:flex;align-items:center;justify-content:center;font-size:34px">${THUMB['S:'+s.k]?`<img alt="" class="ok" src="${THUMB['S:'+s.k]}">`:s.i}</span><span class="nm">${esc(s.n)}</span><span class="tag${stPrix(s.k)?'':' on'}">${stPrix(s.k)?stPrix(s.k)+' pts':'Gratuit'}</span></button>`).join('')+'</div>';
   if(!own)h+='<p class="note">Entre dans une de tes maisons pour placer un escalier.</p>';$('tabBody2').innerHTML=h;
-  const b=$('buyBar2'),s=sel2&&sel2.k==='S'?L.find(q=>q.k===sel2.s):null;if(!s){b.hidden=true;return}b.hidden=false;b.innerHTML=`<span class="bt"><b>${esc(s.n)}</b><span>Gratuit</span></span><button data-splace="1"${own?'':' disabled'}>Placer</button>`}}
+  const b=$('buyBar2'),s=sel2&&sel2.k==='S'?L.find(q=>q.k===sel2.s):null;if(!s){b.hidden=true;return}b.hidden=false;b.innerHTML=`<span class="bt"><b>${esc(s.n)}</b><span>${stPrix(s.k)?stPrix(s.k)+' points':'Gratuit'}</span></span><button data-splace="1"${own?'':' disabled'}>${stPrix(s.k)?'Acheter et placer':'Placer'}</button>`}finally{setTimeout(stThumbs,60)}}}
 function decoStairAdd(k){if(!inRoom||!decoMine()){toast('Entre dans une de tes maisons pour placer un escalier');return}closeSheet2();if(!DECO.on)decoStart('move');if(!DECO.on)return;
   const h=inRoom.h,R_=decoRoom(),p=travStart(h);DECO.tool='move';
-  if(k==='toit'){const top=(R_.fl||1)-1;DECO.lv=top;decoSnap();const [x,z]=decoAddAt();p.toit=[travR(clamp(x,-R_.w/2+.8,R_.w/2-.8)),travR(clamp(z,-R_.d/2+.8,R_.d/2-.8))];travRebuild(h);
+  if(k==='toit'){const top=(R_.fl||1)-1;DECO.lv=top;const back=p.toit&&p.toit[2]||0;const c=p.toit?back:toitPay();if(c==null)return;decoSnap();const [x,z]=decoAddAt();p.toit=[travR(clamp(x,-R_.w/2+.8,R_.w/2-.8)),travR(clamp(z,-R_.d/2+.8,R_.d/2-.8)),c];travRebuild(h);
     DECO.sel=null;decoSelBox();decoTop();decoBot();toast('☀️ Escalier vers la terrasse installé au dernier étage, au milieu de la vue');return}
   if(DECO.lv>=(R_.fl||1)-1&&(R_.fl||1)>1)DECO.lv=(R_.fl||1)-2;
   if((R_.fl||1)<2){toast('Ta maison n’a qu’un étage : construis un étage en plus pour mettre un escalier');decoTop();decoBot();return}
-  const cur=p.sts[DECO.lv],[x,z]=decoAddAt();if(decoStairPut(k,cur?cur.r|0:0,x,z)){DECO.sel={k:'st'};decoSelBox();decoTop();decoBot();toast('🪜 Escalier posé : glisse-le où tu veux, ↻ pour le tourner')}}
+  const cur=p.sts[DECO.lv],[x,z]=decoAddAt();if(decoStairPut(k,cur?cur.r|0:0,x,z,cur?-2:null)){decoSelBox();decoTop();decoBot();toast('🪜 Escalier posé : glisse-le où tu veux, ↻ pour le tourner')}}
 $('sheet2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.sk2){e.stopImmediatePropagation();sel2={k:'S',s:d.sk2};renderBody2();return}
   if(d.splace&&sel2&&sel2.k==='S'){e.stopImmediatePropagation();decoStairAdd(sel2.s)}},true);
+/* BD10 (v215) : zoom vers l'endroit montré (molette : sous la souris ; pincer : entre les doigts) au lieu du centre de la vue.
+   P = point du sol visé ; nouveau centre = P + (centre − P) × (nouvelle distance / ancienne) : P reste sous le pointeur. */
+function decoGroundRel(sx,sy){try{const R_=decoRoom();if(!R_)return null;const r=R.domElement.getBoundingClientRect();DNDC.set((sx-r.left)/r.width*2-1,-(sy-r.top)/r.height*2+1);C.updateMatrixWorld();DRAY.setFromCamera(DNDC,C);
+  const o=DRAY.ray.origin,d=DRAY.ray.direction,y0=DECO.lv*R_.H;if(Math.abs(d.y)<1e-4)return null;const t=(y0-o.y)/d.y;if(t<0)return null;return {x:o.x+d.x*t-R_.base.x,z:o.z+d.z*t-R_.base.z}}catch(e){return null}}
+addEventListener('wheel',e=>{if(!DECO.on||e.target!==R.domElement)return;e.stopPropagation();e.preventDefault();const P_=decoGroundRel(e.clientX,e.clientY),c0=cd;cd=clamp(cd*Math.exp(e.deltaY*.0022),ZMIN,ZMAX);
+  if(!P_)return;const f=cd/c0,R_=decoRoom(),lim=Math.max(R_.w,R_.d)/2+1;DECO.cx=clamp(P_.x+(DECO.cx-P_.x)*f,-lim,lim);DECO.cz=clamp(P_.z+(DECO.cz-P_.z)*f,-lim,lim)},{capture:true,passive:false});
+/* BD11 (v215) : aimant : un bout de mur tracé se colle au bout d'un mur proche (60 cm), sinon contre un mur (35 cm) : angles et T bien fermés */
+function decoMag(pt){try{const p=travStart(inRoom.h),lv=DECO.lv;let best=null,bd=.6;
+  p.parts.forEach(q=>{if(q[0]!==lv)return;[q[3],q[4]].forEach(a=>{const x=q[1]==='x'?a:q[2],z=q[1]==='x'?q[2]:a,d=Math.hypot(pt.x-x,pt.z-z);if(d<bd){bd=d;best={x,z}}})});
+  if(!best){bd=.35;p.parts.forEach(q=>{if(q[0]!==lv)return;const a=clamp(q[1]==='x'?pt.x:pt.z,q[3],q[4]),x=q[1]==='x'?a:q[2],z=q[1]==='x'?q[2]:a,d=Math.hypot(pt.x-x,pt.z-z);if(d<bd){bd=d;best={x,z}}})}
+  return best?Object.assign({},pt,best):pt}catch(e){return pt}}
+/* BD1 (v215) : photos des vrais escaliers (construits au studio photo avec stBuild, une par une pour ne pas bloquer l'écran) */
+function stThumb(k){const key='S:'+k;if(THUMB[key]!=null)return THUMB[key];const D=STK[k];if(!D){THUMB[key]='';return ''}const H=2.6,A=D[2]||4,B=D[1];
+  const g=G(S,[STUDIO.x,0,STUDIO.z]),Ld=G(g),Lu=G(g),R_={H,base:STUDIO,area:'stthumb',w:40,d:40},st={x:0,zb:A/2,zt:-A/2,w:B};if(k!=='droit')st.k=k;
+  pl.visible=false;let url='';const n0=VILLAGE.anim.length,c0=COL.length;
+  try{stBuild(R_,st,0,Ld,Lu,PLAIN(0xd9cbb2));{const m=new THREE.Mesh(new THREE.BoxGeometry(B+.3,.05,.9),PLAIN(0xd9cbb2));m.position.set(0,H-.025,-A/2-.45);if(D[2]==0)Lu.add(m);else freeObj(m)}
+    g.rotation.y=-.75;g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());THC.fov=30;const dist=Math.max(sz.x,sz.y,sz.z)*1.75+.6;
+    THC.position.set(c.x,c.y+dist*.4,c.z+dist);THC.lookAt(c);url=shot(200,200)}catch(e){console.warn('stThumb',e)}
+  VILLAGE.anim.length=n0;COL.length=c0;freeObj(g);pl.visible=true;THUMB[key]=url||'';return url}
+function stThumbs(){if(tab2!=='Escaliers')return;const sp=[...document.querySelectorAll('#tabBody2 [data-stk]')].find(q=>!q.querySelector('img')&&THUMB['S:'+q.dataset.stk]==null&&STK[q.dataset.stk]);if(!sp)return;
+  const u=stThumb(sp.dataset.stk);if(u)sp.innerHTML=`<img alt="" class="ok" src="${u}">`;setTimeout(stThumbs,40)}

@@ -96,3 +96,15 @@ VILLAGE.anim.push(()=>{if(!RIDE.on||!RIDE.h)return;const p=RIDE.h.root.position,
   for(const o of COL){if(o.area!=='out'||o.hgt!=null)continue;const R_=o.t==='c'?o.r:o.hx+o.hz;if(Math.abs(p.x-o.x)>R_+14||Math.abs(p.z-o.z)>R_+14)continue;colHeight(o);if(performance.now()-t0>4)break}});
 /* premier conseil quand on monte à cheval en ville */
 {let told=false;VILLAGE.anim.push(()=>{if(told||!RIDE.on||!RIDE.h||!ownHorse(RIDE.h))return;told=true;setTimeout(()=>toast('Astuce : galope puis touche « Saut » pour sauter les bancs, clôtures et barrières !'),2500)})}
+/* ===== BD16/BD17 (v215) : eau de la mer plus claire sous l'eau (on voit sa Nova et les baleines au loin) et vue d'en haut (en vol) ;
+   bouteilles de plongée (accessoire du dos, à la FIN de ACC) : on reste sous l'eau autant qu'on veut, et plus profond dans la mer. ===== */
+ACC.push({n:'Bouteilles de plongée',s:'dos',p:180,b:g=>{[-1,1].forEach(s=>{const c=A(CYL(.042,.042,.26,16),0xf2c230,g,[s*.048,-.01,-.07],null,.003);A(SPH(.042,14,8),0xf2c230,c,[0,.13,0],null,.002);A(SPH(.042,14,8),0xf2c230,c,[0,-.13,0],null,.002);
+    A(CYL(.012,.012,.05,8),0x4a4a52,c,[0,.18,0],null,0);A(TOR(.043,.006,TAU,20),0x2a2a30,c,[0,.06,0],[PI/2,0,0],0);A(TOR(.043,.006,TAU,20),0x2a2a30,c,[0,-.07,0],[PI/2,0,0],0)});
+  A(new THREE.BoxGeometry(.16,.03,.02),0x2a2a30,g,[0,.07,-.04],null,.002);A(new THREE.BoxGeometry(.16,.03,.02),0x2a2a30,g,[0,-.08,-.04],null,.002);
+  A(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(.048,.18,-.07),new V3(.09,.26,-.02),new V3(.11,.2,.06)]),10,.008,6),0x2a2a30,g,null,null,0)}});
+const BOUT={i:ACC.length-1,dy:0,said:0};
+function boutOn(){return !!(EQ.dos&&EQ.dos.i===BOUT.i)}
+{const _sg=swimGround;swimGround=function(moving,dt){const b=boutOn(),now=performance.now()/1000;if(SWIM.under&&b){SWIM.under=now+8;if(!BOUT.said){BOUT.said=1;toast('🤿 Avec tes bouteilles, tu restes sous l’eau autant que tu veux ! « Remonter » pour revenir.')}}if(!SWIM.under)BOUT.said=0;
+  const y=_sg(moving,dt);BOUT.dy=lerp(BOUT.dy,SWIM.under&&b&&SEA.on?1.8:0,Math.min(1,dt*2));return y-BOUT.dy}}
+VILLAGE.anim.push(()=>{const w=typeof BEACH!=='undefined'&&BEACH.water;if(!w||!w.material.uniforms||!w.material.uniforms.uCl)return;const u=w.material.uniforms.uCl,h=C.position.y-SEA.y;
+  const want=SWIM.on&&SEA.on&&SWIM.under?1:h<0?1:Math.min(.8,Math.max(0,(h-4)/22)*.8);u.value+=(want-u.value)*.08});

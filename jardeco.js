@@ -61,8 +61,8 @@ function jdRegion(){const h=JD.h;if(JD.m==='terr'){const q=m2Roof(h);JD.c.copy(q
 function jdWhere(){if(inRoom||AREA!=='out')return null;if(typeof TERR!=='undefined'&&TERR.on&&TERR.h&&SV.own.H.includes(TERR.h.type))return {h:TERR.h,m:'terr'};const h=jardAt(pl.position.x,pl.position.z);return h&&pl.position.y<groundNow+.5?{h,m:'jard'}:null}
 /* petite fenêtre « Modifier l'extérieur » : ＋ Objet / 🧱 Travaux / ✋ Déplacer */
 function jdAsk(h,m){const lot=h.lot!=null&&m==='jard',bt=(k,t,c)=>`<button data-ja="${k}" style="flex:1;min-width:120px;padding:12px;border:0;border-radius:12px;font:700 15px system-ui;background:${c};color:#fff">${t}</button>`;
-  m2Open(m==='terr'?'☀️ Modifier la terrasse':'🌳 Modifier l’extérieur','<p style="margin:0 0 8px">Que veux-tu faire ?</p><div style="display:flex;gap:6px;flex-wrap:wrap">'+bt('add','＋ Objet','#9a5cff')+(lot?bt('trav','🧱 Travaux (véranda)','#d0883a'):'')+bt('move','✋ Déplacer mes objets','#2f9a5a')+'</div>',
-    d=>{if(!d.ja)return;m2Close();jdStart(h,m,d.ja==='trav'?'ver':'move');if(d.ja==='add'&&JD.on)openSheet2('Jardin')})}
+  m2Open(m==='terr'?'☀️ Modifier la terrasse':'🌳 Modifier l’extérieur','<p style="margin:0 0 8px">Que veux-tu faire ?</p><div style="display:flex;gap:6px;flex-wrap:wrap">'+bt('add','＋ Objet','#9a5cff')+(lot?bt('trav','🪟 Véranda','#d0883a'):'')+bt('move','✋ Déplacer mes objets','#2f9a5a')+'</div>',
+    d=>{if(!d.ja)return;m2Close();JD.pl=d.ja==='trav'?'ver':m;jdStart(h,m,d.ja==='trav'?'ver':'move');if(d.ja==='add'&&JD.on)openSheet2('Jardin')})}
 function jdStart(h,m,tool){if(!h||!SV.own.H.includes(h.type)){toast('Seulement chez toi');return}if(m==='terr'&&!jardTerrY(h.type)){toast('Pas de terrasse sur ce toit');return}
   if(typeof DECO!=='undefined'&&DECO.on)decoEnd();if(typeof cancelPlace==='function')cancelPlace();if(JARD.jpl)jardCancel();if(typeof m2Close==='function')m2Close();
   const same=JD.on&&JD.h===h&&JD.m===m;JD.h=h;JD.t=h.type;JD.m=m;jdSel(null);JD.wsel=null;JD.vm=null;JD.tool=tool==='ver'&&m==='jard'&&h.lot!=null?'ver':'move';
@@ -77,8 +77,8 @@ function jdSel(it){JD.sel=it;jdBoxOf(it?new THREE.Box3().setFromObject(it.g):nul
 function jdBoxOf(b){if(JD.box){freeObj(JD.box);JD.box=null}if(b){JD.box=new THREE.Box3Helper(b,0xffc23a);JD.box.renderOrder=9;S.add(JD.box)}}
 function jdBoxUpd(ok){if(!JD.box||!JD.sel)return;JD.box.box.setFromObject(JD.sel.g);JD.box.material.color.set(ok===false?0xe05a5a:0xffc23a)}
 function jdUI(){const h=JD.h,lot=h.lot!=null,terr=lot&&jardTerrY(h.type)!=null,tb=(k,l)=>`<button data-jt="${k}" aria-pressed="${JD.tool===k}">${l}</button>`;
-  JDT.innerHTML=`<button data-j="house" aria-label="Dans la maison">⬇ 🏠</button>`+(JD.m==='terr'?`<b>☀️ Terrasse</b><button data-j="jard">⬇ 🌳 Jardin</button>`:`<b>🌳 Jardin</b>`+(terr?`<button data-j="terr">⬆ ☀️ Terrasse</button>`:''))
-    +tb('move','✋ Objets')+(JD.m==='jard'&&lot?tb('ver','🧱 Véranda'):'')+`<button data-j="add">＋ Objet</button>`+(JD.und.length?'<button data-j="undo">↩ Annuler</button>':'')+`<button class="ok" data-j="end">✔ Terminé</button>`;JDT.hidden=false;
+  JD.pl=JD.m==='terr'?'terr':(JD.pl==='ver'||JD.tool==='ver')&&lot?'ver':'jard';/* BD6 (v215) : même barre de lieux partout : Maison, Jardin, Véranda, Terrasse */
+  JDT.innerHTML=decoPlaceBar(h,JD.pl)+(JD.pl==='ver'?tb('ver','🧱 Murs et portes')+tb('move','✋ Objets'):tb('move','✋ Objets'))+`<button data-j="add">＋ Objet</button>`+(JD.und.length?'<button data-j="undo">↩ Annuler</button>':'')+`<button class="ok" data-j="end">✔ Terminé</button>`;JDT.hidden=false;
   const s=JD.sel;let html='';
   if(JD.tool==='ver'){const V=vGet(JD.t),w=JD.wsel!=null&&V&&V.w[JD.wsel];
     if(w)html=`<p><b>Mur vitré</b> touché${JD.wdoor!=null?' · près d’une porte':''}</p><div class="dRow">${JD.wdoor!=null?'<button data-v="ddel">Enlever cette porte</button>':'<button data-v="dput">🚪 Mettre une porte vitrée ici</button>'}<button class="red" data-v="wdel">Enlever ce mur</button><button data-v="desel">✕</button></div>`;
@@ -86,7 +86,7 @@ function jdUI(){const h=JD.h,lot=h.lot!=null,terr=lot&&jardTerrY(h.type)!=null,t
       +`<div class="dRow"><button data-vm="draw" aria-pressed="${JD.vm==='draw'}">✏️ Tracer un mur vitré</button><button data-vm="door" aria-pressed="${JD.vm==='door'}">🚪 Porte vitrée</button><button data-vm="hdoor" aria-pressed="${JD.vm==='hdoor'}">🏠 Porte vers la maison</button><button data-vm="del" aria-pressed="${JD.vm==='del'}">❌ Enlever</button></div>`
       +(V&&(V.w.length||V.hd.length)?'<div class="dRow"><button class="red" data-v="all">♻️ Enlever toute la véranda</button></div>':'')}
   else if(s)html=`<p><b>${esc(FURN[s.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-j="rot">↻ Tourner</button><button data-j="rotb">↺</button>${jIsPool(s.id)?'':'<button data-j="col">🎨 Couleur</button>'}<button class="red" data-j="away">📦 Ranger dans le sac</button><button data-j="desel">✕</button></div>`;
-  else html=`<p>Touche un objet et glisse-le. Glisse ailleurs (un doigt) pour <b>tourner la vue</b> ; deux doigts (ou clic droit) pour la déplacer ; pince (ou ＋ －, molette) pour zoomer.</p><div class="dRow"><button data-j="add">＋ Ajouter un objet</button><button data-j="zi">＋</button><button data-j="zo">－</button>${JD.m==='jard'&&lot?'<button data-jt="ver">🧱 Véranda</button>':''}</div>`;
+  else html=`<p>Touche un objet et glisse-le. Glisse ailleurs (un doigt) pour <b>tourner la vue</b> ; deux doigts (ou clic droit) pour la déplacer ; pince (ou ＋ －, molette) pour zoomer.</p><div class="dRow"><button data-j="add">＋ Ajouter un objet</button><button data-j="zi">＋</button><button data-j="zo">－</button></div>`;
   JDB.innerHTML=html;JDB.hidden=false}
 const JRAY=new THREE.Raycaster(),JNDC=new THREE.Vector2();
 function jdRay(e){const r=R.domElement.getBoundingClientRect();JNDC.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);C.updateMatrixWorld();JRAY.setFromCamera(JNDC,C);return JRAY}
@@ -145,7 +145,7 @@ function vBuild(t){vClear(t);const L=vLotOf(t),V=vGet(t);if(!L||!V||!(V.w.length
   /* portes vers la maison (sur le mur de la maison) */if(hr)V.hd.forEach(([x,z])=>{const e=[Math.abs(x-hr[0]),Math.abs(x-hr[1]),Math.abs(z-hr[2]),Math.abs(z-hr[3])],k=e.indexOf(Math.min(...e));
     const pos=[[hr[0]-.05,z,-PI/2],[hr[1]+.05,z,PI/2],[x,hr[2]-.05,PI],[x,hr[3]+.05,0]][k],ig=G(g,[pos[0],0,pos[1]],[0,pos[2],0]);
     W(1.05,2.22,.08,PLAIN(0xffffff),ig,0,1.11,-.02,0,false);W(.95,2.15,.07,WOOD(0x8a5a3a),ig,0,1.1,.01,0,false);W(.06,.06,.08,PLAIN(0xd8b84a),ig,.32,1.05,.06,0,false);
-    const out=[[-.8,0],[.8,0],[0,-.8],[0,.8]][k];O.hdw.push({w:L.W2(pos[0]+out[0],pos[1]+out[1]),ry:(L.ry||0)+pos[2]})});
+    const out=[[-.8,0],[.8,0],[0,-.8],[0,.8]][k];O.hdw.push({w:L.W2(pos[0]+out[0],pos[1]+out[1]),ry:(L.ry||0)+pos[2],lx:k<2?(k?hr[1]:hr[0]):x,lz:k<2?z:(k===3?hr[3]:hr[2]),k,a:pos[2]})});
   L.P.updateMatrixWorld(true)}
 /* Nova (ou un point) dans la véranda tracée de la maison t ? */
 function vIn(t,p){const O=VD[t];if(!O||!O.G)return false;const q=O.L.P.worldToLocal(new V3(p.x,0,p.z)),Gd=O.G,i=Math.floor((q.x-Gd.x0)/Gd.st),j=Math.floor((q.z-Gd.z0)/Gd.st);return i>=0&&j>=0&&i<Gd.nx&&j<Gd.nz&&!!Gd.ins[j*Gd.nx+i]}
@@ -160,12 +160,12 @@ function verInH(h,p){if(!h)return false;if(vIn(h.type,p))return true;return type
     D.op+=(want-D.op)*.12;if(Math.abs(want-D.op)<.01)D.op=want;const s=D.op*1.1;D.dg.position.set(D.x0-(D.ax?s:0),0,D.z0-(D.ax?0:s));D.dc.area=D.op>.7?'_ouvert':'out';
     if(lk&&d<1.5&&AREA==='out'&&!inRoom&&now>warn){warn=now+4000;toast('🔒 La véranda de '+((o&&o.n)||'ce joueur')+' est fermée à clé')}})}})}
 /* entrer dans la maison par une porte de la véranda, et en ressortir */
-CTXP.push(()=>{if(AREA!=='out'||inRoom||RIDE.on||FRIDE.on)return [];for(const t in VD){const O=VD[t];for(const D of O.hdw){if(Math.hypot(pl.position.x-D.w.x,pl.position.z-D.w.z)<1.3){const h=jardHouse(t);if(h)return [{label:'🚪 Entrer dans la maison',prio:6,fn:()=>enterHouse(h)}]}}}return []});
-CTXP.push(()=>{if(!inRoom||inRoom.h.lot==null||FRIDE.on||(typeof curLv==='function'&&curLv()!==0))return [];const t=inRoom.h.type,O=VD[t];if(!O||!O.hdw.length)return [];
+CTXP.push(()=>{/* BD15 (v215) : on passe la porte en marchant (vdTick) */return [];if(AREA!=='out'||inRoom||RIDE.on||FRIDE.on)return [];for(const t in VD){const O=VD[t];for(const D of O.hdw){if(Math.hypot(pl.position.x-D.w.x,pl.position.z-D.w.z)<1.3){const h=jardHouse(t);if(h)return [{label:'🚪 Entrer dans la maison',prio:6,fn:()=>enterHouse(h)}]}}}return []});
+CTXP.push(()=>{/* BD15 (v215) : plus de bouton « Aller dans la véranda » */return [];if(!inRoom||inRoom.h.lot==null||FRIDE.on||(typeof curLv==='function'&&curLv()!==0))return [];const t=inRoom.h.type,O=VD[t];if(!O||!O.hdw.length)return [];
   return [{label:vIn(t,O.hdw[0].w)?'🪟 Aller dans la véranda':'🚪 Sortir par la porte de derrière',prio:2,fn:()=>{const D=O.hdw[0],sub=vIn(t,D.w)?'La véranda':null;exitHouse();pl.position.set(D.w.x,0,D.w.z);yaw=D.ry;cy=yaw+PI;camT.copy(pl.position);camT.y=1.15;if(sub)$('sub').textContent=sub}}]});
 
 /* ---------- outil 🧱 Véranda : tracer, portes, enlever ---------- */
-function jdVSnap(L,q){const Gd=vGrid(L);return [clamp(vSnap(q.x,Gd.x0,Gd.st),-Gd.ax,Gd.ax),clamp(vSnap(q.z,Gd.z0,Gd.st),-Gd.az,Gd.az)]}
+function jdVSnap(L,q){/* BD11 (v215) : aimant vers les bouts des murs vitrés et les coins de la maison */const m=jdMag(L,q);if(m)return m;const Gd=vGrid(L);return [clamp(vSnap(q.x,Gd.x0,Gd.st),-Gd.ax,Gd.ax),clamp(vSnap(q.z,Gd.z0,Gd.st),-Gd.az,Gd.az)]}
 function jdVLine(A,B){const ax=Math.abs(B[0]-A[0])>=Math.abs(B[1]-A[1]);return ax?[A[0],A[1],B[0],A[1]]:[A[0],A[1],A[0],B[1]]}
 function jdVOk(L,w){const hr=vHouse(L),alongX=Math.abs(w[1]-w[3])<.01,len=alongX?Math.abs(w[2]-w[0]):Math.abs(w[3]-w[1]);if(len<.99)return 'Mur trop court (1 m au moins)';
   if(hr){const m=.1;if(alongX){const z=w[1],a=Math.min(w[0],w[2]),b=Math.max(w[0],w[2]);if(z>hr[2]+m&&z<hr[3]-m&&b>hr[0]+.6&&a<hr[1]-.6)return 'Le mur ne peut pas traverser la maison'}
@@ -194,7 +194,7 @@ function jdPanBy(c0x,c0z,dx,dy){const r=R.domElement.getBoundingClientRect(),k=J
   JD.cx=clamp(c0x-ax*c-az*s,-JD.ext,JD.ext);JD.cz=clamp(c0z+ax*s-az*c,-JD.ext,JD.ext)}
 ['pointerdown','pointermove','pointerup','pointercancel','click','dblclick','contextmenu'].forEach(ty=>addEventListener(ty,e=>{if(!JD.on||e.target!==R.domElement)return;e.stopPropagation();e.preventDefault();const P=JD.pts;
   if(ty==='pointerdown'){try{R.domElement.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(P.size===2){if(JD.drag){const d=JD.drag;jdPlace(d.it,d.x0,d.z0);JD.drag=null}JD.rot=null;JD.pan=null;JD.line=null;jdGhost(null);const [a,b]=[...P.values()];JD.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:JD.zoom,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:JD.cx,cz:JD.cz};return}
+    if(P.size===2){if(JD.drag){const d=JD.drag;jdPlace(d.it,d.x0,d.z0);JD.drag=null}JD.rot=null;JD.pan=null;JD.line=null;jdGhost(null);const [a,b]=[...P.values()];JD.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:JD.zoom,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:JD.cx,cz:JD.cz,P:jdGroundRel((a.x+b.x)/2,(a.y+b.y)/2)};return}
     if(P.size>2)return;
     if(e.button===2||e.ctrlKey){JD.pan={x:e.clientX,y:e.clientY,cx:JD.cx,cz:JD.cz};return}
     if(JD.tool==='ver'){if(JD.vm==='draw'){const L=vLotOf(JD.t),p=jdPt(e);if(L&&p){const A=jdVSnap(L,L.P.worldToLocal(p.clone()));JD.line={A,B:A}}return}
@@ -203,7 +203,7 @@ function jdPanBy(c0x,c0z,dx,dy){const r=R.domElement.getBoundingClientRect(),k=J
     if(it&&p){if(JD.sel!==it){jdSel(it);jdUI()}JD.drag={it,ox:it.g.position.x-p.x,oz:it.g.position.z-p.z,x0:it.g.position.x,z0:it.g.position.z,mv:false}}
     else JD.rot={x:e.clientX,y:e.clientY,yaw:JD.yaw,tilt:JD.tilt,mv:false}}
   else if(ty==='pointermove'){if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(JD.pinch&&P.size>=2){const [a,b]=[...P.values()],k=JD.pinch,d=Math.hypot(a.x-b.x,a.y-b.y)||1;JD.zoom=clamp(k.z*k.d/d,.3,2.2);jdPanBy(k.cx,k.cz,(a.x+b.x)/2-k.mx,(a.y+b.y)/2-k.my);return}
+    if(JD.pinch&&P.size>=2){const [a,b]=[...P.values()],k=JD.pinch,d=Math.hypot(a.x-b.x,a.y-b.y)||1;JD.zoom=clamp(k.z*k.d/d,.3,2.2);const f=JD.zoom/k.z,P_=k.P;/* BD10 */jdPanBy(P_?P_.x+(k.cx-P_.x)*f:k.cx,P_?P_.z+(k.cz-P_.z)*f:k.cz,(a.x+b.x)/2-k.mx,(a.y+b.y)/2-k.my);return}
     if(JD.line){const L=vLotOf(JD.t),p=jdPt(e);if(L&&p){JD.line.B=jdVSnap(L,L.P.worldToLocal(p.clone()));const w=jdVLine(JD.line.A,JD.line.B);jdGhost(w,!jdVOk(L,w))}return}
     if(JD.drag){const p=jdPt(e);if(!p)return;const d=JD.drag;jdPlace(d.it,p.x+d.ox,p.z+d.oz);d.mv=true;jdBoxUpd(jdOk(d.it));return}
     if(JD.pan){jdPanBy(JD.pan.cx,JD.pan.cz,e.clientX-JD.pan.x,e.clientY-JD.pan.y);return}
@@ -214,7 +214,10 @@ function jdPanBy(c0x,c0z,dx,dy){const r=R.domElement.getBoundingClientRect(),k=J
     if(JD.drag){const d=JD.drag;JD.drag=null;if(d.mv){if(jdOk(d.it))jdCommit(d.it);else{jdPlace(d.it,d.x0,d.z0);jdBoxUpd(true);toast(JD.m==='terr'?'Reste sur la terrasse':'Reste dans ton jardin, sans toucher la maison')}}return}
     if(JD.pan){JD.pan=null;return}
     if(JD.rot){const r=JD.rot;JD.rot=null;if(!r.mv&&ty==='pointerup'){if(JD.tool==='ver')jdVTap(e);else if(JD.sel){jdSel(null);jdUI()}}}}},{capture:true,passive:false}));
-addEventListener('wheel',e=>{if(!JD.on||e.target!==R.domElement)return;e.stopPropagation();e.preventDefault();JD.zoom=clamp(JD.zoom*(e.deltaY>0?1.12:.89),.3,2.2)},{capture:true,passive:false});
+addEventListener('wheel',e=>{if(!JD.on||e.target!==R.domElement)return;e.stopPropagation();e.preventDefault();const P_=jdGroundRel(e.clientX,e.clientY),z0=JD.zoom;JD.zoom=clamp(JD.zoom*(e.deltaY>0?1.12:.89),.3,2.2);
+  /* BD10 (v215) : zoom vers la souris */if(P_){const f=JD.zoom/z0;JD.cx=clamp(P_.x+(JD.cx-P_.x)*f,-JD.ext,JD.ext);JD.cz=clamp(P_.z+(JD.cz-P_.z)*f,-JD.ext,JD.ext)}},{capture:true,passive:false});
+function jdGroundRel(sx,sy){try{const r=R.domElement.getBoundingClientRect();JNDC.set((sx-r.left)/r.width*2-1,-(sy-r.top)/r.height*2+1);C.updateMatrixWorld();JRAY.setFromCamera(JNDC,C);
+  const o=JRAY.ray.origin,d=JRAY.ray.direction;if(Math.abs(d.y)<1e-4)return null;const t=(JD.y0-o.y)/d.y;if(t<0)return null;return {x:o.x+d.x*t-JD.c.x,z:o.z+d.z*t-JD.c.z}}catch(e){return null}}
 addEventListener('keydown',e=>{if(!JD.on)return;if(e.key==='Escape'){e.stopPropagation();if(JD.sel||JD.wsel!=null){jdSel(null);JD.wsel=null;jdUI()}else jdEnd()}},true);
 /* le panneau Objets (＋ Objet) ouvert : nos barres se cachent le temps qu'il soit là */
 VILLAGE.anim.push(()=>{if(!JD.on)return;const s2=$('sheet2'),open=!!(s2&&!s2.hidden);const v=open?'hidden':'';if(JDT.style.visibility!==v){JDT.style.visibility=v;JDB.style.visibility=v}});
@@ -224,12 +227,13 @@ function jdAdd(id){if(!CHEAT()&&!(SV.inv[id]>0)){toast('Tu n’en as plus');retu
   const x=it.g.position.x,z=it.g.position.z;freeObj(g);if(!ok){toast('Pas assez de place ici : déplace la vue vers un endroit libre');return}
   if(!CHEAT())SV.inv[id]=Math.max(0,(SV.inv[id]||0)-1);L_.push(Object.assign({id,x:+x.toFixed(2),z:+z.toFixed(2),r:0},it.tr?{tr:1}:{}));save();jardBuild(JD.t);JD.tool='move';
   const n=jdItems().find(i=>i.id===id&&Math.abs(i.x-x)<.02&&Math.abs(i.z-z)<.02);jdSel(n||null);jdUI();PA.burst(x,ty+.6,z,20,1.2,{c:()=>hueC(Math.random()),s:.07,life:.7,h:1});toast(FURN[id][0]+' posé : glisse-le où tu veux')}
-function jdGo(m){const h=JD.h;if(m==='house'){jdEnd();enterHouse(h);if(inRoom&&inRoom.h===h&&typeof decoStart==='function'){decoStart('move');if(JD.m==='terr'){DECO.lv=(h.room.fl||1)-1;decoTop();decoBot()}}return}
+function jdGo(m){const h=JD.h,ver=m==='ver';if(ver)m='jard';if(m==='house'){jdEnd();enterHouse(h);if(inRoom&&inRoom.h===h&&typeof decoStart==='function'){decoStart('move');if(JD.m==='terr'){DECO.lv=(h.room.fl||1)-1;decoTop();decoBot()}}return}
   if(m==='terr'){/* aller sur la terrasse (comme l'échelle) */const q=m2Roof(h);if(!q)return;const v=q.g.localToWorld(new V3(-q.w/2+1.7,0,-q.d/2+.9));pl.position.set(v.x,q.y+.02,v.z);vy=0;TERR.on=true;TERR.h=h;TERR.q=q;FLY.roof=true;FLY.rh=q.y;FLY.rx=1e9;$('sub').textContent='Terrasse du toit'}
   else{if(typeof TERR!=='undefined')TERR.on=false;if(pl.position.y>.6)pl.position.set(h.door.x+Math.sin(h.doorRot)*1.5,0,h.door.z+Math.cos(h.doorRot)*1.5);vy=0}
-  jdStart(h,m)}
+  JD.pl=ver?'ver':m;jdStart(h,m,ver?'ver':'move')}
 JDT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!JD.on)return;e.stopPropagation();const j=b.dataset.j;
   if(b.dataset.jt){JD.tool=b.dataset.jt;JD.vm=null;JD.wsel=null;jdSel(null);jdUI();return}
+  if(b.dataset.jgo){const m=b.dataset.jgo;if(m!==JD.pl)jdGo(m);return}
   if(j==='end')jdEnd();else if(j==='undo')jdUndo();else if(j==='add')openSheet2('Jardin');else if(j==='house'||j==='terr'||j==='jard')jdGo(j)});
 JDB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!JD.on)return;e.stopPropagation();const d=b.dataset,j=d.j,it=JD.sel;
   if(d.jt){JD.tool=d.jt;JD.vm=null;JD.wsel=null;jdSel(null);jdUI();return}
@@ -256,10 +260,34 @@ CTXP.push(()=>{if(JD.on||AREA!=='out'||inRoom||RIDE.on||FRIDE.on||SWIM.on)return
 /* « Ranger l'objet » dehors (Actions) : seulement ceux à ma hauteur (terrasse ou jardin) */
 {const _jn=jardNear;jardNear=function(r){const it=_jn.apply(this,arguments);if(!it)return it;const onT=typeof TERR!=='undefined'&&TERR.on;return !!it.tr===onT?it:null}}
 if(typeof decoTop==='function'){const _dt=decoTop;decoTop=function(){_dt.apply(this,arguments);try{if(!DECO.on||!inRoom)return;const h=inRoom.h,R_=inRoom.room,fl=R_.fl||1;if(!SV.own.H.includes(h.type)||h.appt||h.shop)return;
-  const up=DTOP.querySelector('[data-lv="1"]'),dn=DTOP.querySelector('[data-lv="-1"]');
-  if(DECO.lv===fl-1&&jardTerrY(h.type)!=null){const b=document.createElement('button');b.dataset.jgo='terr';b.textContent='⬆ ☀️ Terrasse';if(up)up.replaceWith(b);else DTOP.insertBefore(b,DTOP.querySelector('[data-tool]'))}
-  if(DECO.lv===0){const b=document.createElement('button');b.dataset.jgo='jard';b.textContent='⬇ 🌳 Jardin';if(dn)dn.replaceWith(b);else DTOP.insertBefore(b,DTOP.firstChild)}}catch(e){console.warn('jardeco',e)}}}
-if(typeof DTOP!=='undefined')DTOP.addEventListener('click',e=>{const b=e.target.closest('button[data-jgo]');if(!b||!DECO.on||!inRoom)return;e.stopPropagation();e.stopImmediatePropagation();const h=inRoom.h,m=b.dataset.jgo;
-  decoEnd();JD.h=h;JD.m=m;exitHouse();jdGo(m)},true);
+  DTOP.insertAdjacentHTML('afterbegin',decoPlaceBar(h,'house'))}catch(e){console.warn('jardeco',e)}}}
+if(typeof DTOP!=='undefined')DTOP.addEventListener('click',e=>{const b=e.target.closest('button[data-jgo]');if(!b||!DECO.on||!inRoom)return;e.stopPropagation();e.stopImmediatePropagation();const h=inRoom.h,m=b.dataset.jgo;if(m==='house')return;
+  decoEnd();JD.h=h;JD.m=m==='terr'?'terr':'jard';exitHouse();jdGo(m)},true);
 /* vérandas tracées déjà enregistrées (le jardin a été construit avant que ce fichier n'ajoute la véranda) */
 setTimeout(()=>{Object.keys(SV.jard||{}).forEach(t=>{try{vBuild(t)}catch(e){console.warn('véranda',e)}})},0);
+function jdMag(L,q){try{const V=vGet(JD.t),hr=vHouse(L),P=[];if(V)V.w.forEach(w=>{P.push([w[0],w[1]],[w[2],w[3]])});if(hr)P.push([hr[0],hr[2]],[hr[0],hr[3]],[hr[1],hr[2]],[hr[1],hr[3]]);
+  let best=null,bd=.6;P.forEach(p=>{const d=Math.hypot(q.x-p[0],q.z-p[1]);if(d<bd){bd=d;best=[p[0],p[1]]}});return best}catch(e){return null}}
+/* ===== BD15 (v215) : la véranda se rejoint comme une pièce : la porte maison ↔ véranda se voit aussi de l'intérieur, et on la passe en marchant
+   (plus de bouton « Aller dans la véranda » ni « Entrer dans la maison »). vDoors(h) = portes du mur de la maison (véranda tracée + ancienne véranda VERS) :
+   {c: point du mur (monde), o: point de sortie dehors, ry: regard dehors, lx,lz: point du mur sur le terrain, k: côté 0 ouest 1 est 2 arrière 3 avant, a: angle local}. ===== */
+function vDoors(h){const out=[];if(!h||h.lot==null)return out;const O=VD[h.type],A=[-PI/2,PI/2,PI,0],N=[[-1,0],[1,0],[0,-1],[0,1]];
+  const add=(L,lx,lz,k)=>{const n=N[k];out.push({c:L.W2(lx,lz),o:L.W2(lx+n[0]*1.15,lz+n[1]*1.15),ry:(L.ry||0)+A[k],lx,lz,k,a:A[k],L})};
+  if(O)O.hdw.forEach(D=>{if(D.lx!=null)add(O.L,D.lx,D.lz,D.k)});
+  if(typeof VERS!=='undefined')VERS.forEach(V=>{if(V.lot!==h.lot)return;const hr=vHouse(V.L);if(!hr)return;const k=V.lx>(hr[0]+hr[1])/2?1:0;add(V.L,k?hr[1]:hr[0],V.lz,k)});return out}
+/* point de la porte dans la pièce du rez-de-chaussée (mêmes proportions que la maison vue de dehors) */
+function vdIn(R,d){const hr=vHouse(d.L);if(!hr)return null;const fx=(d.lx-(hr[0]+hr[1])/2)/(hr[1]-hr[0]),fz=(d.lz-(hr[2]+hr[3])/2)/(hr[3]-hr[2]);
+  const x=d.k<2?(d.k?R.w/2:-R.w/2):clamp(fx*R.w,-R.w/2+.7,R.w/2-.7),z=d.k<2?clamp(fz*R.d,-R.d/2+.7,R.d/2-.7):(d.k===3?R.d/2:-R.d/2),n=[[1,0],[-1,0],[0,1],[0,-1]][d.k];return {x,z,n,ry:d.a+PI}}
+{const _br=buildRoom;buildRoom=function(h){const had=h.room,R=_br.apply(this,arguments);try{if(!had&&R&&h.lot!=null&&!R.round){R._vd=[];vDoors(h).forEach(d=>{const q=vdIn(R,d);if(!q)return;R._vd.push(Object.assign({},d,{ix:q.x,iz:q.z,n:q.n,iry:q.ry}));
+    const ig=G(R.L[0],[q.x+q.n[0]*.06,0,q.z+q.n[1]*.06],[0,d.k<2?PI/2:0,0]);W(1.05,2.22,.06,PLAIN(0xffffff),ig,0,1.11,0,0,false);W(.95,2.15,.07,WOOD(0x8a5a3a),ig,0,1.1,0,0,false);
+    [-1,1].forEach(sd=>W(.06,.06,.1,PLAIN(0xd8b84a),ig,.32,1.05,sd*.05,0,false))})}}catch(e){console.warn('porte véranda',e)}return R}}
+const VDW={t:0};
+VILLAGE.anim.push(()=>{const now=performance.now();if(now<VDW.t||(typeof FRIDE!=='undefined'&&FRIDE.on)||(typeof RIDE!=='undefined'&&RIDE.on)||(typeof DECO!=='undefined'&&DECO.on)||JD.on)return;const p=pl.position;
+  if(inRoom){const R=inRoom.room,h=inRoom.h;if(!R||!R._vd||!R._vd.length||(typeof curLv==='function'&&curLv()!==0))return;const lx=p.x-R.base.x,lz=p.z-R.base.z;
+    for(const d of R._vd){if(Math.hypot(lx-d.ix,lz-d.iz)<.62){VDW.t=now+1200;exitHouse();if(inRoom)return;pl.position.set(d.o.x,0,d.o.z);yaw=d.ry;cy=yaw+PI;camT.copy(pl.position);camT.y=1.15;
+      if(pet)pet.root.position.set(d.o.x,0,d.o.z);if(verInH(h,pl.position))$('sub').textContent='La véranda';return}}return}
+  if(AREA!=='out')return;const hs=VILLAGE.houses.filter(h=>h.lot!=null&&Math.hypot(p.x-h.door.x,p.z-h.door.z)<40);
+  for(const h of hs){for(const d of vDoors(h)){if(Math.hypot(p.x-d.c.x,p.z-d.c.z)<.72){VDW.t=now+1200;enterHouse(h);if(!inRoom||inRoom.h!==h)return;const R=inRoom.room,v=(R._vd||[]).find(q=>q.k===d.k&&Math.abs(q.lx-d.lx)<.01&&Math.abs(q.lz-d.lz)<.01);
+      if(v){pl.position.set(R.base.x+v.ix+v.n[0]*.95,0,R.base.z+v.iz+v.n[1]*.95);yaw=v.iry;cy=yaw+PI;camT.copy(pl.position);camT.y=1.15;if(pet)pet.root.position.set(pl.position.x+v.n[0]*.6,0,pl.position.z+v.n[1]*.6)}return}}}})
+/* BD6 (v215) : barre des lieux commune à la décoration de la maison (DECO) et de l'extérieur (JD) */
+function decoPlaceBar(h,cur){const lot=h.lot!=null,terr=lot&&typeof jardTerrY==='function'&&jardTerrY(h.type)!=null,b=(k,l)=>`<button data-jgo="${k}" aria-pressed="${cur===k}" style="${cur===k?'background:#9a5cff;color:#fff':''}">${l}</button>`;
+  return b('house','🏠 Maison')+b('jard','🌳 Jardin')+(lot?b('ver','🪟 Véranda'):'')+(terr?b('terr','☀️ Terrasse'):'')+'<span style="width:100%;height:0"></span>'}
