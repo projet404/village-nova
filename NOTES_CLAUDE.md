@@ -174,3 +174,5 @@
 - **`python dev/diag.py` sans dossier** écrit les captures .jpg dans le dossier courant (le dépôt) : toujours lui donner un dossier du scratchpad.
 - **Test hors écran** : l’erreur « Cannot read properties of null (reading 'trim') at new ys (three.min.js) » vient de swiftshader (contexte WebGL perdu), pas du jeu.
 - **`bugInfo` est dans une fermeture de reseau2.js** (pas globale) : pour y ajouter une info, une fonction globale appelée depuis bugInfo (ex. `avBugInfo`).
+- (v224) Un objet « en pause » qu’on ne voit plus : regarder les états sauvegardés qui reviennent seuls au chargement (ex. `EFF.fusion`=1e10 relance la fusion à chaque démarrage, et la fusion met le personnage spécial en pause). La ligne de diagnostic dans « Signaler un bug » (BK4) a trouvé la cause en un essai : en mettre une dès qu’un bug n’arrive que chez elle.
+- (v224) Caméra dans une petite piscine : la rapprocher seulement (clamp) la colle à Nova ; mieux = à la surface, la monter (vue d’en haut) ; sous l’eau, mettre la distance manquante en hauteur.

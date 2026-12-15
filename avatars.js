@@ -193,3 +193,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-av
     SV.pts-=AVPRIX;SV.avOwn.push(i);AV.pend=null;showPts();save();toast('🎉 '+AVS[i][0]+' est à toi !')}
   AV.pend=null;if(SV.av!==i){avSet(i);toast('🎭 Tu es maintenant '+AVS[i][0]+' ! (chargement…)')}renderBody()},true);
 {const _sc=switchChar;switchChar=function(i){const was=SV.av>=0;if(was)avSet(-1);const r=_sc.apply(this,arguments);if(was){toast('🙂 Te revoilà en '+CH.n+' !');renderBody()}return r}}
+/* BJ4 (v224) : une ancienne fusion reprise à chaque chargement mettait le personnage spécial en pause (invisible pour soi et les copains).
+ Choisir un personnage spécial termine la fusion ; au chargement, une fusion n'est pas reprise si on joue un personnage spécial. */
+{const _as=avSet;avSet=function(i){if(AVS[i]&&typeof FUS!=='undefined'&&FUS.on){const tq=toast;toast=()=>{};try{fuseEnd()}finally{toast=tq}}return _as.apply(this,arguments)}}
+if(typeof fuseStart==='function'){const _fs=fuseStart;fuseStart=function(){if(!FUS.on&&SV.av>=0&&typeof EFF!=='undefined'&&EFF.fusion>1e9){EFF.fusion=0;SV.fus=-1;return}return _fs.apply(this,arguments)}}

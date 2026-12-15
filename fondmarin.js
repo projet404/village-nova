@@ -140,3 +140,11 @@ camMinY=function(){if(!uwOn())return .2;const f=uwFloor(C.position.x,C.position.
   VILLAGE.anim.push(()=>{const on=uwOn();if(!on){UWV.v=UWV.k=UWV.up=0}else{const dn=(typeof FLY!=='undefined'&&FLY.down)||keys.KeyC||keys.ControlLeft||keys.ControlRight;UWV.v=UWV.k||(dn?1:0)}const und=AREA==='out'&&!inRoom&&(C.position.y<SEA.y&&C.position.x>150||on&&C.position.y<(uwWater(pl.position.x,pl.position.z)||0));fx.style.opacity=und?1:0})}
 /* le phare et le ponton ne flottent plus au-dessus de la mer plus profonde */
 try{const P=BEACH.pier,x=P.x1+2.5;FM(CYL(2.3,3.2,12,14),tm(0x8a857e,'stone'),S,[x,seaFloor(x,P.z)+5.8,P.z],null,0);for(let x2=P.x0+1;x2<P.x1;x2+=3)[-1,1].forEach(k=>{const f=seaFloor(x2,P.z);if(f<-.9)FM(CYL(.13,.13,-.85-f,8),WOOD(0x6b4a34),S,[x2,(f-.85)/2,P.z+k*(P.w/2-.1)],null,0)})}catch(e){console.warn('phare',e)}
+/* BJ7 suite (v224) : en nageant dans une piscine (jardins, piscine publique), la caméra reste au-dessus de l'eau de la piscine :
+ avant, elle reculait au-dessus de l'herbe et le bord de la piscine cachait Nova. */
+function poolCamBox(){if(typeof SWIM==='undefined'||!SWIM.on||AREA!=='out'||inRoom||(typeof SEA!=='undefined'&&SEA.on))return null;const p=pl.position;const q=typeof gpAt==='function'?gpAt(p.x,p.z):null;if(q)return q;if(typeof inPool==='function'&&inPool(p.x,p.z,0))return PL0;return null}
+{const _cb=camBoxClamp;camBoxClamp=function(){const r=_cb.apply(this,arguments);try{const b=poolCamBox();if(!b)return r;const m=.25,dx=C.position.x-camT.x,dz=C.position.z-camT.z;let t=1;
+  if(dx>1e-4)t=Math.min(t,(b.x1-m-camT.x)/dx);else if(dx<-1e-4)t=Math.min(t,(b.x0+m-camT.x)/dx);if(dz>1e-4)t=Math.min(t,(b.z1-m-camT.z)/dz);else if(dz<-1e-4)t=Math.min(t,(b.z0+m-camT.z)/dz);
+  t=clamp(t,.12,1);if(t>=1)return r;const D=C.position.distanceTo(camT),wy=b.y!=null?b.y:.5;
+  if(uwOn()){/* sous l'eau : dans la piscine, la distance qui manque passe en hauteur (vue d'au-dessus, sous la surface) */C.position.set(camT.x+dx*t,C.position.y,camT.z+dz*t);const h=Math.hypot(dx*t,dz*t);C.position.y=Math.min(camT.y+Math.sqrt(Math.max(0,D*D-h*h)),wy-.2)}
+  else{/* à la surface : un peu plus près, et vue d'en haut, par-dessus le bord, la haie et le plongeoir */const tt=Math.max(t,.55),k=clamp((1-t)*3,0,1);C.position.set(camT.x+dx*tt,Math.max(C.position.y,C.position.y+(wy+3.2-C.position.y)*k),camT.z+dz*tt)}}catch(e){}return r}}

@@ -434,3 +434,4 @@ Demandes :
 - 14 déc. — v197 : nouveau fichier partage.js (après reseau2, en ligne) : bulles des copains (`bu`, AU17), barque (`lb`, AU19), fourmi montée (`an`, AU18) ; shop.js garde-robe ouverte depuis Nova/maison/armoire = seulement ce qu'on a (`WARDOWN`, `wardAll`, sauf adulte responsable, AV10).
 
 - 2026-12-15 : validés BF2, BJ1, BJ2, BJ3, BJ5, BJ6, BJ8 (liste BJ sortie d’A_FAIRE ; BH1, BJ4, BJ7 refaits en v223 avec la liste BK).
+- 2026-12-15 validés BH1, BJ7, BK1, BK3, BK5 (v223). BJ4 corrigé en v224 (fusion oubliée qui cachait le personnage spécial), en attente de validation.
