@@ -1,6 +1,6 @@
 # Notes de travail pour Claude (mémoire technique du projet)
 
-À lire au début de chaque session, après `CLAUDE.md`. À compléter à chaque fois qu'on découvre un piège, une erreur ou une meilleure façon de faire. Court et concret : une ligne par leçon.
+À lire au début de chaque session, après `CLAUDE.md` : **seulement jusqu'à « Erreurs déjà rencontrées »** (la liste des erreurs se consulte avec grep quand on touche un sujet). À compléter à chaque fois qu'on découvre un piège, une erreur ou une meilleure façon de faire. Court et concret : une ligne par leçon.
 
 ## Routine de début de session (sans que l'utilisatrice le demande)
 1. `git pull` (elle téléverse parfois des fichiers directement sur GitHub : commits « Add files via upload »).
@@ -11,14 +11,14 @@
    - `_autre` non vide → recopier dans `A_FAIRE.md` (À corriger / Demandes), puis vider sa `note`.
    - Toujours `db_get`/`db_list` avant `db_write` (il faut `ifVersion` pour un doc existant).
    - **Onglet « Reste à faire »** : `db_list` collection `choix` (ses ⭐ `s:true` = à faire à cette session, `note` = sa consigne ; recopier la consigne dans A_FAIRE). Quand une tâche est finie : merge `taches/<id>` `etat:"fait"`, `fait_le`, `version` (+ point à valider dans `items`) et supprimer `choix/<id>`. Toute nouvelle demande ajoutée à A_FAIRE = aussi `taches/<code>` (set : code, titre, detail, groupe, ordre, etat:"reste"), et l'inverse : retirée d'A_FAIRE = `etat:"fait"` ou supprimée.
-3. Lire `A_FAIRE.md` (court : seulement ce qui reste) et la fin de `HISTORIQUE.md` (`tail -5`). Ne pas lire `ARCHIVE_A_FAIRE.md` ni le début d'HISTORIQUE (anciens, gros).
+3. Lire `A_FAIRE.md` (court : seulement ce qui reste) et la fin de `HISTORIQUE.md` (`tail -3`). Ne pas lire `ARCHIVE_A_FAIRE.md` ni le début d'HISTORIQUE (anciens, gros).
 4. `JEUX.md` seulement si on touche un jeu de français ou un cours.
 5. Ne lire les fichiers .js qu'avec grep puis la zone utile (ils sont gros).
 
 ## Routine de fin de série de changements
 - `node --check` sur chaque .js modifié ; `NOVA_V` +1 (et `?v=` de compte.js si compte.js change) en bas d'`index.html`.
 - **D'office, sans qu'elle le demande, même pour une petite série** (le dire en une ligne dans la réponse).
-- `A_FAIRE.md` : retirer ce qui est fait (le détail va dans HISTORIQUE.md) et l'ajouter en bas d'`ARCHIVE_A_FAIRE.md` (une ligne datée par point : code, titre, version) ; une ligne datée dans `HISTORIQUE.md` (version, fichiers, noms de fonctions) ; `CLAUDE.md` si nouveau fichier/repère/règle.
+- `A_FAIRE.md` : retirer ce qui est fait (le détail va dans HISTORIQUE.md) et l'ajouter en bas d'`ARCHIVE_A_FAIRE.md` (une ligne datée par point : code, titre, version) ; une ligne datée dans `HISTORIQUE.md` (version, fichiers, noms de fonctions) ; `CODE.md` si nouveau fichier/fonction/repère (une ligne « Ajouts vNNN »), `CLAUDE.md` seulement pour une règle qui vaut toujours.
 - **Ajouter sur la page Vérifications** chaque point fait à valider : `db_write` set `items/<code>` avec `{code, titre, test, groupe, deux (2 appareils), ordre (après le plus grand existant), etat:"a_verifier", version:"vNNN", ajoute:"AAAA-MM-JJ"}`. `test` = « Comment tester » en mots simples (où aller, quoi faire, ce qui doit se passer), commence par une majuscule. id du doc = code sans espaces ni « / ».
 - La page elle-même : source `dev/verifications.html` ; la republier avec publish_files (slug ci-dessus) si on la modifie.
 - Jeu ou questions ajoutés/modifiés → mettre à jour `JEUX.md` (tableaux, nombres, index des notions, matières) et la fiche `cours/<matière>/<chapitre>.md` concernée (« Intégré dans »).
@@ -106,13 +106,13 @@
 
 ## Tests dans le navigateur (Windows, app Claude)
 - Serveur : `preview_start` avec le nom « nova » (si le port 8777 est pris par une autre conversation : « nova2 », port 8782) (`.claude/launch.json`, port 8777), puis ouvrir `http://localhost:8777/` (ou `/test-mock.html` pour les comptes, après `bash dev/mocktest.sh .` ; supprimer `test-mock.html` après).
-- `dev/run.py` (Playwright, /tmp) date d'avant le passage sous Windows : préférer le navigateur intégré + `javascript_tool` (globales `pl`, `SV`, `ff(sec)` à définir si besoin).
+- **Tests hors écran (15 déc., à privilégier)** : `bash dev/prep_test.sh <dossier du scratchpad>` puis `python dev/hors_ecran.py <dossier> script.js [--tel]` (Playwright sous Windows, serveur intégré, captures dans `<dossier>/captures/`, à regarder avec Read). `dev/run.py` est l'ancienne version (Linux, /tmp).
 - **Python sous Windows** : `open(p,'w')` écrit des fins de ligne CRLF et `sed -i 's/\r$//'` les enlève : vérifier `git diff --stat` (doit être petit) ; écrire avec `newline=''` et garder les fins de ligne d'origine du fichier (HISTORIQUE.md = CRLF, A_FAIRE.md = LF).
 - **Temps d'image plafonné** (`dt=Math.min(.1,…)`, AH1) : bien pour la physique, faux pour une horloge qui doit suivre le temps réel (lecture des copies des copains) : sur un téléphone à 4 images/s, tout va au ralenti et prend du retard. Utiliser le vrai temps écoulé. Les diagnostics (`python dev/diag.py`) donnent les images/s du téléphone et l'irrégularité du réseau : s'en servir pour régler le faux réseau des tests.
 - **Mesurer sur SON téléphone** (AH2) : branché en USB, `adb forward tcp:9333 localabstract:Terrace_devtools_remote` (Samsung Internet), puis `http://127.0.0.1:9333/json` (127.0.0.1, pas localhost) → onglet `village-nova` SEULEMENT (ne pas regarder ses autres onglets) → WebSocket : `Runtime.evaluate` et `Profiler.start/stop` (script node dans le scratchpad). Le PC trompe : un changement plus rapide sur PC peut être plus lent sur le téléphone (ajouter des champs à des milliers d'objets three.js les ralentit).
 - **Décor fusionné** (`mergeStatic`, fair.js) : les objets d'origine RESTENT dans la scène sur la couche 31 (masque 2147483648 : comparer avec `>>>0`). perf.js (v164) les fige. Ne jamais figer un objet vide (cible de lumière, repère, groupe qui recevra des objets). Vérifier un changement de rendu en comparant deux images au même instant, avec/sans (`readRenderTargetPixels` sur une petite cible) : deux rendus de suite sont identiques, donc toute différence vient du changement.
 - **Traverser les murs sur téléphone** (AH2, v165) : `collide` repousse vers la face la plus proche ; si le pas dépasse le rayon (0,28 m), le centre passe la moitié d'un mur fin et Nova ressort de l'autre côté. Course 8,4 m/s × dt plafonné 0,05 = 0,42 m. Le pas est découpé (morceaux ≤ 15 cm, game.js) ; tout nouvel objet rapide qui utilise `collide` doit faire pareil.
-- **Tests dans le navigateur** (10 déc.) : elle préfère tester elle-même (ça consomme trop) : ne plus lancer de test navigateur sauf si elle le demande ; `node --check` + raisonnement suffisent.
+- **Tests** (10 déc., revu le 15 déc.) : pas de navigateur visible sauf si elle le demande ; pour les points délicats (maisons, escaliers, jardin, piscines, avatars, point revenu ❌), test hors écran d'office ; petites choses : `node --check` + raisonnement.
 - **Données partagées dans Firebase** (AJ3, v172) : Firebase transforme les tableaux (tableau vide = absent, trous = objet) ; envoyer meubles, plans et réglages en **texte JSON** (`JSON.stringify`), comme `saves/`.
 - **Même endroit sur tous les appareils** (AJ3) : `h.id` des maisons dépend de l'ordre de création (les maisons des terrains sont créées au chargement selon la sauvegarde) → ne pas s'en servir pour placer une chose que les autres joueurs doivent voir au même endroit ; utiliser `h.rid` (housing.js). Tout ce qui doit être pareil chez tous (train, heure) : le calculer à partir de `NOWS()` plutôt qu'avancer image par image.
 - **Surface qui clignote d'une autre couleur sur téléphone** (AI1) : une surface posée à 1-2 cm au-dessus du sol d'herbe (immenses triangles) se dispute avec lui (profondeur moins précise sur téléphone) ; le sol a un décalage de profondeur en mode téléphone (`groundOfs`, village.js). Toute nouvelle surface plate posée sur une AUTRE surface que le sol : la mettre au moins 1 cm au-dessus ou lui donner `polygonOffset` (comme `pathMat`, lac.js).

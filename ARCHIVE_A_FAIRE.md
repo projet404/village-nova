@@ -306,3 +306,130 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 2026-12-15 — validés BA6, BC5, BF3, BF4, BG1, BG2, BG3 ; BF2 (menu du jardin qui saute) refait v220 ; liste BH (BH1 escaliers jusqu’en haut, BH2 caca 10 min, BH3 toilettes publiques, BH4 transat, BH5 nom du lieu) faite v220.
 - 2026-12-15 — validés BH2, BH3, BH4, BH5 ; BF2 et BH1 refaits v221 ; BI1 (panneaux en double) fait v221.
 - 2026-12-15 — BI1 validé ; BF2 et BH1 refaits v222 (à valider) ; liste BJ (BJ1 menu du terrain sans arbre/banc, BJ2 assis au piano, BJ3 coffre seulement au fond, BJ4-BJ5 photos toutes prêtes des personnages spéciaux, BJ6 transats de la piscine publique, BJ7 piscines 3 fois plus profondes + marcher au fond, BJ8 courrier à texte libre avec l’adulte) faite v222.
+
+## Ancien A_FAIRE.md avant le grand ménage du 15 déc. (v222), tel quel
+
+# Nova — ce qui reste à faire
+
+Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retirée d'ici (son détail est dans HISTORIQUE.md). Les anciennes listes J à AB, avec tout leur détail, sont dans `ARCHIVE_A_FAIRE.md` (à ne lire que si besoin).
+
+**Points faits, en attente de validation par l'utilisatrice** : sur la page interactive « Vérifications de Nova » (base de données de l'artifact, voir NOTES_CLAUDE.md). Ils ne sont pas recopiés ici. Quand elle répond ❌ Pas OK, le point à corriger est ajouté ci-dessous dans « À corriger ».
+
+**14 déc. soir : elle a dit de continuer les tâches ⭐** (« continue les reste à faire de vérifications »). Urgentes faites en v195 (AW1, AV23, AV17) ; suivantes : voir ⭐ de `choix`.
+
+**Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
+
+Codes des listes : liste en cours **BJ** ; la prochaine s’appellera **BK** (puis BL…).
+
+## Liste BJ (15 déc., « à faire tout de suite ») — BI1 validé ; tout fait en v222 (BF2, BH1, BJ1-BJ8) : à valider sur la page Vérifications.
+
+## Liste BI (15 déc.) — BI1 validé le 15 déc. ; BH1 et BF2 refaits v222.
+
+## Liste BH — BH2, BH3, BH4, BH5 validés le 15 déc. ; BH1 refait v221.
+
+## Listes BG, BF, BE — validées le 15 déc. (sauf BF2, refait v220).
+
+## Liste BD (15 déc.) — tout fait en v214/v215 : à valider sur la page Vérifications (BA6, BC1, BD1-BD17).
+
+## Liste BC (15 déc. nuit) — BB5, BB6, BB8, BC2, BC3, BC4, BC6 validés le 15 déc. ; BA6 et BC1 à corriger (liste BD)
+- Si la page se ferme encore ou si la déconnexion revient : `python dev/diag.py` (blocs « journal (connexions) », `cache`).
+- Idées pour plus tard (si elle le demande) : collisions des objets posés sur la terrasse ; transformer l’ancienne véranda (constructeur) en murs modifiables.
+
+## Liste BB (15 déc. soir) — validée le 15 déc.
+
+## Liste BA (15 déc.) — BA1-BA5 validés ; BA6 à corriger (liste BD)
+- ⭐ encore à faire (pas commencés) : **AY4** décalage entre joueurs (choix à lui demander : envoyer les positions plus souvent = plus de données Firebase, ou réduire l'attente), **AI+** fluidité (mesurer sur son téléphone d'abord).
+
+## Liste AZ (14 déc. nuit) — validée le 15 déc.
+
+## Liste AY (14 déc. nuit, champ « Autre chose ») — AY1, AY2 validés
+- **AY4** Réduire le décalage entre ce que fait un joueur et ce que voit l’autre (demande du 14 déc.).
+- Règle (14 déc.) : tout ce qu’on fait doit être vu par les autres joueurs.
+
+## Liste AX (14 déc. soir) — AX1, AX2 validés le 14 déc.
+
+## Liste AW (14 déc. soir) — AW1 validé le 14 déc.
+
+## Liste AV (14 déc. soir, page Vérifications : champ « Autre chose » ; elle a dit « commence par ma demande concernant mes compagnons »)
+Compagnons spéciaux (dragons.js) : AV1, AV1b, AV1c, AV1d validés le 14 déc. AV3, AV5, AV8, AV10, AV11, AV18, AV19, AV20 validés le 14 déc. ; AV17 répondu ; AV23 et AV15 validés le 15 déc. ; AV21 clos ; AV4 validé le 14 déc. ; AV2, AV6, AV12, AV13, AV14, AV22, AV24, AV25 faits v208 (à valider).
+
+### Demandes
+
+### Questions à lui répondre (avec propositions)
+- [ ] AV7 Jeux coopératifs « à somme nulle » rigolos, où tout le monde gagne (son idée : course de relais ; jeu/événement dont la récompense arrive quand tous les joueurs l'ont fait).
+- [ ] AV9 Vaut-il mieux séparer le monde en plusieurs cartes (village, fête foraine, mer, montagne, piscine…) ? Justifier : mieux, moins bien, limites.
+- [ ] AV16 Ce qui manque ou pourrait être mieux selon Claude.
+
+### Suite possible d'AV1 (si elle le demande)
+- Vrai enregistrement de rugissement (Wikimedia Commons refusait les recherches le 14 déc. : rugissements fabriqués par le jeu pour l'instant).
+- Peluches de dragon (stuffed_dragon, sans animation) comme objets ou meubles.
+
+## Liste AU (14 déc., page Vérifications : réponses de 12 h 50) — AU1 validé le 14 déc.
+**Consignes (⭐ de l'onglet « Reste à faire », 14 déc.)** : AU11 aussi les petites ailes à 600 points, et lui dire s'il y a d'autres vêtements/accessoires/objets qui font voler ; AU13 faire caca sur demande (Actions) et sur les toilettes, + une fenêtre « envie de faire caca » toutes les 2 h de jeu réelles ; AU17 les autres ne voient pas non plus les bulles de l'objet « Bulles » ; AU6 trouver des bruitages pour toutes les autres interactions avec les objets ; AN+ (chaussures) : chaussures et tous les autres objets doivent pouvoir être donnés ; AI+ (fluidité) : attention à ne rien casser, certains objets sont interactifs.
+
+### À corriger (réponses ❌, à faire quand elle le dira) — AK3, AS12, AS9, AM3, AU3 validés le 14 déc.
+
+### Demandes « tout de suite » (champ « Autre chose », 14 déc.) — AU4 fait v198 (à valider)
+
+### Demandes (champ « Autre chose », 14 déc.) — AU15 validé le 14 déc.
+
+### Bugs à plusieurs (champ « Autre chose », 14 déc.) — AU17, AU18, AU19 validés ; AU5, AU21, AU22 faits v198 (à valider)
+- [ ] AU23 Avec plusieurs joueurs, le jeu plante (seulement sur l'ordinateur) — **en stand-by** (15 déc. : « ça fonctionne pour le moment »).
+
+### Plus tard (champ « Autre chose », 14 déc.)
+- [ ] AU24 Compétition de tir à l'arc avec les copains.
+- [ ] AU25 Jeu de tennis.
+- [ ] AU26 Portail vers un autre monde + compagnon extraterrestre (seulement dans l'autre monde).
+- [ ] AU27 Proposer des idées de sorts gentils et sympas avec la baguette. → 10 idées proposées le 14 déc. dans la conversation : attendre son choix.
+
+## Liste AS (13 déc.) — validée le 14 déc. sauf AK3, AM3, AS9, AS12 (dans « À corriger » ci-dessus), reste :
+(15 déc. : pas de terrasses ailleurs, elle ne le veut pas ; sol en L fait v209.)
+
+## Liste AP (13 déc., demande dans la conversation : journal des connexions) — validée le 13 déc., reste :
+
+## Liste AN (13 déc., demande dans la conversation : garde-robe) — validée le 13 déc., reste :
+(Chaussures sur les vignettes : fait v209 ; donner les chaussures : fait v198.)
+
+## Liste AM (13 déc., demande dans la conversation : meubles et jeux) — validée le 13 déc., reste :
+À surveiller : jeux en direct à deux (baby-foot, ping-pong, hockey) : la balle peut sauter un peu si le réseau est lent.
+
+## Liste AK (13 déc., demande dans la conversation : maisons) — validée le 13 déc., reste :
+À surveiller : maisons vendues par les anciens propriétaires de terrains remboursées au prix actuel (plus bas qu’avant) ; un plan déjà modifié de la Tour du mage repart de zéro (nouvelle tour ronde).
+
+## Liste AJ (13 déc., demande dans la conversation : monde commun à tous les joueurs) — validée le 13 déc., reste :
+(Potager/lumières des autres : déjà fait, 15 déc.) Reste : décider s'il faut libérer les maisons de joueurs qui ne jouent plus (pour l'instant elles restent à eux).
+
+## Liste AI (10 déc., page Vérifications, réponses de 19 h 30 et 19 h 35) — validée le 13 déc., reste :
+Si elle veut encore plus de fluidité (AH2 validé) : identifier les ~11 800 objets encore recalculés à chaque image (gros groupes vivants : (39,12) ~950 objets, fête foraine, piscine (-90,0), chevaux, licornes) et figer/fusionner ceux qui ne bougent jamais.
+
+## Liste AE (10 déc., page Vérifications, réponses de 15 h)
+Reste :
+- [ ] AE9 Textures de nouveau noires sur son téléphone : deux fuites de mémoire corrigées (crottins, chevaux des copains) ; si ça revient, noter après combien de temps et où.
+
+## Liste AD (10 déc., page Vérifications, réponses de 14 h 30)
+Demandes :
+- [ ] AD5 Mode développeur, seulement pour son compte (« le big boss ») : bouton dans Actions qui partage l'écran (Vérifications à gauche, jeu à droite) ; si possible deux comptes dans la même fenêtre ; dans Vérifications, boutons « me localiser », « capture d'écran », petit enregistrement de quelques secondes. Elle demande si c'est coûteux pour Claude → répondre avant de faire.
+
+
+## Cours, questions et autres matières (10 déc.)
+- [ ] Mini-golf (AD8) : remplacer `QGOLF` (minigolf.js, pour l'instant mélange des listes de l'Allée des jeux) par ses exercices/leçons quand elle les enverra.
+- [ ] Intégrer les cours de l'utilisatrice quand elle les envoie (photos, captures, PDF, Word ; dossier `cours/<matière>/`, marche à suivre `cours/LISEZMOI.md`, choix des jeux : JEUX.md sections 5 et 6).
+- [ ] À la première autre matière que le français : décider AVEC elle si on la mélange aux jeux existants, si chaque matière a ses propres jeux/lieux, ou si on choisit la matière au début d'un jeu (JEUX.md section 6).
+- [ ] Banque de questions commune (plus tard, jeu par jeu) : ranger les 28 listes par notion et par niveau pour qu'un cours ajouté serve à plusieurs jeux. Sans rien casser : chaque jeu garde ses points et son bonus du jour.
+
+## Grands chantiers (pas commencés ou pas finis)
+- [ ] Refonte de la ville : plus de maisons et de boutiques dans le centre, améliorer les anciens bâtiments (façades, toits, portes, enseignes). Déjà faits : Quartier des Galeries, plage et port, grande fête foraine unique, terrains de toutes tailles.
+- [ ] Performances téléphone (Samsung A14), si ça rame encore après la v134 : alléger Nova (~200 dessins avec ses contours), regrouper les morceaux d'objets répétés par matériau (attention mémoire), alléger les contours et arbres lointains. Déjà faits : v71, v90, v93, v94, v134 (voir HISTORIQUE.md).
+- [ ] Multijoueur : jeux de français à plusieurs (plus tard).
+
+## Notes ouvertes
+- N1 bis : si d'autres chemins semblent mal faits, l'utilisatrice note OÙ (nom du lieu en haut à gauche) pour les reprendre.
+- Décision de l'utilisatrice : pas de chat libre entre joueurs (phrases toutes faites + rendez-vous « Allons à… », envoyés aux copains choisis, 9-10 déc.).
+
+## Petites choses
+- 14 déc. soir — Page Vérifications : AU1 validé ; règles Firebase recollées par elle (H1) ; « vrai galop » abandonné (AE+ : « ce que tu as fait me convient ») ; v187 (AV1) compagnons spéciaux.
+- 14 déc. — Page Vérifications : 12 points validés (AK6, AS4-8, AS10, AS11, AS13, AT1-3) ; AK3, AM3, AS9, AS12 à corriger ; beaucoup de demandes (liste AU).
+- 14 déc. — v186 (AU1) : licorne.js, getter `fly` du compagnon Alicorne : `aloftNow`→`flyCan`→`effOn`→`flyGear` relisait `pet.fly` → boucle sans fin ; garde `flyIn` (pendant la relecture, l'alicorne répond « oui »).
+- 14 déc. — Page Vérifications : nouvel onglet « 📋 Reste à faire » (dev/verifications.html : `#modes`, `#list2`, `renderT`, `save2`) ; 49 tâches à faire + 2 faites dans `taches` (codes AU2-AU27 pour ses nouvelles demandes, AS+/AO+/AN+/AJ+/AI+/AE+ pour les restes, C1-C4 cours, G1-G3 chantiers, H1 à faire par elle).
+- 14 déc. — v197 : nouveau fichier partage.js (après reseau2, en ligne) : bulles des copains (`bu`, AU17), barque (`lb`, AU19), fourmi montée (`an`, AU18) ; shop.js garde-robe ouverte depuis Nova/maison/armoire = seulement ce qu'on a (`WARDOWN`, `wardAll`, sauf adulte responsable, AV10).
+
