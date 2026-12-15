@@ -12,8 +12,7 @@ Codes des listes : liste en cours **BD** ; la prochaine s’appellera **BE** (pu
 
 ## Liste BD (15 déc. matin, page Vérifications : réponses + champ « Autre chose ») — à faire quand elle le dira
 ### À corriger (❌)
-- [ ] BA6 Personnages spéciaux : une photo de chaque ; pouvoir leur mettre tous les accessoires dans les mains ; Basell, Matikanetannhäuser (lui trouver un nom plus court) et Anya sans texture ; jambes bizarres en marchant (Faruzan : petits pas, jambes pas séparées ; Tartaglia, Itto, Qiqi, Ningguang) ; Jean marche à l'envers, jambes immobiles, contour noir très épais ; contour noir trop épais aussi pour Megumin, Aqua, Yor, Zooey ; carré 2D derrière Zooey.
-- [ ] BC1 Vol au-dessus de la mer : encore bloquée avant les bouées, dans l'alignement du phare, sur toute la longueur.
+(BA6, BC1 refaits en v214 : à valider sur la page.)
 ### Maisons (BC2 validé, avec ces demandes)
 - [ ] BD1 Onglet 🪜 Escaliers : photos des vrais escaliers.
 - [ ] BD2 Plusieurs escaliers par étage.
@@ -23,7 +22,6 @@ Codes des listes : liste en cours **BD** ; la prochaine s’appellera **BE** (pu
 - [ ] BD6 Un seul menu travaux/décoration pour intérieur, jardin, terrasse ET véranda (véranda à part, plus dans le jardin).
 - [ ] BD7 Piscine du jardin : plonger (pas sauter) comme à la piscine publique.
 - [ ] BD8 Arbre fruitier, balançoire, banc : plus dans « Modifier ma maison » ; objets à acheter, posés avec « Modifier l'extérieur » → « ＋ Objet ».
-- [ ] BD9 Erreur rouge « Cannot read properties of undefined (reading '0') — housing.js:247 ».
 - [ ] BD10 Zoom des vues travaux/objets (maison et extérieur) vers l'endroit où l'on zoome, pas le centre.
 - [ ] BD11 Aimant au bout des murs (murs intérieurs et véranda) pour les angles.
 - [ ] BD12 Dossier des transats à l'envers (piscine publique + transats des objets).

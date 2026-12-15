@@ -24,6 +24,7 @@ function cp3Load(name){if(GLBW[name])return GLBW[name];const o=CP3F[name]||{};
     if(o.lum)cp3Lum(g.scene);
     /* v212 : maillages à enlever (contour d'origine en coque noire : Anya) ; sans contour (avatars animés par le shader) */
     if(o.hide){const rm=[];g.scene.traverse(n=>{if(n.isMesh&&[].concat(n.material).some(m=>o.hide.test(m.name||'')))rm.push(n)});rm.forEach(n=>{if(n.parent)n.parent.remove(n)})}if(o.nool)g.scene.userData.nool=1;
+    /* BA6 (v214) : modèles sans normales (matériaux « unlit » : Basell, Matikane, Anya) : l'éclairage toon les rendait presque noirs */g.scene.traverse(n=>{if(n.isMesh&&n.geometry&&!n.geometry.attributes.normal)try{n.geometry.computeVertexNormals()}catch(e){}});
     cp3Style(g.scene);g.scene.updateMatrixWorld(true);const bb=sceneBox(g.scene);g.size=bb.getSize(new V3());g.min=bb.min.clone();GLB[name]=g;res(g)}catch(e){console.warn('modèle',name,e);GLB[name]=null;res(null)}},
     undefined,e=>{console.warn('modèle introuvable',name);GLB[name]=null;res(null)}))}
 /* v210 (BB1) : texture sans transparence (fond noir) : le noir devient transparent (papillon féerique : plus de carrés noirs) */

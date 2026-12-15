@@ -297,3 +297,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 2026-12-15 : BA3, BB3, BB4, BB7 validés.
 - 2026-12-15 : v212 BA6 (avatars dans l’onglet Personnage, tailles, animations), BB5 (véranda tracée), BB6, BB8 (extérieur comme la maison), BC1 (bouées), BC2 (onglet Escaliers), BC3 (clé terrasse/véranda), BC4 (journal des connexions) — à valider.
 - 2026-12-15 : validés BB5 véranda tracée, BB6 jardin vue qui tourne, BB8 mêmes boutons dehors (v212) ; BC2 onglet Escaliers, BC3 clé terrasse/véranda, BC4 journal des connexions (v212) ; BC6 retour arrière bloqué (v213).
+- 2026-12-15 : v214 BD9 erreur housing.js:247 (escalier choisi), BC1 voler/nager jusqu'aux bouées (mur de la plage x 199), BA6 avatars refaits (photos, textures, jambes, contours, objets en main) — à valider.

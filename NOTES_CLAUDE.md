@@ -45,6 +45,9 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Modèle .glb sans normales** (BA6, v214) : matériaux « KHR_materials_unlit » exportés sans attribut NORMAL → avec le toon du jeu ils sont presque noirs (« pas de texture »). Vérifier les attributs avec un petit script Python (JSON du .glb) ; `cp3Load` calcule maintenant les normales manquantes.
+- **Modèles MMD** (Jean, BA6) : la peau suit les os « 足D/ひざD » (déformation), pas « 足 » (IK) ; ces modèles regardent vers -z.
+- **sed sur index.html** (v214) : il retire les fins de ligne Windows ; changer `NOVA_V` avec Python (`newline=''`).
 - **Boîte d'un objet dans un groupe tout neuf** (v199, AK3) : `g.updateMatrixWorld(true)` ne met pas à jour les PARENTS ; dans une maison qui vient d'être construite, `Box3.setFromObject` donnait la boîte au mauvais endroit (objets traversables). Mettre à jour depuis la racine (`R.g.updateMatrixWorld(true)`).
 - **Fins de ligne** (v198) : `open(p,'w')` de Python sous Windows transforme les LF en CRLF (tout le fichier apparaît changé). Toujours lire et écrire avec `newline=''`, puis `git diff --stat`.
 - **Objet partagé par numéro** (autos tamponneuses AU21) : chaque appareil prenait l'auto n°0 pour soi ; la copie d'un copain pouvait tomber sur MON auto. Envoyer le numéro de l'objet utilisé et choisir au départ un numéro libre.

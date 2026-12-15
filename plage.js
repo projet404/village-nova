@@ -22,7 +22,7 @@ occ(132,-204,204,204);
     float fo=smoothstep(.05,.0,vD-.012-.012*sin(vP.y*1.3+uTime*1.6)-.01*sin(vP.y*3.1-uTime*2.3));col=mix(col,vec3(1.),fo*.95);gl_FragColor=vec4(col*uAmb,mix(.75,.97,smoothstep(0.,.5,vD))*(1.-fo*.1));}`});
   const w=new THREE.Mesh(wg,wm);w.renderOrder=3;S.add(w);BEACH.water=w}
  /* the shore blocks walking further than knee-deep water */
- VILLAGE.block.push((p,r)=>{if(p.x<150||p.z<BEACH.z0-2||p.z>BEACH.z1+2)return;const P=BEACH.pier;if(Math.abs(p.z-P.z)<P.w/2-.2&&p.x<P.x1)return;const lim=RIDE.on||(typeof SAIL!=='undefined'&&SAIL.on)?BEACH.shore(p.z)+4.5:199;if(p.x>lim)p.x=lim});
+ VILLAGE.block.push((p,r)=>{if(p.x<150||p.z<BEACH.z0-2||p.z>BEACH.z1+2)return;const P=BEACH.pier;if(Math.abs(p.z-P.z)<P.w/2-.2&&p.x<P.x1)return;const lim=RIDE.on||(typeof SAIL!=='undefined'&&SAIL.on)?BEACH.shore(p.z)+4.5:/* BC1 (v214) : en vol ou à la nage, jusqu'aux bouées (SEAL, mer.js) ; à pied, l'ancienne limite */(typeof SEAL!=='undefined'&&(SWIM.on||p.y>1.2)?SEAL.x1-2:199);if(p.x>lim)p.x=lim});
  /* access: level crossing over the eastern rails, south of the station of the stables */
  pathLink([[119.6,-29.8],[128,-30],[138,-30]],3.2,cobM);/* v73 : le chemin de la plage part du coin pique-nique du lac ; Q3 : le chemin de la Halte des Écuries le rejoint au bout du quai (gare.js) */for(let k=-3;k<=3;k++){const pl_=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,3.4),WOOD(0x8a6a4a));pl_.position.set(127.6+k*.6,.05,-30);g.add(pl_)}
  /* entrance sign */{const a=G(g,[137,0,-30],[0,PI/2,0]);[-2.2,2.2].forEach(x=>{FM(CYL(.14,.16,3.6,10),WOOD(0x8a6a4a),a,[x,1.8,0],null,.004);colCirc(137,-30+x,.16)});

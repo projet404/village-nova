@@ -242,7 +242,7 @@ function renderBody2(){let h='';
   else{h+=`<div class="grid">`+furnOrder(tab2).map(i=>{const f=FURN[i];return card2('F',i,f[0],CHEAT()?'Gratuit':(SV.inv[i]?'×'+SV.inv[i]:f[2]+' pts'),'F:'+i,CHEAT()||SV.inv[i]>0)}).join('')+'</div>';
     if(!inRoom)h+='<p class="note">Entre dans une de tes maisons pour placer tes objets.</p>';else if(!ownsHouse(inRoom.h.type))h+='<p class="note">Achète cette maison pour pouvoir la décorer.</p>'}
   $('tabBody2').innerHTML=h;renderBuy2()}
-function renderBuy2(){const b=$('buyBar2');if(!sel2){b.hidden=true;return}b.hidden=false;
+function renderBuy2(){const b=$('buyBar2');if(!sel2){b.hidden=true;return}/* BD9 : escalier choisi (onglet Escaliers, deco.js) = sa propre barre */if(sel2.k!=='H'&&sel2.k!=='F')return;b.hidden=false;
   if(sel2.k==='H'){const q=VILLAGE.houses[sel2.i],own=ownsHouse(q.type);b.innerHTML=`<span class="bt"><b>${esc(q.name)}</b><span>${own?'Elle est à toi':q.price+' pts · tu as '+SV.pts+' pts'}</span></span><button class="alt" data-go="1">Y aller</button>`+(own?'':`<button data-buy2="1"${SV.pts>=q.price?'':' disabled'}>Acheter</button>`)}
   else{const f=FURN[sel2.i],n=CHEAT()?'∞':(SV.inv[sel2.i]||0),can=inRoom&&ownsHouse(inRoom.h.type)&&(CHEAT()||n>0);b.innerHTML=`<span class="bt"><b>${esc(f[0])}</b><span>${CHEAT()?'Gratuit':f[2]+' pts'} · ${n} en stock</span></span>`+(CHEAT()?'':`<button class="alt" data-buy2="1"${SV.pts>=f[2]?'':' disabled'}>Acheter</button>`)+`<button data-place="1"${can?'':' disabled'}>Placer</button>`}}
 $('tabs2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab2=b.dataset.t;sel2=null;renderTabs2();renderBody2()});

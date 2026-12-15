@@ -10,10 +10,15 @@
    En ligne : champ av de la présence (RNET.ext.av) → la copie du copain prend le même avatar. Les modèles .glb sont partagés : retirer, jamais freeObj. */
 const AVS=[/* [nom, fichier, taille par rapport à Nova, squelette animable, emoji] — on ajoute à la FIN */
  ['Grogu','av1',.42,0,'👽'],['Basell','av2',1,1,'⚔️'],['Faruzan','av3',.82,0,'🌀'],['Tartaglia','av4',1.08,0,'🏹'],['Itto','av5',1.15,0,'👹'],['Qiqi','av6',.72,0,'🧟'],['Ningguang','av7',1.02,0,'💎'],
- ['Jean','av8',1,1,'🗡️'],['Matikanetannhäuser','av9',.95,1,'🐎'],['Megumin','av10',.88,1,'💥'],['Aqua','av11',.98,1,'💧'],['Zooey','av12',.95,0,'🦊'],['Yor','av13',1.03,1,'🌹'],['Anya','av14',.62,1,'🥜']];
+ ['Jean','av8',1,1,'🗡️'],['Matikane','av9',.95,1,'🐎'],['Megumin','av10',.88,1,'💥'],['Aqua','av11',.98,1,'💧'],['Zooey','av12',.95,0,'🦊'],['Yor','av13',1.03,1,'🌹'],['Anya','av14',.62,1,'🥜']];
 /* Anya : la « coque » noire du contour d'origine recouvrait tout (elle était toute noire) : on l'enlève */
 /* figurines qui sautillent (pas de vraies jambes : Grogu, Zooey) */const AVFIG=new Set(['av1','av12']);
-AVS.forEach(a=>{CP3F[a[1]]=Object.assign({ry:0},a[1]==='av14'?{hide:/outline/i}:{},!a[3]&&!AVFIG.has(a[1])?{nool:1}:{})});
+/* v214 (BA6) : aucun avatar n'a le contour noir du jeu (trop épais sur Jean, Megumin, Aqua, Yor, Zooey) ; Jean (modèle MMD) regarde vers -z : demi-tour ;
+   Zooey : plaque transparente (material_0) qui faisait un carré derrière elle */
+const AVHIDE={av14:/outline/i,av12:/^material_0$/};
+AVS.forEach(a=>{CP3F[a[1]]=Object.assign({ry:a[1]==='av8'?PI:0,nool:1},AVHIDE[a[1]]?{hide:AVHIDE[a[1]]}:{})});
+/* jambes qui se déforment vraiment (Jean, MMD : les os « 足D » portent la peau, pas « 足 ») : [gauche, droite] */
+const AVLEG={av8:['e5b7a6e8b6b3D','e58fb3e8b6b3D']};
 if(SV.av==null||!AVS[SV.av])SV.av=-1;
 const AV={me:null,hid:false,tk:0,H:0};
 /* hauteur de Nova (sans le chapeau, les ailes, les objets portés) : sommet de la tête */
@@ -23,7 +28,7 @@ function avNovaH(){if(AV.H)return AV.H;try{const s=pl.scale.y||1;pl.updateMatrix
 const AVRIG=`vec3 avR(vec3 p0,vec3 v,float d){float dx=p0.x-uCx,sd=dx<0.?-1.:1.,ax=abs(dx);
  if(p0.y>uHip+.12*uHh&&ax>uSw){float w=smoothstep(uSw,uSw+.04*uHh,ax);float a=-sd*uTh*w;vec2 pv=vec2(uCx+sd*uSw,uShy)*d;vec2 q=v.xy-pv;v.xy=pv+vec2(cos(a)*q.x-sin(a)*q.y,sin(a)*q.x+cos(a)*q.y);
   float b=sd*uArm*sin(uPh)*w;vec2 pv2=vec2(uShy,uCz)*d;vec2 r=vec2(v.y,v.z)-pv2;v.y=pv2.x+cos(b)*r.x-sin(b)*r.y;v.z=pv2.y+sin(b)*r.x+cos(b)*r.y;}
- if(p0.y<uHip&&ax>.004*uHh){float w=clamp((uHip-p0.y)/(.1*uHh),0.,1.)*smoothstep(.004*uHh,.03*uHh,ax);float a=(sd*uAmp*sin(uPh)+uTuck)*w;vec2 pv=vec2(uHip,uCz)*d;vec2 q=vec2(v.y,v.z)-pv;
+ if(p0.y<uHip&&ax>.2*uLw){float w=clamp((uHip-p0.y)/(.1*uHh),0.,1.)*smoothstep(.2*uLw,uLw,ax);float a=(sd*uAmp*sin(uPh)+uTuck)*w;vec2 pv=vec2(uHip,uCz)*d;vec2 q=vec2(v.y,v.z)-pv;
   v.y=pv.x+cos(a)*q.x-sin(a)*q.y;v.z=pv.y+sin(a)*q.x+cos(a)*q.y;}
  return v;}
 `;
@@ -40,51 +45,86 @@ function avRigSetup(A,c,gl){const U=A.U={uPh:{value:0},uAmp:{value:0},uArm:{valu
   c.traverse(n=>{if(!n.isMesh||n.userData.ol)return;const M=avFit(n,ci);if(M)mats.push([n,M])});
   each(v=>{const ax=Math.abs(v.x-cx);if(v.y>hip+.12*H&&ax>tx)tx=ax});let sy=0,sx=0,sn=0;each(v=>{const ax=Math.abs(v.x-cx);if(v.y>hip+.12*H&&ax>tx*.75){sy+=v.y;sx+=ax;sn++}});
   const my=sn?sy/sn:shy,mx=sn?sx/sn:0,th=mx>sw+.1*H?clamp(1.32-Math.atan2(shy-my,mx-sw),0,1.45):0;
-  const f=x=>(+x).toFixed(5),head=`uniform float uPh,uAmp,uArm,uTuck;uniform mat4 uR,uRi;\n#define uCx ${f(cx)}\n#define uCz ${f(cz)}\n#define uHip ${f(hip)}\n#define uHh ${f(H)}\n#define uShy ${f(shy)}\n#define uSw ${f(sw)}\n#define uTh ${f(th)}\n`+AVRIG;
+  /* v214 (BA6) : jambes qui bougeaient ensemble / petits pas : le milieu se prend entre les deux pieds (pas au centre de la boîte, faussé par les cheveux,
+     armes…), l'entrejambe est cherché (premier endroit sans rien au milieu en partant des pieds), la séparation suit l'écart entre les jambes */
+  const fine=f=>mats.forEach(([n,M])=>{const p=n.geometry.attributes.position,v=new V3(),st=Math.max(1,Math.floor(p.count/5000));for(let i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(M);f(v)}});
+  let fx0=1e9,fx1=-1e9;fine(v=>{if(v.y<y0+.06*H){fx0=Math.min(fx0,v.x);fx1=Math.max(fx1,v.x)}});const lx=fx1>fx0?(fx0+fx1)/2:cx;
+  let gi=1e9;fine(v=>{if(v.y<y0+.12*H)gi=Math.min(gi,Math.abs(v.x-lx))});
+  const NB=30,occ=new Array(NB).fill(0);fine(v=>{const k=Math.floor((v.y-y0)/(.6*H)*NB);if(k>=0&&k<NB&&Math.abs(v.x-lx)<.012*H)occ[k]=1});
+  let k0=0;while(k0<NB&&!occ[k0])k0++;const crotch=y0+k0/NB*.6*H;const hip2=k0>=8&&k0<NB?clamp(crotch+.03*H,y0+.3*H,y0+.56*H):hip;
+  const lw=clamp(gi<1e8?gi:.01*H,.006*H,.03*H);A.rig={cx:lx,cz,hip:hip2,shy,sw,H,th,y0};
+  const f=x=>(+x).toFixed(5),head=`uniform float uPh,uAmp,uArm,uTuck;uniform mat4 uR,uRi;\n#define uCx ${f(lx)}\n#define uCz ${f(cz)}\n#define uHip ${f(hip2)}\n#define uHh ${f(H)}\n#define uShy ${f(shy)}\n#define uSw ${f(sw)}\n#define uTh ${f(th)}\n#define uLw ${f(lw)}\n`+AVRIG;
   mats.forEach(([n,M])=>{const Mi=M.clone().invert();n.material=[].concat(n.material).map(m0=>{const m=m0.clone();m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.uniforms.uR={value:M};sh.uniforms.uRi={value:Mi};
       sh.vertexShader=head+sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvec3 avP0=(uR*vec4(position,1.)).xyz;objectNormal=normalize(mat3(uRi)*avR(avP0,mat3(uR)*objectNormal,0.));')
         .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(uRi*vec4(avR(avP0,(uR*vec4(transformed,1.)).xyz,1.),1.)).xyz;')};m.customProgramCacheKey=()=>'avrig'+A.i;return m});
     if(n.material.length===1)n.material=n.material[0]})}
 function avBuild(i){const D=AVS[i],A={i,root:G(S),sk:null,model:null,lg:[],arms:[],ph:Math.random()*6,ok:false,amp:0,tuck:0,lean:0};A.sk=G(A.root);A.root.visible=false;
-  glbPut(A.sk,D[1],1,{done:(c,gl)=>{A.model=c;A.ok=true;
+  glbPut(A.sk,D[1],1,{done:(c,gl)=>{A.model=c;A.ok=true;A.gl=gl;
     if(!D[3]){if(!AVFIG.has(D[1]))try{avRigSetup(A,c,gl)}catch(e){console.warn('avatar rig',e)}return}
     try{A.root.updateMatrixWorld(true);const rq=A.root.getWorldQuaternion(new THREE.Quaternion()),side=new V3(1,0,0).applyQuaternion(rq),down=new V3(0,-1,0),cen=A.root.getWorldPosition(new V3());
-      const bone=n=>{let b=null;c.traverse(o=>{if(!b&&o.isBone&&o.name.indexOf(n)===0)b=o});return b};
+      const bone=n=>{let b=null;c.traverse(o=>{if(!b&&o.isBone&&o.name.indexOf(n)===0)b=o});return b},boneIn=n=>{let b=null;c.traverse(o=>{if(!b&&o.isBone&&o.name.indexOf(n)>=0)b=o});return b};
       /* bras baissés le long du corps (les modèles sont souvent en T) */
       ['AVarmL','AVarmR'].forEach(n=>{const b=bone(n);if(!b)return;const ch=b.children.find(o=>o.isBone);if(!ch)return;const p0=b.getWorldPosition(new V3()),p1=ch.getWorldPosition(new V3()),dir=p1.clone().sub(p0).normalize();
         const sg=Math.sign(p0.clone().sub(cen).dot(side))||1,tg=down.clone().addScaledVector(side,sg*.25).normalize();const dq=new THREE.Quaternion().setFromUnitVectors(dir,tg);
         const pw=b.parent.getWorldQuaternion(new THREE.Quaternion()),bw=b.getWorldQuaternion(new THREE.Quaternion());b.quaternion.copy(pw.clone().invert().multiply(dq).multiply(bw));b.updateMatrixWorld(true);A.arms.push({b,sg})});
       A.root.updateMatrixWorld(true);
       const ax=b=>side.clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
-      ['AVthighL','AVthighR'].forEach((n,k)=>{const b=bone(n);if(!b)return;const kn=b.children.find(o=>o.isBone);A.lg.push({b,ax:ax(b),q0:b.quaternion.clone(),o:k?PI:0,kn,kax:kn?ax(kn):null,kq0:kn?kn.quaternion.clone():null})});
-      A.arms.forEach((a,k)=>{a.ax=ax(a.b);a.q0=a.b.quaternion.clone();a.o=a.sg>0?PI:0})}catch(e){console.warn('avatar',e)}}});
+      const LG=AVLEG[D[1]];['AVthighL','AVthighR'].forEach((n,k)=>{const b=LG?boneIn(LG[k])||bone(n):bone(n);if(!b)return;const kn=b.children.find(o=>o.isBone);A.lg.push({b,ax:ax(b),q0:b.quaternion.clone(),o:k?PI:0,kn,kax:kn?ax(kn):null,kq0:kn?kn.quaternion.clone():null})});
+      A.arms.forEach((a,k)=>{a.ax=ax(a.b);a.q0=a.b.quaternion.clone();a.o=a.sg>0?PI:0});
+      /* v214 : mains = os le plus loin de l'épaule (bout du bras), pour y mettre les objets tenus */
+      A.root.updateMatrixWorld(true);A.hb=['AVarmL','AVarmR'].map(n=>{const b=bone(n);if(!b)return null;const p0=b.getWorldPosition(new V3());let best=null,bd=0;b.traverse(o=>{if(!o.isBone||o===b)return;const d=o.getWorldPosition(new V3()).distanceTo(p0);if(d>bd){bd=d;best=o}});return best})}catch(e){console.warn('avatar',e)}}});
   return A}
 function avFree(A){if(A&&A.root&&A.root.parent)A.root.parent.remove(A.root)}
 const AVQ=new THREE.Quaternion();
 /* pose de l'avatar : à la place de g (Nova ou la copie d'un copain), sp = vitesse, air = en l'air */
 function avPose(A,g,dt,t,sp,air,vis){const r=A.root;r.visible=!!vis&&A.ok;if(!r.visible)return;const s=(g.scale.y||1)*avNovaH()*AVS[A.i][2];
   r.position.copy(g.position);r.rotation.set(0,g.rotation.y,0);r.scale.setScalar(s);const k=A.sk,mv=!air&&sp>.3,run=mv&&sp>5.2,e=1-Math.exp(-dt*10);
-  A.ph+=dt*(mv?Math.min(sp,9)*2.4/Math.max(.5,s*.6):0);
+  A.ph+=dt*(mv?Math.min(sp,9)*1.9/Math.max(.6,s*.7):0);/* v214 : pas plus longs et moins pressés (Faruzan) */
   A.amp+=((mv?Math.min(run?.75:.5,.2+sp*.055):0)-A.amp)*e;A.tuck+=((air?1:0)-A.tuck)*e;A.lean+=((run?.14:mv?.04:0)-A.lean)*e;
   k.rotation.x=A.lean;k.scale.set(1,1+(mv||air?0:Math.sin(t*2)*.008),1);
-  if(A.U){const U=A.U;U.uPh.value=A.ph;U.uAmp.value=A.amp*.6;U.uArm.value=A.amp*.6;U.uTuck.value=A.tuck*.55;k.position.y=mv?Math.abs(Math.sin(A.ph))*(run?.035:.018):0;k.rotation.z=0;return}
+  if(A.U){const U=A.U;U.uPh.value=A.ph;U.uAmp.value=A.amp*.9;U.uArm.value=A.amp*.6;U.uTuck.value=A.tuck*.55;k.position.y=mv?Math.abs(Math.sin(A.ph))*(run?.035:.018):0;k.rotation.z=0;return}
   if(A.lg.length){const a=A.amp;A.lg.forEach(L=>{const sw=Math.sin(A.ph+L.o)*a;AVQ.setFromAxisAngle(L.ax,sw-A.tuck*.55);L.b.quaternion.copy(L.q0).multiply(AVQ);
       if(L.kn){AVQ.setFromAxisAngle(L.kax,Math.max(0,Math.sin(A.ph+L.o+1.3))*a*1.4+A.tuck*1.1);L.kn.quaternion.copy(L.kq0).multiply(AVQ)}});
     A.arms.forEach(R_=>{AVQ.setFromAxisAngle(R_.ax,mv?Math.sin(A.ph+R_.o)*a*.8:Math.sin(t*1.6)*.03);R_.b.quaternion.copy(R_.q0).multiply(AVQ)});
     k.position.y=mv?Math.abs(Math.sin(A.ph))*(run?.035:.018):0;k.rotation.z=0}
   else{/* figurine (Grogu, Zooey) : petits sauts et dandinement, autour de ses pieds */k.position.y=mv?Math.abs(Math.sin(A.ph))*(run?.12:.07):air?.04:0;k.rotation.z=mv?Math.sin(A.ph)*.08:0}}
 /* cacher / remontrer les pièces d'un modèle de Nova (ou d'une copie) */
-function avHide(g,on){g.traverse(o=>{if(!(o.isMesh||o.isLineSegments||o.isPoints||o.isSprite||o.isLine))return;if(on){if(o.userData.avV==null)o.userData.avV=o.visible;o.visible=false}else if(o.userData.avV!=null){o.visible=o.userData.avV;delete o.userData.avV}})}
+/* v214 (BA6) : chez Nova, ce qu'on tient en main (AN.handR/handL : baguette, outils, nourriture…) reste visible, déplacé dans la main du personnage (avHands) */
+function avHide(g,on){const sk=g===pl&&typeof AN!=='undefined'?[AN.handR,AN.handL]:[];const tr=(o,f)=>{if(sk.includes(o))return;f(o);o.children.forEach(c=>tr(c,f))};tr(g,o=>{if(!(o.isMesh||o.isLineSegments||o.isPoints||o.isSprite||o.isLine))return;if(on){if(o.userData.avV==null)o.userData.avV=o.visible;o.visible=false}else if(o.userData.avV!=null){o.visible=o.userData.avV;delete o.userData.avV}})}
+/* ---- v214 (BA6) : objets tenus dans les mains du personnage ----
+   Les ancres des mains de Nova (AN.handR = droite, côté -x ; AN.handL) sont déplacées sur les mains du personnage (Nova est cachée), puis remises en place. */
+const AVHV=new V3(),AVHW=new V3();
+function avHandAt(A,k,out){/* k : 0 = gauche, 1 = droite ; position monde ou null */
+  if(A.hb&&A.hb[k])return A.hb[k].getWorldPosition(out);const c=A.model;if(!c)return null;c.updateWorldMatrix(true,false);const sd=k?-1:1;
+  if(A.rig){const R_=A.rig,L=Math.max(.1*R_.H,R_.shy-R_.hip),bb=A.U?sd*A.U.uArm.value*Math.sin(A.U.uPh.value):0;/* même balancement que le shader (avR) */
+    out.set(R_.cx+sd*(R_.sw+.05*R_.H),R_.shy-Math.cos(bb)*L,R_.cz-Math.sin(bb)*L);return c.localToWorld(out)}
+  const gl=A.gl;if(!gl)return null;out.set(gl.min.x+gl.size.x*(k?.2:.8),gl.min.y+gl.size.y*.42,gl.min.z+gl.size.z*.75);return c.localToWorld(out)}
+function avHands(A,on){if(typeof AN==='undefined')return;[AN.handL,AN.handR].forEach((h,k)=>{if(!h)return;const u=h.userData;
+  if(!on||!A){if(u.avP){h.position.copy(u.avP);h.scale.copy(u.avS);u.avP=null}return}
+  if(!u.avP){u.avP=h.position.clone();u.avS=h.scale.clone()}
+  if(!avHandAt(A,k,AVHW)){h.position.copy(u.avP);h.scale.copy(u.avS);return}
+  h.parent.updateWorldMatrix(true,false);h.position.copy(h.parent.worldToLocal(AVHV.copy(AVHW)));const sc=clamp(AVS[A.i][2],.55,1.15);h.scale.copy(u.avS).multiplyScalar(sc)})}
+/* ---- v214 (BA6) : photo de chaque personnage dans l'onglet Personnage (prise une fois au studio, gardée sur l'appareil) ---- */
+const AVPK='nova-avph1',AVPH=(()=>{try{return JSON.parse(localStorage.getItem(AVPK)||'{}')}catch(e){return {}}})(),AVPQ=[];let avPB=false;
+function avPhoto(i){if(AVPH[i]||AVPQ.includes(i))return;AVPQ.push(i);avPhNext()}
+function avUsed(i){if(AV.me&&AV.me.i===i)return true;try{if(typeof RNET!=='undefined'&&RNET.others)for(const o of RNET.others.values())if(o.avA&&o.avA.i===i)return true}catch(e){}return false}
+function avDrop(f){const g=GLB[f];if(!g)return;try{g.scene.traverse(n=>{if(!n.isMesh)return;if(n.geometry)n.geometry.dispose();[].concat(n.material).forEach(m=>{if(m&&m.map)m.map.dispose()})})}catch(e){}delete GLB[f];delete GLBW[f]}
+function avPhNext(){if(avPB||!AVPQ.length)return;const i=AVPQ.shift(),f=AVS[i][1],was=GLB[f]!==undefined;avPB=true;
+  Promise.resolve(cp3Load(f)).then(gl=>{try{if(gl&&!AVPH[i]){const g=G(S,[STUDIO.x,0,STUDIO.z]),c=glbClone(gl.scene),s=1.6/gl.size.y;c.scale.setScalar(s);c.position.set(-(gl.min.x+gl.size.x/2)*s,-gl.min.y*s,-(gl.min.z+gl.size.z/2)*s);g.add(c);g.rotation.y=-.25;
+      const pv=pl.visible;pl.visible=false;g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),ce=bb.getCenter(new V3()),sz=bb.getSize(new V3());THC.fov=30;const dist=Math.max(sz.y,sz.x*1.25)*1.9+.3;
+      THC.position.set(ce.x,ce.y+dist*.12,ce.z+dist);THC.lookAt(ce);const url=shot(160,200);pl.visible=pv;S.remove(g);
+      if(url){AVPH[i]=url;try{localStorage.setItem(AVPK,JSON.stringify(AVPH))}catch(e){}document.querySelectorAll(`[data-avt="${i}"] .ph`).forEach(ph=>{ph.innerHTML=`<img alt="" class="ok" src="${url}">`})}}}catch(e){console.warn('photo avatar',e)}
+    if(!was&&!avUsed(i))avDrop(f);/* téléphone : on ne garde pas les 14 modèles en mémoire */avPB=false;setTimeout(avPhNext,60)})}
 /* Nova réapparaît pendant ces activités */
 function avPause(){return !!((typeof RIDE!=='undefined'&&RIDE.on)||(typeof SWIM!=='undefined'&&SWIM.on)||(typeof FRIDE!=='undefined'&&FRIDE.on)||(typeof FUS!=='undefined'&&FUS.on)||(typeof DGR!=='undefined'&&DGR.on))}
 function avSet(i){if(AV.me){avFree(AV.me);AV.me=null}SV.av=AVS[i]?i:-1;save();if(SV.av>=0)AV.me=avBuild(SV.av);else if(AV.hid){avHide(pl,false);AV.hid=false}
   if(typeof RNET!=='undefined')RNET.dirty=1}
 if(SV.av>=0)setTimeout(()=>{if(SV.av>=0&&!AV.me)AV.me=avBuild(SV.av)},1500);
 /* les copies de Nova (habitants, copains) se font avec Nova visible */
-{const _sn=snapNpc;snapNpc=function(){const h=AV.hid;if(h)avHide(pl,false);try{return _sn.apply(this,arguments)}finally{if(h)avHide(pl,true)}}}
+{const _sn=snapNpc;snapNpc=function(){const h=AV.hid;if(h){avHide(pl,false);avHands(null,false)/* v214 : mains remises sur Nova pendant la copie */}try{return _sn.apply(this,arguments)}finally{if(h)avHide(pl,true)}}}
 {let lt=0;VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;
   if(AV.me){const on=!avPause()&&pl.visible;if(on&&(!AV.hid||(AV.tk=(AV.tk+1)%20)===0)){avHide(pl,true);AV.hid=true}else if(!on&&AV.hid){avHide(pl,false);AV.hid=false}
-    avPose(AV.me,pl,dt,t,spd,pl.position.y>groundNow+.15,on)}
+    avPose(AV.me,pl,dt,t,spd,pl.position.y>groundNow+.15,on);avHands(AV.me,on&&AV.me.ok)}else avHands(null,false);
   /* en ligne */
   if(typeof RNET==='undefined'||!RNET.others)return;if(!RNET.ext.av)RNET.ext.av=()=>SV.av>=0&&!avPause()?SV.av:null;
   if(!AV.del){AV.del=1;const _d=RNET.others.delete.bind(RNET.others);RNET.others.delete=function(k){const o=RNET.others.get(k);if(o&&o.avA){avFree(o.avA);o.avA=null}return _d(k)}}
@@ -96,7 +136,7 @@ if(SV.av>=0)setTimeout(()=>{if(SV.av>=0&&!AV.me)AV.me=avBuild(SV.av)},1500);
 /* ---- onglet « Personnage » : les personnages spéciaux sous Nova, Lina, Maëlle… ---- */
 {const _rb=renderBody;renderBody=function(){_rb.apply(this,arguments);try{if(tab!=='perso')return;const B=$('tabBody'),g=B&&B.querySelector('.grid');if(!g)return;
   if(SV.av>=0)B.querySelectorAll('[data-char]').forEach(b=>{b.setAttribute('aria-pressed','false');const tg=b.querySelector('.tag.on');if(tg)tg.remove()});
-  const d=document.createElement('div');d.innerHTML='<h3>Personnages spéciaux</h3><div class="grid">'+AVS.map((a,i)=>{const on=SV.av===i;return `<button class="card tall" data-avt="${i}" aria-pressed="${on}"><span class="ph" style="display:flex;align-items:center;justify-content:center;font-size:44px">${a[4]}</span><span class="nm">${esc(a[0])}</span>${on?'<span class="tag on">Choisi</span>':'<span class="tag">Gratuit</span>'}</button>`}).join('')
+  const d=document.createElement('div');d.innerHTML='<h3>Personnages spéciaux</h3><div class="grid">'+AVS.map((a,i)=>{const on=SV.av===i;return `<button class="card tall" data-avt="${i}" aria-pressed="${on}">${AVPH[i]?`<span class="ph"><img alt="" class="ok" src="${AVPH[i]}"></span>`:(avPhoto(i),`<span class="ph" style="display:flex;align-items:center;justify-content:center;font-size:44px">${a[4]}</span>`)}<span class="nm">${esc(a[0])}</span>${on?'<span class="tag on">Choisi</span>':'<span class="tag">Gratuit</span>'}</button>`}).join('')
     +'</div><p class="note">Tu joues avec l’apparence de ce personnage (tes copains te voient comme lui). À cheval, à la nage ou en fusion, ton personnage habituel revient le temps de l’activité. Touche Nova (ou un autre) pour revenir.</p>';
   g.after(...d.childNodes)}catch(e){console.warn('avatars',e)}}}
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-avt]');if(!b)return;e.stopImmediatePropagation();const i=+b.dataset.avt;if(SV.av!==i){avSet(i);toast('🎭 Tu es maintenant '+AVS[i][0]+' ! (chargement…)')}renderBody()},true);
