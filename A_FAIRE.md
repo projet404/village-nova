@@ -10,7 +10,8 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 Codes des listes : liste en cours **BE** ; la prochaine s’appellera **BF** (puis BG…).
 
-## Liste BE (15 déc.) — BE1/BE2 fond marin + coffre au trésor faits en v216 : à valider sur la page Vérifications.
+## Liste BE (15 déc.) — v216 fond marin + coffre ; v217 corrections (BA6 avatars, BD16 prix bouteilles, BD17 eau claire en vol, BE1 sous l’eau, BE3-BE7) : à valider. BC1, BD1-BD15 validés le 15 déc.
+- [ ] BA6 : si des personnages gardent les bras écartés ou ne bougent pas, elle dira lesquels.
 
 ## Liste BD (15 déc.) — tout fait en v214/v215 : à valider sur la page Vérifications (BA6, BC1, BD1-BD17).
 

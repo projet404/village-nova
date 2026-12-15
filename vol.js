@@ -113,3 +113,5 @@ CTXP.push(()=>{if(typeof SLIDES==='undefined'||AREA!=='out'||inRoom||FRIDE.on||R
 FAIR.anim.unshift(()=>{if(FRIDE.on==='slide'&&SLD.fromTop&&SLD.ph==='climb'){if(performance.now()-SLD.fromTop<60000)SLD.t=99;SLD.fromTop=0}});
 /* AT1 : terrasse du toit (maison2.js, chargé avant vol.js) : le toit porte Nova */
 if(typeof TERR!=='undefined'){const _rh=roofH;roofH=function(x,z,y){if(TERR.on&&TERR.q){const l=TERR.q.g.worldToLocal(new V3(x,0,z));if(Math.abs(l.x)<TERR.q.w/2+.05&&Math.abs(l.z)<TERR.q.d/2+.05&&y>TERR.q.y-1){FLY.roof=true;FLY.rh=TERR.q.y;return TERR.q.y}}return _rh(x,z,y)}}
+/* v217 : téléportation (plan) pendant le vol : on arrive au sol et on y reste (avant : FLY.h gardait l'ancienne hauteur, on remontait) */
+if(typeof planGo==='function'){const _pg=planGo;planGo=function(){const y0=pl.position.y;_pg.apply(this,arguments);if(pl.position.y<y0||pl.position.y<.5){FLY.h=null;FLY.down=false;FLY.roof=false;FLY.rh=-Infinity;vy=0}}}

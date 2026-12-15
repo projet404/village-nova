@@ -7,8 +7,8 @@
      Animés seulement quand on est assez près (téléphone).
    - Coffre au trésor caché dans le récif : chaque joueur peut l'ouvrir UNE fois (SV.tres.mer = date) → +1000 points.
    seaFloor(x,z) = hauteur du sable sous la mer (même profil que plage.js). ===== */
-function seaFloor(x,z){const dx=x-BEACH.shore(clamp(z,BEACH.z0,BEACH.z1)),XS=[[0,.014],[4.6,.014],[11,-1.4],[24,-2.6],[150,-3]];if(dx<=0)return .014;
-  for(let i=1;i<XS.length;i++){if(dx<=XS[i][0]){const [a,ya]=XS[i-1],[b,yb]=XS[i];return ya+(yb-ya)*(dx-a)/(b-a)}}return -3}
+function seaFloor(x,z){const dx=x-BEACH.shore(clamp(z,BEACH.z0,BEACH.z1)),XS=[[0,.014],[4.6,.014],[11,-1.4],[24,-2.6],[40,-5.5],[70,-9],[150,-11]];/* même profil que plage.js */if(dx<=0)return .014;
+  for(let i=1;i<XS.length;i++){if(dx<=XS[i][0]){const [a,ya]=XS[i-1],[b,yb]=XS[i];return ya+(yb-ya)*(dx-a)/(b-a)}}return -11}
 const RECIF={x:195,z:-35,rx:11,rz:46,chest:[200.5,-67],fish:[],kelp:[],crabs:[],jelly:[],near:false};
 RECIF.inside=(x,z)=>Math.pow((x-RECIF.x)/(RECIF.rx+4),2)+Math.pow((z-RECIF.z)/(RECIF.rz+4),2)<1;
 try{
@@ -121,3 +121,17 @@ function fondTick(t){const R=RECIF,now=performance.now(),dt=Math.min(.1,(now-las
   R.jelly.forEach(J=>{const b=Math.sin(t*1.4+J.ph);J.g.position.set(J.x+Math.sin(t*.1+J.ph)*2,J.y0+b*.4,J.z+Math.cos(t*.12+J.ph)*2);J.g.children[0].scale.set(1+b*.12,1-b*.15,1+b*.12);J.tl.forEach((l,k)=>l.rotation.z=Math.sin(t*2+k)*.25)});
   R.crabs.forEach(C=>{const s=Math.sin(t*.5+C.ph)*C.d,x=C.x+s,z=C.z;C.g.position.set(x,seaFloor(x,z),z);C.legs.forEach((l,k)=>l.rotation.x=Math.sin(t*12+k)*.4)});
   R.kelp.forEach(K=>{K.g.rotation.x=Math.sin(t*.9+K.ph)*.12;K.g.rotation.z=Math.cos(t*.7+K.ph)*.12})}}
+/* ===== v217 (BE1) : sous l'eau dans la mer : la caméra passe sous la surface, eau bleutée, boutons ⬆ Monter / ⬇ Descendre (et touches Page haut / Page bas) ===== */
+function uwOn(){return typeof SWIM!=='undefined'&&SWIM.on&&SEA.on&&!!SWIM.under&&AREA==='out'&&!inRoom}
+camUnder=function(){return uwOn()};
+camMinY=function(){if(!uwOn())return .2;return (typeof seaFloor==='function'?seaFloor(C.position.x,C.position.z):-3)+.35};
+{const st=document.createElement('style');st.textContent=`#uwFx{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 30%,rgba(60,170,220,.10),rgba(10,70,130,.38));transition:opacity .4s;opacity:0}
+#uwBt{position:absolute;right:12px;top:42%;display:flex;flex-direction:column;gap:10px;z-index:30}#uwBt[hidden]{display:none}
+#uwBt button{width:64px;height:64px;border-radius:50%;border:0;font:800 15px system-ui;background:rgba(30,130,200,.85);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}`;document.head.appendChild(st);
+  const fx=document.createElement('div');fx.id='uwFx';stage.appendChild(fx);const bt=document.createElement('div');bt.id='uwBt';bt.hidden=true;bt.innerHTML='<button data-uw="-1" aria-label="Monter">⬆<br>Monter</button><button data-uw="1" aria-label="Descendre">⬇<br>Desc.</button>';stage.appendChild(bt);
+  const set=v=>{UWV.v=v};bt.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();set(+b.dataset.uw);try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(k=>bt.addEventListener(k,()=>set(0)));
+  addEventListener('keydown',e=>{if(!uwOn())return;if(e.code==='PageUp'){set(-1);e.preventDefault()}else if(e.code==='PageDown'){set(1);e.preventDefault()}});addEventListener('keyup',e=>{if(e.code==='PageUp'||e.code==='PageDown')set(0)});
+  VILLAGE.anim.push(()=>{const on=uwOn();if(bt.hidden===on)bt.hidden=!on;if(!on&&UWV.v)UWV.v=0;const und=AREA==='out'&&!inRoom&&C.position.y<SEA.y&&C.position.x>150;fx.style.opacity=und?1:0})}
+/* le phare et le ponton ne flottent plus au-dessus de la mer plus profonde */
+try{const P=BEACH.pier,x=P.x1+2.5;FM(CYL(2.3,3.2,12,14),tm(0x8a857e,'stone'),S,[x,seaFloor(x,P.z)+5.8,P.z],null,0);for(let x2=P.x0+1;x2<P.x1;x2+=3)[-1,1].forEach(k=>{const f=seaFloor(x2,P.z);if(f<-.9)FM(CYL(.13,.13,-.85-f,8),WOOD(0x6b4a34),S,[x2,(f-.85)/2,P.z+k*(P.w/2-.1)],null,0)})}catch(e){console.warn('phare',e)}

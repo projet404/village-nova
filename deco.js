@@ -288,12 +288,13 @@ function decoMag(pt){try{const p=travStart(inRoom.h),lv=DECO.lv;let best=null,bd
   if(!best){bd=.35;p.parts.forEach(q=>{if(q[0]!==lv)return;const a=clamp(q[1]==='x'?pt.x:pt.z,q[3],q[4]),x=q[1]==='x'?a:q[2],z=q[1]==='x'?q[2]:a,d=Math.hypot(pt.x-x,pt.z-z);if(d<bd){bd=d;best={x,z}}})}
   return best?Object.assign({},pt,best):pt}catch(e){return pt}}
 /* BD1 (v215) : photos des vrais escaliers (construits au studio photo avec stBuild, une par une pour ne pas bloquer l'écran) */
-function stThumb(k){const key='S:'+k;if(THUMB[key]!=null)return THUMB[key];const D=STK[k];if(!D){THUMB[key]='';return ''}const H=2.6,A=D[2]||4,B=D[1];
+function stThumb(k){const key='S:'+k;if(THUMB[key]!=null)return THUMB[key];const toit=k==='toit';if(toit)k='meunier';const D=STK[k];if(!D){THUMB[key]='';return ''}const H=2.6,A=D[2]||4,B=D[1];
   const g=G(S,[STUDIO.x,0,STUDIO.z]),Ld=G(g),Lu=G(g),R_={H,base:STUDIO,area:'stthumb',w:40,d:40},st={x:0,zb:A/2,zt:-A/2,w:B};if(k!=='droit')st.k=k;
   pl.visible=false;let url='';const n0=VILLAGE.anim.length,c0=COL.length;
-  try{stBuild(R_,st,0,Ld,Lu,PLAIN(0xd9cbb2));{const m=new THREE.Mesh(new THREE.BoxGeometry(B+.3,.05,.9),PLAIN(0xd9cbb2));m.position.set(0,H-.025,-A/2-.45);if(D[2]==0)Lu.add(m);else freeObj(m)}
+  try{stBuild(R_,st,0,Ld,Lu,PLAIN(0xd9cbb2));{const m=new THREE.Mesh(new THREE.BoxGeometry(B+.3,.05,.9),PLAIN(0xd9cbb2));m.position.set(0,H-.025,-A/2-.45);if(D[2]==0||toit)Lu.add(m);else freeObj(m)}
+    if(toit){/* v217 : escalier de la terrasse : échelle + trappe et soleil au-dessus */const tp=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,1.2),WOOD(0x8a5a3a));tp.position.set(0,H+.6,-A/2);tp.rotation.x=-.9;Lu.add(tp);const su=new THREE.Mesh(new THREE.SphereGeometry(.35,14,10),LIT(0xffd23a));su.position.set(.9,H+1.2,-A/2-.3);Lu.add(su)}
     g.rotation.y=-.75;g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());THC.fov=30;const dist=Math.max(sz.x,sz.y,sz.z)*1.75+.6;
     THC.position.set(c.x,c.y+dist*.4,c.z+dist);THC.lookAt(c);url=shot(200,200)}catch(e){console.warn('stThumb',e)}
   VILLAGE.anim.length=n0;COL.length=c0;freeObj(g);pl.visible=true;THUMB[key]=url||'';return url}
-function stThumbs(){if(tab2!=='Escaliers')return;const sp=[...document.querySelectorAll('#tabBody2 [data-stk]')].find(q=>!q.querySelector('img')&&THUMB['S:'+q.dataset.stk]==null&&STK[q.dataset.stk]);if(!sp)return;
+function stThumbs(){if(tab2!=='Escaliers')return;const sp=[...document.querySelectorAll('#tabBody2 [data-stk]')].find(q=>!q.querySelector('img')&&THUMB['S:'+q.dataset.stk]==null&&(STK[q.dataset.stk]||q.dataset.stk==='toit'));if(!sp)return;
   const u=stThumb(sp.dataset.stk);if(u)sp.innerHTML=`<img alt="" class="ok" src="${u}">`;setTimeout(stThumbs,40)}

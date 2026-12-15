@@ -17,13 +17,13 @@ FURN.push(
  ['Lanterne de jardin','Jardin',50,g=>{fc(g,.03,.03,1.1,PLAIN(0x2a2a30),0,.55,0,8);fb(g,.2,.26,.2,PLAIN(0x2a2a30),0,1.2,0,.01);FM(SPH(.08,10,8),LIT(0xffe6a0),g,[0,1.2,0],null,0)}]
 )}
 /* BD8 (v215) : arbre fruitier, balançoire, banc (avant : options de « Modifier ma maison ») = objets du jardin, ajoutés à la FIN de FURN */
-const JARDX0=FURN.length;
-FURN.push(
+/* v217 : ajoutés à la VRAIE fin de FURN par jardeco.js (en v215 ils étaient insérés avant les plantes 3D et les piscines : numéros décalés) */
+const JARDXL=[
  ['Arbre fruitier','Jardin',120,g=>{FM(CYL(.16,.24,1.6,8),tm(0x8a6a4a,'bark'),g,[0,.8,0],null,.004);FM(new THREE.IcosahedronGeometry(1.2,1),PLAIN(0x6fb36a),g,[0,2.3,0],null,.006);for(let k=0;k<7;k++)FM(SPH(.09,8,6),PLAIN(0xe2384a),g,[Math.cos(k*2.3)*1.05,1.9+(k%3)*.35,Math.sin(k*2.3)*1.05],null,0)}],
  ['Balançoire','Jardin',160,g=>{const s=G(g);[-1,1].forEach(k=>W(.12,2.4,.12,PLAIN(0xd23b4b),s,k*1,1.2,0,0,false));W(2.2,.12,.12,PLAIN(0xd23b4b),s,0,2.4,0,0,false);
    const sw=G(s,[0,2.35,0]);[-.25,.25].forEach(x=>W(.02,1.8,.02,PLAIN(0x9aa0b0),sw,x,-.9,0,0,false));W(.5,.06,.24,PLAIN(0x3a8ae0),sw,0,-1.8,0,0,false);(VILLAGE.swings||(VILLAGE.swings=[])).push({sw,seat:-1.8,on:false,ang:0,amp:.7,j:1})}],
  ['Banc de jardin','Jardin',90,g=>{g.userData.jb=1;if(typeof bench==='function')bench(g)}]
-)
+];
 /* balançoires du jardin : balancement au repos ; balançoires et bancs d'objets retirés (rangés, vendus, photo de vignette) oubliés */
 {const inS=o=>{while(o){if(o===S)return true;o=o.parent}return false};let pt=0;VILLAGE.anim.push(t=>{(VILLAGE.swings||[]).forEach(r=>{if(r.j&&!r.on)r.sw.rotation.x=Math.sin(t*1.7)*.3});
   if(t-pt<2)return;pt=t;if(VILLAGE.swings)for(let i=VILLAGE.swings.length-1;i>=0;i--){const r=VILLAGE.swings[i];if(r.j&&!inS(r.sw))VILLAGE.swings.splice(i,1)}

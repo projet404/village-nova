@@ -18,7 +18,7 @@ setTimeout(()=>{BALN.list.forEach(b=>{b.g=G(S,[b.cx,0,0]);b.g.visible=false;
     const d=Math.hypot(pl.position.x-x,pl.position.z-z),near=AREA==='out'&&d<(GFX.low?150:240);g.visible=near;if(!near)return;
     const bb=Math.sin(T*b.sp),up=.5+.5*bb,hy=b.hy||3.5;
     /* en haut : le dos dépasse de l'eau (≈15 % de la hauteur) ; en bas : 3 m plus bas, toujours visible depuis la surface */
-    g.position.set(x,sy-hy*.85-3*(1-up),z);g.rotation.set(-Math.cos(T*b.sp)*.06,Math.atan2(dx,dz),0);
+    g.position.set(x,Math.max(sy-hy*.85-3*(1-up),typeof seaFloor==='function'?seaFloor(x,z)+.4:-99),z);g.rotation.set(-Math.cos(T*b.sp)*.06,Math.atan2(dx,dz),0);
     if(b.mx&&d<(GFX.low?110:200))b.mx.update(dt*.8);
     if(bb>.85&&now>b.jet&&d<200){b.jet=now+2600;const f=new V3(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y));const hx=x+f.x*b.L*.3,hz=z+f.z*b.L*.3;
       for(let i=0;i<22;i++)PA.emit(hx+rnd(-.3,.3),sy+1.2,hz+rnd(-.3,.3),rnd(-.6,.6),rnd(4,7)*b.L/20,rnd(-.6,.6),{c:Math.random()<.5?0xffffff:0xbfe8ff,s:.25,life:1.5,g:7,gr:1});

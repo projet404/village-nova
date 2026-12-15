@@ -300,10 +300,10 @@ function loopIn(now){
   if(FAIRCAM)FAIRCAM(dt,t);
   else if(aiming){const head=new V3(pl.position.x,pl.position.y+1.48,pl.position.z),rv=new V3(-Math.cos(yaw),0,Math.sin(yaw)),f=new V3(Math.sin(yaw)*Math.cos(aimP),Math.sin(aimP),Math.cos(yaw)*Math.cos(aimP));
     if(BOOTH.on)C.position.copy(head).addScaledVector(rv,C.aspect<.8?.6:.32).addScaledVector(f,C.aspect<.8?-3.3:-2.3).add(new V3(0,C.aspect<.8?.45:.3,0));else C.position.copy(head).addScaledVector(rv,C.aspect<.8?.42:.62).addScaledVector(f,C.aspect<.8?-1.9:-1.7).add(new V3(0,.16+kick*.01,0));C.lookAt(C.position.clone().add(f));updateScore()}
-  else{const _g0=Math.max(0,groundNow),ty=(ACCRO.on||inRoom||RIDE.on||effOn('vol')?pl.position.y:_g0+(pl.position.y-_g0)*.6)/* T2 : en vol, la caméra suit toute la hauteur ; sur un toit, elle suit le toit */+(sitting?.7:RIDE.on?1.5:1.15)*(pl.scale.x>1.02||pl.scale.x<.98?pl.scale.x:1);/* v142 : la caméra suit exactement le joueur à l'horizontale (avant, elle le rattrapait avec un retard qui changeait selon
+  else{const _g0=Math.max(0,groundNow),ty=(ACCRO.on||inRoom||RIDE.on||effOn('vol')||camUnder()?pl.position.y:_g0+(pl.position.y-_g0)*.6)/* T2 : en vol, la caméra suit toute la hauteur ; sur un toit, elle suit le toit */+(sitting?.7:RIDE.on?1.5:1.15)*(pl.scale.x>1.02||pl.scale.x<.98?pl.scale.x:1);/* v142 : la caméra suit exactement le joueur à l'horizontale (avant, elle le rattrapait avec un retard qui changeait selon
        la fluidité de l'image : à grande vitesse — course, vol — le personnage semblait « sauter » d'avant en arrière) ;
        la hauteur reste adoucie */camT.x=pl.position.x;camT.z=pl.position.z;camT.y+=(ty-camT.y)*(1-Math.exp(-Math.max(0,dt)*(act&&ACRO.has(act.id)?6:14)));
-    {const cdk=cd*(pl.scale.x>1.02?pl.scale.x:pl.scale.x<.98?Math.max(.32,pl.scale.x*1.5):1);/* Q4 : tout petit, caméra plus proche */C.position.set(camT.x+Math.sin(cy)*Math.cos(cp)*cdk,camT.y+Math.sin(cp)*cdk,camT.z+Math.cos(cy)*Math.cos(cp)*cdk);camBoxClamp()}if(C.position.y<.2)C.position.y=.2;C.lookAt(camT)}
+    {const cdk=cd*(pl.scale.x>1.02?pl.scale.x:pl.scale.x<.98?Math.max(.32,pl.scale.x*1.5):1);/* Q4 : tout petit, caméra plus proche */C.position.set(camT.x+Math.sin(cy)*Math.cos(cp)*cdk,camT.y+Math.sin(cp)*cdk,camT.z+Math.cos(cy)*Math.cos(cp)*cdk);camBoxClamp()}{const my=camMinY();if(C.position.y<my)C.position.y=my}C.lookAt(camT)}
   {const tf=FAIRCAM&&FAIRCAM.fov?FAIRCAM.fov():aiming?(BOOTH.on?(C.aspect<.8?60:40):34):baseFov;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*8);C.updateProjectionMatrix()}}
   C.updateMatrixWorld();sky.position.copy(C.position);
   U.uL.value.copy(CL).applyAxisAngle(new V3(0,1,0),cy*.6).transformDirection(C.matrixWorldInverse);
@@ -328,3 +328,6 @@ const DANSES=[['danse','💃 Macarena'],['moonwalk','🕺 Moonwalk'],['scuba','�
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-m="danse"]');if(!b)return;e.stopPropagation();e.preventDefault();$('moves').hidden=true;$('movesBtn').setAttribute('aria-expanded','false');
   if(act&&act.loop&&DANSES.some(d=>d[0]===act.id)){act=null;return}if(typeof m2Open!=='function'){startAct('danse');return}
   m2Open('Quelle danse ?','<div style="display:flex;flex-wrap:wrap;gap:8px">'+DANSES.map(([k,n])=>`<button class="go" data-d="${k}">${n}</button>`).join('')+'</div>',ds=>{if(!ds.d)return;m2Close();act=null;startAct(ds.d)})},true);
+/* v217 (BE1) : sous l'eau dans la mer, la caméra suit Nova sous la surface (fondmarin.js remplace ces deux fonctions) */
+function camUnder(){return false}
+function camMinY(){return .2}

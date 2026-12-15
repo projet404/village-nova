@@ -7,7 +7,7 @@ BEACH.shore=z=>161+3.2*Math.sin(z/19)+2*Math.sin(z/7.3+1);
 occ(132,-204,204,204);
 {const g=G(S),N=160;
  /* sand: from x0 to a little beyond the shore (under the water) */
- {const pos=[],idx=[],XS=[[0,.014],[4.6,.014],[11,-1.4],[24,-2.6],[150,-3]];/* x relatif au rivage, y : le fond descend pour pouvoir nager */const n=XS.length+1;
+ {const pos=[],idx=[],XS=[[0,.014],[4.6,.014],[11,-1.4],[24,-2.6],[40,-5.5],[70,-9],[150,-11]];/* v217 : mer plus profonde au large (récif, baleines) ; x relatif au rivage, y : le fond descend pour pouvoir nager */const n=XS.length+1;
   for(let i=0;i<=N;i++){const z=lerp(BEACH.z0,BEACH.z1,i/N),s=BEACH.shore(z);pos.push(BEACH.x0,.014,z);XS.forEach(([dx,y])=>pos.push(s+dx,y,z))}for(let i=0;i<N;i++)for(let k=0;k<n-1;k++){const a=i*n+k,b=a+n;idx.push(a,b,a+1,a+1,b,b+1)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sg.setIndex(idx);sg.computeVertexNormals();wuv(sg,.35);const m=new THREE.Mesh(sg,tm(0xf6e2b4,'sand'));m.receiveShadow=true;g.add(m)}
  /* water: shore -> horizon ; aD 0 at the shore, 1 far out */
@@ -19,7 +19,7 @@ occ(132,-204,204,204);
    vertexShader:`attribute float aD;varying float vD;varying vec2 vP;void main(){vD=aD;vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}`,
    fragmentShader:`uniform float uTime;uniform vec3 uAmb;uniform float uCl;varying float vD;varying vec2 vP;void main(){vec2 q=vP*.35;float w=sin(q.x*1.7+uTime*.9)*cos(q.y*1.5-uTime*.7)+.55*sin(q.x*3.1-q.y*2.6+uTime*1.4)+.3*sin(q.y*5.3+q.x*.7-uTime*2.1);
     vec3 sh=vec3(.55,.9,.88),dp=vec3(.16,.48,.74);vec3 col=mix(sh,dp,smoothstep(.0,.7,vD));col=mix(col,col*1.12+.04,.5+.5*sin(w));float st=smoothstep(1.15,1.32,w);col=mix(col,vec3(.95,1.,1.),st*.7);
-    float fo=smoothstep(.05,.0,vD-.012-.012*sin(vP.y*1.3+uTime*1.6)-.01*sin(vP.y*3.1-uTime*2.3));col=mix(col,vec3(1.),fo*.95);gl_FragColor=vec4(col*uAmb,mix(.75,.97,smoothstep(0.,.5,vD))*(1.-fo*.1)*(1.-.75*uCl));}`});/* BD16/BD17 (v215) : uCl = eau plus claire (sous l'eau, en vol) */
+    float fo=smoothstep(.05,.0,vD-.012-.012*sin(vP.y*1.3+uTime*1.6)-.01*sin(vP.y*3.1-uTime*2.3));col=mix(col,vec3(1.),fo*.95);gl_FragColor=vec4(col*uAmb,mix(.75,.97,smoothstep(0.,.5,vD))*(1.-fo*.1)*(1.-.93*uCl));}`});/* BD16/BD17 (v215) : uCl = eau plus claire (sous l'eau, en vol) */
   const w=new THREE.Mesh(wg,wm);w.renderOrder=3;S.add(w);BEACH.water=w}
  /* the shore blocks walking further than knee-deep water */
  VILLAGE.block.push((p,r)=>{if(p.x<150||p.z<BEACH.z0-2||p.z>BEACH.z1+2)return;const P=BEACH.pier;if(Math.abs(p.z-P.z)<P.w/2-.2&&p.x<P.x1)return;const lim=RIDE.on||(typeof SAIL!=='undefined'&&SAIL.on)?BEACH.shore(p.z)+4.5:/* BC1 (v214) : en vol ou à la nage, jusqu'aux bouées (SEAL, mer.js) ; à pied, l'ancienne limite */(typeof SEAL!=='undefined'&&(SWIM.on||p.y>1.2)?SEAL.x1-2:199);if(p.x>lim)p.x=lim});

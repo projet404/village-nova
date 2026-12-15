@@ -122,26 +122,27 @@ function vRects(Gd){const {st,x0,z0,nx,nz,ins}=Gd,out=[];let prev=[];for(let j=0
 function vClear(t){const V=VD[t];if(!V)return;V.cols.forEach(o=>{const k=COL.indexOf(o);if(k>=0)COL.splice(k,1)});if(V.g){if(V.g.parent)V.g.parent.remove(V.g);freeObj(V.g)}delete VD[t]}
 const VGM=new THREE.MeshBasicMaterial({color:0xcfeef4,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}),VRM=new THREE.MeshBasicMaterial({color:0xbfe6f0,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide});
 function vBuild(t){vClear(t);const L=vLotOf(t),V=vGet(t);if(!L||!V||!(V.w.length||V.hd.length))return;const hr=vHouse(L),g=G(L.P),O={g,cols:[],doors:[],hdw:[],L,t};VD[t]=O;
-  const box=(lx,lz,hx,hz,ht)=>{const v=L.W2(lx,lz);colBox(v.x,v.z,hx,hz,L.ry);const o=COL[COL.length-1];o.ht=ht||2.6;O.cols.push(o);return o};
+  /* v217 : véranda plus haute : son toit arrive au plancher du 1er étage (0,45 + 2,8 m) */const VH=3.2;const box=(lx,lz,hx,hz,ht)=>{const v=L.W2(lx,lz);colBox(v.x,v.z,hx,hz,L.ry);const o=COL[COL.length-1];o.ht=ht||VH;O.cols.push(o);return o};
   const wood=PLAIN(0xfafafa);
   V.w.forEach(w=>{let [ax,az,bx_,bz_,ds]=w;const alongX=Math.abs(az-bz_)<.01;
     /* bouts collés au mur de la maison (pas d'espace, pas de mur qui rentre dedans) */if(hr){if(alongX&&az>hr[2]-.05&&az<hr[3]+.05){[0,1].forEach(k=>{const v=k?bx_:ax;let n=v;if(v>hr[0]-.55&&v<hr[0]+.3)n=hr[0];else if(v<hr[1]+.55&&v>hr[1]-.3)n=hr[1];if(k)bx_=n;else ax=n})}
       if(!alongX&&ax>hr[0]-.05&&ax<hr[1]+.05){[0,1].forEach(k=>{const v=k?bz_:az;let n=v;if(v>hr[2]-.55&&v<hr[2]+.3)n=hr[2];else if(v<hr[3]+.55&&v>hr[3]-.3)n=hr[3];if(k)bz_=n;else az=n})}}
     const len=alongX?Math.abs(bx_-ax):Math.abs(bz_-az);if(len<.4)return;const sg=alongX?Math.sign(bx_-ax)||1:Math.sign(bz_-az)||1,P=u=>alongX?[ax+sg*u,az]:[ax,az+sg*u];
     const D=(ds||[]).map(u=>clamp(u,.65,len-.65)).filter((u,k,a)=>a.findIndex(x=>Math.abs(x-u)<1.25)===k).sort((a,b)=>a-b),solid=[];let u0=0;D.forEach(u=>{if(u-.6>u0+.05)solid.push([u0,u-.6]);u0=u+.6});if(len>u0+.05)solid.push([u0,len]);
-    solid.forEach(([u,v])=>{const l=v-u,[cx,cz]=P((u+v)/2);const pane=new THREE.Mesh(new THREE.PlaneGeometry(l,2.4),VGM);pane.position.set(cx,1.27,cz);pane.rotation.y=alongX?0:PI/2;g.add(pane);
+    solid.forEach(([u,v])=>{const l=v-u,[cx,cz]=P((u+v)/2);const pane=new THREE.Mesh(new THREE.PlaneGeometry(l,VH-.13),VGM);pane.position.set(cx,.07+(VH-.13)/2,cz);pane.rotation.y=alongX?0:PI/2;g.add(pane);
       W(alongX?l:.09,.1,alongX?.09:l,wood,g,cx,.05,cz,0,false);box(cx,cz,alongX?l/2:.07,alongX?.07:l/2)});
-    {const [mx,mz]=P(len/2);W(alongX?len+.1:.09,.1,alongX?.09:len+.1,wood,g,mx,2.5,mz,0,false)}
-    const np=Math.max(1,Math.round(len/1.3));for(let k=0;k<=np;k++){const u=len*k/np;if(D.some(d=>Math.abs(d-u)<.62))continue;const [px,pz]=P(u);W(.1,2.5,.1,wood,g,px,1.25,pz,0,false)}
+    {const [mx,mz]=P(len/2);W(alongX?len+.1:.09,.1,alongX?.09:len+.1,wood,g,mx,VH,mz,0,false)}
+    const np=Math.max(1,Math.round(len/1.3));for(let k=0;k<=np;k++){const u=len*k/np;if(D.some(d=>Math.abs(d-u)<.62))continue;const [px,pz]=P(u);W(.1,VH,.1,wood,g,px,VH/2,pz,0,false)}
     D.forEach(u=>{const [cx,cz]=P(u),dg=G(g,[cx,0,cz],[0,alongX?0:PI/2,0]);{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.12,2.3),VGM);m.position.y=1.2;dg.add(m);
         [[-.57,1.2,.06,2.36],[.57,1.2,.06,2.36],[0,.04,1.2,.06],[0,2.36,1.2,.06]].forEach(([a,b,w_,h_])=>W(w_,h_,.06,wood,dg,a,b,0,0,false));W(.04,.3,.07,PLAIN(0x8a8a92),dg,-.42,1.1,.04,0,false)}
-      [-.62,.62].forEach(e=>{const [px,pz]=P(u+e);W(.1,2.5,.1,wood,g,px,1.25,pz,0,false)});
+      {const [tx,tz]=P(u),tp=new THREE.Mesh(new THREE.PlaneGeometry(1.24,VH-2.42),VGM);tp.position.set(tx,2.42+(VH-2.42)/2,tz);tp.rotation.y=alongX?0:PI/2;g.add(tp)}
+      [-.62,.62].forEach(e=>{const [px,pz]=P(u+e);W(.1,VH,.1,wood,g,px,VH/2,pz,0,false)});
       const dc=box(cx,cz,alongX?.6:.07,alongX?.07:.6);O.doors.push({dg,x0:cx,z0:cz,ax:alongX,dc,op:0,w:L.W2(cx,cz)})})});
   /* sol et toit vitré sur la partie fermée */const Gd=vCells(L,V,hr);O.G=Gd;const stone=tm(0xd2cabe,'stone');
   vRects(Gd).forEach(([x0,x1,z0,z1])=>{const w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2;W(w,.05,d,stone,g,cx,.025,cz,0,false,.7);
-    const rf=new THREE.Mesh(new THREE.BoxGeometry(w+.1,.04,d+.1),VRM);rf.position.set(cx,2.56,cz);g.add(rf);
-    [[cx,z0,w+.12,.1],[cx,z1,w+.12,.1],[x0,cz,.1,d+.12],[x1,cz,.1,d+.12]].forEach(([x,z,a,b])=>W(a,.1,b,wood,g,x,2.58,z,0,false));
-    for(let x=x0+1;x<x1-.3;x+=1)W(.06,.06,d,wood,g,x,2.6,cz,0,false)});
+    const rf=new THREE.Mesh(new THREE.BoxGeometry(w+.1,.04,d+.1),VRM);rf.position.set(cx,VH+.06,cz);g.add(rf);
+    [[cx,z0,w+.12,.1],[cx,z1,w+.12,.1],[x0,cz,.1,d+.12],[x1,cz,.1,d+.12]].forEach(([x,z,a,b])=>W(a,.1,b,wood,g,x,VH+.08,z,0,false));
+    for(let x=x0+1;x<x1-.3;x+=1)W(.06,.06,d,wood,g,x,VH+.1,cz,0,false)});
   /* portes vers la maison (sur le mur de la maison) */if(hr)V.hd.forEach(([x,z])=>{const e=[Math.abs(x-hr[0]),Math.abs(x-hr[1]),Math.abs(z-hr[2]),Math.abs(z-hr[3])],k=e.indexOf(Math.min(...e));
     const pos=[[hr[0]-.05,z,-PI/2],[hr[1]+.05,z,PI/2],[x,hr[2]-.05,PI],[x,hr[3]+.05,0]][k],ig=G(g,[pos[0],0,pos[1]],[0,pos[2],0]);
     W(1.05,2.22,.08,PLAIN(0xffffff),ig,0,1.11,-.02,0,false);W(.95,2.15,.07,WOOD(0x8a5a3a),ig,0,1.1,.01,0,false);W(.06,.06,.08,PLAIN(0xd8b84a),ig,.32,1.05,.06,0,false);
@@ -256,7 +257,7 @@ JDB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!JD.o
 /* pas de question « fermer à clé ? » pendant qu'on modifie dehors */
 if(typeof m2LockAsk==='function'){const _la=m2LockAsk;m2LockAsk=function(){if(JD.on)return;return _la.apply(this,arguments)}}
 /* sur la terrasse (Actions) : « ☀️ Modifier la terrasse » ; dans le jardin : « 🌳 Modifier l'extérieur » (maison2.js) */
-CTXP.push(()=>{if(JD.on||AREA!=='out'||inRoom||RIDE.on||FRIDE.on||SWIM.on)return [];if(typeof TERR!=='undefined'&&TERR.on&&TERR.h&&SV.own.H.includes(TERR.h.type))return [{label:'☀️ Modifier la terrasse',prio:1,fn:()=>jdAsk(TERR.h,'terr')}];return []});
+CTXP.push(()=>{if(JD.on||AREA!=='out'||inRoom||RIDE.on||FRIDE.on||SWIM.on)return [];/* v217 : remplacé par le petit bouton 🏠 */return []});
 /* « Ranger l'objet » dehors (Actions) : seulement ceux à ma hauteur (terrasse ou jardin) */
 {const _jn=jardNear;jardNear=function(r){const it=_jn.apply(this,arguments);if(!it)return it;const onT=typeof TERR!=='undefined'&&TERR.on;return !!it.tr===onT?it:null}}
 if(typeof decoTop==='function'){const _dt=decoTop;decoTop=function(){_dt.apply(this,arguments);try{if(!DECO.on||!inRoom)return;const h=inRoom.h,R_=inRoom.room,fl=R_.fl||1;if(!SV.own.H.includes(h.type)||h.appt||h.shop)return;
@@ -291,3 +292,24 @@ VILLAGE.anim.push(()=>{const now=performance.now();if(now<VDW.t||(typeof FRIDE!=
 /* BD6 (v215) : barre des lieux commune à la décoration de la maison (DECO) et de l'extérieur (JD) */
 function decoPlaceBar(h,cur){const lot=h.lot!=null,terr=lot&&typeof jardTerrY==='function'&&jardTerrY(h.type)!=null,b=(k,l)=>`<button data-jgo="${k}" aria-pressed="${cur===k}" style="${cur===k?'background:#9a5cff;color:#fff':''}">${l}</button>`;
   return b('house','🏠 Maison')+b('jard','🌳 Jardin')+(lot?b('ver','🪟 Véranda'):'')+(terr?b('terr','☀️ Terrasse'):'')+'<span style="width:100%;height:0"></span>'}
+/* ===== v217 : arbre fruitier, balançoire, banc ajoutés à la VRAIE fin de FURN (jardeco.js est le dernier fichier qui ajoute des meubles).
+   En v215-v216 ils avaient été insérés avant les plantes 3D et les piscines (et une erreur de virgule y laissait un trou) : tout ce qui suivait était décalé de 2
+   (une piscine devenait une plante). Les numéros des sauvegardes d'avant v215 redeviennent justes ; une fois, les objets achetés en v215-v216 tout à la fin
+   (numéros JARDX0 et JARDX0+1 d'alors = les 2 dernières piscines) sont renumérotés (-2). ===== */
+const JARDX0=FURN.length;FURN.push(...JARDXL);
+if(!SV.mig217){SV.mig217=1;try{const f=id=>id===JARDX0||id===JARDX0+1?id-2:id,fx=L=>(L||[]).forEach(it=>{if(it&&typeof it.id==='number')it.id=f(it.id)});
+  Object.values(SV.houses||{}).forEach(h=>h&&fx(h.items));Object.values(SV.jard||{}).forEach(fx);
+  if(SV.inv)[JARDX0,JARDX0+1].forEach(i=>{if(SV.inv[i]){SV.inv[i-2]=(SV.inv[i-2]||0)+SV.inv[i];delete SV.inv[i]}});save()}catch(e){console.warn('mig217',e)}}
+/* ===== v217 : dehors chez soi (jardin, véranda, terrasse) : le même petit bouton rond 🏠 que dans la maison (au lieu de « Modifier l'extérieur »),
+   qui ouvre le même menu : 🖌️ Décorer et travaux, 🪴 Objets, 🪟 Véranda, 💰 Vendre, ✕ Fermer. ===== */
+const JHB={open:false,k:''};
+function jhbWhere(){return inRoom||JD.on||(typeof SWIM!=='undefined'&&SWIM.on)||RIDE.on||FRIDE.on?null:jdWhere()}
+{const _u=updateHouseBar;updateHouseBar=function(){_u.apply(this,arguments);try{if(inRoom)return;const b=$('houseBar'),w=jhbWhere();if(!b)return;b.classList.remove('hbMini');b.style.left=b.style.top=b.style.right='';
+  if(!w){b.hidden=true;return}const h=w.h;b.hidden=false;b.innerHTML='';
+  if(!JHB.open){b.classList.add('hbMini');const o=document.createElement('button');o.textContent='🏠';o.title='Ma maison';o.setAttribute('aria-label','Ma maison : décorer et travaux');o.onclick=e=>{e.stopPropagation();JHB.open=true;updateHouseBar()};b.appendChild(o);if(typeof m2HbPlace==='function')m2HbPlace();return}
+  const add=(t,c,fn)=>{const x=document.createElement('button');x.textContent=t;if(c)x.style.background=c;x.onclick=e=>{e.stopPropagation();JHB.open=false;fn()};b.appendChild(x)};
+  add('🖌️ Décorer et travaux','#9a5cff',()=>{JD.pl=w.m;jdStart(h,w.m,'move')});add('🪴 Objets',null,()=>{jdStart(h,w.m,'move');if(JD.on)openSheet2('Jardin')});
+  if(h.lot!=null&&w.m==='jard')add('🪟 Véranda','#d0883a',()=>{JD.pl='ver';jdStart(h,'jard','ver')});
+  if(typeof m2Sell==='function')add((h.lot!=null?'💰 Vendre maison et terrain':'💰 Vendre la maison')+(typeof m2Refund==='function'?' (+'+m2Refund(h)+' pts)':''),'#2f9a5a',()=>m2Sell(h));
+  add('✕ Fermer','#7a7690',()=>updateHouseBar())}catch(e){console.warn('bouton maison dehors',e)}}}
+{let nt=0;VILLAGE.anim.push(()=>{const now=performance.now();if(now<nt)return;nt=now+300;if(inRoom)return;const w=jhbWhere(),k=w?w.h.type+'|'+w.m:'';if(k!==JHB.k){JHB.k=k;JHB.open=false;updateHouseBar()}})}
