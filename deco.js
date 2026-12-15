@@ -48,7 +48,7 @@ function decoBot(){const R_=decoRoom();if(!R_){DBOT.hidden=true;return}const h=i
   else if(s&&s.k==='it'&&R_.items.includes(s.it)){const it=s.it;
     html=`<p><b>${esc(FURN[it.id][0])}</b> · glisse-le où tu veux</p><div class="dRow"><button data-rot="1">↻ Tourner</button><button data-rot="-1">↺</button><button data-col="1">🎨 Couleur</button><button class="red" data-rem="1">📦 Ranger dans le sac</button><button data-desel="1">✕</button></div><div class="dRow"><span style="align-self:center">📏 Taille :</span>${szBtns(it.sz,'data-tsz')}</div>`}
   else if(s&&s.k==='st'){const cur=decoStCur();if(!cur){DECO.sel=null;return decoBot()}
-    html=`<p><b>Escalier</b> · glisse-le où tu veux (il se colle aux murs)</p><div class="dRow"><button data-srot="1">↻ Tourner</button>${M2SK.map(([k,i,n])=>`<button data-sk="${k}" aria-pressed="${(cur.k||'droit')===k}">${i} ${n.replace(/ \(.*\)/,'')}${stPrix(k)&&(cur.k||'droit')!==k?' · '+stPrix(k)+' pts':''}</button>`).join('')}</div>${lv<fl-2?'<div class="dRow"><span style="align-self:center">Jusqu’en haut :</span><button data-sup="d" aria-pressed="'+(cur.up==='d')+'">⬆️ Tout droit</button><button data-sup="t" aria-pressed="'+(cur.up==='t')+'">🔄 En tournant à chaque étage</button></div>':''}<div class="dRow"><button class="red" data-sdel="1">Enlever l’escalier${cur.$?' (+'+cur.$+' points rendus)':''}</button><button data-desel="1">✕</button></div>`}
+    html=`<p><b>Escalier</b> · glisse-le où tu veux (il se colle aux murs)</p><div class="dRow"><button data-srot="1">↻ Tourner</button></div>${/* BH1 (v222) : plus la liste des sortes ici (elle est dans Objets → Escaliers) ; « Jusqu’en haut » aussi sur les escaliers des étages de la chaîne */(()=>{const cb=cur.ch?decoChainBase(travStart(h)):null,um=cur.up||(cb&&cb.st.up)||'';return lv<fl-2||cur.up||cur.ch?'<div class="dRow"><span style="align-self:center">Jusqu’en haut :</span><button data-sup="d" aria-pressed="'+(um==='d')+'">⬆️ Tout droit</button><button data-sup="t" aria-pressed="'+(um==='t')+'">🔄 En tournant à chaque étage</button></div>':''})()}<div class="dRow"><button class="red" data-sdel="1">Enlever l’escalier${cur.$?' (+'+cur.$+' points rendus)':''}</button><button data-desel="1">✕</button></div>`}
   else{const cur=travStart(h).sts[lv];
     html=`<p>Touche un meuble ou ${cur?'l’escalier':'un objet'} et glisse-le. Glisse ailleurs (un doigt) pour <b>tourner la vue</b> ; deux doigts (ou clic droit) pour la déplacer ; pince (ou ＋ －, molette) pour zoomer.</p><div class="dRow"><button data-add="1">＋ Ajouter un objet</button>`
       +(fl>1&&lv<fl-1?`<button data-sadd="1">🪜 Ajouter ${cur?'un autre escalier':'un escalier qui monte d’ici'}</button>`:'')+`<button data-tool="paint">🖌️ Peindre murs et sols</button></div>`}
@@ -122,9 +122,14 @@ function decoPutQ(k,r,x,z,i){const t0=toast;let er='';toast=m=>{if(typeof m==='s
 function decoSelOf(p,lv){const s=DECO.sel;return s&&s.k==='st'?(s.i==null?p.sts[lv]:p.sx&&p.sx[s.i]):null}
 /* refait les escaliers au-dessus de celui du bas (champ up) ; renvoie le nombre posé et la raison d'un arrêt */
 function decoChainGen(h){const R_=decoRoom(),fl=R_.fl||1,lv0=DECO.lv;let p=travStart(h);const b=decoChainBase(p);if(!b)return {n:0,er:''};const mode=b.st.up;let st=b.st,n=0,er='';
-  for(let L=b.lv+1;L<=fl-2;L++){p=travStart(h);const k=st.k||'droit',F=stF(st),r0=st.r|0,P=[-F.D[1],F.D[0]];
-    const cands=mode==='d'?[[F.cx+F.D[0]*F.A,F.cz+F.D[1]*F.A,r0]]:[[F.cx+P[0]*F.B,F.cz+P[1]*F.B,(r0+2)&3],[F.cx-P[0]*F.B,F.cz-P[1]*F.B,(r0+2)&3]];
-    DECO.lv=L;let ok=false;for(const [x,z,r] of cands){const e=decoPutQ(k,r,x,z,p.sts[L]?-2:null);if(!e){ok=true;break}er=e}
+  for(let L=b.lv+1;L<=fl-2;L++){p=travStart(h);const k=st.k||'droit',F=stF(st),r0=st.r|0,P=[-F.D[1],F.D[0]],pl=st.pl>0?st.pl:0;
+    /* BH1 (v222) : en tournant, la volée du dessus commence au bout de la DERNIÈRE MARCHE de celle du dessous (pas au bout du palier) : poteaux superposés côté contact */
+    const cands=mode==='d'?[[F.cx+F.D[0]*F.A,F.cz+F.D[1]*F.A,r0]]:[[F.cx+P[0]*F.B-F.D[0]*pl,F.cz+P[1]*F.B-F.D[1]*pl,(r0+2)&3],[F.cx-P[0]*F.B-F.D[0]*pl,F.cz-P[1]*F.B-F.D[1]*pl,(r0+2)&3]];
+    DECO.lv=L;let ok=false;for(const [x,z,r] of cands){const e=decoPutQ(k,r,x,z,p.sts[L]?-2:null);if(!e){
+        /* BH1 (v222) : l'escalier posé a été repoussé contre un mur (pas la place tout droit) ou chevauche celui du dessous → refusé (avant : ils se retrouvaient l'un au-dessus de l'autre) */
+        const q=travStart(h),ns=decoSelOf(q,L),G_=ns&&stF(ns),E=stEff(st),ov=ns?Math.max(0,Math.min(ns.x+ns.w/2,E.x+E.w/2)-Math.max(ns.x-ns.w/2,E.x-E.w/2))*Math.max(0,Math.min(ns.zb,E.zb)-Math.max(ns.zt,E.zt)):0;
+        if(ns&&(Math.hypot(G_.cx-x,G_.cz-z)>.06||ov>.05)){if(ns.$)addPts(ns.$);if(q.sts[L]===ns)q.sts[L]=null;else if(q.sx){const j=q.sx.indexOf(ns);if(j>=0)q.sx.splice(j,1)}travRebuild(h);er='pas la place';continue}
+        ok=true;break}er=e}
     if(!ok){er='étage '+(L+1)+' : '+er;break}p=travStart(h);const ns=decoSelOf(p,L);if(!ns)break;ns.ch=1;st=ns;n++}
   DECO.lv=lv0;return {n,er:n<fl-2-b.lv?er:''}}
 function decoChainSel(h,lv){const p=travStart(h),o=decoAllSt(p).find(o=>o.lv===lv&&(o.st.up||o.st.ch));DECO.sel=o?{k:'st',i:o.i}:null}
@@ -278,7 +283,7 @@ DBOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DEC
   if(d.sdel&&cur&&(cur.up||cur.ch)&&!cur.up){decoChainDel(h);return}
   if(d.sdel&&cur&&cur.up){decoChainDel(h);const p2=travStart(h),c2=p2.sts[lv]===cur||p2.sx&&p2.sx.includes(cur)?cur:null;if(!c2)return;DECO.sel={k:'st',i:si};if(c2.$)addPts(c2.$);if(si==null)p2.sts[lv]=null;else p2.sx.splice(p2.sx.indexOf(c2),1);travRebuild(h);DECO.sel=null;decoSelBox();decoBot();toast('Escalier enlevé');return}
   if(d.sdel&&cur){decoSnap();if(cur.$)addPts(cur.$);if(si==null)p.sts[lv]=null;else p.sx.splice(si,1);travRebuild(h);DECO.sel=null;decoSelBox();decoBot();toast('Escalier enlevé'+(cur.$?' : '+cur.$+' points rendus':''));return}
-  if(d.sup&&cur){decoStairUp(d.sup);return}
+  if(d.sup&&cur){/* BH1 (v222) : depuis un escalier d'étage de la chaîne : on refait la chaîne depuis celui du bas */if(cur.ch){const b=decoChainBase(travStart(inRoom.h));if(b){const l0=DECO.lv;DECO.lv=b.lv;DECO.sel={k:'st',i:b.i};decoStairUp(d.sup);DECO.lv=l0;decoChainSel(inRoom.h,l0);decoSelBox();decoTop();decoBot();return}}decoStairUp(d.sup);return}
   if(d.sadd){const [x,z]=decoAddAt();if(decoStairPut('droit',0,x,z,p.sts[lv]?-2:null)){decoSelBox();decoBot();toast('Escalier ajouté : glisse-le où tu veux')}return}});
 /* « Placer » depuis le menu Objets pendant la décoration : l'objet arrive au milieu de la vue, sélectionné */
 {const _sp=startPlace;startPlace=function(id){if(!DECO.on)return _sp.apply(this,arguments);if(typeof closeSheet2==='function')closeSheet2();const R_=decoRoom();if(!R_)return;

@@ -160,6 +160,15 @@ function buildRoom(h){if(h.room)return h.room;hRid(h);
     const slab=(x0,x1,z0,z1)=>{if(rr||x1-x0<.05||z1-z0<.05)return;const m=new THREE.Mesh(tbox(x1-x0,.22,z1-z0,1),fm);m.position.set((x0+x1)/2,y0+H-.11,(z0+z1)/2);m.receiveShadow=true;Lu.add(m)};
     if(!HS.length){slab(-w/2,w/2,-d/2,d/2);return}const Ld=R.L[k];rectsMinus(-w/2,w/2,-d/2,d/2,HS).forEach(q=>slab(...q));
     HS.forEach(st=>stBuild(R,st,k,Ld,Lu,fm))})
+  /* BH1 (v222) : mur sous le palier du haut d'un escalier quand ce palier arrive contre un mur EN FACE (mur du tour ou mur intérieur de l'étage du dessus / de cet étage).
+     Chaque escalier (donc chaque étage) est regardé à part. Bloc plein du sol jusque sous le plancher, couleur des murs de l'étage, et on ne passe plus dessous. */
+  if(!rr){const FL=(P.fl||1)-1,all=[];(P.sts||[P.st]).forEach((s,k)=>{if(s&&k<FL)all.push([s,k])});(P.sx||[]).forEach(s=>{if(s&&s.lv>=0&&s.lv<FL)all.push([s,s.lv])});
+    all.forEach(([s,k])=>{if(!(s.pl>0))return;const r=(s.r|0)&3,pl=s.pl,x0=s.x-s.w/2,x1=s.x+s.w/2;let L,e,ax;
+      if(r===0){L=[x0,x1,s.zt,s.zt+pl];e=s.zt;ax='x'}else if(r===2){L=[x0,x1,s.zb-pl,s.zb];e=s.zb;ax='x'}else if(r===1){L=[x1-pl,x1,s.zt,s.zb];e=x1;ax='z'}else{L=[x0,x0+pl,s.zt,s.zb];e=x0;ax='z'}
+      const outer=ax==='x'?Math.abs(Math.abs(e)-d/2)<.35:Math.abs(Math.abs(e)-w/2)<.35,lo=ax==='x'?L[0]:L[2],hi=ax==='x'?L[1]:L[3];
+      const inner=(P.parts||[]).some(q=>(q[0]===k||q[0]===k+1)&&q[1]===ax&&Math.abs(q[2]-e)<.35&&Math.min(q[3],q[4])<hi-.1&&Math.max(q[3],q[4])>lo+.1);if(!outer&&!inner)return;
+      const hy=H-.22,m=new THREE.Mesh(tbox(L[1]-L[0],hy,L[3]-L[2],1),wmat(k));m.position.set((L[0]+L[1])/2,k*H+hy/2,(L[2]+L[3])/2);m.receiveShadow=true;R.L[k].add(m);
+      colBox(base.x+(L[0]+L[1])/2,base.z+(L[2]+L[3])/2,(L[1]-L[0])/2,(L[3]-L[2])/2,0,area,k)})}
   h.room=R;const hd=hData(h.type)||(SV.houses[h.type]={items:[]});(hd.items||(hd.items=[])).forEach(it=>{if(!FURN[it.id])return;const q=placeItem(R,it.id,it.x,it.z,it.r,it.lv||0,false);if(it.sz)try{itSize(q,it.sz,R)}catch(e){}if(it.c!=null)try{furnColor(q,it.c)}catch(e){}if(it.off&&typeof toggleLamp==='function')try{toggleLamp(q,true)}catch(e){}});return R}
 function heightAt(R,x,z,y){const lx=x-R.base.x,lz=z-R.base.z,H=R.H,sts=R.sts||(R.st?[R.st]:[]),SL=sts.map((s,k)=>[s,k]).concat((R.sx||[]).map(s=>[s,s.lv]));
   for(let j=0;j<SL.length;j++){const [s,k]=SL[j];if(!s)continue;const q=stAt(s,lx,lz);if(q==null)continue;const n=Math.round(H/.2),ys=k*H+Math.min(H,Math.ceil(q*n-.15)*H/n);if(y>ys-.9&&y<(k+1)*H+.5){onStair=q>.02&&q<.98?1:0;return Math.max(0,ys)}}

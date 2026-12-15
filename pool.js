@@ -1,6 +1,6 @@
 'use strict';
 /* ===== swimming pool: swimming + "Phrases en bouées" (rebuild the sentence, 5e) ===== */
-const PL0={x0:-103,x1:-77,z0:-7,z1:7,y:-.08,floor:-1.7};
+const PL0={x0:-103,x1:-77,z0:-7,z1:7,y:-.08,floor:-5.1/* BJ7 (v222) : 3 fois plus profonde (avant -1,7) */};
 const SWIM={on:false,game:false};const POOLL=[];
 {const g=G(S);const st=tm(0xf4efe6,'stone');
   const deck=(x0,x1,z0,z1)=>{const m=new THREE.Mesh(tbox(x1-x0,.12,z1-z0,.8),tm(0xf8f2ea,'tiles'));m.position.set((x0+x1)/2,-.04,(z0+z1)/2);m.receiveShadow=true;g.add(m)};

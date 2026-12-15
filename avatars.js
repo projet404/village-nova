@@ -138,7 +138,11 @@ function avCopyBack(o,A,dt,t,st){let i=-1;if(A&&A.ok&&A.bk){const L_=o.d&&o.d.L;
   const g=o.avBg;if(!g)return;g.position.copy(A.bk);g.scale.setScalar(1/avNovaH());const f=ACC[o.avBi]&&ACC[o.avBi].f;if(f)try{f(g,dt,t,st)}catch(e){}}
 /* ---- v214 (BA6) : photo de chaque personnage dans l'onglet Personnage (prise une fois au studio, gardée sur l'appareil) ---- */
 /* v217 : photos refaites (cadrage avec la vraie taille du modèle) */const AVPK='nova-avph2',AVPH=(()=>{try{return JSON.parse(localStorage.getItem(AVPK)||'{}')}catch(e){return {}}})(),AVPQ=[];let avPB=false;
-function avPhoto(i){if(AVPH[i]||AVPQ.includes(i))return;AVPQ.push(i);avPhNext()}
+/* BJ5 (v222) : photos toutes prêtes dans photos/<fichier>.jpg (faites une fois sur ordinateur) : le téléphone ne charge plus les 14 modèles pour les photographier.
+   Un personnage ajouté plus tard sans photo prête (pas dans AVPHS) est encore photographié sur l'appareil. */
+const AVPHS=new Set(['av1','av2','av3','av4','av5','av6','av7','av8','av9','av10','av11','av12','av13','av14']);
+function avPhUrl(i){const f=AVS[i]&&AVS[i][1];return f&&AVPHS.has(f)?'photos/'+f+'.jpg':AVPH[i]||null}
+function avPhoto(i){if(avPhUrl(i)||AVPQ.includes(i))return;AVPQ.push(i);avPhNext()}
 function avUsed(i){if(AV.me&&AV.me.i===i)return true;try{if(typeof RNET!=='undefined'&&RNET.others)for(const o of RNET.others.values())if(o.avA&&o.avA.i===i)return true}catch(e){}return false}
 function avDrop(f){const g=GLB[f];if(!g)return;try{g.scene.traverse(n=>{if(!n.isMesh)return;if(n.geometry)n.geometry.dispose();[].concat(n.material).forEach(m=>{if(m&&m.map)m.map.dispose()})})}catch(e){}delete GLB[f];delete GLBW[f]}
 function avPhNext(){if(avPB||!AVPQ.length)return;const i=AVPQ.shift(),f=AVS[i][1],was=GLB[f]!==undefined;avPB=true;
@@ -171,7 +175,7 @@ if(SV.av>=0)setTimeout(()=>{if(SV.av>=0&&!AV.me)AV.me=avBuild(SV.av)},1500);
 /* ---- onglet « Personnage » : les personnages spéciaux sous Nova, Lina, Maëlle… ---- */
 {const _rb=renderBody;renderBody=function(){_rb.apply(this,arguments);try{if(tab!=='perso')return;const B=$('tabBody'),g=B&&B.querySelector('.grid');if(!g)return;
   if(SV.av>=0)B.querySelectorAll('[data-char]').forEach(b=>{b.setAttribute('aria-pressed','false');const tg=b.querySelector('.tag.on');if(tg)tg.remove()});
-  const d=document.createElement('div');d.innerHTML='<h3>Personnages spéciaux</h3><div class="grid">'+AVS.map((a,i)=>{const on=SV.av===i;return `<button class="card tall" data-avt="${i}" aria-pressed="${on}">${AVPH[i]?`<span class="ph"><img alt="" class="ok" src="${AVPH[i]}"></span>`:(avPhoto(i),`<span class="ph" style="display:flex;align-items:center;justify-content:center;font-size:44px">${a[4]}</span>`)}<span class="nm">${esc(a[0])}</span>${on?'<span class="tag on">Choisi</span>':avOwns(i)?'<span class="tag">À toi</span>':AV.pend===i?`<span class="tag on" style="background:#2f9a5a">Acheter · ${AVPRIX} pts</span>`:`<span class="tag">${AVPRIX} pts</span>`}</button>`}).join('')
+  const d=document.createElement('div');d.innerHTML='<h3>Personnages spéciaux</h3><div class="grid">'+AVS.map((a,i)=>{const on=SV.av===i;return `<button class="card tall" data-avt="${i}" aria-pressed="${on}">${avPhUrl(i)?`<span class="ph"><img alt="" class="ok" src="${avPhUrl(i)}"></span>`:(avPhoto(i),`<span class="ph" style="display:flex;align-items:center;justify-content:center;font-size:44px">${a[4]}</span>`)}<span class="nm">${esc(a[0])}</span>${on?'<span class="tag on">Choisi</span>':avOwns(i)?'<span class="tag">À toi</span>':AV.pend===i?`<span class="tag on" style="background:#2f9a5a">Acheter · ${AVPRIX} pts</span>`:`<span class="tag">${AVPRIX} pts</span>`}</button>`}).join('')
     +'</div><p class="note">Chaque personnage spécial coûte '+AVPRIX+' points (une seule fois) : touche-le, puis touche « Acheter ». Tu joues avec l’apparence de ce personnage (tes copains te voient comme lui). À cheval, à la nage ou en fusion, ton personnage habituel revient le temps de l’activité. Touche Nova (ou un autre) pour revenir.</p>';
   g.after(...d.childNodes)}catch(e){console.warn('avatars',e)}}}
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-avt]');if(!b)return;e.stopImmediatePropagation();const i=+b.dataset.avt;

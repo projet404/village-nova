@@ -117,6 +117,14 @@ const lotVerW=(L,c)=>{if(c.sty)return 0;const H=lotHD(L,c),sp=(L.lw/2-.6)-H.w/2;
 /* une taille de véranda proposée seulement si elle tient vraiment (la petite : dès qu'il y a la place) */
 const lotVerOk=(L,c,v)=>{if(c.sty)return false;const H=lotHD(L,c),sp=(L.lw/2-.6)-H.w/2;return sp>=2.4&&(v===2||sp-.4>=LOTOPT.verS[v][1]-.3)};
 /* liste des piscines des jardins (pour nager : maison2.js) */const GPOOLS=[];
+/* BJ7 (v222) : piscines des jardins 3 fois plus profondes, creusées dans le sol. L'herbe (GROUNDM) n'est pas dessinée là où l'ouverture de la piscine est vue
+   (« masque » invisible dessiné en premier qui marque l'écran, l'herbe teste cette marque). POOLDEP = profondeur du fond sous le sol. */
+const POOLDEP=-.95;let POOLMASK=null;
+function poolDig(g,cx,cz,w,d,top){if(!POOLMASK){POOLMASK=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide,stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp})}
+  if(typeof GROUNDM!=='undefined'&&GROUNDM&&!GROUNDM.userData.pst){const m=GROUNDM;m.userData.pst=1;m.stencilWrite=true;m.stencilWriteMask=0;m.stencilRef=1;m.stencilFunc=THREE.NotEqualStencilFunc;m.stencilFail=m.stencilZFail=m.stencilZPass=THREE.KeepStencilOp}
+  const tl=tm(0xffffff,'pooltile'),D=POOLDEP,h=.02-D;/* murs sous le sol seulement (au-dessus : la margelle) */{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.06,d),tl);m.position.set(cx,D-.03,cz);g.add(m)}
+  [[cx,cz-d/2,w,.06],[cx,cz+d/2,w,.06],[cx-w/2,cz,.06,d],[cx+w/2,cz,.06,d]].forEach(([x,z,a,b])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a,h,b),tl);m.position.set(x,D+h/2,z);g.add(m)});
+  const mk=new THREE.Mesh(new THREE.PlaneGeometry(w,d),POOLMASK);mk.rotation.x=-PI/2;mk.position.set(cx,top,cz);mk.renderOrder=-9;mk.frustumCulled=true;g.add(mk)}
 /* ===== v210 (BB5) : véranda où l'on entre : porte vitrée coulissante dehors (fermée à clé avec la maison), porte vers la maison dedans ; 3 tailles ===== */
 const VERS=[];
 {const _lc=lotClear;lotClear=function(L){for(let k=VERS.length-1;k>=0;k--)if(VERS[k].lot===L.i)VERS.splice(k,1);return _lc.apply(this,arguments)}}
@@ -153,11 +161,11 @@ function lotExtras(L,c){const H=lotHD(L,c);if(!H)return;const D=L.deco||(L.deco=
   const vw=c.ver?lotVerW(L,c):0;if(vw)lotVeranda(L,c,H,D,vw,box);
   if(c.pool){const R_=lotPoolRect(L,c);if(R_){const [x0,x1,z0,z1]=R_,cx=(x0+x1)/2,cz=(z0+z1)/2,pw=x1-x0,pd=z1-z0,wh=PLAIN(0xffffff),tl=tm(0xffffff,'pooltile');
     /* margelle surélevée (60 cm), eau, échelle, plongeoir */[[cx,z0,pw+.4,.3],[cx,z1,pw+.4,.3],[x0,cz,.3,pd],[x1,cz,.3,pd]].forEach(([x,z,a,b])=>W(a,.62,b,wh,D,x,.31,z,0,true,.6));
-    {const m=new THREE.Mesh(new THREE.BoxGeometry(pw-.3,.04,pd-.3),tl);m.position.set(cx,.03,cz);D.add(m)}
+    poolDig(D,cx,cz,pw-.3,pd-.3,.5)/* BJ7 (v222) : fond creusé (avant : carrelage à 3 cm) */;
     const wm=new THREE.MeshBasicMaterial({color:0x4ab8ea,transparent:true,opacity:.75,depthWrite:false}),wp=new THREE.Mesh(new THREE.PlaneGeometry(pw-.3,pd-.3),wm);wp.rotation.x=-PI/2;wp.position.set(cx,.52,cz);wp.renderOrder=3;D.add(wp);
     [-.25,.25].forEach(dx=>{const v=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(x0+.6+dx,.1,z1-.25),new V3(x0+.6+dx,.9,z1-.25),new V3(x0+.6+dx,1,z1+.05),new V3(x0+.6+dx,.05,z1+.35)]),12,.03,6),SHINY(0xd8dde6));D.add(v)});
     const bd=G(D,[cx,0,z0-.2]);W(.6,.08,1.4,PLAIN(0x3a8ae0),bd,0,.75,.55,0,false);W(.3,.75,.3,wh,bd,0,.37,-.05,0,false);
-    const a=L.W2(x0,z0),b=L.W2(x1,z1);GPOOLS.push({lot:L.i,x0:Math.min(a.x,b.x)+.2,x1:Math.max(a.x,b.x)-.2,z0:Math.min(a.z,b.z)+.2,z1:Math.max(a.z,b.z)-.2,y:.5,board:L.W2(cx,z0-.2),c:L.W2(cx,cz)})}}}
+    const a=L.W2(x0,z0),b=L.W2(x1,z1);GPOOLS.push({lot:L.i,x0:Math.min(a.x,b.x)+.2,x1:Math.max(a.x,b.x)-.2,z0:Math.min(a.z,b.z)+.2,z1:Math.max(a.z,b.z)-.2,y:.5,fl:POOLDEP,board:L.W2(cx,z0-.2),c:L.W2(cx,cz)})}}}
 /* construction d'un style (type de maison du jeu) */
 function lotBuildSty(L,c){lotClear(L);const t=LSTY[c.sty][1],spec=BLD[t];const bz=-L.ld/2+spec.bd/2+1.3,g=G(L.P,[0,0,bz]);L.house=g;const n0=VILLAGE.anim.length,s0=(VILLAGE.swings||[]).length,c0=(VILLAGE.chims||[]).length;
   const info=spec.b(g,null);L.extra={an:VILLAGE.anim.slice(n0),sw:(VILLAGE.swings||[]).slice(s0),ch:(VILLAGE.chims||[]).slice(c0)};L.P.updateMatrixWorld(true);
@@ -188,7 +196,7 @@ LOTS.list.forEach(L=>{const s=SV.lots[L.i];if(s&&s.cfg)try{lotBuild(L,s.cfg)}cat
 const LUI={L:null,c:null,old:null};
 function lotFix(L,c){const k=lotCl(L);c.size=Math.min(c.size,k.maxS);c.fl=Math.min(c.fl,k.maxF);/* v208 (AV25) : 3 étages sur toutes les tailles */c.rooms=Math.min(c.rooms,k.maxR);if(c.fence>1)c.fence=1;
   /* v208 (AV24) : un style qui ne tient pas sur ce terrain → sur mesure */if(c.sty&&!lotStyOk(L,c.sty))c.sty=0;if(c.pool&&!lotPoolRect(L,c))c.pool=0;if(c.ver&&!lotVerW(L,c))c.ver=0;return c}
-function lotOpen(L){const s=SV.lots[L.i]||{};LUI.L=L;LUI.old=s.cfg?Object.assign({},s.cfg):null;LUI.c=lotFix(L,Object.assign({},LOTDEF,s.cfg||{nw:1,rooms:0}));$('lotT').textContent=(s.cfg?'Modifier':'Construire')+' ma maison · terrain '+(L.i+1);lotRender();lotBuild(L,LUI.c);$('lotUI').hidden=false;
+function lotOpen(L){const s=SV.lots[L.i]||{};LUI.L=L;LUI.old=s.cfg?Object.assign({},s.cfg):null;LUI.c=lotFix(L,Object.assign({},LOTDEF,s.cfg||{nw:1,rooms:0,tree:0,swing:0,bench:0}/* BJ1 (v222) : nouveau terrain sans les anciens arbre/banc */));$('lotT').textContent=(s.cfg?'Modifier':'Construire')+' ma maison · terrain '+(L.i+1);lotRender();lotBuild(L,LUI.c);$('lotUI').hidden=false;
   const v=L.W2(0,L.ld/2+3);pl.position.set(v.x,0,v.z);yaw=L.ry+PI;cy=L.ry;cd=Math.max(cd,13);cp=.42}
 function lotRender(){const c=LUI.c,O=LOTOPT,hex=n=>'#'+new THREE.Color(n).getHexString();
   const row=(t,key,arr,lab=a=>a[0])=>`<div class="row"><b>${t}</b><div class="ch">${arr.map((a,i)=>`<button data-k="${key}" data-v="${i}" aria-pressed="${c[key]===i}">${esc(lab(a))}</button>`).join('')}</div></div>`;

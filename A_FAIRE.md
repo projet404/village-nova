@@ -8,9 +8,11 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **BI** ; la prochaine s’appellera **BJ** (puis BK…).
+Codes des listes : liste en cours **BJ** ; la prochaine s’appellera **BK** (puis BL…).
 
-## Liste BI (15 déc.) — v221 : BI1 petits panneaux en double retirés ; BH1 escaliers en chaîne refaits (enlèvent ceux du dessus, suivent ensemble, carré rouge) ; BF2 refait (rotation sur place, objet plus perdu) : à valider.
+## Liste BJ (15 déc., « à faire tout de suite ») — BI1 validé ; tout fait en v222 (BF2, BH1, BJ1-BJ8) : à valider sur la page Vérifications.
+
+## Liste BI (15 déc.) — BI1 validé le 15 déc. ; BH1 et BF2 refaits v222.
 
 ## Liste BH — BH2, BH3, BH4, BH5 validés le 15 déc. ; BH1 refait v221.
 

@@ -92,5 +92,5 @@ function diveEnd(){FRIDE.on=null;FAIRLOCK=false;act=null;DIVE.rot=0;$('acts').hi
 CTXP.push(()=>{if(AREA!=='out'||aiming||RIDE.on||FRIDE.on||FGM.st||SWIM.on)return [];const x=pl.position.x,z=pl.position.z,out=[];
   for(const r of SLIDES)if(Math.hypot(x-r.x,z-(r.z-1.2))<1.6)out.push({label:'Monter · '+r.name,fn:()=>slideBegin(r),prio:7});
   if(Math.hypot(x+107.2,z)<2.2||(Math.abs(x+106.2)<.8&&Math.abs(z)<1&&pl.position.y>1.2))out.push({label:'Plonger ! (question)',fn:diveAsk,prio:7});
-  for(const l of POOLL){const v=l.position;if(Math.hypot(x-v.x,z-v.z)<1.5){out.push({label:'S’allonger sur le transat',prio:6,fn:()=>seatBegin('flie',()=>l.localToWorld(new V3(0,.5,.3)),()=>0,{x:v.x+.8,y:0,z:v.z},null,{cy:-PI*.25,cp:.55,cd:4.2})});break}}
+  for(const l of POOLL){const v=l.position;if(Math.hypot(x-v.x,z-v.z)<1.5){out.push({label:'S’allonger sur le transat',prio:6,fn:()=>/* BJ6 (v222) : allongé comme sur le transat de la maison (dos contre le dossier relevé) */seatBegin(FARMPOSE.flounge?'flounge':'flie',()=>l.localToWorld(new V3(0,.55,-.27)),()=>yawOf(l),{x:v.x+.8,y:0,z:v.z},null,{cy:-PI*.25,cp:.55,cd:4.2})});break}}
   return out});

@@ -99,7 +99,7 @@ function tresDone(){return !!(SV.tres&&SV.tres.mer)}
 function tresOpen(){const R=RECIF;if(tresDone()){toast('🧰 Tu as déjà pris ce trésor !');return}(SV.tres||(SV.tres={})).mer=Date.now();addPts(1000);save();
   try{SFX.play('fanfare')}catch(e){}try{SFX.play('coin')}catch(e){}toast('💰 Trésor trouvé ! +1000 points');
   const p=R.ch.g.position;for(let i=0;i<40;i++)PA.emit(p.x+rnd(-.3,.3),p.y+.6,p.z+rnd(-.3,.3),rnd(-1,1),rnd(1.5,3.5),rnd(-1,1),{c:Math.random()<.6?0xffd84a:0xffffff,s:.12,life:1.6,g:1.2})}
-CTXP.push(()=>{const R=RECIF;if(!R.ch||!SWIM.on||!SEA.on||AREA!=='out')return [];const p=R.ch.g.position;if(Math.hypot(pl.position.x-p.x,pl.position.z-p.z)>2.4)return [];
+CTXP.push(()=>{const R=RECIF;if(!R.ch||!SWIM.on||!SEA.on||AREA!=='out')return [];const p=R.ch.g.position;if(Math.hypot(pl.position.x-p.x,pl.position.z-p.z)>2.4)return [];/* BJ3 (v222) : seulement en bas, près du coffre (pas depuis la surface) */if(!uwOn()||pl.position.y>p.y+2.6)return [];
   return [tresDone()?{label:'🧰 Coffre au trésor (déjà ouvert)',prio:8,fn:()=>toast('🧰 Tu as déjà pris ce trésor ! Il y en aura peut-être d’autres…')}:{label:'🧰 Ouvrir le coffre au trésor',prio:9,fn:tresOpen}]});
 ZONEX.push((x,z)=>RECIF.inside(x,z)?'Le récif des coquillages':null);
 /* ---- animation ---- */
@@ -122,11 +122,14 @@ function fondTick(t){const R=RECIF,now=performance.now(),dt=Math.min(.1,(now-las
   R.crabs.forEach(C=>{const s=Math.sin(t*.5+C.ph)*C.d,x=C.x+s,z=C.z;C.g.position.set(x,seaFloor(x,z),z);C.legs.forEach((l,k)=>l.rotation.x=Math.sin(t*12+k)*.4)});
   R.kelp.forEach(K=>{K.g.rotation.x=Math.sin(t*.9+K.ph)*.12;K.g.rotation.z=Math.cos(t*.7+K.ph)*.12})}}
 /* ===== v217 (BE1) : sous l'eau dans la mer : la caméra passe sous la surface, eau bleutée, boutons ⬆ Monter / ⬇ Descendre (et touches Page haut / Page bas) ===== */
-function uwOn(){return typeof SWIM!=='undefined'&&SWIM.on&&SEA.on&&!!SWIM.under&&AREA==='out'&&!inRoom}
+function uwOn(){return typeof SWIM!=='undefined'&&SWIM.on&&!!SWIM.under&&AREA==='out'&&!inRoom&&(SEA.on||uwFloor(pl.position.x,pl.position.z)!=null)}
+/* BJ7 (v222) : fond (hauteur) sous l'eau : mer, piscine publique, piscines des jardins ; null ailleurs (lac) */
+function uwFloor(x,z){if(typeof SEA!=='undefined'&&SEA.on)return seaFloor(x,z);if(typeof inPool==='function'&&inPool(x,z,0))return PL0.floor;const q=typeof gpAt==='function'?gpAt(x,z):null;if(q)return q.fl!=null?q.fl:q.y-1.45;return null}
+function uwWater(x,z){if(typeof SEA!=='undefined'&&SEA.on)return SEA.y;if(typeof inPool==='function'&&inPool(x,z,0))return PL0.y;const q=typeof gpAt==='function'?gpAt(x,z):null;return q?q.y+.02:null}
 camUnder=function(){return uwOn()};
 /* v218 (demande du 15 déc.) : sous l'eau, comme en vol : chaque Saut fait monter, « ⬇️ Descendre » (maintenir) fait descendre ; tout près de la surface, Saut = remonter */
 {const _dj=doJump;doJump=function(){if(uwOn()){UWV.up=(UWV.up||0)+1.4;try{SFX.play('splash')}catch(_){}return}return _dj.apply(this,arguments)}}
-camMinY=function(){if(!uwOn())return .2;return (typeof seaFloor==='function'?seaFloor(C.position.x,C.position.z):-3)+.35};
+camMinY=function(){if(!uwOn())return .2;const f=uwFloor(C.position.x,C.position.z);return f!=null?f+.35:.2};
 {const st=document.createElement('style');st.textContent=`#uwFx{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 30%,rgba(60,170,220,.10),rgba(10,70,130,.38));transition:opacity .4s;opacity:0}
 #uwBt{position:absolute;right:12px;top:42%;display:flex;flex-direction:column;gap:10px;z-index:30}#uwBt[hidden]{display:none}
 #uwBt button{width:64px;height:64px;border-radius:50%;border:0;font:800 15px system-ui;background:rgba(30,130,200,.85);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}`;document.head.appendChild(st);
@@ -134,6 +137,6 @@ camMinY=function(){if(!uwOn())return .2;return (typeof seaFloor==='function'?sea
   const set=v=>{UWV.k=v};bt.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();set(+b.dataset.uw);try{b.setPointerCapture(e.pointerId)}catch(_){}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(k=>bt.addEventListener(k,()=>set(0)));
   addEventListener('keydown',e=>{if(!uwOn())return;if(e.code==='PageUp'){set(-1);e.preventDefault()}else if(e.code==='PageDown'){set(1);e.preventDefault()}});addEventListener('keyup',e=>{if(e.code==='PageUp'||e.code==='PageDown')set(0)});
-  VILLAGE.anim.push(()=>{const on=uwOn();if(!on){UWV.v=UWV.k=UWV.up=0}else{const dn=(typeof FLY!=='undefined'&&FLY.down)||keys.KeyC||keys.ControlLeft||keys.ControlRight;UWV.v=UWV.k||(dn?1:0)}const und=AREA==='out'&&!inRoom&&C.position.y<SEA.y&&C.position.x>150;fx.style.opacity=und?1:0})}
+  VILLAGE.anim.push(()=>{const on=uwOn();if(!on){UWV.v=UWV.k=UWV.up=0}else{const dn=(typeof FLY!=='undefined'&&FLY.down)||keys.KeyC||keys.ControlLeft||keys.ControlRight;UWV.v=UWV.k||(dn?1:0)}const und=AREA==='out'&&!inRoom&&(C.position.y<SEA.y&&C.position.x>150||on&&C.position.y<(uwWater(pl.position.x,pl.position.z)||0));fx.style.opacity=und?1:0})}
 /* le phare et le ponton ne flottent plus au-dessus de la mer plus profonde */
 try{const P=BEACH.pier,x=P.x1+2.5;FM(CYL(2.3,3.2,12,14),tm(0x8a857e,'stone'),S,[x,seaFloor(x,P.z)+5.8,P.z],null,0);for(let x2=P.x0+1;x2<P.x1;x2+=3)[-1,1].forEach(k=>{const f=seaFloor(x2,P.z);if(f<-.9)FM(CYL(.13,.13,-.85-f,8),WOOD(0x6b4a34),S,[x2,(f-.85)/2,P.z+k*(P.w/2-.1)],null,0)})}catch(e){console.warn('phare',e)}

@@ -46,7 +46,7 @@ CTXP.push(()=>{if(!inRoom||aiming||FRIDE.on||place)return [];const R=inRoom.room
     if(kind==='fseat'){if(/^(Télévision|Console|Meuble TV)/.test(FURN[it.id][0])){const st=it.g.localToWorld(new V3(0,0,1.6));seatBegin('ffloor',()=>{const p=it.g.localToWorld(new V3(0,0,1.6));p.y=base+.02;return p},()=>yawOf(it.g)+PI,{x:st.x,y:base,z:st.z},'Arrêter');toast('La télé s’allume : c’est l’heure des dessins animés !');return}
       y=seatH(fd);z=.04;
       const n=fd.w>=1.1?clamp(Math.floor(fd.w/.6),2,4):1;sx=seatPick(it.g,n,fd.w-.2,y,z);if(sx==null){toast('Toutes les places sont prises !');return}}
-    else if(kind==='flie')y=fd.h<.9?fd.h:.58;else if(kind==='fpiano'){y=.5;z=fd.d/2+.35}else if(kind==='fbath')y=.25;else if(kind==='fshower')y=.05;else if(kind==='ftramp')y=Math.min(fd.h,.6);else if(kind==='frock')y=Math.min(fd.h*.55,.6);
+    else if(kind==='flie')y=fd.h<.9?fd.h:.58;else if(kind==='fpiano'){/* BJ2 (v222) : assis sur le banc du piano (banc à z 1,05, assise 0,52) */y=.53;z=1.02}else if(kind==='fbath')y=.25;else if(kind==='fshower')y=.05;else if(kind==='ftramp')y=Math.min(fd.h,.6);else if(kind==='frock')y=Math.min(fd.h*.55,.6);
     const off=kind==='fpiano'?z:kind==='fseat'?z:0;const st=it.g.localToWorld(new V3(sx,0,Math.max((fd.z1!=null?fd.z1:fd.d/2)+.45,.8)));/* AS12 : on se relève devant le vrai bord avant (canapé d'angle) */
     seatBegin(kind,()=>it.g.localToWorld(new V3(sx,y,off)),()=>yawOf(it.g)+(kind==='fpiano'?PI:0),{x:st.x,y:base,z:st.z},kind==='flie'?'Se lever':kind==='fpiano'||kind==='fbath'||kind==='fshower'||kind==='ftramp'?'Arrêter':'Se lever')},prio:4}]});
 /* ---------- Plan du village ---------- */

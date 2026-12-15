@@ -153,7 +153,7 @@ function danseApply(R,tb){const ARM_R=R.AR,ARM_L=R.AL,pel=R.pel,sp=R.sp,hg=R.hg,
 const DANSEB=9.3/16; /* AS4 : saut + quart de tour toutes les 9,30 s (16 temps) */
 const DR0={AR:ARM_R,AL:ARM_L,pel,sp,hg,legs,body};
 function pose(t,dt,air){
-  resetPose();let ex='normal';if(RIDE.on)return ridePose(t);if(SWIM.on)return swimPose(t,spd>.3);
+  resetPose();let ex='normal';if(RIDE.on)return ridePose(t);if(SWIM.on&&!SWIM.bot/* BJ7 (v222) : on marche sur le fond */)return swimPose(t,spd>.3);
   const w=clamp(spd/1.7,0,1),r=clamp((spd-1.7)/2.5,0,1);
   phase+=dt*(5.5+3.5*r+5*clamp((spd-4.2)/4.2,0,1))*(w>.01?1:0)*(MVLOC.on&&MVLOC.f<-.3?-1:1);
   sp.scale.y=1+.01*Math.sin(t*1.8)*(1-w);hg.rotation.z=.04*Math.sin(t*.8)*(1-w);

@@ -45,6 +45,10 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Vérifier « y a-t-il la place » avec `m2Blocked`** (BF2, v222) : il compte aussi les collisions de l'objet lui-même → l'objet se bloque toujours. Dans le jardin : `jdBlk` (sans les objets du jardin).
+- **`decoStairPut` recolle l'escalier contre les murs** (BH1, v222) : un escalier posé « là où il n'y a pas la place » est déplacé, pas refusé. Pour une position imposée (chaîne), vérifier ensuite qu'il est bien à l'endroit demandé.
+- **Photos faites hors écran** (BJ5, v222) : `pip install playwright` + `python -m playwright install chromium` (déjà fait sur cet ordinateur), copie du jeu par `dev/sync.sh` dans le scratchpad, `FIREBASE_CONFIG=null` dans la copie de compte.js (objet sur 3 lignes : remplacer jusqu'à `};`), serveur `python -m http.server 8765`. Un message « Cannot read properties of null (reading 'trim') » de three.min.js peut sortir au hasard avec swiftshader : relancer avant de chercher.
+- **Creuser dans le sol** (BJ7, v222) : le sol (`GROUNDM`) teste le pochoir ; un plan invisible `POOLMASK` (renderOrder -9) marque l'ouverture : tout trou à venir dans l'herbe peut utiliser `poolDig` (lots.js).
 - **Écho de sa propre sauvegarde en ligne** (BF2, v221) : `monde/maisons/h_<type>` revient aussi chez le propriétaire ; ne rien reconstruire quand c'est sa propre maison (sinon les objets en cours de modification sont remplacés).
 - **Escaliers collés d'un étage à l'autre** : `travStairOk` refuse un escalier à moins de 30 cm de celui de l'étage du dessus/dessous ; les escaliers enchaînés (BH1) passent par `DECO.chainOK`.
 - **`if(0)` devant un ancien bloc** : vérifier que le bloc ne contient pas autre chose (fair.js : l'arche de la fête était dans le même bloc que le poteau).

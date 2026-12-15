@@ -8,7 +8,7 @@
 const JPOOL0=FURN.length;
 function jPoolBuild(g,w,d,board){const wh=PLAIN(0xffffff),tl=tm(0xffffff,'pooltile');
   [[0,-d/2,w+.3,.3],[0,d/2,w+.3,.3],[-w/2,0,.3,d],[w/2,0,.3,d]].forEach(([x,z,a,b])=>W(a,.62,b,wh,g,x,.31,z,0,true,.6));
-  {const m=new THREE.Mesh(new THREE.BoxGeometry(w-.3,.04,d-.3),tl);m.position.y=.03;g.add(m)}
+  poolDig(g,0,0,w-.3,d-.3,.5);/* BJ7 (v222) : fond creusé dans le sol (lots.js) */
   const wp=new THREE.Mesh(new THREE.PlaneGeometry(w-.3,d-.3),new THREE.MeshBasicMaterial({color:0x4ab8ea,transparent:true,opacity:.75,depthWrite:false}));wp.rotation.x=-PI/2;wp.position.y=.52;wp.renderOrder=3;g.add(wp);
   [-.25,.25].forEach(dx=>{const v=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-w/2+.6+dx,.1,d/2-.25),new V3(-w/2+.6+dx,.9,d/2-.25),new V3(-w/2+.6+dx,1,d/2+.05),new V3(-w/2+.6+dx,.05,d/2+.35)]),12,.03,6),SHINY(0xd8dde6));g.add(v)});
   if(board){const bd=G(g,[0,0,-d/2-.2]);W(.6,.08,1.4,PLAIN(0x3a8ae0),bd,0,.75,.55,0,false);W(.3,.75,.3,wh,bd,0,.37,-.05,0,false)}
@@ -27,7 +27,7 @@ jardBuild=function(t){jardClear(t);const L_=jardData(t);if(!L_.length)return;con
   L_.forEach(d=>{if(!FURN[d.id])return;if(d.tr&&ty==null)return;const y=d.tr?ty:(typeof outH==='function'?outH(d.x,d.z):0);const g=G(S,[d.x,y,d.z],[0,(d.r||0)*PI/2,0]);try{FURN[d.id][3](g)}catch(e){return}if(d.sz&&!g.userData.pool)g.scale.setScalar(d.sz);/* v219 (BG1) : taille */g.updateMatrixWorld(true);
     const bb=new THREE.Box3().setFromObject(g),it={id:d.id,x:d.x,z:d.z,r:d.r||0,g,col:null,t,tr:d.tr?1:0,cols:[]};if(d.sz&&!g.userData.pool)it.sz=d.sz;
     if(g.userData.pool){/* piscine : pas d'obstacle (on entre dans l'eau en marchant), zone de nage */const [w,dd,board]=g.userData.pool,a=it.r*PI/2,c_=Math.abs(Math.cos(a)),s_=Math.abs(Math.sin(a)),hw=(w*c_+dd*s_)/2-.2,hd=(w*s_+dd*c_)/2-.2;
-      const bv=g.localToWorld(new V3(0,0,board?-dd/2-.2:0));GPOOLS.push({jard:t,x0:d.x-hw,x1:d.x+hw,z0:d.z-hd,z1:d.z+hd,y:y+.5,board:board?bv:new V3(1e6,0,1e6),c:new V3(d.x,y,d.z)})}
+      const bv=g.localToWorld(new V3(0,0,board?-dd/2-.2:0));GPOOLS.push({jard:t,x0:d.x-hw,x1:d.x+hw,z0:d.z-hd,z1:d.z+hd,y:y+.5,fl:y+POOLDEP,board:board?bv:new V3(1e6,0,1e6),c:new V3(d.x,y,d.z)})}
     else if(!d.tr){itColsSet(it,'out');it.cols.forEach(o=>{delete o.lv;o.ht=bb.max.y-y})}
     if(d.c!=null)try{furnColor(it,d.c)}catch(e){}J.items.push(it)})};
 jardSave=function(t){const J=JARD.g[t];SV.jard[t]=J?J.items.map(i=>Object.assign({id:i.id,x:+i.x.toFixed(2),z:+i.z.toFixed(2),r:i.r},i.c!=null?{c:i.c}:{},i.tr?{tr:1}:{},i.sz?{sz:i.sz}:{})):[];if(!SV.jard[t].length)delete SV.jard[t];save()};
@@ -53,10 +53,13 @@ function jdItems(){const J=JARD.g[JD.t];return J?J.items.filter(i=>!!i.tr===(JD.
 function jdOk(it){it.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(it.g),hx=(bb.max.x-bb.min.x)/2,hz=(bb.max.z-bb.min.z)/2,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
   if(JD.m==='terr'){const q=m2Roof(JD.h);if(!q)return false;return [[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>{const l=q.g.worldToLocal(new V3(cx+a*hx,q.y,cz+b*hz));return Math.abs(l.x)<q.w/2-.25&&Math.abs(l.z)<q.d/2-.25&&!(l.x<-q.w/2+1.5&&l.z<-q.d/2+1.5)/* trappe */})}
   const inG=[[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>jardAt(cx+a*hx,cz+b*hz)===JD.h);if(!inG)return false;
-  const mine=new Set(it.cols||[]),V=VD[JD.t],vc=new Set(V?V.cols:[]);return !COL.some(o=>!mine.has(o)&&!vc.has(o)&&o.area==='out'&&o.t==='b'&&o.c===1&&Math.abs(cx-o.x)<hx+o.hx-.05&&Math.abs(cz-o.z)<hz+o.hz-.05&&!((JARD.g[JD.t]||{items:[]}).items).some(i=>i!==it&&(i.cols||[]).includes(o)))&&!m2Blocked(cx,cz,'out',undefined,0)}
+  const mine=new Set(it.cols||[]),V=VD[JD.t],vc=new Set(V?V.cols:[]);return !COL.some(o=>!mine.has(o)&&!vc.has(o)&&o.area==='out'&&o.t==='b'&&o.c===1&&Math.abs(cx-o.x)<hx+o.hx-.05&&Math.abs(cz-o.z)<hz+o.hz-.05&&!((JARD.g[JD.t]||{items:[]}).items).some(i=>i!==it&&(i.cols||[]).includes(o)))&&!jdBlk(cx,cz)}
+/* BJ (v222, BF2) : comme m2Blocked mais sans les collisions des objets du jardin (avant : l'objet se bloquait lui-même → « Pas la place de le tourner / pour cette taille ») */
+function jdBlk(x,z){const J=JARD.g[JD.t],own=new Set();if(J)J.items.forEach(i=>(i.cols||[]).forEach(o=>own.add(o)));const V=VD[JD.t];if(V&&V.cols)V.cols.forEach(o=>own.add(o));
+  for(const o of COL){if(o.area!=='out'||own.has(o))continue;if(o.t==='c'){if(Math.hypot(x-o.x,z-o.z)<o.r)return true}else{const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;if(Math.abs(lx)<o.hx&&Math.abs(lz)<o.hz)return true}}return false}
 /* BF2 (v218) : après avoir tourné un objet près d'un bord (mur, clôture, maison), on cherche tout près une place où il tient au lieu de refuser */
 /* BF2 (v221) : tourner ou changer la taille se fait SUR PLACE (l'objet ne se déplace plus) : accepté tant que le milieu reste dans le jardin, hors de la maison */
-function jdCenterOk(it){const p=it.g.position;if(JD.m==='terr'){const q=m2Roof(JD.h);if(!q)return false;const l=q.g.worldToLocal(new V3(p.x,q.y,p.z));return Math.abs(l.x)<q.w/2-.3&&Math.abs(l.z)<q.d/2-.3}return jardAt(p.x,p.z)===JD.h&&!m2Blocked(p.x,p.z,'out',undefined,0)}
+function jdCenterOk(it){const p=it.g.position;if(JD.m==='terr'){const q=m2Roof(JD.h);if(!q)return false;const l=q.g.worldToLocal(new V3(p.x,q.y,p.z));return Math.abs(l.x)<q.w/2-.3&&Math.abs(l.z)<q.d/2-.3}return jardAt(p.x,p.z)===JD.h&&!jdBlk(p.x,p.z)}
 function jdNudge(it){const p=it.g.position,x0=p.x,z0=p.z;for(let d=.25;d<=2.01;d+=.25)for(let k=0;k<16;k++){const a=k/16*TAU;p.x=x0+Math.cos(a)*d;p.z=z0+Math.sin(a)*d;if(jdOk(it))return true}p.x=x0;p.z=z0;return false}
 function jdRegion(){const h=JD.h;if(JD.m==='terr'){const q=m2Roof(h);JD.c.copy(q.g.localToWorld(new V3(0,0,0)));JD.y0=q.y;JD.ext=Math.max(q.w,q.d)/2+1.5;return}
   if(h.lot!=null&&typeof LOTS!=='undefined'){const L=LOTS.list[h.lot];JD.c.copy(L.P.localToWorld(new V3(0,0,0)));JD.ext=Math.max(L.lw,L.ld)/2+1}else{JD.c.set(h.door.x+Math.sin(h.doorRot)*3,0,h.door.z+Math.cos(h.doorRot)*3);JD.ext=10}
