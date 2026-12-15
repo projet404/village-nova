@@ -8,10 +8,14 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **BA** ; la prochaine s’appellera **BB** (puis BC…).
+Codes des listes : liste en cours **BB** ; la prochaine s’appellera **BC** (puis BD…).
 
-## Liste BA (15 déc., demande dans la conversation + page Vérifications) — BA1-BA5 faits v209 (à valider)
-- [ ] BA6 Avatars des personnages du dossier « objet 3d/personnages » : **pas ajoutés** (personnages d'autres jeux/séries/films : Genshin Impact, Spy x Family, Konosuba, Umamusume, Sonic Boom, Star Wars, Higan Eruthyll ; même chose pour le Porg de Star Wars dans les compagnons). Proposé : avatars originaux à la place → attendre son choix.
+## Liste BB (15 déc. soir, page Vérifications) — BB1-BB8 faits v210 (à valider sur la page)
+BB1/BB2 (corrections de BA3 : papillon féerique, hauteur d'épaule), BB3 3 baleines, BB4 chemin sous l'arche, BB5 véranda, BB6 jardin vue du dessus + piscines objets, BB7 caca en l'air, BB8 terrasse.
+- Idées pour plus tard (si elle le demande) : porte de la véranda DANS l'intérieur de la maison (pour l'instant : action « Aller dans la véranda » au rez-de-chaussée) ; collisions des objets posés sur la terrasse.
+
+## Liste BA (15 déc., demande dans la conversation + page Vérifications) — BA1, BA2, BA4, BA5 validés ; BA3 corrigé v210 (à valider)
+- [ ] BA6 Avatars des personnages du dossier « objet 3d/personnages » : **pas ajoutés** (redemandé le 15 déc. soir, encore refusé : personnages d'autres jeux/séries/films — Genshin Impact, Spy x Family, Konosuba, Umamusume, Sonic Boom, Star Wars/Grogu, Higan Eruthyll — mis en ligne par des fans sous une licence qu'ils n'ont pas le droit de donner ; même chose pour le Porg). Proposé : avatars originaux (personnages inventés avec les coiffures/tenues du jeu) → attendre son choix.
 - ⭐ encore à faire (pas commencés en v209) : **AY4** décalage entre joueurs (choix à lui demander : envoyer les positions plus souvent = plus de données Firebase, ou réduire l'attente), **AI+** fluidité (mesurer sur son téléphone d'abord).
 
 ## Liste AZ (14 déc. nuit) — validée le 15 déc.

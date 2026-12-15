@@ -25,7 +25,7 @@ function boatCopy(i){const src=(BOATS[i]||BOATS[0]).g,g=src.clone(true);g.userDa
 RNET.ext.an=()=>typeof ANTR!=='undefined'&&ANTR.a?1:null;
 /* ---------- AY2 (v198) : caca dans la rue vu par les copains ---------- */
 const CC={n:0,last:null},_cput=typeof cacaPut==='function'?cacaPut:null;
-if(_cput){cacaPut=function(x,z){CC.n=(CC.n+1)%100;CC.last=[CC.n,+x.toFixed(2),+z.toFixed(2)];return _cput.apply(this,arguments)}}
+if(_cput){cacaPut=function(x,z,y0){CC.n=(CC.n+1)%100;CC.last=[CC.n,+x.toFixed(2),+z.toFixed(2)];if(y0)CC.last.push(+y0.toFixed(2));/* BB7 : hauteur de chute */return _cput.apply(this,arguments)}}
 RNET.ext.cc=()=>CC.last;
 /* ---------- AU5 (v198) : lumière de la maison vue par les visiteurs ---------- */
 RNET.ext.lu=()=>{try{const h=typeof lumHouse==='function'&&lumHouse();return h?[h.type,SV.lum[h.type]?1:0]:null}catch(e){return null}};
@@ -40,7 +40,7 @@ VILLAGE.anim.push(t=>{const dt=clamp(t-(lt||t),0,.05);lt=t;if(!RNET.others)retur
     if(Array.isArray(d.bu)){const n=d.bu[0];if(o.buN==null)o.buN=n;else if(n!==o.buN){o.buN=n;if(g.visible&&Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z)<60)buPlay(d.bu)}}
     /* caca : seulement un nouveau, si le copain est dehors et pas trop loin (bruit si tout près) */
     if(Array.isArray(d.cc)&&_cput){const n=d.cc[0];if(o.ccN==null)o.ccN=n;else if(n!==o.ccN){o.ccN=n;const dd=Math.hypot(d.cc[1]-pl.position.x,d.cc[2]-pl.position.z);
-      if(!d.i&&AREA==='out'&&dd<80){try{_cput(d.cc[1],d.cc[2]);if(dd<25&&typeof BRU!=='undefined')BRU.play('prout',.7)}catch(e){}}}}
+      if(!d.i&&AREA==='out'&&dd<80){try{_cput(d.cc[1],d.cc[2],d.cc[3]);if(dd<25&&typeof BRU!=='undefined')BRU.play('prout',.7)}catch(e){}}}}
     /* barque : sous le copain (il est assis en (0 ; 0,06 ; -0,55) dans la barque) */
     if(Array.isArray(d.lb)&&!d.i&&typeof BOATS!=='undefined'){const bi=d.lb[0]|0;used.add(bi);
       if(o.rb&&o.rbI!==bi){S.remove(o.rb);o.rb=null}if(!o.rb){o.rb=boatCopy(bi);o.rbI=bi}

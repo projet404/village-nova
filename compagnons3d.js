@@ -21,8 +21,15 @@ function cp3Load(name){if(GLBW[name])return GLBW[name];const o=CP3F[name]||{};
     if(o.bind){const dn=new Set();g.scene.traverse(n=>{if(n.isSkinnedMesh&&!dn.has(n.skeleton)){dn.add(n.skeleton);n.skeleton.pose()}})/* pose d'origine (debout) : le chat est enregistré assis */}
     g.animations.forEach(a=>{let t0=1e9;a.tracks.forEach(tr=>{if(tr.times.length)t0=Math.min(t0,tr.times[0])});if(t0>.01&&t0<1e8){a.tracks.forEach(tr=>tr.shift(-t0));a.resetDuration()}});
     if(o.anim&&g.animations[0]){const mx=new THREE.AnimationMixer(g.scene);mx.clipAction(g.animations[0]).play();mx.update(0);/* boîte dans la pose de vol (aigle : le modèle de repos est plus haut) */}
+    if(o.lum)cp3Lum(g.scene);
     cp3Style(g.scene);g.scene.updateMatrixWorld(true);const bb=sceneBox(g.scene);g.size=bb.getSize(new V3());g.min=bb.min.clone();GLB[name]=g;res(g)}catch(e){console.warn('modèle',name,e);GLB[name]=null;res(null)}},
     undefined,e=>{console.warn('modèle introuvable',name);GLB[name]=null;res(null)}))}
+/* v210 (BB1) : texture sans transparence (fond noir) : le noir devient transparent (papillon féerique : plus de carrés noirs) */
+function cp3Lum(root){const done=new Set();root.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
+  const tx=m.map;if(!tx||!tx.image||done.has(tx))return;done.add(tx);const im=tx.image,w=im.width,h=im.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const cx=cv.getContext('2d');cx.drawImage(im,0,0);const d=cx.getImageData(0,0,w,h),a=d.data;
+  for(let i=0;i<a.length;i+=4){const mx=Math.max(a[i],a[i+1],a[i+2]);a[i+3]=Math.max(0,Math.min(255,(mx-10)*10))}
+  cx.putImageData(d,0,0);tx.image=cv;tx.needsUpdate=true;m.transparent=true;m.alphaTest=.5;if(m.emissiveMap===tx)m.emissiveMap=null})})}
 {const _lg=loadGlb;loadGlb=function(name,o){if(CP3F[name])return cp3Load(name);return _lg.apply(this,arguments)}}
 
 /* ---- les compagnons ---- (h = hauteur adulte, ou largeur si byW ; legs = os des cuisses [avant g, avant d, arrière g, arrière d]) */
@@ -34,7 +41,7 @@ const CP3=[
  {n:'Papillon bleu',f:'c3_papillon',h:.4,byW:1,p:350,forms:['Petit papillon bleu','Papillon bleu','Papillon saphir'],fly:1,fy:.5,flap:1},
  {n:'Papillon féerique',f:'c3_papfee',h:.5,byW:1,p:500,forms:['Petit papillon féerique','Papillon féerique','Papillon des fées'],fly:1,fy:.5,flap:1,glow:1},
 ];
-CP3.forEach(c=>{CP3F[c.f]={ry:c.ry||0,anim:!!c.anim,bind:!!c.legs}});
+CP3.forEach(c=>{CP3F[c.f]={ry:c.ry||0,anim:!!c.anim,bind:!!c.legs,lum:!!c.glow}});
 const CP30=PETS.length;
 CP3.forEach(c=>{PETS.push({n:c.n,k:'glb',glb:c.f,size:1,p:c.p,fx:c.glow?1:0});FORMS.push(c.forms);ADULT.push({});BABY.push({})});
 {const _b=buildPetModel;buildPetModel=function(i,st){const cp=CP3[i-CP30];if(!cp)return _b(i,st);

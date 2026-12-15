@@ -228,7 +228,7 @@ function updatePet(dt,t,ctx){const P=pet;if(!P)return;const D=P.D,root=P.root;
   const gY=AREA==='out'&&typeof outH==='function'?outH(root.position.x,root.position.z):(P.carry?P.y:0);if(!P.carry){P.vy-=11*dt;P.y=Math.max(gY,P.y+P.vy*dt);if(P.y===gY&&P.vy<0)P.vy=0}
   if(D.hop&&P.spd>.3&&P.y===gY)P.vy=2.4;
   if(P.trick>0){P.trick-=dt;if(P.y===gY&&P.trick>.4)P.vy=3;root.rotation.y+=(1-P.trick/1.2)*TAU;if(Math.random()<.3){const v=root.position;PN.emit(v.x+rnd(-.2,.2),v.y+.4,v.z+rnd(-.2,.2),0,.5,0,{c:0xff5a9a,s:.08,life:1,h:2})}}
-  const fly=P.fly,hov=fly?(.85+Math.sin(t*2.2)*.08):(D.spirit&&P.st===2?.12+Math.sin(t*1.8)*.04:0);
+  const fly=P.fly,hov=fly?(P.cp3?1.2*((typeof pl!=='undefined'&&pl.scale.y)||1)+Math.sin(t*2.2)*.06:.85+Math.sin(t*2.2)*.08):/* v210 (BB2) : compagnons 3D volants à hauteur d'épaule */(D.spirit&&P.st===2?.12+Math.sin(t*1.8)*.04:0);
   /* Z1 : un compagnon qui vole suit Nova en l'air, à sa hauteur (en vol, sur un toit, à cheval…), au lieu de rester au sol */
   if(fly&&!P.carry){const wy=Math.max(gY,ctx.pos.y-.15);if(Math.abs(wy-P.y)>9)P.y=wy;else P.y+=(wy-P.y)*Math.min(1,dt*4);P.vy=0}
   root.position.y=P.y+(P.carry?0:hov);

@@ -8,20 +8,20 @@ const LOTOPT={size:[['Petite',8,6,250],['Moyenne',10,7,500],['Grande',12,8,1100]
  wc:[0xfff3e0,0xf4c8c0,0xcfe0c9,0xc8d8f0,0xf6e6a0,0xe8e0f8],wt:[['Plâtre','plaster',0],['Brique','brick',100],['Bois','siding',60]],roof:[['Pignon','gable',0],['4 pans','hip',40],['Toit plat','flat',0]],
  rc:[0x7a3a2a,0x3a4a6a,0x4a7a4a,0x5a5a6a,0xb8642a],dc:[0x6b4a34,0xd23b4b,0x3a6ad8,0x2f9a5a,0xffd23a],shut:[null,0x2f7a5a,0x3a5a9a,0xd23b4b,0xffffff],
  fence:[['Haie','haie',0],/* v208 (AV25) : plus de 2e clôture blanche (le terrain en a déjà une) */['Aucune','aucune',0]],tree:60,swing:80,bench:30,
- /* v208 (AV25/AV13) */col:120,ver:250,pool:400};
+ /* v208 (AV25/AV13) */col:120,ver:250,pool:400,/* v210 (BB5) : tailles de véranda (1 = moyenne, l'ancienne) [nom,largeur,profondeur,prix] */verS:{2:['Petite',2.6,3.5,180],1:['Moyenne',3.4,5,250],3:['Grande',4.6,7,350]}};
 LOTOPT.wt.push(['Pierre','stone',150],['Planches','planks',60]);
 /* lot classes: P = petit (15×14), M = moyen (22×20), G = grand (28×24) */
 const LOTCL={P:{n:'Petit terrain',maxS:2,maxF:2,maxR:2,price:150},M:{n:'Terrain moyen',maxS:3,maxF:2,maxR:3,price:300},G:{n:'Grand terrain',maxS:4,maxF:2,maxR:3,price:500},/* v207 (AV15) */T:{n:'Très grand terrain',maxS:4,maxF:2,maxR:3,price:900}};
 const lotCl=L=>LOTCL[L.sz||'P'];
 const LOTDEF={size:1,fl:0,rooms:1,wc:0,wt:0,roof:0,rc:0,dc:1,shut:1,fence:0,tree:1,swing:0,bench:1};
 const lotFlCost=c=>Math.round(LOTOPT.size[c.size][3]*LOTOPT.fl[c.fl][2]);
-function lotCost(c){const O=LOTOPT;const ex=(c.tree?O.tree:0)+(c.swing?O.swing:0)+(c.bench?O.bench:0)+(c.pool?O.pool:0);if(c.sty&&LSTY[c.sty])return LSTY[c.sty][2]+ex;return (c.col?O.col:0)+(c.ver?O.ver:0)+(c.pool?O.pool:0)+O.size[c.size][3]+lotFlCost(c)+O.rooms[c.rooms][2]+O.wt[c.wt][2]+O.roof[c.roof][2]+O.fence[c.fence][2]+(c.tree?O.tree:0)+(c.swing?O.swing:0)+(c.bench?O.bench:0)}
+function lotCost(c){const O=LOTOPT;const ex=(c.tree?O.tree:0)+(c.swing?O.swing:0)+(c.bench?O.bench:0)+(c.pool?O.pool:0);if(c.sty&&LSTY[c.sty])return LSTY[c.sty][2]+ex;return (c.col?O.col:0)+(c.ver?(O.verS[c.ver]||O.verS[1])[3]:0)+(c.pool?O.pool:0)+O.size[c.size][3]+lotFlCost(c)+O.rooms[c.rooms][2]+O.wt[c.wt][2]+O.roof[c.roof][2]+O.fence[c.fence][2]+(c.tree?O.tree:0)+(c.swing?O.swing:0)+(c.bench?O.bench:0)}
 /* v207 (AV15) : très grands terrains aux deux bouts de l'allée */occ(-199,121,-121,199);occ(-199,-199,-104,-131);occ(-196,-64,-133,64);occ(-133,32,-96,40);occ(-196,64,-133,122);occ(-196,-132,-133,-64);
 const LSTRIP=[];
 /* ---------- the district: street, lamps, connection to the town across the rails ---------- */
 {const g=G(S),cob=tm(0xf2e6cc,'cobble');
  const strip=(x0,z0,x1,z1,w)=>{const L_=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.PlaneGeometry(w,L_).rotateX(-PI/2),cob);wuv(m.geometry,.45);m.position.set((x0+x1)/2,.017,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0);m.receiveShadow=true;g.add(m)};
- strip(LOTS.street,-197,LOTS.street,197,6);/* v207 (AV15) : l'allée va jusqu'aux très grands terrains *//* v208 (AV2) : chemin d'accès bien centré entre les terrains (z 36) et virages arrondis (disques aux coudes) */LSTRIP.push([-165,36,-96,36,4],[-96,36,-70,18,4],[-70,18,-64,4,4]);strip(-165,36,-96,36,4);strip(-96,36,-70,18,4);strip(-70,18,-64,4,4);[[-96,36],[-70,18],[-64,4]].forEach(([x,z])=>{const m=new THREE.Mesh(new THREE.CircleGeometry(2,24).rotateX(-PI/2),cob);wuv(m.geometry,.45);m.position.set(x,.018,z);g.add(m)});
+ strip(LOTS.street,-197,LOTS.street,197,6);/* v207 (AV15) : l'allée va jusqu'aux très grands terrains *//* v208 (AV2) : chemin d'accès bien centré entre les terrains (z 36) et virages arrondis (disques aux coudes) */LSTRIP.push([-165,36,-96,36,4],[-96,36,-70,18,4],[-70,18,-64,4,4]);strip(LOTS.street+3,36,-96,36,4);/* v210 (BB4) : commence au bord de l'allée (plus de chemins superposés sous l'arche) */strip(-96,36,-70,18,4);strip(-70,18,-64,4,4);[[-96,36],[-70,18],[-64,4]].forEach(([x,z])=>{const m=new THREE.Mesh(new THREE.CircleGeometry(2,24).rotateX(-PI/2),cob);wuv(m.geometry,.45);m.position.set(x,.024,z);g.add(m)});
  const lamp=(x,z)=>{const l=G(g,[x,0,z]);FM(CYL(.06,.09,3.2,8),PLAIN(0x2a2733),l,[0,1.6,0],null,.004);FM(rbox(.34,.4,.34,.05,1),PLAIN(0x2a2733),l,[0,3.35,0],null,.004);const gl=new THREE.Mesh(new THREE.BoxGeometry(.24,.3,.24),LIT(0xffe6a0));gl.position.y=3.35;l.add(gl);colCirc(x,z,.1)};
  for(let z=-126;z<=116;z+=18){lamp(LOTS.street+3.4,z+9);lamp(LOTS.street-3.4,z)}
  /* v207 (AV15) : lampadaires entre les très grands terrains (jamais devant une entrée) */[160,-165].forEach(z=>{lamp(LOTS.street+3.4,z);lamp(LOTS.street-3.4,z)});
@@ -113,15 +113,44 @@ function lotHD(L,c){if(c.sty&&LSTY[c.sty]){const b=BLD[LSTY[c.sty][1]];if(!b)ret
 /* piscine : côté droit de la maison si la place suffit, sinon devant à droite (rectangle local [x0,x1,z0,z1]) */
 function lotPoolRect(L,c){const H=lotHD(L,c);if(!H)return null;const hw=L.lw/2-.6,sx0=H.w/2+.8;if(hw-sx0>=2.6)return [sx0,Math.min(hw,sx0+4),H.bz-Math.min(H.d,7)/2,H.bz+Math.min(H.d,7)/2];
   const z0=H.bz+H.d/2+(c.col&&!c.sty?3.4:1),z1=L.ld/2-1.2;if(z1-z0>=3&&hw-1.6>=3.6)return [1.6,Math.min(hw-2.4,1.6+4),z0,Math.min(z1,z0+6)];return null}
-const lotVerW=(L,c)=>{if(c.sty)return 0;const H=lotHD(L,c),sp=(L.lw/2-.6)-H.w/2;return sp>=2.4?Math.min(3.4,sp-.4):0};
+const lotVerW=(L,c)=>{if(c.sty)return 0;const H=lotHD(L,c),sp=(L.lw/2-.6)-H.w/2;return sp>=2.4?Math.min((LOTOPT.verS[c.ver]||LOTOPT.verS[1])[1],sp-.4):0};
+/* une taille de véranda proposée seulement si elle tient vraiment (la petite : dès qu'il y a la place) */
+const lotVerOk=(L,c,v)=>{if(c.sty)return false;const H=lotHD(L,c),sp=(L.lw/2-.6)-H.w/2;return sp>=2.4&&(v===2||sp-.4>=LOTOPT.verS[v][1]-.3)};
 /* liste des piscines des jardins (pour nager : maison2.js) */const GPOOLS=[];
+/* ===== v210 (BB5) : véranda où l'on entre : porte vitrée coulissante dehors (fermée à clé avec la maison), porte vers la maison dedans ; 3 tailles ===== */
+const VERS=[];
+{const _lc=lotClear;lotClear=function(L){for(let k=VERS.length-1;k>=0;k--)if(VERS[k].lot===L.i)VERS.splice(k,1);return _lc.apply(this,arguments)}}
+function lotVeranda(L,c,H,D,vw,box){const dz=Math.min(H.d-.8,(LOTOPT.verS[c.ver]||LOTOPT.verS[1])[2]),x=-H.w/2-vw/2,z0=H.bz-dz/2,z1=H.bz+dz/2,xl=-H.w/2-vw,xr=-H.w/2,dw=1.2;
+  const gm=new THREE.MeshBasicMaterial({color:0xcfeef4,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}),wh=PLAIN(0xffffff);
+  const pane=(w,cx,cz,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,2.5),gm);m.position.set(cx,1.31,cz);m.rotation.y=ry;D.add(m)};
+  /* sol, toit, poteaux */W(vw+.2,.06,dz+.2,tm(0xd2cabe,'stone'),D,x,.03,H.bz,0,true,.7);W(vw+.3,.12,dz+.3,wh,D,x,2.62,H.bz,0,false);
+  [[xl,z0],[xl,z1],[xr,z0],[xr,z1],[x-dw/2,z1],[x+dw/2,z1]].forEach(([a,b])=>BX(.1,2.5,.1,0xffffff,D,a,1.31,b,0,false));
+  /* vitres : côté, fond, devant de chaque côté de la porte */pane(dz,xl,H.bz,PI/2);pane(vw,x,z0,0);const sw=(vw-dw)/2;pane(sw,xl+sw/2,z1,0);pane(sw,xr-sw/2,z1,0);
+  for(let i=1;i<4;i++)BX(.05,2.5,.05,0xffffff,D,xl+.01,1.31,z0+i*dz/4,0,false);
+  box(xl,H.bz,.07,dz/2);box(x,z0,vw/2,.07);box(xl+sw/2,z1,sw/2,.07);box(xr-sw/2,z1,sw/2,.07);
+  /* porte coulissante (vitre + cadre blanc) */const dg=G(D,[x,0,z1+.06]);{const m=new THREE.Mesh(new THREE.PlaneGeometry(dw-.08,2.3),gm);m.position.y=1.2;dg.add(m);
+    [[-dw/2+.03,1.2,.06,2.36],[dw/2-.03,1.2,.06,2.36],[0,.04,dw,.06],[0,2.36,dw,.06]].forEach(([a,b,w_,h_])=>BX(w_,h_,.06,0xffffff,dg,a,b,0,0,false));BX(.04,.3,.06,0x8a8a92,dg,-dw/2+.15,1.1,.04,0,false)}
+  box(x,z1+.06,dw/2,.07);const dcol=COL[COL.length-1];
+  /* porte vers la maison (sur le mur de la maison, dans la véranda) */const ig=G(D,[xr-.04,0,H.bz],[0,-PI/2,0]);W(.95,2.15,.06,WOOD(0x8a5a3a),ig,0,1.1,0,0,false);BX(.06,.06,.08,0xd8b84a,ig,.32,1.05,.05,0,false);
+  /* pot de fleurs dans un coin */FM(rbox(.7,.45,.7,.05,1),PLAIN(0x6fb36a),D,[xl+.6,.29,z0+.6],null,0);box(xl+.6,z0+.6,.38,.38);
+  VERS.push({lot:L.i,L,dg,dx0:x,dw,dcol,op:0,c:L.W2(x,H.bz),door:L.W2(x,z1+.06),inD:L.W2(xr-.5,H.bz),out:L.W2(x,z1+1.4),hx:vw/2-.3,hz:dz/2-.3,lx:x,lz:H.bz})}
+function verLocked(V){const L=V.L;if(!L.foreign&&SV.lots&&SV.lots[L.i])return false;if(typeof NET!=='undefined'&&NET.admin)return false;const o=typeof hOther==='function'?hOther(L.type):null;return !!(o&&o.lk)}
+function verHouse(V){return VILLAGE.houses.find(q=>q.lot===V.lot)}
+/* Nova dans une véranda ? (coordonnées du terrain) */function verIn(V,p){const q=V.L.P.worldToLocal(new V3(p.x,0,p.z));return Math.abs(q.x-V.lx)<V.hx+.3&&Math.abs(q.z-V.lz)<V.hz+.3}
+{let warn=0;VILLAGE.anim.push(()=>{if(!VERS.length)return;const p=pl.position,now=performance.now();VERS.forEach(V=>{const d=Math.hypot(p.x-V.door.x,p.z-V.door.z),lk=verLocked(V);
+  let want=AREA==='out'&&!inRoom&&d<2.4&&!lk?1:0;/* la porte s'ouvre aussi devant un copain (on le voit entrer) */if(!want&&typeof RNET!=='undefined'&&RNET.others)try{for(const o of RNET.others.values()){const d_=o.d;if(d_&&!d_.i&&d_.x!=null&&Math.hypot(d_.x-V.door.x,d_.z-V.door.z)<2.4){want=1;break}}}catch(e){}
+  V.op+=(want-V.op)*.12;if(Math.abs(want-V.op)<.01)V.op=want;V.dg.position.x=V.dx0-V.op*(V.dw-.1);V.dcol.area=V.op>.7?'_ouvert':'out';
+  if(lk&&d<1.6&&AREA==='out'&&!inRoom&&now>warn){warn=now+4000;const o=hOther(V.L.type);toast('🔒 La véranda de '+((o&&o.n)||'ce joueur')+' est fermée à clé')}})})}
+CTXP.push(()=>{if(AREA!=='out'||inRoom||RIDE.on||FRIDE.on||!VERS.length)return [];for(const V of VERS){if(Math.hypot(pl.position.x-V.inD.x,pl.position.z-V.inD.z)<1.5&&verIn(V,pl.position)){const h=verHouse(V);if(h)return [{label:'🚪 Entrer dans la maison',prio:6,fn:()=>enterHouse(h)}]}}return []});
+CTXP.push(()=>{if(!inRoom||inRoom.h.lot==null||FRIDE.on||(typeof curLv==='function'&&curLv()!==0))return [];const V=VERS.find(v=>v.lot===inRoom.h.lot);if(!V)return [];
+  return [{label:'🪟 Aller dans la véranda',prio:2,fn:()=>{exitHouse();pl.position.set(V.inD.x,0,V.inD.z);const q=V.L.P.localToWorld(new V3(V.lx-1,0,V.lz));yaw=Math.atan2(q.x-V.inD.x,q.z-V.inD.z);cy=yaw+PI;camT.copy(pl.position);camT.y=1.15;$('sub').textContent='La véranda'}}]});
+
 function lotExtras(L,c){const H=lotHD(L,c);if(!H)return;const D=L.deco||(L.deco=G(L.P)),box=(lx,lz,hx,hz)=>{const v=L.W2(lx,lz);colBox(v.x,v.z,hx,hz,L.ry);L.cols.push(COL[COL.length-1])};
   for(let k=GPOOLS.length-1;k>=0;k--)if(GPOOLS[k].lot===L.i)GPOOLS.splice(k,1);
   if(!c.sty&&c.col){/* colonnes et petit fronton devant la porte */const z=H.bz+H.d/2+1.5,Hh=.45+2.8,wh=PLAIN(0xffffff);[-1.4,1.4].forEach(x=>{FM(CYL(.17,.2,Hh,12),wh,D,[x,Hh/2,z],null,.004);const v=L.W2(x,z);colCirc(v.x,v.z,.22);L.cols.push(COL[COL.length-1])});
     W(3.6,.24,2,wh,D,0,Hh+.1,z-.5,0,true,.6);const sh=new THREE.Shape();sh.moveTo(-1.8,0);sh.lineTo(1.8,0);sh.lineTo(0,.8);sh.closePath();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false}),wh);m.position.set(0,Hh+.22,z+.3);D.add(m)}
-  const vw=c.ver?lotVerW(L,c):0;if(vw){/* véranda vitrée sur le côté gauche */const x=-H.w/2-vw/2,dz=Math.min(H.d-.8,5),gm=new THREE.MeshBasicMaterial({color:0xcfeef4,transparent:true,opacity:.3,depthWrite:false}),gl=new THREE.Mesh(new THREE.BoxGeometry(vw,2.5,dz),gm);gl.position.set(x,1.25+.2,H.bz);D.add(gl);
-    W(vw+.2,.2,dz+.2,tm(0xd2cabe,'stone'),D,x,.1,H.bz,0,true,.7);W(vw+.3,.12,dz+.3,PLAIN(0xffffff),D,x,2.76,H.bz,0,false);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>BX(.1,2.5,.1,0xffffff,D,x+a*vw/2,1.45,H.bz+b*dz/2,0,false));
-    for(let i=1;i<4;i++)BX(.05,2.5,.05,0xffffff,D,x+vw/2-.01,1.45,H.bz-dz/2+i*dz/4,0,false);FM(rbox(.9,.45,.9,.05,1),PLAIN(0x6fb36a),D,[x,.65,H.bz],null,0);box(x,H.bz,vw/2,dz/2)}
+  for(let k=VERS.length-1;k>=0;k--)if(VERS[k].lot===L.i)VERS.splice(k,1);
+  const vw=c.ver?lotVerW(L,c):0;if(vw)lotVeranda(L,c,H,D,vw,box);
   if(c.pool){const R_=lotPoolRect(L,c);if(R_){const [x0,x1,z0,z1]=R_,cx=(x0+x1)/2,cz=(z0+z1)/2,pw=x1-x0,pd=z1-z0,wh=PLAIN(0xffffff),tl=tm(0xffffff,'pooltile');
     /* margelle surélevée (60 cm), eau, échelle, plongeoir */[[cx,z0,pw+.4,.3],[cx,z1,pw+.4,.3],[x0,cz,.3,pd],[x1,cz,.3,pd]].forEach(([x,z,a,b])=>W(a,.62,b,wh,D,x,.31,z,0,true,.6));
     {const m=new THREE.Mesh(new THREE.BoxGeometry(pw-.3,.04,pd-.3),tl);m.position.set(cx,.03,cz);D.add(m)}
@@ -168,7 +197,7 @@ function lotRender(){const c=LUI.c,O=LOTOPT,hex=n=>'#'+new THREE.Color(n).getHex
   const K=lotCl(LUI.L),cut=(arr,n)=>arr.slice(0,n+1);
   /* v208 (AV24/AV12/AV22) : style = un type de maison du jeu (seulement ceux qui tiennent sur ce terrain) */
   const sty=`<div class="row"><b>Style de maison</b><div class="ch">${LSTY.map((a,i)=>i&&!lotStyOk(LUI.L,i)?'':`<button data-k="sty" data-v="${i}" aria-pressed="${(c.sty|0)===i}">${esc(a[0])}${i?' · '+a[2]+' pts':''}</button>`).join('')}</div></div>`;
-  const ext2=`<div class="row"><b>En plus</b><div class="ch">${c.sty?'':tg('🏛️ Colonnes à l’entrée','col',O.col)}${c.sty?'':(lotVerW(LUI.L,Object.assign({},c,{ver:1}))?tg('🪟 Véranda','ver',O.ver):'')}${lotPoolRect(LUI.L,c)?tg('🏊 Piscine (on nage et on plonge)','pool',O.pool):'<span style="font-size:12px;color:#6a6480">Piscine : pas assez de place avec cette maison</span>'}</div></div>`;
+  const ext2=`<div class="row"><b>En plus</b><div class="ch">${c.sty?'':tg('🏛️ Colonnes à l’entrée','col',O.col)}${c.sty?'':[2,1,3].filter(v=>lotVerOk(LUI.L,c,v)).map(v=>`<button data-k="ver" data-v="${c.ver===v?0:v}" aria-pressed="${c.ver===v}">🪟 Véranda ${O.verS[v][0].toLowerCase()} · ${O.verS[v][3]} pts</button>`).join('')}${c.pool?tg('🏊 Piscine (touche pour l’enlever)','pool',O.pool):'<span style="font-size:12px;color:#6a6480">Piscines : catalogue des objets → Jardin (3 tailles), à poser dans le jardin</span>'}</div></div>`;
   if(c.sty){$('lotB').innerHTML=`<p style="font-size:12.5px;color:#6a6480;margin:0 0 8px">${K.n} : choisis un style tout fait, ou « Sur mesure » pour tout choisir.</p>`+sty+ext2+row('Haie autour du jardin','fence',O.fence,a=>a[0])
     +`<div class="row"><b>Extérieur</b><div class="ch">${tg('Arbre fruitier','tree',O.tree)}${tg('Banc','bench',O.bench)}</div></div><p style="font-size:12.5px;color:#6a6480;margin:0">L’intérieur est celui de ce type de maison : tu peux le changer avec « Décorer et travaux ».</p>`}
   else $('lotB').innerHTML=`<p style="font-size:12.5px;color:#6a6480;margin:0 0 8px">${K.n} : maisons jusqu’à « ${O.size[K.maxS][0]} », 3 étages possibles.</p>`+sty+row('Taille','size',cut(O.size,K.maxS),a=>a[0]+' ('+a[1]+'×'+a[2]+' m) · '+a[3]+' pts')+row('Étages','fl',cut(O.fl,K.maxF),a=>a[0]+(a[2]?' · +'+Math.round(O.size[c.size][3]*a[2]):''))+(c.nw?'':row('Pièces en bas','rooms',cut(O.rooms,K.maxR),a=>a[0]))+row('Murs','wt',O.wt,a=>a[0]+(a[2]?' · +'+a[2]:''))+sw('Couleur des murs','wc',O.wc)

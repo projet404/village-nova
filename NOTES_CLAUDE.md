@@ -77,6 +77,8 @@
 - **Hauteur d'obstacle non mesurable** (V2) : arbres instanciés, clôtures → `ht`=Infinity ; en vol, passage au-dessus à `FLYOVER`.
 - **Mémoire graphique du téléphone** (v134) : écran noir après une longue partie car rien n'était libéré → `freeObj`, images réduites si `GFX.low`.
 - **Caméra qui « saute »** (v142, AB2) : un `lerp(min(1,dt*k))` dépend de la fluidité de l'image ; à grande vitesse ça se voit. Utiliser `exp(-dt*k)` ou suivre exactement.
+- **Modèle Sketchfab « à trous » sans transparence** (BB1, v210) : la texture n'avait PAS de canal alpha (fond noir, alphaMode MASK inutile) → carrés noirs. Vérifier avec PIL le mode de l'image (RGB ou RGBA) avant d'intégrer ; si RGB à fond noir : `cp3Lum` (noir → transparent).
+- **Bandes de chemin au même niveau** (BB4) : encore un chemin superposé (accès des Bâtisseurs sur l'allée) ; toujours arrêter un chemin au BORD de l'autre et poser les raccords un peu plus haut (≥ 0,005).
 - **Piège ASI** : une ligne qui commence par `[` ou `(` après une ligne sans `;` doit commencer par `;`.
 - **Ordre des réponses** (R3) : tir à l'arc avait les réponses inversées entre les bulles du haut et les panneaux. Vérifier l'ordre gauche→droite vu par le joueur.
 - **Cache du navigateur** : sans `NOVA_V` incrémenté, les tests (et les téléphones) gardent les anciens .js.

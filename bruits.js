@@ -52,19 +52,27 @@ if(typeof mUse==='function'){const _mu=mUse;mUse=function(it){try{const r=mRule(
 
 /* ---------- AU13 : faire caca ---------- */
 SV.cacaT=SV.cacaT||0;SV.cacaP=SV.cacaP||0;
-const CACA={list:[],ask:false};
+const CACA={list:[],ask:false,fall:[]};
 function cacaOnToilet(){return FRIDE.on==='siege'&&BRU.k==='ftoilet'}
 function cacaDo(){const now=Date.now();
   if(cacaOnToilet()){BRU.play('plop',1);act=act&&act.lock?act:act;SV.cacaT=0;CACA.ask=false;
     if(now-(SV.cacaP||0)>5*60*1000){SV.cacaP=now;addPts(2);toast('💩 Ouf, ça va mieux ! +2 points (n’oublie pas la chasse d’eau en te levant)')}else toast('💩 Plouf ! (les points, c’est une fois toutes les 5 minutes)');save();return}
-  if(AREA==='out'&&!inRoom){if(RIDE.on||FRIDE.on||SWIM.on||pl.position.y>groundNow+.3){toast('Pas maintenant !');return}
+  if(AREA==='out'&&!inRoom){const air=pl.position.y>groundNow+.3||(typeof aloftNow==='function'&&aloftNow());
+    if(SWIM.on||(!air&&(RIDE.on||FRIDE.on))){toast('Pas maintenant !');return}
+    if(air){/* v210 (BB7) : en l'air, le caca tombe tout droit et reste au sol */BRU.play('prout',1);const x=pl.position.x,z=pl.position.z;setTimeout(()=>cacaPut(x,z,pl.position.y+.7*((pl.scale&&pl.scale.y)||1)),250);
+      addPts(-10);SV.cacaT=0;CACA.ask=false;save();toast('💩 Attention en dessous ! -10 points… La prochaine fois, va aux toilettes 🚽');return}
     act={id:'assise',t:0,loop:1};setTimeout(()=>{if(act&&act.id==='assise')act=null},1600);BRU.play('prout',1);setTimeout(()=>BRU.play('plop',1),700);
     const b=yaw+PI,x=pl.position.x+Math.sin(b)*.25,z=pl.position.z+Math.cos(b)*.25;setTimeout(()=>cacaPut(x,z),800);
     addPts(-10);SV.cacaT=0;CACA.ask=false;save();toast('💩 Beurk, dans la rue ! -10 points… La prochaine fois, va aux toilettes 🚽');return}
   toast('Pas ici ! Va sur les toilettes 🚽 (Actions → s’asseoir dessus)')}
-function cacaPut(x,z){const g=G(S,[x,typeof outH==='function'?outH(x,z):0,z]),m=Mt(0x6b4226);[[.12,.06],[.09,.13],[.055,.19]].forEach(([r,y])=>{const s=M(SPH(r,10,8),m,g,[0,y,0],null,.002);s.scale.y=.7});
+function cacaPut(x,z,y0){const gy=typeof outH==='function'?outH(x,z):0,g=G(S,[x,gy,z]),m=Mt(0x6b4226);if(y0>gy+.3){g.position.y=y0;CACA.fall.push({g,gy,vy:0})}[[.12,.06],[.09,.13],[.055,.19]].forEach(([r,y])=>{const s=M(SPH(r,10,8),m,g,[0,y,0],null,.002);s.scale.y=.7});
   M(new THREE.ConeGeometry(.03,.06,8),m,g,[0,.24,0],null,0);CACA.list.push({g,t:performance.now()});if(CACA.list.length>6){const o=CACA.list.shift();freeObj(o.g)}}
-VILLAGE.anim.push(()=>{const n=performance.now();for(let i=CACA.list.length-1;i>=0;i--){const o=CACA.list[i];if(n-o.t>60000){freeObj(o.g);CACA.list.splice(i,1);continue}
+VILLAGE.anim.push(()=>{const n=performance.now();
+  /* caca qui tombe du ciel (BB7) */const fdt=Math.min(.05,(n-(CACA.ft||n))/1000);CACA.ft=n;
+  for(let i=CACA.fall.length-1;i>=0;i--){const f=CACA.fall[i];if(!f.g.parent){CACA.fall.splice(i,1);continue}f.vy-=14*fdt;f.g.position.y+=f.vy*fdt;f.g.rotation.y+=fdt*3;
+    if(f.g.position.y<=f.gy){f.g.position.y=f.gy;CACA.fall.splice(i,1);if(Math.hypot(pl.position.x-f.g.position.x,pl.position.z-f.g.position.z)<30)BRU.play('plop',1);
+      for(let k=0;k<8;k++)PN.emit(f.g.position.x,f.gy+.05,f.g.position.z,rnd(-1,1),rnd(.5,1.5),rnd(-1,1),{c:0x6b4226,s:.05,life:.6,g:6})}}
+  for(let i=CACA.list.length-1;i>=0;i--){const o=CACA.list[i];if(n-o.t>60000){freeObj(o.g);CACA.list.splice(i,1);continue}
     if(Math.random()<.05){const p=o.g.position;PN.emit(p.x+rnd(-.2,.2),p.y+.35,p.z+rnd(-.2,.2),rnd(-.4,.4),rnd(-.1,.2),rnd(-.4,.4),{c:0x222222,s:.03,life:1,sw:2})}}
   /* toutes les 2 h de jeu (page ouverte), envie de faire caca */
   const dt=Math.min(1,(n-(CACA.lt||n))/1000);CACA.lt=n;if(document.hidden)return;SV.cacaT+=dt;
