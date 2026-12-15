@@ -4,11 +4,10 @@ Seulement ce qui n'est **pas fini**. Une liste entièrement validée sort d'ici 
 Points faits en attente de validation : sur la page « Vérifications de Nova » (pas recopiés ici). Ses ❌ arrivent dans « À corriger ».
 Chaque point ouvert ci-dessous est aussi dans l'onglet « Reste à faire » de la page (collection `taches`, mêmes codes ; ses ⭐ et consignes dans `choix`).
 
-Codes des listes : dernière liste **BL** (BL1 = sa remarque sur BJ7, BL2-BL4 ses demandes du 15 déc.) ; la prochaine s’appellera **BM** (puis BN…).
+Codes des listes : dernière liste **BM** (BM1 copain vu à travers le plancher, BM2 réduire les menus, 15 déc.) ; la prochaine s’appellera **BN** (puis BO…).
 
 ## En attente de validation (page Vérifications)
-- v224 : BJ4 (personnage spécial : cause trouvée, fusion oubliée), BL1 (caméra dans les piscines) (15 déc.).
-- v225 : BL2 (escalier de la terrasse à glisser), BL3 (chaises de la table de bistrot), BL4 (objet choisi qui change d’étage) (15 déc.).
+- v226 : BL1 refait (sous l’eau dans une piscine : l’herbe ne cache plus Nova, toucher le bord ne fait plus sortir), BL2 suite (tourner l’escalier de la terrasse), BM1 (copain à l’étage plus vu à travers le plancher), BM2 (bouton « Réduire les menus » dans Décorer et Travaux) (15 déc.).
 
 ## À corriger (ses ❌)
 (rien pour l'instant)

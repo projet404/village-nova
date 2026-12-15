@@ -145,6 +145,14 @@ try{const P=BEACH.pier,x=P.x1+2.5;FM(CYL(2.3,3.2,12,14),tm(0x8a857e,'stone'),S,[
 function poolCamBox(){if(typeof SWIM==='undefined'||!SWIM.on||AREA!=='out'||inRoom||(typeof SEA!=='undefined'&&SEA.on))return null;const p=pl.position;const q=typeof gpAt==='function'?gpAt(p.x,p.z):null;if(q)return q;if(typeof inPool==='function'&&inPool(p.x,p.z,0))return PL0;return null}
 {const _cb=camBoxClamp;camBoxClamp=function(){const r=_cb.apply(this,arguments);try{const b=poolCamBox();if(!b)return r;const m=.25,dx=C.position.x-camT.x,dz=C.position.z-camT.z;let t=1;
   if(dx>1e-4)t=Math.min(t,(b.x1-m-camT.x)/dx);else if(dx<-1e-4)t=Math.min(t,(b.x0+m-camT.x)/dx);if(dz>1e-4)t=Math.min(t,(b.z1-m-camT.z)/dz);else if(dz<-1e-4)t=Math.min(t,(b.z0+m-camT.z)/dz);
-  t=clamp(t,.12,1);if(t>=1)return r;const D=C.position.distanceTo(camT),wy=b.y!=null?b.y:.5;
-  if(uwOn()){/* sous l'eau : dans la piscine, la distance qui manque passe en hauteur (vue d'au-dessus, sous la surface) */C.position.set(camT.x+dx*t,C.position.y,camT.z+dz*t);const h=Math.hypot(dx*t,dz*t);C.position.y=Math.min(camT.y+Math.sqrt(Math.max(0,D*D-h*h)),wy-.2)}
+  t=clamp(t,.12,1);const wy=b.y!=null?b.y:.5;/* BL1 suite (v226) : sous l'eau, caméra toujours sous le niveau de l'herbe (sinon l'herbe autour cachait Nova) */const ytop=Math.min(wy-.2,-.3),ybot=(b.fl!=null?b.fl:b.floor!=null?b.floor:-1)+.35;
+  if(t>=1){if(uwOn())C.position.y=clamp(C.position.y,ybot,ytop);return r}const D=C.position.distanceTo(camT);
+  if(uwOn()){/* sous l'eau : dans la piscine, la distance qui manque passe en hauteur (vue d'au-dessus, sous la surface) */C.position.set(camT.x+dx*t,C.position.y,camT.z+dz*t);const h=Math.hypot(dx*t,dz*t);C.position.y=clamp(camT.y+Math.sqrt(Math.max(0,D*D-h*h)),ybot,ytop)}
   else{/* à la surface : un peu plus près, et vue d'en haut, par-dessus le bord, la haie et le plongeoir */const tt=Math.max(t,.55),k=clamp((1-t)*3,0,1);C.position.set(camT.x+dx*tt,Math.max(C.position.y,C.position.y+(wy+3.2-C.position.y)*k),camT.z+dz*tt)}}catch(e){}return r}}
+
+/* BL1 suite (v226) : en nageant sous l'eau dans une piscine (jardins, publique), toucher le bord ne fait plus sortir : Nova reste dans la piscine.
+   (à la surface, on sort toujours en nageant vers le bord) */
+VILLAGE.block.push((p,r)=>{if(p!==pl.position)return;if(typeof SWIM==='undefined'||!SWIM.on||AREA!=='out'||inRoom||RIDE.on||FRIDE.on||(typeof SEA!=='undefined'&&SEA.on)){SWIM.pq=null;return}
+  const q=(typeof gpAt==='function'&&gpAt(p.x,p.z))||(typeof inPool==='function'&&inPool(p.x,p.z,0)?PL0:null),wy=(SWIM.pq&&SWIM.pq.y!=null)?SWIM.pq.y:.5;
+  if(q&&!(SWIM.pq&&(SWIM.under||SWIM.bot||p.y<wy-1.25)))SWIM.pq=q;const b=SWIM.pq;if(!b||!(SWIM.under||SWIM.bot||p.y<wy-1.25))return;
+  const m=Math.min(r||.3,.35);p.x=clamp(p.x,b.x0+m,b.x1-m);p.z=clamp(p.z,b.z0+m,b.z1-m)});

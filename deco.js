@@ -363,21 +363,32 @@ function stThumbs(){if(tab2!=='Escaliers')return;const sp=[...document.querySele
   const u=stThumb(sp.dataset.stk);if(u)sp.innerHTML=`<img alt="" class="ok" src="${u}">`;setTimeout(stThumbs,40)}
 /* BL2 (v225) : l’escalier de la terrasse du toit se touche et se glisse dans « Décorer » comme les autres escaliers (plan.toit = [x,z,prix]) */
 function decoToit(){if(!DECO.on||!inRoom)return null;const R_=decoRoom(),p=travStart(inRoom.h);if(!R_||!p.toit||DECO.lv!==(R_.fl||1)-1)return null;return {R_,p,t:p.toit}}
-function decoToitFp(x,z){return {x,z:z-.125,w:1.1,d:1.6}}
+function decoToitFp(x,z,r){const o=toitOff([0,0,0,r||0],0,-.125),odd=(r||0)%2;return {x:x+o[0],z:z+o[1],w:odd?1.6:1.1,d:odd?1.1:1.6}}
 function decoToitClamp(R_,x,z){return [clamp(x,-R_.w/2+.8,R_.w/2-.8),clamp(z,-R_.d/2+.8,R_.d/2-.8)]}
 {const _dd=decoDown;decoDown=function(e){try{const T=DECO.tool==='move'&&!(e.button===2||e.shiftKey)&&DECO.pts.size===0?decoToit():null;
-  if(T){const fp=decoFloorPt(e);if(fp&&Math.abs(fp.x-T.t[0])<.6&&fp.z-T.t[1]>-.95&&fp.z-T.t[1]<.7&&!decoItemAt(e)){DECO.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(T){const fp=decoFloorPt(e);const lo=fp&&toitOff([0,0,0,(4-(T.t[3]||0))%4],fp.x-T.t[0],fp.z-T.t[1]);if(fp&&Math.abs(lo[0])<.6&&lo[1]>-.95&&lo[1]<.7&&!decoItemAt(e)){DECO.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     DECO.sel={k:'toit'};decoSelBox();decoBot();DECO.drag={k:'toit',dx:T.t[0]-fp.x,dz:T.t[1]-fp.z,x:T.t[0],z:T.t[1],moved:false,sx:e.clientX,sy:e.clientY};return}}}catch(_){}return _dd.apply(this,arguments)}}
 {const _dm=decoMove;decoMove=function(e){const D=DECO.drag;if(D&&D.k==='toit'&&DECO.pts.has(e.pointerId)&&DECO.pts.size===1){DECO.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(!D.moved&&Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<6)return;D.moved=true;const fp=decoFloorPt(e),R_=decoRoom();if(!fp||!R_)return;[D.x,D.z]=decoToitClamp(R_,fp.x+D.dx,fp.z+D.dz);decoGhost(decoToitFp(D.x,D.z));return}return _dm.apply(this,arguments)}}
+  if(!D.moved&&Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<6)return;D.moved=true;const fp=decoFloorPt(e),R_=decoRoom();if(!fp||!R_)return;[D.x,D.z]=decoToitClamp(R_,fp.x+D.dx,fp.z+D.dz);const T=decoToit();decoGhost(decoToitFp(D.x,D.z,T&&T.t[3]));return}return _dm.apply(this,arguments)}}
 {const _dr=decoDrop;decoDrop=function(cancel){const D=DECO.drag;if(!D||D.k!=='toit')return _dr.apply(this,arguments);DECO.drag=null;decoGhost(null);if(cancel||!D.moved)return;
-  const T=decoToit();if(!T)return;decoSnap();T.p.toit=[travR(D.x),travR(D.z),T.t[2]||0];travRebuild(inRoom.h);DECO.sel={k:'toit'};decoSelBox();decoBot();try{BRU.play('click',.6)}catch(_){}}}
-{const _sb=decoSelBox;decoSelBox=function(){_sb.apply(this,arguments);const s=DECO.sel;if(!s||s.k!=='toit')return;const T=decoToit();if(!T)return;const f=decoToitFp(T.t[0],T.t[1]),y=DECO.lv*T.R_.H+.08,b=T.R_.base;
+  const T=decoToit();if(!T)return;decoSnap();T.p.toit=[travR(D.x),travR(D.z),T.t[2]||0,T.t[3]||0];travRebuild(inRoom.h);DECO.sel={k:'toit'};decoSelBox();decoBot();try{BRU.play('click',.6)}catch(_){}}}
+{const _sb=decoSelBox;decoSelBox=function(){_sb.apply(this,arguments);const s=DECO.sel;if(!s||s.k!=='toit')return;const T=decoToit();if(!T)return;const f=decoToitFp(T.t[0],T.t[1],T.t[3]),y=DECO.lv*T.R_.H+.08,b=T.R_.base;
   const g=new THREE.BufferGeometry().setFromPoints([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,c])=>new V3(b.x+f.x+a*f.w/2,y,b.z+f.z+c*f.d/2)));DECO.box=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffc23a,depthTest:false}));DECO.box.renderOrder=9;DECO.box.update=()=>{};S.add(DECO.box)}}
 {const _bo=decoBot;decoBot=function(){const s=DECO.sel;if(!s||s.k!=='toit')return _bo.apply(this,arguments);const T=decoToit();if(!T){DECO.sel=null;decoSelBox();return _bo.apply(this,arguments)}
-  DBOT.innerHTML=`<p><b>☀️ Escalier vers la terrasse</b> · glisse-le où tu veux</p><div class="dRow"><button class="red" data-toit="1">Enlever l’escalier de la terrasse${T.t[2]?' (+'+T.t[2]+' points rendus)':''}</button><button data-desel="1">✕</button></div>`;DBOT.hidden=false}}
+  DBOT.innerHTML=`<p><b>☀️ Escalier vers la terrasse</b> · glisse-le où tu veux</p><div class="dRow"><button data-toitrot="1">↻ Tourner</button><button data-toitrot="-1">↺</button><button class="red" data-toit="1">Enlever l’escalier de la terrasse${T.t[2]?' (+'+T.t[2]+' points rendus)':''}</button><button data-desel="1">✕</button></div>`;DBOT.hidden=false}}
+/* BL2 suite (v226) : tourner l'escalier de la terrasse (boutons ↻ ↺, touche R) : plan.toit[3] = quart de tour (0 à 3) */
+function decoToitRot(k){const T=decoToit();if(!T)return;decoSnap();const r=(((T.t[3]||0)+k)%4+4)%4;T.p.toit=[T.t[0],T.t[1],T.t[2]||0,r];travRebuild(inRoom.h);DECO.sel={k:'toit'};decoSelBox();decoBot();try{BRU.play('click',.6)}catch(_){}}
+DBOT.addEventListener('click',e=>{const b=e.target.closest('button[data-toitrot]');if(!b||!DECO.on)return;e.stopImmediatePropagation();decoToitRot(+b.dataset.toitrot)},true);
+addEventListener('keydown',e=>{if(DECO.on&&(e.key==='r'||e.key==='R')&&DECO.sel&&DECO.sel.k==='toit'){e.stopPropagation();decoToitRot(1)}},true);
 /* BL4 (v225) : un objet choisi suit quand on change d’étage (boutons ⬆ ⬇ de la vue Décorer) */
 DTOP.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DECO.on||!b.dataset.lv)return;const s=DECO.sel,R_=decoRoom();if(!s||s.k!=='it'||!R_||!R_.items.includes(s.it))return;
   const it=s.it,lv=clamp(DECO.lv+(+b.dataset.lv),0,(R_.fl||1)-1);e.stopImmediatePropagation();e.preventDefault();if(lv===DECO.lv)return;
   DECO.lv=lv;it.lv=lv;(R_.L[lv]||R_.g).add(it.g);const [x,z]=decoClampIt(it,it.x,it.z);decoItSet(it,x,z);decoCol(it);persistRoom(R_);DECO.sel={k:'it',it};decoSelBox();decoTop();decoBot();
   toast(lv?'⬆ '+esc(FURN[it.id][0])+' monté à l’étage '+lv:'⬇ '+esc(FURN[it.id][0])+' descendu au rez-de-chaussée')},true);
+/* v226 : bouton pour réduire / remettre les fenêtres des menus (Décorer et Travaux) pendant qu'on place ou modifie les meubles */
+{const st=document.createElement('style');st.textContent=`#menuMin{position:absolute;left:8px;top:92px;z-index:41;border:0;border-radius:14px;padding:8px 12px;background:rgba(255,255,255,.94);color:#3a2f55;font:700 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,20,80,.25);cursor:pointer}
+body.menuMin #decoTop,body.menuMin #decoBot,body.menuMin #travMenu{display:none!important}body.menuMin #menuMin{background:#9a5cff;color:#fff}`;document.head.appendChild(st);
+  const B=document.createElement('button');B.id='menuMin';B.hidden=true;stage.appendChild(B);const cl=document.body.classList;let was='';
+  B.addEventListener('click',e=>{e.stopPropagation();cl.toggle('menuMin');was=''});
+  ['pointerdown','pointerup','touchstart'].forEach(k=>B.addEventListener(k,e=>e.stopPropagation()));
+  VILLAGE.anim.push(()=>{const on=!!(DECO.on||(inRoom&&!TRM.hidden));if(!on&&cl.contains('menuMin'))cl.remove('menuMin');const s=on?(cl.contains('menuMin')?'▸ Remettre les menus':'▾ Réduire les menus'):'';if(s!==was){was=s;B.hidden=!on;B.textContent=s}})}

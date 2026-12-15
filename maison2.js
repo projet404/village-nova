@@ -302,7 +302,7 @@ function m2Rail(L,c){try{if(!c||c.roof!==2||c.sty||!L.house||L.house.userData.ra
 {const _lb=lotBuild_;lotBuild_=function(L,c){_lb.apply(this,arguments);m2Rail(L,c)}}
 if(typeof LOTS!=='undefined')LOTS.list.forEach(L=>{if(L.house)m2Rail(L,m2LotCfg(L.i))});
 /* échelle du dernier étage */
-{const _b=buildRoom;buildRoom=function(h){const had=h.room,R=_b(h);try{if(!had&&R&&m2Flat(h)){const s=hData(h.type),t=s&&s.plan&&s.plan.toit,lv=(R.fl||1)-1;if(t){const g=G(R.L[lv],[t[0],lv*R.H,t[1]]),M=WOOD(0x8a5a3a);
+{const _b=buildRoom;buildRoom=function(h){const had=h.room,R=_b(h);try{if(!had&&R&&m2Flat(h)){const s=hData(h.type),t=s&&s.plan&&s.plan.toit,lv=(R.fl||1)-1;if(t){const g=G(R.L[lv],[t[0],lv*R.H,t[1]]),M=WOOD(0x8a5a3a);/* BL2 suite (v226) : plan.toit[3] = quart de tour */g.rotation.y=(t[3]||0)*PI/2;
   [-.38,.38].forEach(x=>FM(new THREE.TubeGeometry(new THREE.LineCurve3(new V3(x,0,.55),new V3(x,R.H,-.35)),2,.04,6),WOOD(0x6b4a34),g,null,null,0));
   for(let i=1;i<12;i++){const k=i/12;FM(rbox(.76,.05,.22,.01,1),M,g,[0,k*R.H,.55-.9*k],null,0)}FM(rbox(1,.05,1,.02,1),WOOD(0x6b4a34),g,[0,R.H-.03,-.35],null,0);
   colBox(R.base.x+t[0],R.base.z+t[1],.45,.45,0,R.area,lv);R.toit=t}}}catch(e){console.warn('toit',e)}return R}}
@@ -311,9 +311,11 @@ if(typeof LOTS!=='undefined')LOTS.list.forEach(L=>{if(L.house)m2Rail(L,m2LotCfg(
 TRM.addEventListener('click',e=>{const b=e.target.closest('button[data-t="toit"]');if(!b)return;e.stopImmediatePropagation();TRM.hidden=true;if(!inRoom)return;const h=inRoom.h,R=h.room,p=travStart(h);
   if(p.toit){toitBack(p);delete p.toit;travRebuild(h);toast('Escalier de la terrasse enlevé');return}const x=travR(pl.position.x-R.base.x),z=travR(pl.position.z-R.base.z);
   if(Math.abs(x)>R.w/2-.7||Math.abs(z)>R.d/2-.7){toast('Mets-toi un peu plus loin des murs');return}const c=toitPay();if(c==null)return;p.toit=[x,z,c];travRebuild(h);toast('☀️ Escalier vers la terrasse installé ! Approche-toi pour monter.')},true);
+/* BL2 suite (v226) : décalage (lx,lz) de l'escalier de la terrasse tourné de t[3] quarts de tour → [dx,dz] dans la pièce */
+function toitOff(t,lx,lz){const a=((t&&t[3])||0)*PI/2,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));return [lx*c+lz*s,-lx*s+lz*c]}
 function m2TerrIn(){const h=inRoom.h,R=inRoom.room,q=m2Roof(h);if(!q){toast('Le toit n’est pas prêt');return}const t=R.toit;exitHouse();const v=q.g.localToWorld(new V3(-q.w/2+1.7,0,-q.d/2+.9));
   pl.position.set(v.x,q.y+.02,v.z);vy=0;camT.copy(pl.position);TERR.on=true;TERR.h=h;TERR.q=q;TERR.t=t;FLY.roof=true;FLY.rh=q.y;FLY.rx=1e9;$('sub').textContent='Terrasse du toit';toast('☀️ Bienvenue sur la terrasse !')}
-function m2TerrOut(){const h=TERR.h,t=TERR.t;TERR.on=false;if(!h)return;enterHouse(h);if(!inRoom||inRoom.h!==h){TERR.on=true;return}const R=h.room,lv=(R.fl||1)-1,tt=R.toit||t;if(tt)pl.position.set(R.base.x+tt[0],lv*R.H,R.base.z+tt[1]+.95);
+function m2TerrOut(){const h=TERR.h,t=TERR.t;TERR.on=false;if(!h)return;enterHouse(h);if(!inRoom||inRoom.h!==h){TERR.on=true;return}const R=h.room,lv=(R.fl||1)-1,tt=R.toit||t;if(tt){const o=toitOff(tt,0,.95);pl.position.set(R.base.x+tt[0]+o[0],lv*R.H,R.base.z+tt[1]+o[1])}
   /* v204 (AU3) : arrivé en volant sur une terrasse sans escalier : on entre au dernier étage, au milieu */else pl.position.set(R.base.x,lv*R.H,R.base.z);vy=0;camT.copy(pl.position)}
 /* v204 (AU3) : arriver en volant sur la terrasse d'un toit plat = on est sur la terrasse (balustrade solide, « Entrer dans la maison ») */
 {let tk=0;VILLAGE.anim.push(()=>{if(TERR.on||inRoom||AREA!=='out'||(tk=(tk+1)%8))return;const p=pl.position;

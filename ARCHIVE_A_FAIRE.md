@@ -435,3 +435,4 @@ Demandes :
 
 - 2026-12-15 : validés BF2, BJ1, BJ2, BJ3, BJ5, BJ6, BJ8 (liste BJ sortie d’A_FAIRE ; BH1, BJ4, BJ7 refaits en v223 avec la liste BK).
 - 2026-12-15 validés BH1, BJ7, BK1, BK3, BK5 (v223). BJ4 corrigé en v224 (fusion oubliée qui cachait le personnage spécial), en attente de validation.
+- 2026-12-15 validés BJ4 (v224), BL2 (glisser), BL3, BL4 (v225). BL1 revenu ❌ (herbe sous l’eau, bord qui fait sortir) et demande « pouvoir tourner » pour BL2 : refaits en v226.

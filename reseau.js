@@ -205,7 +205,7 @@ VILLAGE.anim.push(t=>{const dtR=Math.min(1,Math.max(0,t-lastT)),dt=Math.min(.1,d
     const spR0=Math.hypot(ivx,ivz),fR=spR0>.3?(ivx*Math.sin(ir)+ivz*Math.cos(ir))/spR0:1,realBack=fR<-.5,back=false;
     g.position.copy(pt);
     let dr=ir-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*(1-Math.exp(-dt*14));
-    const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=(meIn?AREA!=='out'&&d.i===AREA:!d.i)&&dd<160;if(!g.visible)return;
+    const dd=Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z);g.visible=(meIn?AREA!=='out'&&d.i===AREA:!d.i)&&dd<160;/* v226 : dans une maison, un copain à un étage caché (au-dessus de nous) n'est plus vu à travers le plancher */if(g.visible&&meIn&&typeof inRoom!=='undefined'&&inRoom&&inRoom.room.area===AREA){const R=inRoom.room,k=Math.max(0,Math.floor(g.position.y/R.H+.5));if(k>=1&&R.L&&R.L[k]&&!R.L[k].visible)g.visible=false}if(!g.visible)return;
     if(o.tag)o.tag.visible=dd<90;if(o.bub){o.bub.visible=dd<40;if(t>o.bubEnd){dropSprite(o.bub);o.bub=null}}
     const c=o.nova;if(!c)return;c.visible=dd<70;if(!c.visible)return;const B=c.userData.B;const spR=spR0,mv=spR>.3?Math.min(1,Math.max(.3,spR/4)):0;o.ph+=mv*dt*11*(realBack?-1:1);
     const s=mv?Math.sin(o.ph):0,wave=d.a==='salut';o.vs=lerp(o.vs||0,Math.min(9,spR),Math.min(1,dt*5));
