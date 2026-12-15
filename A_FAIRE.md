@@ -8,18 +8,40 @@ Seulement ce qui n'est **pas fini**. Une ligne terminée et validée est retiré
 
 **Onglet « Reste à faire » de la page Vérifications** (v. 14 déc.) : chaque point ci-dessous y est aussi (collection `taches`, mêmes codes) ; ses ⭐ « à faire maintenant » et consignes sont dans `choix` (voir NOTES_CLAUDE.md). Tenir les deux à jour ensemble.
 
-Codes des listes : liste en cours **BC** ; la prochaine s’appellera **BD** (puis BE…).
+Codes des listes : liste en cours **BD** ; la prochaine s’appellera **BE** (puis BF…).
 
-## Liste BC (15 déc. nuit, page Vérifications) — faits v212 (à valider sur la page)
-BA6 corrigé (avatars dans l’onglet Personnage, tailles, animations, Anya, Grogu), BB5 refait (véranda tracée dans « Modifier l’extérieur »), BB6 (vue qui tourne, ＋ Objet = catalogue), BB8 (mêmes boutons que la maison, ranger dans le sac), BC1 voler/nager jusqu’aux bouées, BC2 onglet Escaliers, BC3 fermer à clé en sortant par terrasse/véranda, BC4 journal des connexions dans le diagnostic.
+## Liste BD (15 déc. matin, page Vérifications : réponses + champ « Autre chose ») — à faire quand elle le dira
+### À corriger (❌)
+- [ ] BA6 Personnages spéciaux : une photo de chaque ; pouvoir leur mettre tous les accessoires dans les mains ; Basell, Matikanetannhäuser (lui trouver un nom plus court) et Anya sans texture ; jambes bizarres en marchant (Faruzan : petits pas, jambes pas séparées ; Tartaglia, Itto, Qiqi, Ningguang) ; Jean marche à l'envers, jambes immobiles, contour noir très épais ; contour noir trop épais aussi pour Megumin, Aqua, Yor, Zooey ; carré 2D derrière Zooey.
+- [ ] BC1 Vol au-dessus de la mer : encore bloquée avant les bouées, dans l'alignement du phare, sur toute la longueur.
+### Maisons (BC2 validé, avec ces demandes)
+- [ ] BD1 Onglet 🪜 Escaliers : photos des vrais escaliers.
+- [ ] BD2 Plusieurs escaliers par étage.
+- [ ] BD3 Message « L'escalier de l'étage supérieur gêne » quand on ne peut pas le poser.
+- [ ] BD4 Petit palier intégré en haut des escaliers (sortir en haut même collé à un mur).
+- [ ] BD5 Sortir de la maison en vue travaux/décoration : pas de perte de points ni de fenêtre « ton père est électricien ».
+- [ ] BD6 Un seul menu travaux/décoration pour intérieur, jardin, terrasse ET véranda (véranda à part, plus dans le jardin).
+- [ ] BD7 Piscine du jardin : plonger (pas sauter) comme à la piscine publique.
+- [ ] BD8 Arbre fruitier, balançoire, banc : plus dans « Modifier ma maison » ; objets à acheter, posés avec « Modifier l'extérieur » → « ＋ Objet ».
+- [ ] BD9 Erreur rouge « Cannot read properties of undefined (reading '0') — housing.js:247 ».
+- [ ] BD10 Zoom des vues travaux/objets (maison et extérieur) vers l'endroit où l'on zoome, pas le centre.
+- [ ] BD11 Aimant au bout des murs (murs intérieurs et véranda) pour les angles.
+- [ ] BD12 Dossier des transats à l'envers (piscine publique + transats des objets).
+- [ ] BD13 Chaises du salon de jardin tournées vers l'extérieur au lieu de la table.
+- [ ] BD14 Escaliers payants, sauf l'escalier droit.
+- [ ] BD15 Véranda : plus de bouton « Aller dans la véranda », on y entre comme dans une pièce ; la porte maison-véranda ne se voit pas de l'intérieur.
+### Mer
+- [ ] BD16 Sous l'eau dans la mer : eau plus transparente (voir les baleines au loin, son personnage) ; bouteilles de plongée à vendre (dans le dos) pour nager sous l'eau sans fin.
+- [ ] BD17 En volant au-dessus de la mer : eau plus transparente pour voir les baleines.
+
+## Liste BC (15 déc. nuit) — BB5, BB6, BB8, BC2, BC3, BC4, BC6 validés le 15 déc. ; BA6 et BC1 à corriger (liste BD)
 - [ ] BC5 Question à lui poser : « choisir les personnages spéciaux au début du jeu » = un écran de choix au tout début d’une nouvelle partie ? (pour l’instant : onglet Personnage).
-- [ ] BC6 (v213, à valider) la page du jeu se fermait toute seule sur l’ordinateur : c’était le retour arrière (vers l’accueil de Chrome) ; bloqué + boîte noire plus attentive. Si ça revient : `python dev/diag.py`.
-- [ ] BC4 suite : si la déconnexion revient, lire le journal (`python dev/diag.py`, bloc « journal (connexions) »).
+- Si la page se ferme encore ou si la déconnexion revient : `python dev/diag.py` (blocs « journal (connexions) », `cache`).
 - Idées pour plus tard (si elle le demande) : collisions des objets posés sur la terrasse ; transformer l’ancienne véranda (constructeur) en murs modifiables.
 
-## Liste BB (15 déc. soir) — BB3, BB4, BB7 validés ; BB1, BB2 à valider ; BB5, BB6, BB8 refaits en v212 (liste BC)
+## Liste BB (15 déc. soir) — validée le 15 déc.
 
-## Liste BA (15 déc.) — BA1-BA5 validés ; BA6 refait en v212 (liste BC)
+## Liste BA (15 déc.) — BA1-BA5 validés ; BA6 à corriger (liste BD)
 - ⭐ encore à faire (pas commencés) : **AY4** décalage entre joueurs (choix à lui demander : envoyer les positions plus souvent = plus de données Firebase, ou réduire l'attente), **AI+** fluidité (mesurer sur son téléphone d'abord).
 
 ## Liste AZ (14 déc. nuit) — validée le 15 déc.

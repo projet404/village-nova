@@ -296,3 +296,4 @@ Copie complète de A_FAIRE.md au 10 déc. (v142), avant son allègement : toutes
 - 2026-12-15 : BA6 avatars des 14 personnages du dossier « personnages » (elle a confirmé : jeu familial, pour elle et sa fille) → fait v211 (à valider).
 - 2026-12-15 : BA3, BB3, BB4, BB7 validés.
 - 2026-12-15 : v212 BA6 (avatars dans l’onglet Personnage, tailles, animations), BB5 (véranda tracée), BB6, BB8 (extérieur comme la maison), BC1 (bouées), BC2 (onglet Escaliers), BC3 (clé terrasse/véranda), BC4 (journal des connexions) — à valider.
+- 2026-12-15 : validés BB5 véranda tracée, BB6 jardin vue qui tourne, BB8 mêmes boutons dehors (v212) ; BC2 onglet Escaliers, BC3 clé terrasse/véranda, BC4 journal des connexions (v212) ; BC6 retour arrière bloqué (v213).
