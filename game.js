@@ -10,8 +10,9 @@ function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toa
 let cy=0,cp=.18,cd=3.3,drag=null,onStair=0;let FAIRCAM=null,FAIRLOCK=false;
 let AREA='out';let yaw=0,spd=0,phase=0,vy=0,act=null,useHold=null,aiming=false,aimP=.05,kick=0,jumped=false,nextBlink=2,balloonBack=0,cyT=0,aimPT=.05,baseFov=42,hitT=0;
 const ONE={dab:1.6,roulade:.85,roue:1.0,salto:.95,lancer:.5,swing:.55,cast:.8,eat:1.3,drink:1.3,fan:1.2,offer:1.2,photo:1.0,sing:1.4,blow:1.0,let:.8};
-let FLOORY=.08;const LOOP=new Set(['salut','pose','danse','assise','moonwalk','scuba']),ACRO=new Set(['roulade','roue','salto']);
+let FLOORY=.08;const LOOP=new Set(['salut','pose','danse','assise','moonwalk','scuba','sing'/* v230 : on chante toute la chanson */]),ACRO=new Set(['roulade','roue','salto']);
 const HOLD=new Set(['umbrella','read','raise','hug']);
+const CHANTDUR=218;/* v230 : durée de la chanson music/chant1.mp3 (3 min 38) */
 const USEL={aim:'Viser',swing:'Frapper',cast:'Lancer un sort',umbrella:'Ouvrir',read:'Lire',raise:'Lever',hug:'Câliner',eat:'Croquer',drink:'Boire',fan:'Éventer',offer:'Offrir',photo:'Photo',sing:'Chanter',blow:'Souffler',let:'Lâcher'};
 const ARM_R=arms[0],ARM_L=arms[1];
 const GUN=ACC.findIndex(a=>a.u==='aim');
@@ -22,7 +23,7 @@ function startAct(id){
   if(id==='trick'){if(!pet){toast('Choisis un compagnon dans la garde-robe');return}petTrick();return}
   if(id==='tir'){if(!(EQ.main&&EQ.main.i===GUN))equip(GUN);setAim(true);return}
   if(aiming)return;
-  if(LOOP.has(id)){act=act&&act.id===id?null:{id,t:0,loop:1};return}
+  if(LOOP.has(id)){act=act&&act.id===id?null:{id,t:0,loop:1,st:Date.now()};return}
   if(act&&!act.loop)return;
   if(pl.position.y>.001&&ACRO.has(id))return;
   if(id==='salto'){vy=5.6;jumped=true}
@@ -36,6 +37,7 @@ function useItem(){const it=heldItem();if(!it){toast('Équipe un objet dans la m
   if(carried){toast('Pose d’abord ce que tu portes');return}
   const u=it.u;if(u==='aim'){setAim(true);return}
   if(HOLD.has(u)){useHold=useHold===u?null:u;return}
+  if(u==='sing'){/* v230 : chanter = toute la chanson (3 min 38), re-cliquer arrête, bouger ou sauter aussi */startAct('sing');return}
   if(act&&!act.loop)return;act={id:u,t:0,dur:ONE[u],fired:0}}
 function takeOrThrow(){if(aiming)return;if(carried){if(!act||act.loop)act={id:'lancer',t:0,dur:ONE.lancer,fired:0};return}
   const p=nearestProp(pl.position);if(p){pickUp(p);useHold=null;if(act&&act.loop)act=null}else toast('Approche-toi d’un ballon, d’une caisse ou d’un fruit')}
@@ -182,6 +184,12 @@ function pose(t,dt,air){
       body.position.y=.8-.17*k;/* v190 : descente = vraie hauteur perdue par les jambes pliées (avant .34 : pieds dans le sol) */legs.forEach(l=>{l.h.rotation.x=-.85*k;l.k.rotation.x=1.55*k;l.a.rotation.x=-.4*k});
       ARM_R.sh.rotation.set(-1.35,0,-.2);ARM_R.e.rotation.set(-2.25,0,0);ARM_L.sh.rotation.set(-.15,0,2.55+.25*w);ARM_L.e.rotation.set(0,0,.3*w);
       pel.rotation.z=.12*w;sp.rotation.z=-.08*w;hg.rotation.set(.12,0,.06*w);ex=k>.6?'blink':'happy'}
+    /* v230 : on chante (micro devant la bouche tout le long, l'autre bras bouge en rythme, on se balance) */
+    else if(id==='sing'){const tt=act.t,h_=heldItem();if(!h_||h_.u!=='sing'||Date.now()-(act.st||0)>CHANTDUR*1000){act=null}else{const w=Math.sin(tt*PI*1.6),w2=Math.sin(tt*.55);
+      ARM_R.sh.rotation.set(-.6,0,.3);ARM_R.e.rotation.set(-2.1,0,0);hg.rotation.set(-.2+.05*Math.abs(w),.12*w2,.05*w);
+      ARM_L.sh.rotation.set(-.5-.45*Math.max(0,w2),0,.5+.55*(.5+.5*Math.sin(tt*1.1)));ARM_L.e.rotation.set(-.4-.3*Math.max(0,w2),0,0);
+      pel.rotation.z=.05*w;sp.rotation.z=-.04*w;legs[1].k.rotation.x=.14+.12*Math.max(0,w);ex=Math.sin(tt*.4)>.85?'blink':'happy';
+      if((act.nt=(act.nt||0)-dt)<=0){act.nt=1.6;try{h_.x(EQ.main.g)}catch(e){}}}}
     else if(id==='assise'){body.position.y=FLOORY;legs.forEach((l,i)=>{l.h.rotation.set(-1.5,0,(i?1:-1)*.12);l.k.rotation.x=.12+.05*Math.sin(t+i)});
       sp.rotation.x=-.04;arms.forEach(a=>{a.sh.rotation.set(-.35,0,0);a.e.rotation.set(-.7,0,0);a.hd.rotation.set(.25,0,0)});hg.rotation.z=.08*Math.sin(t*.7);if(Math.sin(t*.5)>.6)ex='happy'}
   }else{pel.rotation.z=.03;sp.rotation.z=-.03;legs[1].k.rotation.x=.14;legs[1].h.rotation.x=-.06;pel.position.y=.947}

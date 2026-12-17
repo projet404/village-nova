@@ -45,6 +45,7 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Équiper un objet dans un test hors écran** (BP1, v230) : `equip(i)` seul est défait aussitôt (le look de `SV.lo` est remis) → utiliser `wear('a',i,true)` (shop.js). Les blocs du script hors écran doivent faire `return` pour afficher un résultat.
 - **Vérifier « y a-t-il la place » avec `m2Blocked`** (BF2, v222) : il compte aussi les collisions de l'objet lui-même → l'objet se bloque toujours. Dans le jardin : `jdBlk` (sans les objets du jardin).
 - **`decoStairPut` recolle l'escalier contre les murs** (BH1, v222) : un escalier posé « là où il n'y a pas la place » est déplacé, pas refusé. Pour une position imposée (chaîne), vérifier ensuite qu'il est bien à l'endroit demandé.
 - **Photos faites hors écran** (BJ5, v222) : `pip install playwright` + `python -m playwright install chromium` (déjà fait sur cet ordinateur), copie du jeu par `dev/sync.sh` dans le scratchpad, `FIREBASE_CONFIG=null` dans la copie de compte.js (objet sur 3 lignes : remplacer jusqu'à `};`), serveur `python -m http.server 8765`. Un message « Cannot read properties of null (reading 'trim') » de three.min.js peut sortir au hasard avec swiftshader : relancer avant de chercher.

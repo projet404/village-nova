@@ -25,7 +25,7 @@ Ancienne copie de secours (ne plus publier dessus sauf demande) : https://claude
 - Firebase : `FIREBASE_GUIDE.md` (pas à pas pour elle) et `firebase-regles.json` (à recoller dans la console si on le change). Formule gratuite Spark uniquement. Projet `nova-jeu` (Realtime Database `nova-jeu-default-rtdb`, europe-west1).
 - **Chaque exercice ou jeu éducatif doit rapporter des points** (`addPts`) et être ajouté à `BONUSJ` (bonus.js). **`JEUX.md`** = catalogue des jeux éducatifs (le lire avant d'intégrer un cours ; marche à suivre `cours/LISEZMOI.md` ; documents d'origine jamais sur GitHub, sans nom d'élève/prof/établissement). Réponses dans le décor ET en bulles (`fairOpts`) : même ordre, même couleur (`OPTC[i]`).
 - Texte libre écrit par les joueurs : seulement « Signaler un bug » et le courrier avec l'adulte responsable (décision : pas de chat libre ailleurs).
-- Fichiers à ne pas modifier : `music/danse2.mp3` (chanson de l'utilisatrice ; nouveau nom de fichier à chaque remplacement), `models/*.txt` (modèles 3D CC0 en base64).
+- Fichiers à ne pas modifier : `music/danse2.mp3` et `music/chant1.mp3` (chansons de l'utilisatrice ; nouveau nom de fichier à chaque remplacement), `models/*.txt` (modèles 3D CC0 en base64).
 
 ## Règles de code qui valent toujours (détail dans CODE.md)
 - Nouveau fichier .js → dans `NOVA_LIST` d'index.html, au bon endroit (vérifier l'ordre avant d'appeler une fonction d'un autre fichier au chargement). Ne jamais redéfinir une fonction globale existante : l'**envelopper**.
