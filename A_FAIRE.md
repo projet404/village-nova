@@ -7,7 +7,7 @@ Chaque point ouvert ci-dessous est aussi dans l'onglet « Reste à faire » de l
 Codes des listes : dernière liste **BP** (BP1 chanter sa chanson au micro, 17 déc.) ; la prochaine s’appellera **BQ** (puis BR…).
 
 ## En attente de validation (page Vérifications)
-- v230 : BP1 chanter toute sa chanson au micro (music/chant1.mp3), entendue par les copains autour (17 déc.).
+- v231 : BP1 chanter toute sa chanson au micro : bon pour elle ; reste à vérifier que les copains autour l'entendent (corrigé v231 : écart des horloges) (17 déc.).
 - v229 : BO1 43 meubles 3D de son dossier « objet 3d/meubles » (Décorer > Objets : Salon, Chambre, Cuisine, Salle de bain, Lumières, Déco, Plantes) (15 déc.).
 ## À corriger (ses ❌)
 (rien pour l'instant)

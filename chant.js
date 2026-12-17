@@ -7,7 +7,7 @@
 const CHANT=(()=>{const F='music/chant1.mp3',CHR=26;let me=null,ot=null,otS=0,vol=0,bad=false;
  const mk=()=>{try{const a=new Audio(F);a.preload='auto';a.addEventListener('error',()=>{bad=true});return a}catch(e){bad=true;return null}};
  const stop=a=>{if(a&&!a.paused)a.pause()};
- const sync=(a,st)=>{const want=(Date.now()-st)/1000;if(want<0||want>CHANTDUR-.3){stop(a);return}
+ const sync=(a,st)=>{let want=(Date.now()-st)/1000;if(want<0&&want>-5)want=0;if(want<0||want>CHANTDUR-.3){stop(a);return}
    if(a.paused||Math.abs(a.currentTime-want)>1.5){try{a.currentTime=want}catch(e){}if(a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}};
  const myI=()=>AREA!=='out'?AREA:(inRoom?1:0);
  const wp_=new V3();
@@ -17,8 +17,10 @@ const CHANT=(()=>{const F='music/chant1.mp3',CHR=26;let me=null,ot=null,otS=0,vo
    /* copains qui chantent près de moi (pas quand je chante moi-même) */
    let best=null,bd=CHR;
    if(!mine&&!mute&&typeof RNET!=='undefined'&&RNET.others){pl.getWorldPosition(wp_);const I=myI();
-     RNET.others.forEach(o=>{const d=o.d||{};if(!d.ch||!o.g||!o.g.visible||(d.i||0)!==I)return;const dd=Math.hypot(o.g.position.x-wp_.x,o.g.position.z-wp_.z);if(dd<bd){bd=dd;best=d}})}
-   if(best){if(!ot)ot=mk();if(ot){const v=.85*Math.pow(1-bd/CHR,1.4);ot.volume=Math.max(0,Math.min(1,v));if(otS!==best.ch){otS=best.ch;stop(ot)}sync(ot,+best.ch);vol=ot.paused?0:v}}
+     RNET.others.forEach(o=>{const d=o.d||{};if(!d.ch||!o.g||!o.g.visible||(d.i||0)!==I)return;const dd=Math.hypot(o.g.position.x-wp_.x,o.g.position.z-wp_.z);if(dd<bd){bd=dd;best=o}})}
+   /* v231 : l'heure du début vient de l'horloge du copain : on la remet à l'heure de MON appareil (écart des horloges = heure de réception − heure d'envoi d.ms) */
+   const bst=best?(()=>{const d=best.d,rw=best.rt?Date.now()-(performance.now()-best.rt*1000):Date.now();return +d.ch+(d.ms?rw-d.ms:0)})():0;
+   if(best){if(!ot)ot=mk();if(ot){const v=.85*Math.pow(1-bd/CHR,1.4);ot.volume=Math.max(0,Math.min(1,v));if(otS!==best.d.ch){otS=best.d.ch;stop(ot)}sync(ot,bst);vol=ot.paused?0:v}}
    else{stop(ot);otS=0;vol=0}}
  setInterval(tick,250);
  /* en ligne : heure du début de la chanson (les copains la rejouent au même endroit) */

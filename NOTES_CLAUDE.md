@@ -45,6 +45,7 @@
 - Nouveau champ de sauvegarde : `SV.x=SV.x||défaut` au chargement ; jamais renommer/supprimer/renuméroter.
 
 ## Erreurs déjà rencontrées (ne pas recommencer)
+- **Heure d'un autre appareil** (BP1, v231) : ne jamais comparer un `Date.now()` envoyé par un copain avec le mien (horloges décalées de plusieurs secondes ou plus) ; le corriger avec l'écart heure de réception − `d.ms` (champ envoyé avec chaque position).
 - **Équiper un objet dans un test hors écran** (BP1, v230) : `equip(i)` seul est défait aussitôt (le look de `SV.lo` est remis) → utiliser `wear('a',i,true)` (shop.js). Les blocs du script hors écran doivent faire `return` pour afficher un résultat.
 - **Vérifier « y a-t-il la place » avec `m2Blocked`** (BF2, v222) : il compte aussi les collisions de l'objet lui-même → l'objet se bloque toujours. Dans le jardin : `jdBlk` (sans les objets du jardin).
 - **`decoStairPut` recolle l'escalier contre les murs** (BH1, v222) : un escalier posé « là où il n'y a pas la place » est déplacé, pas refusé. Pour une position imposée (chaîne), vérifier ensuite qu'il est bien à l'endroit demandé.
